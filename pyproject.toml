@@ -10,9 +10,6 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["python-dotenv>=1.0.1,<2.0.0"]
 
-[project.optional-dependencies]
-gemini = ["google-genai>=1.0.0,<2.0.0"]
-
 [project.scripts]
 roblox-content-factory = "roblox_content_factory.cli:main"
 
