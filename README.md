@@ -1,15 +1,15 @@
 # Roblox AI Content Factory
 
-A local Python app that drafts short-form Roblox video scripts and platform-specific captions for YouTube Shorts, TikTok, and Facebook Reels.
+A local Python app that drafts short-form Roblox video scripts and platform-specific captions for YouTube Shorts, TikTok, and Facebook Reels, then renders vertical MP4 files with FFmpeg.
 
-**Draft generation only:** this project does not upload, schedule, or publish videos.
+**Local rendering only:** this project does not upload, schedule, or publish videos.
 
 ## Requirements
 - Python 3.10+
-- For AI generation: a Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+- FFmpeg for MP4 rendering
 
 ## Install the basic app
-The app uses Python's standard-library HTTPS client for Gemini, so there is no large SDK or native extension to compile:
+The app uses Python's standard-library HTTPS client for optional AI generation, so there is no large SDK or native extension to compile:
 
 ```bash
 git clone https://github.com/trycledriverphrico-star/roblox-ai-content-factory.git
@@ -20,50 +20,42 @@ python -m pip install --upgrade pip
 python -m pip install -e .
 ```
 
-## Run the offline demo
-```bash
-roblox-content-factory --topic "My Roblox obby challenge" --demo
-```
-
-The sample JSON is saved at `output/content-pack.json`. Demo mode needs no API key and makes no network request.
-
-## Render an actual MP4 video
+## Render a sample MP4 offline
 Install FFmpeg first (Termux: `pkg install ffmpeg`; Debian/Ubuntu: `sudo apt install ffmpeg`). Then run:
 
 ```bash
 python -m roblox_content_factory --topic "My Roblox obby challenge" --demo --video
 ```
 
-This creates a silent 720x1280 MP4 at `output/roblox-short.mp4` with title, hook, narration and visual-direction cards. It is a real playable text-card video, not captured Roblox gameplay; add gameplay footage and licensed audio separately before publishing.
+This creates:
+- `output/content-pack.json` — sample script and captions for Shorts, TikTok, and Reels.
+- `output/roblox-short.mp4` — silent 720x1280 vertical MP4 with title, hook, narration, and visual-direction cards.
 
-## Enable real AI generation (optional)
-Copy `.env.example` to `.env` and add your key locally. No extra package installation is needed. Never commit `.env` or share the key.
-
-```dotenv
-GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-2.5-flash
-```
-
-Generate a draft:
+## Render with your own gameplay and audio
+Place media files on your device, then pass their local paths:
 
 ```bash
-roblox-content-factory --topic "My Roblox obby challenge" --audience "Roblox players" --tone energetic --duration 45 --output output/content-pack.json
+python -m roblox_content_factory --topic "My Roblox obby challenge" --demo --video --footage "media/gameplay.mp4" --audio "media/narration.mp3"
 ```
 
-Duration must be 15–180 seconds. Output includes a title, hook, timed narration and visual beats, plus separate captions, hashtags, and calls to action for each platform.
+- `--footage` is optional background gameplay video. It is scaled and cropped to vertical 720x1280, looped or trimmed to the target duration, and overlaid with the script cards.
+- `--audio` is optional narration or music audio. It is encoded into the MP4 and padded/trimmed to the target duration.
+- Use media you created or have permission to use. If no media files are supplied, the renderer makes the silent text-card version.
+- `--video-output "output/final.mp4"` changes the MP4 destination.
+- Supplying `--footage` or `--audio` requires `--video`.
 
-Alternative: `python -m roblox_content_factory --topic "My Roblox obby challenge"`.
+## Optional AI draft generation
+AI draft generation is a separate optional feature and requires locally configured Gemini access. Never commit credentials or share them in chats.
 
 ## Tests
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Tests mock Gemini and require no network or API key.
+Tests mock external AI calls and require no network.
 
 ## Security and scope
 - Credentials are loaded only from local environment configuration and never printed.
 - `.env`, virtual environments, bytecode, and generated output are excluded from Git.
-- SDK error details are sanitized.
-- No publishing, upload, scheduling, or account-authentication integrations are included.
+- No social-media publishing, upload, scheduling, or account-authentication integrations are included.
 - Review content for accuracy, age appropriateness, Roblox Community Standards, and platform policies before use.
