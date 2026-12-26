@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 from .generator import ConfigurationError, GenerationError, GeminiContentGenerator
 from .models import content_pack_from_dict
 from .video import VideoRenderError, render_content_pack
+from .publishing import write_publish_manifest
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -21,6 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--demo", action="store_true",
                         help="Write a sample content pack without contacting Gemini or needing an API key.")
     parser.add_argument("--video", action="store_true", help="Render an MP4 using FFmpeg.")
+    parser.add_argument("--prepare-publish", action="store_true", help="Create a review-only caption manifest after rendering; does not upload.")
     parser.add_argument("--final", action="store_true", help="One-command offline final render; auto-detects media/gameplay.mp4 and media/audio.mp3.")
     parser.add_argument("--footage", type=Path, help="Optional local gameplay video to use as the background.")
     parser.add_argument("--audio", type=Path, help="Optional local narration/music audio file.")
@@ -73,6 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.final:
             args.demo = True
             args.video = True
+            args.prepare_publish = True
             if args.footage is None and Path("media/gameplay.mp4").is_file():
                 args.footage = Path("media/gameplay.mp4")
             if args.audio is None and Path("media/audio.mp3").is_file():
@@ -82,6 +85,8 @@ def main(argv: list[str] | None = None) -> int:
             if args.video_output == Path("output/roblox-short.mp4"):
                 args.video_output = Path("output/final-roblox-short.mp4")
             print("FINAL MODE: offline content pack and MP4 render.")
+        if args.prepare_publish and not args.video:
+            raise ValueError("Use --video when preparing a publishing review bundle.")
         if (args.voice and args.audio):
             raise ValueError("Use either --voice or --audio, not both.")
         if (args.footage or args.audio or args.voice) and not args.video:
@@ -125,6 +130,10 @@ def main(argv: list[str] | None = None) -> int:
                 print("NOTICE: media/gameplay.mp4 was not found; this render uses a text-card background, not actual Roblox gameplay.")
             if args.final and args.audio is None and not args.voice:
                 print("NOTICE: no audio file or supported offline voice engine found; this MP4 is silent.")
+            if args.prepare_publish:
+                manifest_path = write_publish_manifest(pack, rendered)
+                print(f"Publishing review bundle saved to {manifest_path}")
+                print("NOT UPLOADED: review the video and captions, then publish only with authorized official platform tools.")
         else:
             print("Draft only: no video was uploaded, scheduled, or published.")
         return 0
