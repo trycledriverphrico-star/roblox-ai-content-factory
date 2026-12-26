@@ -59,6 +59,10 @@ python -m roblox_content_factory --topic "My Roblox obby challenge" --demo --vid
 ## Optional AI draft generation
 AI draft generation is a separate optional feature and requires locally configured Gemini access. Never commit credentials or share them in chats.
 
+## Prepare a publishing review bundle
+
+The `--final` command also creates `output/publish-manifest.json` after rendering. It organizes the captions for YouTube Shorts, TikTok, and Facebook Reels and marks each destination as `not_uploaded`. This is **not** automatic publishing and does not connect accounts. Review the video and captions, then use official platform publishing tools with the account owner's authorization. Never commit or share OAuth credentials.
+
 ## Tests
 ```bash
 python -m unittest discover -s tests -v
