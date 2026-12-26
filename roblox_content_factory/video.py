@@ -26,8 +26,9 @@ def render_content_pack(
     ffmpeg: str = "ffmpeg",
     footage: Path | str | None = None,
     audio: Path | str | None = None,
+    voice: bool = False,
 ) -> Path:
-    """Create a 720x1280 MP4; optionally use local gameplay footage and narration/music."""
+    """Create a 720x1280 MP4; optionally add local footage/audio or offline eSpeak narration."""
     executable = shutil.which(ffmpeg)
     if not executable:
         raise VideoRenderError("FFmpeg is not installed. On Termux run: pkg install ffmpeg")
@@ -48,6 +49,27 @@ def render_content_pack(
 
     with tempfile.TemporaryDirectory(prefix="roblox-video-") as temp:
         temp_dir = Path(temp)
+        if voice:
+            speaker = shutil.which("espeak-ng") or shutil.which("espeak")
+            if not speaker:
+                raise VideoRenderError(
+                    "Offline voice needs eSpeak NG. Install it in Termux with: pkg install espeak-ng"
+                )
+            narration_text = " ".join(
+                [pack.title, pack.hook] + [beat.narration for beat in beats]
+            )
+            generated_audio = temp_dir / "narration.wav"
+            try:
+                spoken = subprocess.run(
+                    [speaker, "-s", "155", "-w", str(generated_audio), narration_text],
+                    capture_output=True, text=True, timeout=180,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise VideoRenderError("Offline voice generation timed out.") from exc
+            if spoken.returncode != 0 or not generated_audio.is_file() or generated_audio.stat().st_size == 0:
+                detail = (spoken.stderr or "eSpeak could not create narration audio.").strip()
+                raise VideoRenderError(f"Offline voice generation failed: {detail[-500:]}")
+            audio_path = generated_audio
         title_file = temp_dir / "title.txt"
         hook_file = temp_dir / "hook.txt"
         title_file.write_text(textwrap.fill(pack.title, 24), encoding="utf-8")
