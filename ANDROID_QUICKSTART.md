@@ -1,14 +1,12 @@
 # Android Quick Start (Termux)
 
-This project is a Python command-line app, not an APK. The offline demo runs on Android without installing the Gemini SDK.
+This project is a Python command-line app, not an APK. The offline demo runs on Android without an AI account or API key.
 
 ## 1. Install prerequisites
 
-In Termux:
-
 ```bash
 pkg update
-pkg install python git
+pkg install python git ffmpeg
 ```
 
 ## 2. Download the project
@@ -18,7 +16,7 @@ git clone https://github.com/trycledriverphrico-star/roblox-ai-content-factory.g
 cd roblox-ai-content-factory
 ```
 
-## 3. Install the lightweight app
+## 3. Install the app
 
 ```bash
 python -m venv .venv
@@ -27,43 +25,29 @@ python -m pip install --upgrade pip
 python -m pip install -e .
 ```
 
-This installs only the small base dependency. Gemini AI uses Python's built-in HTTPS client, so Termux does not need to compile the Gemini SDK or pydantic-core.
-
-## 4. Run the offline demo
+## 4. Create the sample video
 
 ```bash
-roblox-content-factory --topic "My Roblox obby challenge" --demo
+python -m roblox_content_factory --topic "Roblox obby challenge" --demo --video
 ```
 
-The sample JSON is saved at `output/content-pack.json`. No API key, payment, or network access is needed for demo mode.
+Files created:
+- `output/content-pack.json`
+- `output/roblox-short.mp4`
 
-## 5. Optional: enable AI generation
+This offline command needs no API key and makes no network request. Without media files, the MP4 is a silent text-card video.
 
-Real Gemini generation needs your own Gemini API key. No additional package installation is needed. Never paste your API key into chats, screenshots, or public repositories. Store it only in a local `.env` file:
+## 5. Use your own gameplay and narration/audio
 
-```dotenv
-GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-3.8-flash
-```
-
-Then run:
+Copy media you created or have permission to use into the project folder. Example:
 
 ```bash
-roblox-content-factory --topic "My Roblox obby challenge" --duration 45
+python -m roblox_content_factory --topic "Roblox obby challenge" --demo --video --footage "media/gameplay.mp4" --audio "media/narration.mp3"
 ```
 
-## 6. Render an actual MP4
+- `--footage` adds your gameplay clip as the vertical video background.
+- `--audio` adds your narration or music track.
+- Both options are optional; you can supply either one or both.
+- To choose another output filename, add `--video-output "output/final.mp4"`.
 
-Install FFmpeg in Termux:
-
-```bash
-pkg install ffmpeg
-```
-
-Then run:
-
-```bash
-python -m roblox_content_factory --topic "My Roblox obby challenge" --demo --video
-```
-
-The silent vertical MP4 is saved to `output/roblox-short.mp4`. It contains designed text cards, not captured Roblox gameplay or narration audio, and it does not publish to social media.
+The program creates the MP4 locally. It does not upload or publish to YouTube, TikTok, or Facebook.
