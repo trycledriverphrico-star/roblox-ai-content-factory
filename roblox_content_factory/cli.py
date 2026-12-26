@@ -79,7 +79,8 @@ def main(argv: list[str] | None = None) -> int:
                 args.audio = Path("media/audio.mp3")
             if args.audio is None and args.footage is not None and (shutil.which("espeak-ng") or shutil.which("espeak")):
                 args.voice = True
-            args.video_output = Path("output/final-roblox-short.mp4")
+            if args.video_output == Path("output/roblox-short.mp4"):
+                args.video_output = Path("output/final-roblox-short.mp4")
             print("FINAL MODE: offline content pack and MP4 render.")
         if (args.voice and args.audio):
             raise ValueError("Use either --voice or --audio, not both.")
@@ -94,6 +95,17 @@ def main(argv: list[str] | None = None) -> int:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(pack.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Content pack saved to {args.output}")
+        if args.final:
+            captions_path = args.output.parent / "platform-captions.txt"
+            caption_lines = []
+            for platform, details in pack.captions.items():
+                caption_lines.append(f"[{platform.upper()}]")
+                caption_lines.append(details.caption)
+                caption_lines.append(" ".join(details.hashtags))
+                caption_lines.append(details.call_to_action)
+                caption_lines.append("")
+            captions_path.write_text("\\n".join(caption_lines).rstrip() + "\\n", encoding="utf-8")
+            print(f"Platform captions saved to {captions_path}")
         if args.video:
             rendered = render_content_pack(
                 pack, args.video_output, footage=args.footage, audio=args.audio, voice=args.voice
