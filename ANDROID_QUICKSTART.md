@@ -37,7 +37,18 @@ Files created:
 
 This offline command needs no API key and makes no network request. Without media files, the MP4 is a silent text-card video.
 
-## 5. Use your own gameplay and narration/audio
+## 5. Add offline computer-generated narration
+
+Install eSpeak NG once, then run:
+
+```bash
+pkg install espeak-ng
+python -m roblox_content_factory --topic "Roblox obby challenge" --demo --video --voice
+```
+
+This adds synthetic English narration without an API key or internet connection. The voice sounds computer-generated.
+
+## 6. Use your own gameplay and narration/audio
 
 Copy media you created or have permission to use into the project folder. Example:
 
@@ -50,4 +61,4 @@ python -m roblox_content_factory --topic "Roblox obby challenge" --demo --video 
 - Both options are optional; you can supply either one or both.
 - To choose another output filename, add `--video-output "output/final.mp4"`.
 
-The program creates the MP4 locally. It does not upload or publish to YouTube, TikTok, or Facebook.
+The program creates the MP4 locally. It does not record gameplay or upload/publish to YouTube, TikTok, or Facebook.
