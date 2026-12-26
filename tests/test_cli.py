@@ -38,5 +38,24 @@ class CliDemoTests(unittest.TestCase):
             self.assertFalse(output.exists())
 
 
+    def test_voice_option_is_passed_to_renderer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "demo.json"
+            video = Path(directory) / "demo.mp4"
+            with patch("roblox_content_factory.cli.render_content_pack", return_value=video) as render:
+                result = main(["--topic", "A sample obby", "--demo", "--video", "--voice",
+                               "--output", str(output), "--video-output", str(video)])
+            self.assertEqual(result, 0)
+            self.assertTrue(render.called)
+            self.assertTrue(render.call_args.kwargs["voice"])
+
+    def test_voice_and_audio_are_mutually_exclusive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "demo.json"
+            result = main(["--topic", "A sample obby", "--demo", "--video", "--voice",
+                           "--audio", "narration.mp3", "--output", str(output)])
+            self.assertEqual(result, 1)
+            self.assertFalse(output.exists())
+
 if __name__ == "__main__":
     unittest.main()
