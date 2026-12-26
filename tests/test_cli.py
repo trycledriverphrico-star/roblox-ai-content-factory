@@ -64,6 +64,7 @@ class CliDemoTests(unittest.TestCase):
             output = root / "content-pack.json"
             video = root / "final.mp4"
             captions = root / "platform-captions.txt"
+            manifest = root / "publish-manifest.json"
             old_cwd = Path.cwd()
             try:
                 os.chdir(root)
@@ -75,6 +76,11 @@ class CliDemoTests(unittest.TestCase):
             self.assertEqual(result, 0)
             self.assertTrue(output.is_file())
             self.assertTrue(captions.is_file())
+            self.assertTrue(manifest.is_file())
+            manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
+            self.assertFalse(manifest_data["publishing_enabled"])
+            self.assertEqual(manifest_data["status"], "ready_for_human_review")
+            self.assertEqual(set(manifest_data["platforms"]), {"youtube_shorts", "tiktok", "facebook_reels"})
             self.assertIn("[YOUTUBE_SHORTS]", captions.read_text(encoding="utf-8"))
             self.assertEqual(render.call_args.args[1], video)
 
