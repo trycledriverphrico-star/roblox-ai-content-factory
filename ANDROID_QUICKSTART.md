@@ -52,4 +52,18 @@ Then run:
 roblox-content-factory --topic "My Roblox obby challenge" --duration 45
 ```
 
-This app creates text drafts only; it does not make videos or publish to social media.
+## 6. Render an actual MP4
+
+Install FFmpeg in Termux:
+
+```bash
+pkg install ffmpeg
+```
+
+Then run:
+
+```bash
+python -m roblox_content_factory --topic "My Roblox obby challenge" --demo --video
+```
+
+The silent vertical MP4 is saved to `output/roblox-short.mp4`. It contains designed text cards, not captured Roblox gameplay or narration audio, and it does not publish to social media.
