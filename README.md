@@ -7,6 +7,7 @@ A local Python app that drafts short-form Roblox video scripts and platform-spec
 ## Requirements
 - Python 3.10+
 - FFmpeg for MP4 rendering
+- Optional: eSpeak NG for offline computer-generated narration (`pkg install espeak-ng` on Termux)
 
 ## Install the basic app
 The app uses Python's standard-library HTTPS client for optional AI generation, so there is no large SDK or native extension to compile:
@@ -29,7 +30,18 @@ python -m roblox_content_factory --topic "My Roblox obby challenge" --demo --vid
 
 This creates:
 - `output/content-pack.json` — sample script and captions for Shorts, TikTok, and Reels.
-- `output/roblox-short.mp4` — silent 720x1280 vertical MP4 with title, hook, narration, and visual-direction cards.
+- `output/roblox-short.mp4` — vertical 720x1280 MP4 with title, hook, narration, and visual-direction cards. By default it is silent.
+
+## Add offline computer-generated narration
+
+Install eSpeak NG, then add `--voice` to the render command:
+
+```bash
+pkg install espeak-ng
+python -m roblox_content_factory --topic "My Roblox obby challenge" --demo --video --voice
+```
+
+This creates spoken English narration locally without an AI account or internet connection. The voice is synthetic/robotic. You can combine `--voice` with `--footage`; use `--audio` instead if you already have your own narration/music file.
 
 ## Render with your own gameplay and audio
 Place media files on your device, then pass their local paths:
@@ -40,7 +52,7 @@ python -m roblox_content_factory --topic "My Roblox obby challenge" --demo --vid
 
 - `--footage` is optional background gameplay video. It is scaled and cropped to vertical 720x1280, looped or trimmed to the target duration, and overlaid with the script cards.
 - `--audio` is optional narration or music audio. It is encoded into the MP4 and padded/trimmed to the target duration.
-- Use media you created or have permission to use. If no media files are supplied, the renderer makes the silent text-card version.
+- Use media you created or have permission to use. If no media files or `--voice` are supplied, the renderer makes the silent text-card version. Gameplay footage is still supplied by the user; the app does not record Roblox gameplay itself.
 - `--video-output "output/final.mp4"` changes the MP4 destination.
 - Supplying `--footage` or `--audio` requires `--video`.
 
