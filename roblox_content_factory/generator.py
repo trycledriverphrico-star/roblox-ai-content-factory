@@ -1,8 +1,11 @@
-"""Gemini-backed generation with no publishing functionality."""
+"""Gemini REST API generation using only the Python standard library."""
 import json
 import os
 import re
 from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 from .models import ContentPack, content_pack_from_dict
 
@@ -62,18 +65,44 @@ Requirements:
 
 
 class GeminiContentGenerator:
+    """Call Gemini's HTTPS REST endpoint without a native SDK dependency."""
+
     def __init__(self, api_key: str | None = None, model: str | None = None, client: Any = None):
-        key = api_key or os.getenv("GEMINI_API_KEY")
-        if client is None and not key:
+        self.api_key = api_key or os.getenv("GEMINI_API_KEY")
+        if client is None and not self.api_key:
             raise ConfigurationError("GEMINI_API_KEY is not set. Add it to your local .env file.")
         self.model = model or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-        if client is None:
-            try:
-                from google import genai
-                client = genai.Client(api_key=key)
-            except ImportError as exc:
-                raise ConfigurationError("Missing dependency. Install requirements.txt first.") from exc
+        # client is retained as a test seam for callers using a compatible mock.
         self.client = client
+
+    def _request_text(self, prompt: str) -> str:
+        if self.client is not None:
+            response = self.client.models.generate_content(
+                model=self.model,
+                contents=prompt,
+                config={"response_mime_type": "application/json"},
+            )
+            return getattr(response, "text", None) or ""
+
+        endpoint = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{quote(self.model, safe='')}:generateContent?key={quote(self.api_key or '', safe='')}"
+        )
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json"},
+        }
+        request = Request(
+            endpoint,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(request, timeout=60) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        candidates = data.get("candidates") or []
+        parts = (candidates[0].get("content") or {}).get("parts") or [] if candidates else []
+        return parts[0].get("text", "") if parts else ""
 
     def generate(self, topic: str, audience: str = "Roblox players", tone: str = "energetic",
                  duration: int = 45) -> ContentPack:
@@ -83,17 +112,18 @@ class GeminiContentGenerator:
             raise ValueError("Duration must be between 15 and 180 seconds.")
         prompt = build_prompt(topic.strip(), audience.strip(), tone.strip(), duration)
         try:
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=prompt,
-                config={"response_mime_type": "application/json"},
-            )
-            response_text = getattr(response, "text", None)
+            response_text = self._request_text(prompt)
             if not response_text:
                 raise GenerationError("Gemini returned an empty response.")
             return content_pack_from_dict(_extract_json(response_text), topic.strip(), duration)
         except GenerationError:
             raise
+        except (HTTPError, URLError, TimeoutError, OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+            # Never echo transport errors: request URLs can contain the API key.
+            raise GenerationError(
+                "Gemini request failed. Check internet access, model name, and API key configuration."
+            ) from exc
         except Exception as exc:
-            # Do not echo SDK exception text: it can contain request metadata.
-            raise GenerationError("Gemini request failed. Check connectivity, model name, and API key configuration.") from exc
+            raise GenerationError(
+                "Gemini request failed. Check internet access, model name, and API key configuration."
+            ) from exc
