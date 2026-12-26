@@ -6,6 +6,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from .generator import ConfigurationError, GenerationError, GeminiContentGenerator
+from .models import content_pack_from_dict
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -15,17 +16,57 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--tone", default="energetic", help="Desired voice and tone.")
     parser.add_argument("--duration", type=int, default=45, help="Target duration in seconds (15-180).")
     parser.add_argument("--model", help="Gemini model override.")
+    parser.add_argument("--demo", action="store_true",
+                        help="Write a sample content pack without contacting Gemini or needing an API key.")
     parser.add_argument("--output", type=Path, default=Path("output/content-pack.json"),
                         help="Output JSON path (default: output/content-pack.json).")
     return parser
+
+
+def build_demo_pack(topic: str, duration: int):
+    """Create a clearly labeled sample pack for a no-API smoke test."""
+    sample = {
+        "title": "Can You Beat This Roblox Obby?",
+        "hook": "This jump looks easy until you reach the final platform.",
+        "script": [
+            {"timestamp": "0:00-0:05", "narration": "This obby starts simple, but watch the last jump.",
+             "visual": "Show the starting platform and a quick view of the final gap."},
+            {"timestamp": "0:05-0:15", "narration": "Take your time, line up the jump, and keep moving.",
+             "visual": "Show a careful approach across a few obstacle platforms."},
+            {"timestamp": "0:15-0:30", "narration": "One more platform. Here comes the tricky part.",
+             "visual": "Build suspense with a close view of the final platform."},
+            {"timestamp": "0:30-0:45", "narration": "Made it! Would you try this obby?",
+             "visual": "Show a successful landing, then end on the avatar at the finish."}
+        ],
+        "captions": {
+            "youtube_shorts": {"caption": "Can you make the final obby jump?",
+                               "hashtags": ["#Roblox", "#Shorts", "#Obby"],
+                               "call_to_action": "Subscribe for more Roblox challenges."},
+            "tiktok": {"caption": "That last jump needs perfect timing.",
+                       "hashtags": ["#Roblox", "#RobloxObby", "#Gaming"],
+                       "call_to_action": "Follow for more gameplay ideas."},
+            "facebook_reels": {"caption": "A simple obby with one tricky finish.",
+                               "hashtags": ["#RobloxGaming", "#ObbyChallenge"],
+                               "call_to_action": "Share this with an obby fan."}
+        }
+    }
+    return content_pack_from_dict(sample, topic.strip(), duration)
 
 
 def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     args = build_parser().parse_args(argv)
     try:
-        generator = GeminiContentGenerator(model=args.model)
-        pack = generator.generate(args.topic, args.audience, args.tone, args.duration)
+        if not args.topic.strip():
+            raise ValueError("Topic must not be empty.")
+        if not 15 <= args.duration <= 180:
+            raise ValueError("Duration must be between 15 and 180 seconds.")
+        if args.demo:
+            pack = build_demo_pack(args.topic, args.duration)
+            print("DEMO MODE: sample content only; Gemini was not contacted.")
+        else:
+            generator = GeminiContentGenerator(model=args.model)
+            pack = generator.generate(args.topic, args.audience, args.tone, args.duration)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(pack.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Content pack saved to {args.output}")
@@ -34,3 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     except (ConfigurationError, GenerationError, ValueError, OSError) as exc:
         print(f"Error: {exc}")
         return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
