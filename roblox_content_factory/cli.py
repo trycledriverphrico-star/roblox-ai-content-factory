@@ -1,6 +1,7 @@
 """Command-line interface."""
 import argparse
 import json
+import shutil
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -20,6 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--demo", action="store_true",
                         help="Write a sample content pack without contacting Gemini or needing an API key.")
     parser.add_argument("--video", action="store_true", help="Render an MP4 using FFmpeg.")
+    parser.add_argument("--final", action="store_true", help="One-command offline final render; auto-detects media/gameplay.mp4 and media/audio.mp3.")
     parser.add_argument("--footage", type=Path, help="Optional local gameplay video to use as the background.")
     parser.add_argument("--audio", type=Path, help="Optional local narration/music audio file.")
     parser.add_argument("--voice", action="store_true", help="Create offline spoken narration with eSpeak NG.")
@@ -68,6 +70,17 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("Topic must not be empty.")
         if not 15 <= args.duration <= 180:
             raise ValueError("Duration must be between 15 and 180 seconds.")
+        if args.final:
+            args.demo = True
+            args.video = True
+            if args.footage is None and Path("media/gameplay.mp4").is_file():
+                args.footage = Path("media/gameplay.mp4")
+            if args.audio is None and Path("media/audio.mp3").is_file():
+                args.audio = Path("media/audio.mp3")
+            if args.audio is None and args.footage is not None and (shutil.which("espeak-ng") or shutil.which("espeak")):
+                args.voice = True
+            args.video_output = Path("output/final-roblox-short.mp4")
+            print("FINAL MODE: offline content pack and MP4 render.")
         if (args.voice and args.audio):
             raise ValueError("Use either --voice or --audio, not both.")
         if (args.footage or args.audio or args.voice) and not args.video:
@@ -95,7 +108,11 @@ def main(argv: list[str] | None = None) -> int:
             elif args.audio:
                 print("Rendered with an audio track over text cards; no gameplay footage was supplied.")
             else:
-                print("Silent text-card video only; add gameplay footage and audio before publishing.")
+                print("Silent text-card video only; add your own gameplay footage and audio before publishing.")
+            if args.final and args.footage is None:
+                print("NOTICE: media/gameplay.mp4 was not found; this render uses animated background cards, not actual Roblox gameplay.")
+            if args.final and args.audio is None and not args.voice:
+                print("NOTICE: no audio file or supported offline voice engine found; this MP4 is silent.")
         else:
             print("Draft only: no video was uploaded, scheduled, or published.")
         return 0
