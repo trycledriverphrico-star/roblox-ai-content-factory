@@ -8,7 +8,10 @@ version = "0.1.0"
 description = "Gemini-powered Roblox short-form content draft generator"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["google-genai>=1.0.0,<2.0.0", "python-dotenv>=1.0.1,<2.0.0"]
+dependencies = ["python-dotenv>=1.0.1,<2.0.0"]
+
+[project.optional-dependencies]
+gemini = ["google-genai>=1.0.0,<2.0.0"]
 
 [project.scripts]
 roblox-content-factory = "roblox_content_factory.cli:main"
