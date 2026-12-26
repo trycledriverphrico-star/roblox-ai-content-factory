@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 
 from .generator import ConfigurationError, GenerationError, GeminiContentGenerator
 from .models import content_pack_from_dict
+from .video import VideoRenderError, render_content_pack
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -18,6 +19,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", help="Gemini model override.")
     parser.add_argument("--demo", action="store_true",
                         help="Write a sample content pack without contacting Gemini or needing an API key.")
+    parser.add_argument("--video", action="store_true", help="Render a silent vertical MP4 using FFmpeg.")
+    parser.add_argument("--video-output", type=Path, default=Path("output/roblox-short.mp4"), help="MP4 destination (default: output/roblox-short.mp4).")
     parser.add_argument("--output", type=Path, default=Path("output/content-pack.json"),
                         help="Output JSON path (default: output/content-pack.json).")
     return parser
@@ -70,9 +73,14 @@ def main(argv: list[str] | None = None) -> int:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(pack.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Content pack saved to {args.output}")
-        print("Draft only: no video was uploaded, scheduled, or published.")
+        if args.video:
+            rendered = render_content_pack(pack, args.video_output)
+            print(f"MP4 video saved to {rendered}")
+            print("Silent text-card video only; add licensed gameplay footage and audio before publishing.")
+        else:
+            print("Draft only: no video was uploaded, scheduled, or published.")
         return 0
-    except (ConfigurationError, GenerationError, ValueError, OSError) as exc:
+    except (ConfigurationError, GenerationError, VideoRenderError, ValueError, OSError) as exc:
         print(f"Error: {exc}")
         return 1
 
