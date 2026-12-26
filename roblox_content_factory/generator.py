@@ -4,7 +4,6 @@ import os
 import re
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 from .models import ContentPack, content_pack_from_dict
@@ -71,7 +70,7 @@ class GeminiContentGenerator:
         self.api_key = api_key or os.getenv("GEMINI_API_KEY")
         if client is None and not self.api_key:
             raise ConfigurationError("GEMINI_API_KEY is not set. Add it to your local .env file.")
-        self.model = model or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+        self.model = model or os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
         # client is retained as a test seam for callers using a compatible mock.
         self.client = client
 
@@ -86,7 +85,7 @@ class GeminiContentGenerator:
 
         endpoint = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{quote(self.model, safe='')}:generateContent?key={quote(self.api_key or '', safe='')}"
+            f"{self.model}:generateContent"
         )
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -95,7 +94,10 @@ class GeminiContentGenerator:
         request = Request(
             endpoint,
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": self.api_key or "",
+            },
             method="POST",
         )
         with urlopen(request, timeout=60) as response:
@@ -118,7 +120,18 @@ class GeminiContentGenerator:
             return content_pack_from_dict(_extract_json(response_text), topic.strip(), duration)
         except GenerationError:
             raise
-        except (HTTPError, URLError, TimeoutError, OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+        except HTTPError as exc:
+            # Report only the HTTP status; never expose credentials or raw request data.
+            try:
+                error_data = json.loads(exc.read().decode("utf-8"))
+                api_status = error_data.get("error", {}).get("status", "API_ERROR")
+            except (ValueError, AttributeError):
+                api_status = "API_ERROR"
+            raise GenerationError(
+                f"Gemini API returned HTTP {exc.code} ({api_status}). "
+                "Check the API key, model access, and usage limits."
+            ) from exc
+        except (URLError, TimeoutError, OSError, ValueError, KeyError, IndexError, TypeError) as exc:
             # Never echo transport errors: request URLs can contain the API key.
             raise GenerationError(
                 "Gemini request failed. Check internet access, model name, and API key configuration."
