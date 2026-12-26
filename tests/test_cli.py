@@ -29,6 +29,14 @@ class CliDemoTests(unittest.TestCase):
             self.assertEqual(result, 1)
             self.assertFalse(output.exists())
 
+    def test_media_inputs_require_video_flag(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "demo.json"
+            result = main(["--topic", "A sample obby", "--demo", "--footage", "gameplay.mp4",
+                           "--output", str(output)])
+            self.assertEqual(result, 1)
+            self.assertFalse(output.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
