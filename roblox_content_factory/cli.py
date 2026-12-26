@@ -104,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
                 caption_lines.append(" ".join(details.hashtags))
                 caption_lines.append(details.call_to_action)
                 caption_lines.append("")
-            captions_path.write_text("\\n".join(caption_lines).rstrip() + "\\n", encoding="utf-8")
+            captions_path.write_text("\n".join(caption_lines).rstrip() + "\n", encoding="utf-8")
             print(f"Platform captions saved to {captions_path}")
         if args.video:
             rendered = render_content_pack(
