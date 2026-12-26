@@ -9,7 +9,7 @@ A local Python app that drafts short-form Roblox video scripts and platform-spec
 - For AI generation: a Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
 
 ## Install the basic app
-The basic install supports the offline demo and avoids compiling the large Gemini SDK dependency tree:
+The app uses Python's standard-library HTTPS client for Gemini, so there is no large SDK or native extension to compile:
 
 ```bash
 git clone https://github.com/trycledriverphrico-star/roblox-ai-content-factory.git
@@ -28,13 +28,7 @@ roblox-content-factory --topic "My Roblox obby challenge" --demo
 The sample JSON is saved at `output/content-pack.json`. Demo mode needs no API key and makes no network request.
 
 ## Enable real AI generation (optional)
-Install the optional Gemini SDK:
-
-```bash
-python -m pip install -e ".[gemini]"
-```
-
-Copy `.env.example` to `.env` and add your key locally. Never commit `.env` or share the key.
+Copy `.env.example` to `.env` and add your key locally. No extra package installation is needed. Never commit `.env` or share the key.
 
 ```dotenv
 GEMINI_API_KEY=your_key_here
