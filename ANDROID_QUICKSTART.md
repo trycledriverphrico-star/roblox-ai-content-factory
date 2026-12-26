@@ -1,10 +1,10 @@
 # Android Quick Start (Termux)
 
-This project is a Python command-line tool, not an APK. You can try its offline demo on Android with Termux.
+This project is a Python command-line app, not an APK. The offline demo runs on Android without installing the Gemini SDK.
 
-## 1. Install the prerequisites
+## 1. Install prerequisites
 
-Install Termux from its official F-Droid or GitHub distribution. Open Termux and run:
+In Termux:
 
 ```bash
 pkg update
@@ -18,24 +18,34 @@ git clone https://github.com/trycledriverphrico-star/roblox-ai-content-factory.g
 cd roblox-ai-content-factory
 ```
 
-## 3. Install the project
+## 3. Install the lightweight app
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e .
 ```
 
-## 4. Run the free offline demo
+This installs only the small base dependency. It deliberately does not compile the Gemini SDK or pydantic-core.
+
+## 4. Run the offline demo
 
 ```bash
 roblox-content-factory --topic "My Roblox obby challenge" --demo
 ```
 
-The sample JSON file is saved at `output/content-pack.json`. No Gemini API key or payment is needed for demo mode.
+The sample JSON is saved at `output/content-pack.json`. No API key, payment, or network access is needed for demo mode.
 
-## 5. Generate real drafts (optional)
+## 5. Optional: enable AI generation
 
-Real generation requires your own Gemini API key. Keep it private; do not paste it into chats, screenshots, or public repositories. Create a local `.env` file based on `.env.example`, then add the key there:
+Real Gemini generation needs the optional SDK and your own Gemini API key. Install it with:
+
+```bash
+python -m pip install -e ".[gemini]"
+```
+
+On Android/Termux, the Gemini SDK may require native dependencies and compilation; if that fails, the offline demo remains usable. Never paste your API key into chats, screenshots, or public repositories. Store it only in a local `.env` file:
 
 ```dotenv
 GEMINI_API_KEY=your_key_here
@@ -48,4 +58,4 @@ Then run:
 roblox-content-factory --topic "My Roblox obby challenge" --duration 45
 ```
 
-If installation fails on your Android device, copy the error text (remove any secrets first) and use it to troubleshoot. This app only creates text drafts; it does not make videos or publish to social media.
+This app creates text drafts only; it does not make videos or publish to social media.
