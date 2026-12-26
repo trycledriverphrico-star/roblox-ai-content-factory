@@ -31,6 +31,6 @@ def write_publish_manifest(pack: ContentPack, video_path: Path,
         "platforms": platforms,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\\n",
+    output_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                             encoding="utf-8")
     return output_path
