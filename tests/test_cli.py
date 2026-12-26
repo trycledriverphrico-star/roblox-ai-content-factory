@@ -58,5 +58,25 @@ class CliDemoTests(unittest.TestCase):
             self.assertEqual(result, 1)
             self.assertFalse(output.exists())
 
+    def test_final_mode_exports_caption_file_and_renders_video(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "content-pack.json"
+            video = root / "final.mp4"
+            captions = root / "platform-captions.txt"
+            old_cwd = Path.cwd()
+            try:
+                os.chdir(root)
+                with patch("roblox_content_factory.cli.render_content_pack", return_value=video) as render:
+                    result = main(["--topic", "A sample obby", "--final",
+                                   "--output", str(output), "--video-output", str(video)])
+            finally:
+                os.chdir(old_cwd)
+            self.assertEqual(result, 0)
+            self.assertTrue(output.is_file())
+            self.assertTrue(captions.is_file())
+            self.assertIn("[YOUTUBE_SHORTS]", captions.read_text(encoding="utf-8"))
+            self.assertEqual(render.call_args.args[1], video)
+
 if __name__ == "__main__":
     unittest.main()
