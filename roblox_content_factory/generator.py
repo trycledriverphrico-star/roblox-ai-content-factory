@@ -67,7 +67,7 @@ class GeminiContentGenerator:
     """Call Gemini's HTTPS REST endpoint without a native SDK dependency."""
 
     def __init__(self, api_key: str | None = None, model: str | None = None, client: Any = None):
-        self.api_key = api_key or os.getenv("GEMINI_API_KEY")
+        self.api_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY")
         if client is None and not self.api_key:
             raise ConfigurationError("GEMINI_API_KEY is not set. Add it to your local .env file.")
         self.model = model or os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
