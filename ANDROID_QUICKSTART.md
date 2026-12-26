@@ -27,7 +27,7 @@ python -m pip install --upgrade pip
 python -m pip install -e .
 ```
 
-This installs only the small base dependency. It deliberately does not compile the Gemini SDK or pydantic-core.
+This installs only the small base dependency. Gemini AI uses Python's built-in HTTPS client, so Termux does not need to compile the Gemini SDK or pydantic-core.
 
 ## 4. Run the offline demo
 
@@ -39,13 +39,7 @@ The sample JSON is saved at `output/content-pack.json`. No API key, payment, or 
 
 ## 5. Optional: enable AI generation
 
-Real Gemini generation needs the optional SDK and your own Gemini API key. Install it with:
-
-```bash
-python -m pip install -e ".[gemini]"
-```
-
-On Android/Termux, the Gemini SDK may require native dependencies and compilation; if that fails, the offline demo remains usable. Never paste your API key into chats, screenshots, or public repositories. Store it only in a local `.env` file:
+Real Gemini generation needs your own Gemini API key. No additional package installation is needed. Never paste your API key into chats, screenshots, or public repositories. Store it only in a local `.env` file:
 
 ```dotenv
 GEMINI_API_KEY=your_key_here
