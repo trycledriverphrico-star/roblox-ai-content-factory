@@ -27,6 +27,15 @@ roblox-content-factory --topic "My Roblox obby challenge" --demo
 
 The sample JSON is saved at `output/content-pack.json`. Demo mode needs no API key and makes no network request.
 
+## Render an actual MP4 video
+Install FFmpeg first (Termux: `pkg install ffmpeg`; Debian/Ubuntu: `sudo apt install ffmpeg`). Then run:
+
+```bash
+python -m roblox_content_factory --topic "My Roblox obby challenge" --demo --video
+```
+
+This creates a silent 720x1280 MP4 at `output/roblox-short.mp4` with title, hook, narration and visual-direction cards. It is a real playable text-card video, not captured Roblox gameplay; add gameplay footage and licensed audio separately before publishing.
+
 ## Enable real AI generation (optional)
 Copy `.env.example` to `.env` and add your key locally. No extra package installation is needed. Never commit `.env` or share the key.
 
