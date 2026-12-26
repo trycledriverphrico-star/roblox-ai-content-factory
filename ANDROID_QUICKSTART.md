@@ -48,7 +48,17 @@ python -m roblox_content_factory --topic "Roblox obby challenge" --demo --video 
 
 This adds synthetic English narration without an API key or internet connection. The voice sounds computer-generated.
 
-## 6. Use your own gameplay and narration/audio
+## 6. One-command final render
+
+After pulling the latest project, run:
+
+```bash
+python -m roblox_content_factory --topic "Roblox obby challenge" --final
+```
+
+This writes `output/final-roblox-short.mp4`, the content pack, and `output/platform-captions.txt`. It automatically uses `media/gameplay.mp4` and `media/audio.mp3` if you put your own permitted media there. Without gameplay, it makes a text-card MP4 and clearly reports that gameplay is missing. It does not publish to social platforms.
+
+## 7. Use your own gameplay and narration/audio
 
 Copy media you created or have permission to use into the project folder. Example:
 
