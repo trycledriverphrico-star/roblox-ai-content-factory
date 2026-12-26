@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print("Silent text-card video only; add your own gameplay footage and audio before publishing.")
             if args.final and args.footage is None:
-                print("NOTICE: media/gameplay.mp4 was not found; this render uses animated background cards, not actual Roblox gameplay.")
+                print("NOTICE: media/gameplay.mp4 was not found; this render uses a text-card background, not actual Roblox gameplay.")
             if args.final and args.audio is None and not args.voice:
                 print("NOTICE: no audio file or supported offline voice engine found; this MP4 is silent.")
         else:
