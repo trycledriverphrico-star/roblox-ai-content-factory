@@ -19,8 +19,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", help="Gemini model override.")
     parser.add_argument("--demo", action="store_true",
                         help="Write a sample content pack without contacting Gemini or needing an API key.")
-    parser.add_argument("--video", action="store_true", help="Render a silent vertical MP4 using FFmpeg.")
-    parser.add_argument("--video-output", type=Path, default=Path("output/roblox-short.mp4"), help="MP4 destination (default: output/roblox-short.mp4).")
+    parser.add_argument("--video", action="store_true", help="Render an MP4 using FFmpeg.")
+    parser.add_argument("--footage", type=Path, help="Optional local gameplay video to use as the background.")
+    parser.add_argument("--audio", type=Path, help="Optional local narration/music audio file.")
+    parser.add_argument("--video-output", type=Path, default=Path("output/roblox-short.mp4"),
+                        help="MP4 destination (default: output/roblox-short.mp4).")
     parser.add_argument("--output", type=Path, default=Path("output/content-pack.json"),
                         help="Output JSON path (default: output/content-pack.json).")
     return parser
@@ -64,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("Topic must not be empty.")
         if not 15 <= args.duration <= 180:
             raise ValueError("Duration must be between 15 and 180 seconds.")
+        if (args.footage or args.audio) and not args.video:
+            raise ValueError("Use --video when supplying --footage or --audio.")
         if args.demo:
             pack = build_demo_pack(args.topic, args.duration)
             print("DEMO MODE: sample content only; Gemini was not contacted.")
@@ -74,9 +79,18 @@ def main(argv: list[str] | None = None) -> int:
         args.output.write_text(json.dumps(pack.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Content pack saved to {args.output}")
         if args.video:
-            rendered = render_content_pack(pack, args.video_output)
+            rendered = render_content_pack(
+                pack, args.video_output, footage=args.footage, audio=args.audio
+            )
             print(f"MP4 video saved to {rendered}")
-            print("Silent text-card video only; add licensed gameplay footage and audio before publishing.")
+            if args.footage and args.audio:
+                print("Rendered with your gameplay footage and audio.")
+            elif args.footage:
+                print("Rendered with your gameplay footage; no audio track was added.")
+            elif args.audio:
+                print("Rendered with an audio track over text cards; no gameplay footage was supplied.")
+            else:
+                print("Silent text-card video only; add gameplay footage and audio before publishing.")
         else:
             print("Draft only: no video was uploaded, scheduled, or published.")
         return 0
