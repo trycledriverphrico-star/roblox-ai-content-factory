@@ -162,11 +162,12 @@ Keep the pilot short and focused. The purpose is to prove character quality, rea
 ## 8. Current status
 
 - [x] Master architecture and staged test plan documented.
-- [ ] Godot hero rig implemented.
-- [ ] Animation library implemented and tested.
+- [x] Isolated Godot Stage 1 prototype files committed (procedural hero, pivot rig, jump poses, sample obby, follow camera).
+- [ ] Prototype imported and run in Godot 4.8 on Android; parse/runtime errors checked.
+- [ ] Animation library and landing behavior passed on-device.
 - [ ] Obby prototype tested on Android.
 - [ ] Camera and vertical pilot passed.
 - [ ] Reusable episode generator passed.
 - [ ] First release candidate approved.
 
-**Next action:** inspect the current repository and Android Godot project, then implement Stage 0 and Stage 1 without overwriting the existing renderer.
+**Current implementation note:** Stage 1 prototype source has been added under `godot/hero_factory_prototype/` without replacing the existing `godot/hero_world.gd` or renderer. It is code-created but not yet executed in the user's Godot Android app. **Next action:** import this isolated folder in Godot 4.8, run it, and report any parse/runtime issues before claiming the prototype works.
