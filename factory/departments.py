@@ -603,6 +603,156 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
     return ["captions/captions.srt", "captions/captions.vtt", "captions/caption_manifest.json"]
 
 
+def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Render an episode-specific vertical MP4 and mix the department audio tracks."""
+    import importlib.util
+    import shutil
+    import subprocess
+
+    script_path = folder / "script" / "script.json"
+    voice_path = folder / "voice" / "narration.wav"
+    music_path = folder / "audio" / "music_bed.wav"
+    sfx_path = folder / "audio" / "jump_and_reveal_sfx.wav"
+    caption_path = folder / "captions" / "caption_manifest.json"
+    required = (script_path, voice_path, music_path, sfx_path, caption_path)
+    missing = [str(path.relative_to(folder)) for path in required if not path.is_file()]
+    if missing:
+        raise FileNotFoundError("Render prerequisites missing: " + ", ".join(missing))
+
+    ffmpeg = shutil.which("ffmpeg")
+    ffprobe = shutil.which("ffprobe")
+    if not ffmpeg or not ffprobe:
+        raise RuntimeError("FFmpeg and ffprobe are required. In Termux run: pkg install ffmpeg")
+
+    script = json.loads(script_path.read_text(encoding="utf-8"))
+    scenes = script.get("scenes", [])
+    duration = int(script.get("duration_seconds", manifest.get("brief", {}).get("duration_seconds", 35)))
+    if not scenes or duration < 15:
+        raise ValueError("A valid script with at least 15 seconds of scenes is required.")
+
+    repo_root = Path(__file__).resolve().parent.parent
+    renderer_path = repo_root / "scripts" / "render_3d_final.py"
+    if not renderer_path.is_file():
+        raise FileNotFoundError("The reusable software-3D renderer is missing.")
+
+    spec = importlib.util.spec_from_file_location("obby_episode_renderer", renderer_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Could not load the reusable 3D renderer.")
+    renderer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(renderer)
+
+    # Reuse the established 3D-style scene renderer, but drive its scene beats
+    # from this episode's script and keep all outputs inside this episode folder.
+    animation_seconds = 24.0
+    beat_titles = {
+        "hook": "THE IMPOSSIBLE LAVA OBBY",
+        "challenge": "THE COURSE IS SHIFTING!",
+        "near_miss": "DON'T MISS THIS JUMP!",
+        "finish": "THE FINISH IS SO CLOSE!",
+        "twist": "WAIT… ANOTHER LEVEL?!",
+    }
+    render_beats = []
+    for scene in scenes:
+        start = float(scene["start_seconds"])
+        end = float(scene["end_seconds"])
+        if end <= start:
+            raise ValueError(f"Invalid scene time range: scene {scene.get('scene')}")
+        scale = animation_seconds / duration
+        beat_id = str(scene.get("beat_id", "challenge"))
+        caption = str(scene.get("caption") or scene.get("narration") or "").strip()
+        render_beats.append((
+            start * scale, end * scale,
+            beat_titles.get(beat_id, beat_id.replace("_", " ").upper()),
+            caption,
+        ))
+    if not render_beats:
+        raise ValueError("No render beats were generated from the script.")
+
+    renderer.BEATS = render_beats
+    renderer.OUT = folder / "renders" / "previews"
+    renderer.FR = renderer.OUT / "frames"
+    renderer.FR.mkdir(parents=True, exist_ok=True)
+    fps = int(manifest.get("brief", {}).get("frame_rate", 18))
+    frame_count = duration * fps
+    try:
+        for old_frame in renderer.FR.glob("frame-*.jpg"):
+            old_frame.unlink()
+        for frame_number in range(frame_count):
+            elapsed = frame_number / fps
+            animation_time = elapsed * animation_seconds / duration
+            frame = renderer.draw_frame(animation_time)
+            frame.save(renderer.FR / f"frame-{frame_number:05d}.jpg", quality=86, optimize=True)
+
+        target = folder / "renders" / "final" / "ROBLOX_CHALLENGE_PH_FINAL.mp4"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        filter_graph = (
+            "[1:a]volume=1.0[voice];"
+            "[2:a]volume=0.16[music];"
+            "[3:a]volume=0.42[sfx];"
+            "[voice][music][sfx]amix=inputs=3:duration=longest:normalize=0,"
+            "alimiter=limit=0.92[aout]"
+        )
+        command = [
+            ffmpeg, "-y",
+            "-framerate", str(fps),
+            "-i", str(renderer.FR / "frame-%05d.jpg"),
+            "-i", str(voice_path),
+            "-i", str(music_path),
+            "-i", str(sfx_path),
+            "-filter_complex", filter_graph,
+            "-map", "0:v:0", "-map", "[aout]",
+            "-t", str(duration),
+            "-vf", "scale=720:1280:flags=lanczos,setsar=1",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
+            "-movflags", "+faststart", str(target),
+        ]
+        subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+        probe = subprocess.run(
+            [ffprobe, "-v", "error", "-show_entries",
+             "format=duration,size:stream=codec_type,width,height",
+             "-of", "json", str(target)],
+            check=True, capture_output=True, text=True,
+        )
+        details = json.loads(probe.stdout)
+        streams = details.get("streams", [])
+        video = next((item for item in streams if item.get("codec_type") == "video"), None)
+        audio = next((item for item in streams if item.get("codec_type") == "audio"), None)
+        actual_duration = float(details.get("format", {}).get("duration", 0))
+        actual_size = int(details.get("format", {}).get("size", 0))
+        if not video or not audio or video.get("width") != 720 or video.get("height") != 1280:
+            raise RuntimeError("Rendered MP4 failed video/audio stream or 720x1280 validation.")
+        if actual_size <= 100_000 or abs(actual_duration - duration) > 1.0:
+            raise RuntimeError(
+                f"Rendered MP4 failed size/duration validation: {actual_size} bytes, "
+                f"{actual_duration:.2f}s (expected {duration}s)."
+            )
+
+        _write_json(folder / "renders" / "render_manifest.json", {
+            "episode_id": manifest.get("episode_id"),
+            "file": "final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
+            "duration_seconds": round(actual_duration, 2),
+            "resolution": "720x1280",
+            "frame_rate": fps,
+            "video_codec": "H.264",
+            "audio_codec": "AAC",
+            "audio_tracks_mixed": ["voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"],
+            "captions": "Burned into the rendered frames from the script's scene captions.",
+            "visual_source": "Existing reusable software-rendered 3D-style obby renderer; not a live Godot capture.",
+            "verification": "ffprobe confirmed video and audio streams, dimensions, duration, and file size.",
+            "review_required": True,
+        })
+    finally:
+        # Keep storage use low on Android; the final MP4 and render manifest remain.
+        shutil.rmtree(renderer.FR, ignore_errors=True)
+
+    return [
+        "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
+        "renders/render_manifest.json",
+    ]
+
+
 HANDLERS = {
     "story": run_story,
     "script": run_script,
@@ -612,4 +762,5 @@ HANDLERS = {
     "voice": run_voice,
     "audio": run_audio,
     "captions": run_captions,
+    "render": run_render,
 }
