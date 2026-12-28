@@ -165,3 +165,8 @@ If eSpeak NG is missing, the voice task fails with an install hint; it is not ma
 ## Browser-based development environment
 
 To edit the complete repository and run real commands in a remote Linux workspace from Android or desktop, follow [CODESPACES_SETUP.md](CODESPACES_SETUP.md). The included `.devcontainer/` installs Python 3.12, FFmpeg, eSpeak NG, project dependencies, and editor tooling. Codespaces availability and billing depend on the GitHub account; review any machine or billing prompt before starting.
+
+
+### W7 technical Quality Assurance gate
+
+The `qa` department now checks the actual rendered MP4 with `ffprobe`, verifies video/audio streams, 720×1280 dimensions, file size and duration, checks that render/caption manifests belong to the current episode, and validates every caption cue against the episode duration. It writes `qa/qa_report.json` and `qa/qa_report.md`. A failed check blocks the QA task. A passed automated report still requires full human playback review and creator approval; it never publishes or changes the release state.
