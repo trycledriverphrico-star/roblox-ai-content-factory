@@ -52,7 +52,7 @@ class GodotRenderIntegrationTests(unittest.TestCase):
                     capture_dir = Path(kwargs["env"]["GODOT_CAPTURE_OUTPUT"])
                     capture_dir.mkdir(parents=True, exist_ok=True)
                     for index in range(630):
-                        (capture_dir / f"frame_{index:04d}.png").write_bytes(b"g" * 120_000)
+                        (capture_dir / f"frame_{index:04d}.png").write_bytes(b"g" * 1_200)
                     return SimpleNamespace(stdout="", stderr="")
                 if command[0] == "/usr/bin/ffmpeg":
                     output = Path(command[-1])
