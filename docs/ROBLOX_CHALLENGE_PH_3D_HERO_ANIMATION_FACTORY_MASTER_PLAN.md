@@ -563,3 +563,16 @@ The Godot smoke workflow must pass after this change. Passing parser/startup che
 
 
 The reusable motion controller now has a dedicated Godot runtime smoke script at `godot/hero_factory_prototype/motion_smoke_test.gd`. The Godot CI workflow invokes each of the nine supported states (`idle`, `walk`, `run`, `jump`, `airborne`, `fall`, `landing`, `stumble`, `victory`) on an instantiated prototype scene and checks that the selected state is activated. This guards against missing method paths and runtime errors in the procedural pose functions; it still does not assess rendered animation quality or Android performance.
+
+
+### 19. Motion-controller runtime verification — 2026-12-29
+
+Verified on feature-branch code commit `f9432dac86c17be77764eb01b175a8d4b18d3d39`:
+
+- **Godot 4.8 smoke and motion-state execution:** PASS. Both projects imported/parsed, both headless route smoke tests completed, and the dedicated script instantiated the reusable hero and exercised all nine motion states. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52383769460
+- **Python test matrix:** PASS on Python 3.10, 3.11, 3.12, 3.13, and 3.14. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52383769497
+- **Full episode end-to-end:** PASS using the stable software renderer; all 12 departments passed, MP4 technical QA passed, state was `AWAITING_CREATOR_REVIEW`, release stayed `DRAFT_ONLY / NOT_PUBLISHED`, and analytics remained blank pending real platform data. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52383769383
+
+The motion-state test is a headless functional check of pose methods and state selection. It does not verify rendered visual polish, natural motion blending, Android GPU/frame-rate behavior, or Godot Movie Maker capture. The latter remains experimental due to the documented Linux Xvfb signal-11 failure.
+
+The workflow wraps the motion smoke command with a 60-second timeout and requires its explicit PASS marker, preventing an indefinitely running or silently skipped test from being counted as successful.
