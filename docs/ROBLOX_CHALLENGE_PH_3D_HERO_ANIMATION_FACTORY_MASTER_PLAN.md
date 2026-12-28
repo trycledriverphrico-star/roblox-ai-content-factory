@@ -218,7 +218,7 @@ The create command should build a project workspace, execute available stages in
 | 08 Thumbnail & Packaging Studio | Thumbnail concept/render, title variants, description, tags and platform-specific copy | thumbnail image and metadata package |
 | 09 Video Editing & Render | Assemble scene clips, voice, captions, music, SFX, transitions, intro/outro and export | vertical master MP4 and preview |
 | 10 Quality Assurance | Inspect technical integrity, pacing, continuity, audio, captions, visual errors and platform specs | pass/fail report with issues |
-| 11 Release Desk | Prepare upload files and schedule only after creator approval and platform/account checks | release checklist and verified status |
+| 11 Publishing & Scheduling Desk | Adapt the approved package for YouTube, Facebook and TikTok; verify connected destination accounts; upload or schedule approved versions; record post IDs, URLs, privacy and scheduled/published status | per-platform publishing receipt and release ledger |
 | 12 Analytics & Learning | After publication, review available performance and audience feedback; turn findings into next-episode hypotheses | post-release report and backlog |
 
 ### 10.3 Production pipeline and dependency order
@@ -231,7 +231,7 @@ The create command should build a project workspace, execute available stages in
 7. **Edit and mix:** assemble clips in scene order, fit narration, add captions, music/SFX, transitions, and ending teaser.
 8. **Automated QA:** run file, duration, resolution, aspect ratio, frame-rate, audio-stream, black-frame, missing-file, caption-boundary and manifest checks. Use visual/audio spot checks where automation cannot judge quality reliably.
 9. **Human review gate:** creator watches the complete export and approves or requests revisions. Failed checks return only the affected stage to the queue.
-10. **Release preparation:** package MP4, thumbnail, title, description, captions and platform-specific text. Upload/scheduling remains a separate approved action; confirm connected accounts, destination, privacy and schedule before committing.
+10. **Publishing and scheduling:** the Release Desk prepares platform-specific versions for YouTube, Facebook and TikTok, checks each connected account and destination, previews the final post details, then uploads immediately or schedules for the creator-approved date/time. It records a receipt for each platform and reports failures separately. The creator must explicitly approve the final video, thumbnail, text, destination, privacy and schedule before any public action.
 11. **Learning loop:** when platform analytics are available, use retention/drop-off, comments and engagement to improve future hooks, pacing and story choices without treating one result as a guarantee.
 
 ### 10.4 Shared episode data contract
@@ -324,7 +324,7 @@ Keep the workstation modular and lightweight:
 **W5 — Thumbnail/metadata packaging:** produce thumbnail concept/image and platform metadata files; require review.  
 **W6 — Editing and export automation:** assemble vertical master, preview and final output with repeatable FFmpeg profiles.  
 **W7 — QA and resume:** validators, reports, failure recovery and safe re-runs.  
-**W8 — Release desk:** prepare platform-ready packages; add upload/scheduling only through supported connected services with explicit final approval.  
+**W8 — Publishing integrations:** connect supported YouTube, Facebook and TikTok publishing services; verify account permissions and destination selection; implement upload, scheduling, status checks and per-platform receipts. Never assume an account is connected or a platform action succeeded without a returned confirmation.  
 **W9 — Analytics feedback:** import available performance data and create next-episode improvement notes.
 
 A milestone is complete only after its code exists, its output is produced, and it passes a test on the target Android workflow. A blueprint or code commit alone is not proof of a working department.
@@ -339,7 +339,8 @@ Run one short test episode from a single brief. The workstation must produce:
 - a thumbnail file or a clearly reported thumbnail blocker;
 - a vertical MP4 preview and final candidate;
 - a QA report with actual checks and unresolved human-review items;
-- a release folder containing metadata and a clear **NOT PUBLISHED** state until approved.
+- a release folder containing platform-specific metadata and a clear **NOT PUBLISHED** state until approved;
+- after explicit approval, a test publishing/scheduling run to each connected, supported platform, with returned post IDs/URLs and verified status; any unsupported or unconnected destination must be clearly marked **MANUAL ACTION REQUIRED** rather than falsely reported as published.
 
 The first end-to-end test is successful only when all required outputs exist, play/open correctly, are linked in the manifest, and the creator has reviewed the full MP4.
 
@@ -347,5 +348,29 @@ The first end-to-end test is successful only when all required outputs exist, pl
 - “One command” means the local orchestrator coordinates implemented modules; it does not mean every creative decision can be judged perfectly without human review.
 - AI-generated narration, images, music or cloud rendering are not automatically free. Prefer original/cleared material and disclose optional service requirements.
 - Do not assume credentials, platform access, upload APIs or scheduling are available. Verify each integration before using it.
-- Never publish or schedule automatically without the creator's explicit approval of the final asset and destination details.
+- Publishing and scheduling are intended first-class workstation departments, not merely manual afterthoughts. They may execute automatically only after the creator explicitly approves the exact final asset, platform(s), connected account/destination, post text, thumbnail, privacy and publish-now or scheduled date/time.
+- Before scheduling, validate the selected timezone and show the final schedule for approval. Never silently choose a date/time or change privacy.
+- Verify each platform result independently. A successful upload to one platform does not imply success on the others; store returned IDs/URLs and report partial failures honestly.
+- If a platform API, connector, permission or account is unavailable, create a ready-to-upload package and mark that platform **MANUAL ACTION REQUIRED**. Do not claim upload or scheduling succeeded.
 - Keep the existing working content pipeline intact while the new workstation is built in stages.
+
+
+### 10.12 End-to-end publishing and scheduling workflow
+
+The workstation's intended finish line includes distribution—not just rendering a video file.
+
+**Publishing destinations:** YouTube, Facebook and TikTok, subject to each platform's current supported integration, account permissions and format rules.
+
+**Per-platform workflow:**
+1. Prepare a platform-specific video variant if required, thumbnail/cover, title, description, hashtags, captions and audience/privacy settings.
+2. Check that the correct creator-owned account, channel or Page is connected and authorized. Never guess which account should receive a post.
+3. Run a preflight check for file size, duration, aspect ratio, encoding, caption format and platform-specific fields.
+4. Present one final approval summary listing the exact asset, destination, post copy, thumbnail, privacy and either publish-now or scheduled date/time with timezone.
+5. Only after explicit approval, invoke the supported publishing integration.
+6. Read back the platform's result and record its post/video ID, URL, scheduled time and status in the episode release ledger.
+7. Verify each destination separately; if one fails, preserve successful results and report the failed destination without repeating successful uploads.
+8. For scheduled posts, retain the schedule receipt and provide a status-check path. A schedule request is not considered confirmed until the platform returns a successful scheduled status.
+
+**Release states:** `NOT_READY` → `READY_FOR_REVIEW` → `AWAITING_CREATOR_APPROVAL` → `APPROVED_TO_PUBLISH` → `UPLOADING` or `SCHEDULING` → `PUBLISHED` or `SCHEDULED`. Failures become `PARTIAL_FAILURE` or `MANUAL_ACTION_REQUIRED`; never mark them successful by inference.
+
+**One-command target:** after the production modules and publishing integrations are implemented and connected, the create workflow can carry the episode all the way through export, QA, review, approved upload/scheduling and release reporting. The command must pause at the approval gate; it must not publish publicly just because rendering finished.
