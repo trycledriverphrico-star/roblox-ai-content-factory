@@ -648,7 +648,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     render_engine = os.environ.get("FACTORY_RENDER_ENGINE", "auto").strip().lower()
     godot = shutil.which("godot")
     godot_project = folder / "assets" / "godot_project"
-    use_godot = render_engine == "godot" or (render_engine == "auto" and godot and (godot_project / "project.godot").is_file())
+    use_godot = render_engine == "godot"
     if render_engine not in {"auto", "godot", "software"}:
         raise ValueError("FACTORY_RENDER_ENGINE must be auto, godot, or software.")
     if render_engine == "godot" and (not godot or not (godot_project / "project.godot").is_file()):
