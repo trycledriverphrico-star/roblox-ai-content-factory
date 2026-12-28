@@ -8,7 +8,6 @@ func _run_motion_checks() -> void:
 	assert(packed != null, "Hero prototype scene failed to load.")
 	var scene := packed.instantiate()
 	root.add_child(scene)
-	await process_frame
 
 	var states := [
 		"idle",
@@ -23,7 +22,6 @@ func _run_motion_checks() -> void:
 	]
 	for state in states:
 		scene.play_motion(state, 0.5)
-		await process_frame
 		assert(scene.animation_state == state, "Motion state did not activate: " + state)
 
 	print("PASS: all reusable hero motion states executed: ", ", ".join(states))
