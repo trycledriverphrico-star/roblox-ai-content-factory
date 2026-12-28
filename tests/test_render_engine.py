@@ -45,10 +45,17 @@ class GodotRenderIntegrationTests(unittest.TestCase):
                 ],
             }
             calls = []
+            godot_episode_payloads = []
 
             def fake_run(command, **kwargs):
                 calls.append((command, kwargs))
                 if "--script" in command and "res://capture_probe.gd" in command:
+                    project_dir = Path(command[command.index("--path") + 1])
+                    episode_script_path = project_dir / "episode_script.json"
+                    self.assertTrue(episode_script_path.is_file())
+                    godot_episode_payloads.append(
+                        json.loads(episode_script_path.read_text(encoding="utf-8"))
+                    )
                     capture_dir = Path(kwargs["env"]["GODOT_CAPTURE_OUTPUT"])
                     capture_dir.mkdir(parents=True, exist_ok=True)
                     for index in range(630):
@@ -88,6 +95,12 @@ class GodotRenderIntegrationTests(unittest.TestCase):
             self.assertEqual(capture_call[1]["env"]["GODOT_CAPTURE_WIDTH"], "720")
             self.assertEqual(capture_call[1]["env"]["GODOT_CAPTURE_HEIGHT"], "1280")
             self.assertEqual(capture_call[1]["env"]["GODOT_CAPTURE_FPS"], "18")
+            self.assertEqual(godot_episode_payloads[0]["scenes"][0]["caption"], "The challenge begins")
+            self.assertEqual(godot_episode_payloads[0]["scenes"][0]["motion_state"], "idle")
+            self.assertFalse(
+                (folder / "assets/godot_project/episode_script.json").exists(),
+                "Temporary episode-specific Godot input should be cleaned up after rendering.",
+            )
 
             render_manifest = json.loads(
                 (folder / "renders/render_manifest.json").read_text(encoding="utf-8")
