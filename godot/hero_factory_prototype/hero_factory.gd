@@ -211,41 +211,60 @@ func _play_idle(time_value: float) -> void:
 	animation_phase = time_value
 	_pose_idle(time_value)
 
+# Public animation hook for future episode timelines and reusable scene scripts.
+func play_motion(state: String, phase: float = 0.0) -> void:
+	animation_state = state
+	animation_phase = phase
+	match state:
+		"idle": _pose_idle(phase)
+		"walk": _pose_walk(phase)
+		"run": _pose_run(phase)
+		"jump", "airborne": _pose_jump(phase)
+		"fall": _pose_fall(phase)
+		"landing": _pose_landing(phase)
+		"stumble": _pose_stumble(phase)
+		"victory": _pose_victory(phase)
+		_: _pose_idle(phase)
+
 func _pose_idle(phase: float) -> void:
+	torso.rotation = Vector3.ZERO
 	torso.position.y = 1.25 + sin(phase * 2.0) * 0.025
 	head.rotation.y = sin(phase * 0.7) * 0.06
 	_set_pose(0.0, 0.0, 0.0, 0.0)
 
 func _pose_walk(phase: float) -> void:
+	torso.rotation = Vector3.ZERO
 	var swing := sin(phase * TAU) * 0.48
 	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.035
 	_set_pose(swing * 0.65, 0.08, swing, -swing)
 
 func _pose_run(phase: float) -> void:
+	torso.rotation = Vector3(-0.12, 0.0, 0.0)
 	var swing := sin(phase * TAU) * 0.82
 	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.075
-	torso.rotation.x = -0.12
 	_set_pose(-swing, 0.18, swing, -swing)
 	left_knee.rotation.x = maxf(-swing, 0.0) * 0.9
 	right_knee.rotation.x = maxf(swing, 0.0) * 0.9
 
 func _pose_jump(phase: float) -> void:
+	torso.rotation = Vector3(-0.08, 0.0, 0.0)
 	torso.position.y = 1.25 + sin(phase * PI) * 0.06
-	torso.rotation.x = -0.08
 	_set_pose(-0.68, 0.30, -0.35, 0.42)
 
 func _pose_fall(phase: float) -> void:
+	torso.rotation = Vector3(0.18 + phase * 0.12, 0.0, 0.0)
 	torso.position.y = 1.25 - phase * 0.06
-	torso.rotation.x = 0.18 + phase * 0.12
 	_set_pose(-0.35 + phase * 0.18, -0.22, -0.42, 0.52)
 
 func _pose_landing(phase: float) -> void:
+	torso.rotation = Vector3.ZERO
 	var compression := sin(phase * PI)
 	torso.position.y = 1.25 - compression * 0.13
 	torso.rotation.x = compression * 0.12
 	_set_pose(0.22 * compression, 0.08, 0.52 * compression, -0.52 * compression)
 
 func _pose_stumble(phase: float) -> void:
+	torso.rotation.x = 0.0
 	var recover := 1.0 - clampf(phase, 0.0, 1.0)
 	torso.position.y = 1.25 - sin(phase * PI) * 0.12
 	torso.rotation.z = sin(phase * TAU) * 0.18 * recover
