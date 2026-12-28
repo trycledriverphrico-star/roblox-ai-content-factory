@@ -367,9 +367,11 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
     script_path = folder / "script" / "script.json"
     if not script_path.is_file():
         raise FileNotFoundError("Production script is required before voice generation.")
-    engine = shutil.which("espeak-ng")
+    # Termux packages eSpeak NG under the package/binary name "espeak".
+    # Other environments may expose the executable as "espeak-ng".
+    engine = shutil.which("espeak-ng") or shutil.which("espeak")
     if not engine:
-        raise RuntimeError("eSpeak NG is not installed. In Termux run: pkg install espeak-ng")
+        raise RuntimeError("eSpeak is not installed. In Termux run: pkg install espeak")
     script = json.loads(script_path.read_text(encoding="utf-8"))
     scenes = script.get("scenes", [])
     if not scenes:
