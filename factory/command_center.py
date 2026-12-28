@@ -11,6 +11,7 @@ import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from .orchestrator import build_plan, retry_failed
 
 TASKS = [
     ("story", "Story Room", []),
@@ -148,6 +149,10 @@ def main(argv: list[str] | None = None) -> int:
     p_create.add_argument("--language", default="English")
     p_status = sub.add_parser("status", help="Show the latest or selected episode status.")
     p_status.add_argument("--episode-dir", type=Path)
+    p_plan = sub.add_parser("plan", help="Show tasks ready to run and tasks waiting on dependencies.")
+    p_plan.add_argument("--episode-dir", type=Path)
+    p_retry = sub.add_parser("retry-failed", help="Reset failed tasks only; keep passed tasks untouched.")
+    p_retry.add_argument("--episode-dir", type=Path)
     p_validate = sub.add_parser("validate", help="Validate the latest or selected episode manifest.")
     p_validate.add_argument("--episode-dir", type=Path)
     args = parser.parse_args(argv)
@@ -165,6 +170,25 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         folder = args.episode_dir or _latest()
         if args.command == "status": return _print_status(folder)
+        if args.command == "plan":
+            manifest = _read_json(folder / "episode.json")
+            plan = build_plan(manifest)
+            print(f"ORCHESTRATOR PLAN — {manifest['episode_id']}")
+            print("Ready: " + (", ".join(plan.ready) if plan.ready else "none"))
+            print("Already passed (will not repeat): " + (", ".join(plan.completed) if plan.completed else "none"))
+            print("Failed (use retry-failed to retry): " + (", ".join(plan.failed) if plan.failed else "none"))
+            for task_id, deps in plan.blocked.items():
+                print(f"Waiting: {task_id} <- {', '.join(deps)}")
+            print("PLAN ONLY: no creative/render/publishing task was executed.")
+            return 0
+        if args.command == "retry-failed":
+            manifest_path = folder / "episode.json"
+            manifest = _read_json(manifest_path)
+            count = retry_failed(manifest)
+            manifest["updated_at"] = _now()
+            _write_json(manifest_path, manifest)
+            print(f"RETRY RESET: {count} failed task(s); passed tasks were preserved.")
+            return 0
         problems = validate(folder)
         if problems:
             print("VALIDATION: FAILED")
