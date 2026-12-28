@@ -357,10 +357,192 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
     return ["thumbnail/thumbnail_concept.svg", "thumbnail/thumbnail_spec.json"]
 
 
+
+def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Generate timed offline English narration with eSpeak NG."""
+    import shutil
+    import subprocess
+    import wave
+
+    script_path = folder / "script" / "script.json"
+    if not script_path.is_file():
+        raise FileNotFoundError("Production script is required before voice generation.")
+    engine = shutil.which("espeak-ng")
+    if not engine:
+        raise RuntimeError("eSpeak NG is not installed. In Termux run: pkg install espeak-ng")
+    script = json.loads(script_path.read_text(encoding="utf-8"))
+    scenes = script.get("scenes", [])
+    if not scenes:
+        raise ValueError("Script contains no narration scenes.")
+
+    voice_dir = folder / "voice"
+    voice_dir.mkdir(parents=True, exist_ok=True)
+    sample_rate = 22050
+    total_frames = int(float(script["duration_seconds"]) * sample_rate)
+    mixed_frames = bytearray(total_frames * 2)
+    segment_info = []
+
+    for item in scenes:
+        text = str(item.get("narration", "")).strip()
+        if not text:
+            raise ValueError(f"Scene {item.get('scene')} has no narration.")
+        segment_path = voice_dir / f"scene_{int(item['scene']):02d}.wav"
+        command = [
+            engine, "-v", "en-us+f3", "-s", "185", "-a", "165",
+            "-w", str(segment_path), text,
+        ]
+        subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        with wave.open(str(segment_path), "rb") as wav_file:
+            params = wav_file.getparams()
+            frames = wav_file.readframes(wav_file.getnframes())
+        if params.nchannels != 1 or params.sampwidth != 2 or params.framerate != sample_rate:
+            raise ValueError(
+                f"Unexpected eSpeak WAV format for scene {item['scene']}: "
+                f"{params.nchannels}ch/{params.sampwidth * 8}bit/{params.framerate}Hz"
+            )
+        start_frame = int(float(item["start_seconds"]) * sample_rate)
+        end_frame = int(float(item["end_seconds"]) * sample_rate)
+        segment_frames = len(frames) // 2
+        if start_frame + segment_frames > end_frame or end_frame > total_frames:
+            raise ValueError(
+                f"Scene {item['scene']} narration does not fit its assigned time window. "
+                "Shorten the line or adjust the script timing before retrying."
+            )
+        byte_start = start_frame * 2
+        byte_end = byte_start + len(frames)
+        mixed_frames[byte_start:byte_end] = frames
+        segment_info.append({
+            "scene": item["scene"],
+            "file": segment_path.name,
+            "start_seconds": item["start_seconds"],
+            "end_seconds": item["end_seconds"],
+            "audio_duration_seconds": round(segment_frames / sample_rate, 3),
+        })
+
+    narration_path = voice_dir / "narration.wav"
+    with wave.open(str(narration_path), "wb") as output:
+        output.setnchannels(1)
+        output.setsampwidth(2)
+        output.setframerate(sample_rate)
+        output.writeframes(mixed_frames)
+
+    voice_manifest = {
+        "episode_id": manifest.get("episode_id"),
+        "engine": "eSpeak NG",
+        "voice": "en-us+f3 (female English voice variant)",
+        "sample_rate_hz": sample_rate,
+        "duration_seconds": script["duration_seconds"],
+        "narration_file": "narration.wav",
+        "segments": segment_info,
+        "offline": True,
+        "limitation": "Synthetic offline TTS; listen and review pronunciation before release.",
+    }
+    _write_json(voice_dir / "voice_manifest.json", voice_manifest)
+    return [
+        "voice/narration.wav",
+        "voice/voice_manifest.json",
+        *[f"voice/{item['file']}" for item in segment_info],
+    ]
+
+
+def run_audio(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Create original procedural music and jump cues as separate WAV tracks."""
+    import math
+    import struct
+    import wave
+
+    script_path = folder / "script" / "script.json"
+    if not script_path.is_file():
+        raise FileNotFoundError("Production script is required before audio design.")
+    script = json.loads(script_path.read_text(encoding="utf-8"))
+    duration = int(script.get("duration_seconds", 35))
+    sample_rate = 22050
+    frame_count = duration * sample_rate
+    audio_dir = folder / "audio"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+
+    music_path = audio_dir / "music_bed.wav"
+    chord_roots = (110.0, 146.83, 164.81, 130.81)
+    with wave.open(str(music_path), "wb") as music:
+        music.setnchannels(1)
+        music.setsampwidth(2)
+        music.setframerate(sample_rate)
+        chunk = bytearray()
+        for frame in range(frame_count):
+            sec = frame / sample_rate
+            root = chord_roots[int(sec // 4) % len(chord_roots)]
+            pulse = 0.72 + 0.28 * (0.5 + 0.5 * math.sin(2 * math.pi * 1.5 * sec))
+            value = pulse * (
+                1250 * math.sin(2 * math.pi * root * sec)
+                + 620 * math.sin(2 * math.pi * root * 1.5 * sec)
+                + 310 * math.sin(2 * math.pi * root * 2.0 * sec)
+            )
+            chunk.extend(struct.pack("<h", max(-32767, min(32767, int(value)))))
+            if len(chunk) >= 16384:
+                music.writeframesraw(chunk)
+                chunk.clear()
+        if chunk:
+            music.writeframesraw(chunk)
+
+    # Original short synthesized chimes, timed to the challenge, near-miss and finish beats.
+    scenes = script.get("scenes", [])
+    cue_times = []
+    for item in scenes:
+        beat = item.get("beat_id")
+        if beat in {"challenge", "near_miss", "finish", "twist"}:
+            cue_times.append(round(float(item["start_seconds"]) + min(2.0, max(0.5, (float(item["end_seconds"]) - float(item["start_seconds"])) * 0.35)), 3))
+    sfx_path = audio_dir / "jump_and_reveal_sfx.wav"
+    cue_length = 0.42
+    with wave.open(str(sfx_path), "wb") as sfx:
+        sfx.setnchannels(1)
+        sfx.setsampwidth(2)
+        sfx.setframerate(sample_rate)
+        chunk = bytearray()
+        for frame in range(frame_count):
+            sec = frame / sample_rate
+            value = 0.0
+            for cue in cue_times:
+                age = sec - cue
+                if 0 <= age < cue_length:
+                    envelope = math.exp(-age * 8.5)
+                    frequency = 980.0 - 520.0 * (age / cue_length)
+                    value += 4300.0 * envelope * (
+                        math.sin(2 * math.pi * frequency * age)
+                        + 0.22 * math.sin(2 * math.pi * frequency * 2.0 * age)
+                    )
+            chunk.extend(struct.pack("<h", max(-32767, min(32767, int(value)))))
+            if len(chunk) >= 16384:
+                sfx.writeframesraw(chunk)
+                chunk.clear()
+        if chunk:
+            sfx.writeframesraw(chunk)
+
+    audio_manifest = {
+        "episode_id": manifest.get("episode_id"),
+        "sample_rate_hz": sample_rate,
+        "duration_seconds": duration,
+        "tracks": [
+            {"file": "music_bed.wav", "role": "original low-volume suspense music bed"},
+            {"file": "jump_and_reveal_sfx.wav", "role": "original synthesized jump/reveal chimes"},
+        ],
+        "cue_times_seconds": cue_times,
+        "format": "mono PCM WAV; tracks remain separate for later mix control",
+        "limitation": "Procedurally synthesized audio; listen and balance against narration during final mix.",
+    }
+    _write_json(audio_dir / "audio_manifest.json", audio_manifest)
+    return [
+        "audio/music_bed.wav",
+        "audio/jump_and_reveal_sfx.wav",
+        "audio/audio_manifest.json",
+    ]
+
+
 HANDLERS = {
     "story": run_story,
     "script": run_script,
     "assets": run_assets,
     "camera": run_camera,
     "thumbnail": run_thumbnail,
+    "voice": run_voice,
+    "audio": run_audio,
 }
