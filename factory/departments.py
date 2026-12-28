@@ -249,8 +249,118 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     ]
 
 
+
+def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Create a timed cinematography plan; this is not a rendered camera pass."""
+    scene_path = folder / "scenes" / "scene_plan.json"
+    if not scene_path.is_file():
+        raise FileNotFoundError("Scene plan is required before cinematography planning.")
+    scene_plan = json.loads(scene_path.read_text(encoding="utf-8"))
+    scenes = scene_plan.get("scenes", [])
+    if not scenes:
+        raise ValueError("Scene plan contains no scenes.")
+
+    shot_templates = {
+        "hook": ("wide_establishing", "slow_push_in", "Show the full lava sea, hero, first platform, and distant gate."),
+        "challenge": ("three_quarter_tracking", "forward_track", "Keep the hero and the next two platforms visible; preserve screen direction."),
+        "near_miss": ("side_profile_action", "brief_track_then_hold", "Keep the full jump arc and landing platform inside frame; do not cut during flight."),
+        "finish": ("low_angle_hero", "gentle_dolly_in", "Frame the hero and finish gate together; hold long enough to read the victory."),
+        "twist": ("wide_reveal", "pull_back_and_tilt_up", "Reveal the second, taller obby behind the gate; end on a clear readable silhouette."),
+    }
+    shots = []
+    for scene in scenes:
+        beat = scene.get("beat_id", "")
+        framing, movement, direction = shot_templates.get(
+            beat, ("medium_follow", "steady_follow", "Keep the hero, objective, and landing area readable.")
+        )
+        shots.append({
+            "scene": scene["scene"],
+            "beat_id": beat,
+            "start_seconds": scene["start_seconds"],
+            "end_seconds": scene["end_seconds"],
+            "framing": framing,
+            "camera_movement": movement,
+            "direction": direction,
+            "safety_composition": "Vertical 9:16 safe frame; keep hero and critical obstacles away from the extreme edges.",
+        })
+    result = {
+        "episode_id": manifest.get("episode_id"),
+        "aspect_ratio": "9:16",
+        "resolution": "720x1280",
+        "frame_rate": manifest.get("brief", {}).get("frame_rate", 18),
+        "camera_style": "smooth cinematic game-camera; readable action over aggressive movement",
+        "continuity_rules": [
+            "Keep screen direction consistent between adjacent shots.",
+            "Show takeoff, airborne arc, and landing in the same continuous shot.",
+            "Do not crop the hero, next platform, or finish gate when they are needed to understand the action.",
+            "No upside-down or under-the-world camera angles.",
+        ],
+        "shots": shots,
+        "limitation": "This is a camera direction plan only; it does not move or render a live Godot camera.",
+    }
+    _write_json(folder / "scenes" / "camera_plan.json", result)
+    return ["scenes/camera_plan.json"]
+
+
+def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Create an editable SVG thumbnail concept, not a final platform export."""
+    import html
+
+    story_path = folder / "story" / "story.json"
+    if not story_path.is_file():
+        raise FileNotFoundError("Story output is required before thumbnail concept creation.")
+    story = json.loads(story_path.read_text(encoding="utf-8"))
+    title = str(story.get("title") or manifest.get("title") or "IMPOSSIBLE OBBY")
+    headline = "THE LAVA OBBY"
+    subline = "THE FINISH IS A TRAP?"
+    safe_title = html.escape(title[:48])
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a36"/><stop offset="1" stop-color="#29102c"/></linearGradient>
+  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb21c"/><stop offset="1" stop-color="#e52d18"/></linearGradient>
+  <linearGradient id="gate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8a8"/><stop offset="1" stop-color="#ff8c24"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<path d="M0 520 Q150 470 300 530 T600 520 T900 530 T1280 500 V720 H0Z" fill="url(#lava)"/>
+<path d="M0 580 Q170 530 330 590 T650 580 T980 590 T1280 560" fill="none" stroke="#ffe36b" stroke-width="12" opacity=".8"/>
+<g fill="#60738f" stroke="#d5e6ff" stroke-width="8">
+  <path d="M100 450 l180 -35 80 35 -180 35Z"/><path d="M400 390 l170 -32 78 36 -170 34Z"/>
+  <path d="M700 330 l170 -32 78 36 -170 34Z"/><path d="M980 270 l180 -35 80 38 -180 36Z"/>
+</g>
+<g transform="translate(570 235)" stroke="#111827" stroke-width="10" stroke-linejoin="round">
+  <rect x="-48" y="0" width="96" height="112" rx="12" fill="#2d9cdb"/>
+  <rect x="-42" y="-76" width="84" height="78" rx="16" fill="#f2c9a5"/>
+  <rect x="-26" y="-44" width="12" height="12" fill="#111827" stroke="none"/><rect x="14" y="-44" width="12" height="12" fill="#111827" stroke="none"/>
+  <path d="M-48 20 L-90 85 M48 20 L90 85 M-24 112 L-40 185 M24 112 L40 185" fill="none" stroke-width="24"/>
+</g>
+<g filter="url(#glow)" fill="none" stroke="url(#gate)" stroke-width="22">
+  <path d="M1010 230 V100 Q1010 60 1050 60 H1170 Q1210 60 1210 100 V230"/>
+</g>
+<text x="72" y="115" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="76" font-weight="900">{headline}</text>
+<text x="76" y="175" fill="#ffd65a" font-family="DejaVu Sans,Arial,sans-serif" font-size="42" font-weight="800">{subline}</text>
+<text x="76" y="670" fill="#ffffff" opacity=".8" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">{safe_title}</text>
+</svg>
+"""
+    target = folder / "thumbnail" / "thumbnail_concept.svg"
+    _write_text(target, svg)
+    spec = {
+        "episode_id": manifest.get("episode_id"),
+        "concept": "Original block hero above a glowing lava sea with a mysterious finish gate",
+        "headline": headline,
+        "supporting_text": subline,
+        "canvas": {"width": 1280, "height": 720, "aspect_ratio": "16:9"},
+        "export_required": "PNG or JPEG conversion and creator review before platform upload",
+        "limitation": "SVG concept draft only; not yet a final reviewed platform thumbnail.",
+    }
+    _write_json(folder / "thumbnail" / "thumbnail_spec.json", spec)
+    return ["thumbnail/thumbnail_concept.svg", "thumbnail/thumbnail_spec.json"]
+
+
 HANDLERS = {
     "story": run_story,
     "script": run_script,
     "assets": run_assets,
+    "camera": run_camera,
+    "thumbnail": run_thumbnail,
 }
