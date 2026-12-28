@@ -4,9 +4,9 @@ extends Node3D
 # Procedural rig + readable jump cycle. Prototype only; validate in Godot 4.8 Android.
 
 const PLATFORM_GAP := 3.35
-const JUMP_DURATION := 1.35
-const JUMP_HEIGHT := 1.45
-const CAMERA_OFFSET := Vector3(-7.2, 5.0, -8.0)
+const JUMP_DURATION := 1.65
+const JUMP_HEIGHT := 1.55
+const CAMERA_OFFSET := Vector3(7.2, 5.0, -8.0)
 
 var hero: Node3D
 var rig: Node3D
@@ -65,19 +65,19 @@ func _update_hero(delta: float) -> void:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-flat_dir.x, -flat_dir.z), minf(delta * 8.0, 1.0))
 
 	# Takeoff: arms lift; flight: legs tuck; landing: knees compress.
-	if p < 0.18:
-		var takeoff := p / 0.18
+	if p < 0.16:
+		var takeoff := p / 0.16
 		_set_pose(-0.25 - takeoff * 0.45, 0.35, 0.15, -0.15)
-	elif p < 0.78:
-		var flight := (p - 0.18) / 0.60
+	elif p < 0.76:
+		var flight := (p - 0.16) / 0.60
 		_set_pose(-0.72 + sin(flight * PI) * 0.12, -0.25, -0.45, 0.48)
-	elif p < 0.90:
-		var landing := (p - 0.78) / 0.12
+	elif p < 0.94:
+		var landing := (p - 0.76) / 0.18
 		_set_pose(0.35 * landing, 0.1, 0.55 * landing, -0.55 * landing)
 	else:
 		_set_pose(0.0, 0.0, 0.0, 0.0)
 
-	if p >= 0.90 and p < 0.94:
+	if p >= 0.94 and p < 0.98:
 		landing_hold = 0.12
 
 	if landing_hold > 0.0:
