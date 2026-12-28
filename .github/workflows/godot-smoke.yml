@@ -30,3 +30,5 @@ jobs:
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Run reusable hero prototype smoke test
         run: godot --headless --fixed-fps 18 --path godot/hero_factory_prototype --quit-after 540
+      - name: Exercise every reusable hero motion state
+        run: godot --headless --path godot/hero_factory_prototype --script res://motion_smoke_test.gd
