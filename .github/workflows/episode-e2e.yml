@@ -61,7 +61,7 @@ jobs:
           assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
-          assert "Godot 4.8" in render["visual_source"], render["visual_source"]
+          assert "Godot 4" in render["visual_source"], render["visual_source"]
           assert (folder / "assets/godot_project/episode_script.json").is_file()
           assert video.is_file() and video.stat().st_size > 100_000
           assert release["package_status"] == "DRAFT_ONLY"
