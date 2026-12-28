@@ -516,3 +516,18 @@ Run commands from the repository root. Keep development on the feature branch; d
 For a local Termux environment, install the required media and offline narration tools with `pkg install ffmpeg espeak`. The Python renderer also requires Pillow. Godot itself is a separate Android app and must be imported/run on the device for visual and performance acceptance.
 
 **Important scope distinction:** the Python end-to-end renderer creates the current software-rendered 3D-style episode. The Godot prototype is separately packaged and smoke-tested; the production pipeline has not yet switched to capturing the Godot scene as its final video source. A passing pipeline test therefore does not prove that a Godot-rendered episode has been exported.
+
+
+### 15. Godot-to-MP4 rendering integration
+
+The production render handler now supports three engine modes through `FACTORY_RENDER_ENGINE`:
+
+- `godot`: require the Godot CLI and the packaged episode project; capture with Godot Movie Maker at the requested FPS and frame count. Fail rather than silently switching renderer if unavailable.
+- `auto` (default): prefer the packaged Godot project when a Godot CLI is present; otherwise use the existing Pillow software renderer.
+- `software`: explicitly select the existing software-rendered fallback.
+
+The asset department copies the generated script to `assets/godot_project/episode_script.json`. The Godot scene reads the timed scene list, moves the original blocky hero through six timed platform jumps, and displays synchronized beat titles and captions in a vertical CanvasLayer HUD. Godot Movie Maker records the vertical scene to AVI; FFmpeg mixes the female eSpeak narration, original music bed, and synthesized sound cues, then encodes the final H.264/AAC 720×1280 MP4. The render manifest records the selected visual source. Pillow is now a declared runtime dependency because the fallback renderer still uses it.
+
+The episode end-to-end workflow installs Godot 4.8, FFmpeg, eSpeak NG, Xvfb, and Mesa software rendering, forces `FACTORY_RENDER_ENGINE=godot`, runs all 12 production departments, and asserts the Godot source marker, packaged episode script, MP4, QA, creator-review state, draft-only release, and real-metrics-only analytics. This is a real Godot Movie Maker capture test on a Linux runner; it still does not certify Android GPU performance, touch interaction, or human playback approval.
+
+**Renderer commands:** `FACTORY_RENDER_ENGINE=godot python -m factory run --max-tasks 12` requires the Godot CLI and display/rendering support. `FACTORY_RENDER_ENGINE=software python -m factory run --max-tasks 12` forces the Pillow fallback. `python -m unittest discover -s tests -v` checks unit behavior. The Godot CI workflow runs the actual capture with a tall virtual display to preserve the 9:16 frame.
