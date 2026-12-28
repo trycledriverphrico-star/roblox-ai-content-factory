@@ -659,7 +659,9 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     renderer.OUT = folder / "renders" / "previews"
     renderer.FR = renderer.OUT / "frames"
     renderer.FR.mkdir(parents=True, exist_ok=True)
-    capture_path = renderer.OUT / "godot_capture.avi"
+    capture_path = renderer.OUT / "godot_capture.png"
+    capture_base = renderer.OUT / "godot_capture"
+    capture_pattern = str(capture_base) + "%08d.png"
     try:
         if use_godot:
             capture_command = [
@@ -692,9 +694,16 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                     + "\\n"
                     + detail[-6000:]
                 ) from exc
-            if not capture_path.is_file() or capture_path.stat().st_size < 100_000:
-                raise RuntimeError("Godot Movie Maker did not create a valid capture file.")
-            visual_source = "Godot 4 original 3D hero and obby scene captured through Movie Maker mode."
+            first_frame = Path(str(capture_base) + "00000000.png")
+            last_frame = Path(str(capture_base) + f"{frame_count - 1:08d}.png")
+            if not first_frame.is_file() or not last_frame.is_file():
+                raise RuntimeError(
+                    "Godot Movie Maker did not create the expected PNG sequence: "
+                    f"first={first_frame.is_file()}, last={last_frame.is_file()}."
+                )
+            if first_frame.stat().st_size < 1_000 or last_frame.stat().st_size < 1_000:
+                raise RuntimeError("Godot Movie Maker created an empty or invalid PNG frame.")
+            visual_source = "Godot 4 original 3D hero and obby scene captured through Movie Maker PNG sequence."
         else:
             animation_seconds = 24.0
             beat_titles = {
@@ -741,7 +750,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
         )
         command = [ffmpeg, "-y"]
         if use_godot:
-            command += ["-i", str(capture_path)]
+            command += ["-framerate", str(fps), "-i", capture_pattern]
         else:
             command += ["-framerate", str(fps), "-i", str(renderer.FR / "frame-%05d.jpg")]
         command += [
@@ -797,8 +806,12 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "review_required": True,
         })
     finally:
-        # Keep storage use low on Android; the final MP4 and render manifest remain.
+        # Keep storage use low on Android; keep only the final MP4 and manifest.
         shutil.rmtree(renderer.FR, ignore_errors=True)
+        if use_godot:
+            for frame_path in renderer.OUT.glob("godot_capture*.png"):
+                frame_path.unlink(missing_ok=True)
+            (renderer.OUT / "godot_capture.wav").unlink(missing_ok=True)
 
     return [
         "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
