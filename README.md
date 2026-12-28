@@ -145,3 +145,18 @@ The `camera` handler creates `scenes/camera_plan.json` from the episode scene pl
 The `thumbnail` handler creates `thumbnail/thumbnail_concept.svg` (1280×720) and `thumbnail/thumbnail_spec.json`. This is an editable vector concept draft; it still needs visual review and conversion to a platform-ready PNG/JPEG before upload.
 
 Both handlers are local and deterministic. They do not call paid APIs. Voice and audio remain unimplemented until actual audio files can be generated and validated; the runner must not mark text-only notes as completed audio.
+
+
+### W6 offline Voice and Music/Sound departments
+
+Install the free Termux speech engine before running the workstation's voice task:
+
+```bash
+pkg install espeak-ng
+```
+
+The `voice` handler reads the episode script and uses eSpeak NG's `en-us+f3` female English voice variant to generate one WAV file per scene plus a timed `voice/narration.wav` track and `voice/voice_manifest.json`. It checks that each spoken segment fits its assigned scene window. This is offline synthetic TTS, not the neural Microsoft voice used in the earlier sample render; listen for pronunciation and pacing before release.
+
+The `audio` handler creates two original, separate mono PCM WAV tracks with Python's standard library: a low-volume procedural suspense music bed and timed synthesized jump/reveal chimes. It writes `audio/audio_manifest.json`. The tracks are not yet mixed with narration; the later render/mix department must balance them and verify sync.
+
+If eSpeak NG is missing, the voice task fails with an install hint; it is not marked passed. After installing it, run `python -m factory retry-failed --episode-dir episodes/E20261228_174917_9c56_the_impossible_lava_obby` and then rerun the workstation. These local handlers need no paid API or external asset.
