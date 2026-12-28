@@ -170,3 +170,8 @@ To edit the complete repository and run real commands in a remote Linux workspac
 ### W7 technical Quality Assurance gate
 
 The `qa` department now checks the actual rendered MP4 with `ffprobe`, verifies video/audio streams, 720×1280 dimensions, file size and duration, checks that render/caption manifests belong to the current episode, and validates every caption cue against the episode duration. It writes `qa/qa_report.json` and `qa/qa_report.md`. A failed check blocks the QA task. A passed automated report still requires full human playback review and creator approval; it never publishes or changes the release state.
+
+
+### W8 creator-review release package
+
+After technical QA passes, the `release` handler creates `release/release_package.json` and `release/CREATOR_REVIEW_CHECKLIST.md`. It drafts platform-specific metadata for the selected destinations and lists the final MP4/caption paths. The package remains `DRAFT_ONLY` and `NOT_PUBLISHED`; every platform is marked `MANUAL_ACTION_REQUIRED`. It does not connect accounts, upload, or schedule posts. The SVG thumbnail remains a concept draft and must be exported/reviewed before posting. Creator review and explicit approval are still required.
