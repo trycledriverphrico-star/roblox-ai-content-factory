@@ -22,6 +22,8 @@ jobs:
           version: 4.8.0
           use-dotnet: false
           include-templates: false
+      - name: Confirm Godot version
+        run: godot --version
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -61,6 +63,7 @@ jobs:
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
           assert "Godot 4.8" in render["visual_source"], render["visual_source"]
+          assert (folder / "assets/godot_project/episode_script.json").is_file()
           assert video.is_file() and video.stat().st_size > 100_000
           assert release["package_status"] == "DRAFT_ONLY"
           assert release["publish_state"] == "NOT_PUBLISHED"
