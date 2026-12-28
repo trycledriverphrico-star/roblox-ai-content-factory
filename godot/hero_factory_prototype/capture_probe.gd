@@ -35,6 +35,23 @@ func _capture_sequence() -> void:
 	for _frame in range(4):
 		await process_frame
 
+	# Verify that the episode's timed captions reached the actual HUD label,
+	# not merely the separate caption manifest.
+	var hud_caption := scene.get("hud_caption") as Label
+	if hud_caption == null or not hud_caption.visible:
+		push_error("Episode HUD caption label is missing or hidden")
+		quit(1)
+		return
+	var expected_captions: Array[String] = []
+	var raw_scenes = scene.get("episode_scenes")
+	if raw_scenes is Array:
+		for scene_data in raw_scenes:
+			if scene_data is Dictionary:
+				var expected_text := str(scene_data.get("caption", "")).strip_edges()
+				if not expected_text.is_empty():
+					expected_captions.append(expected_text)
+	var seen_captions: Dictionary = {}
+
 	var output_dir := OS.get_environment("GODOT_CAPTURE_OUTPUT")
 	if output_dir.is_empty():
 		output_dir = "/tmp/godot-capture-frames"
@@ -62,6 +79,8 @@ func _capture_sequence() -> void:
 		if not previous_data.is_empty() and current_data != previous_data:
 			changed_frames += 1
 		previous_data = current_data
+		if not hud_caption.text.strip_edges().is_empty():
+			seen_captions[hud_caption.text.strip_edges()] = true
 		var output_path := "%s/frame_%04d.png" % [output_dir, frame_index]
 		var save_error := captured.save_png(output_path)
 		if save_error != OK:
@@ -73,7 +92,12 @@ func _capture_sequence() -> void:
 		push_error("All captured frames were identical; expected animated scene output")
 		quit(1)
 		return
-	print("PASS: Godot captured %d changing %dx%d viewport frames at %d FPS into %s" % [
-		frame_count, capture_size.x, capture_size.y, capture_fps, output_dir
+	for expected_caption in expected_captions:
+		if not seen_captions.has(expected_caption):
+			push_error("Timed episode caption never reached the HUD: %s" % expected_caption)
+			quit(1)
+			return
+	print("PASS: Godot captured %d changing %dx%d viewport frames at %d FPS; verified %d timed HUD captions into %s" % [
+		frame_count, capture_size.x, capture_size.y, capture_fps, expected_captions.size(), output_dir
 	])
 	quit(0)
