@@ -641,47 +641,78 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     renderer = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(renderer)
 
-    # Reuse the established 3D-style scene renderer, but drive its scene beats
-    # from this episode's script and keep all outputs inside this episode folder.
-    animation_seconds = 24.0
-    beat_titles = {
-        "hook": "THE IMPOSSIBLE LAVA OBBY",
-        "challenge": "THE COURSE IS SHIFTING!",
-        "near_miss": "DON'T MISS THIS JUMP!",
-        "finish": "THE FINISH IS SO CLOSE!",
-        "twist": "WAIT… ANOTHER LEVEL?!",
-    }
-    render_beats = []
-    for scene in scenes:
-        start = float(scene["start_seconds"])
-        end = float(scene["end_seconds"])
-        if end <= start:
-            raise ValueError(f"Invalid scene time range: scene {scene.get('scene')}")
-        scale = animation_seconds / duration
-        beat_id = str(scene.get("beat_id", "challenge"))
-        caption = str(scene.get("caption") or scene.get("narration") or "").strip()
-        render_beats.append((
-            start * scale, end * scale,
-            beat_titles.get(beat_id, beat_id.replace("_", " ").upper()),
-            caption,
-        ))
-    if not render_beats:
-        raise ValueError("No render beats were generated from the script.")
+    # Prefer a real Godot scene capture when the engine is installed. Android
+    # environments without a Godot CLI retain the known software-render fallback.
+    render_engine = os.environ.get("FACTORY_RENDER_ENGINE", "auto").strip().lower()
+    godot = shutil.which("godot")
+    godot_project = folder / "assets" / "godot_project"
+    use_godot = render_engine == "godot" or (render_engine == "auto" and godot and (godot_project / "project.godot").is_file())
+    if render_engine not in {"auto", "godot", "software"}:
+        raise ValueError("FACTORY_RENDER_ENGINE must be auto, godot, or software.")
+    if render_engine == "godot" and (not godot or not (godot_project / "project.godot").is_file()):
+        raise RuntimeError("Godot rendering was requested, but the Godot CLI or packaged project is missing.")
 
-    renderer.BEATS = render_beats
+    fps = int(manifest.get("brief", {}).get("frame_rate", 18))
+    frame_count = duration * fps
     renderer.OUT = folder / "renders" / "previews"
     renderer.FR = renderer.OUT / "frames"
     renderer.FR.mkdir(parents=True, exist_ok=True)
-    fps = int(manifest.get("brief", {}).get("frame_rate", 18))
-    frame_count = duration * fps
+    capture_path = renderer.OUT / "godot_capture.avi"
     try:
-        for old_frame in renderer.FR.glob("frame-*.jpg"):
-            old_frame.unlink()
-        for frame_number in range(frame_count):
-            elapsed = frame_number / fps
-            animation_time = elapsed * animation_seconds / duration
-            frame = renderer.draw_frame(animation_time)
-            frame.save(renderer.FR / f"frame-{frame_number:05d}.jpg", quality=86, optimize=True)
+        if use_godot:
+            capture_command = [
+                godot, "--path", str(godot_project),
+                "--write-movie", str(capture_path),
+                "--fixed-fps", str(fps),
+                "--quit-after", str(frame_count),
+                "--resolution", "720x1280",
+            ]
+            xvfb = shutil.which("xvfb-run")
+            if xvfb:
+                capture_command = [xvfb, "-a", *capture_command]
+            capture_env = dict(os.environ)
+            capture_env["LIBGL_ALWAYS_SOFTWARE"] = "1"
+            subprocess.run(
+                capture_command, check=True, capture_output=True, text=True,
+                env=capture_env,
+            )
+            if not capture_path.is_file() or capture_path.stat().st_size < 100_000:
+                raise RuntimeError("Godot Movie Maker did not create a valid capture file.")
+            visual_source = "Godot 4.8 original 3D hero and obby scene captured through Movie Maker mode."
+        else:
+            animation_seconds = 24.0
+            beat_titles = {
+                "hook": "THE IMPOSSIBLE LAVA OBBY",
+                "challenge": "THE COURSE IS SHIFTING!",
+                "near_miss": "DON'T MISS THIS JUMP!",
+                "finish": "THE FINISH IS SO CLOSE!",
+                "twist": "WAIT… ANOTHER LEVEL?!",
+            }
+            render_beats = []
+            for scene in scenes:
+                start = float(scene["start_seconds"])
+                end = float(scene["end_seconds"])
+                if end <= start:
+                    raise ValueError(f"Invalid scene time range: scene {scene.get('scene')}")
+                scale = animation_seconds / duration
+                beat_id = str(scene.get("beat_id", "challenge"))
+                caption = str(scene.get("caption") or scene.get("narration") or "").strip()
+                render_beats.append((
+                    start * scale, end * scale,
+                    beat_titles.get(beat_id, beat_id.replace("_", " ").upper()),
+                    caption,
+                ))
+            if not render_beats:
+                raise ValueError("No render beats were generated from the script.")
+            renderer.BEATS = render_beats
+            for old_frame in renderer.FR.glob("frame-*.jpg"):
+                old_frame.unlink()
+            for frame_number in range(frame_count):
+                elapsed = frame_number / fps
+                animation_time = elapsed * animation_seconds / duration
+                frame = renderer.draw_frame(animation_time)
+                frame.save(renderer.FR / f"frame-{frame_number:05d}.jpg", quality=86, optimize=True)
+            visual_source = "Existing reusable software-rendered 3D-style obby renderer; not a live Godot capture."
 
         target = folder / "renders" / "final" / "ROBLOX_CHALLENGE_PH_FINAL.mp4"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -692,10 +723,12 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "[voice][music][sfx]amix=inputs=3:duration=longest:normalize=0,"
             "alimiter=limit=0.92[aout]"
         )
-        command = [
-            ffmpeg, "-y",
-            "-framerate", str(fps),
-            "-i", str(renderer.FR / "frame-%05d.jpg"),
+        command = [ffmpeg, "-y"]
+        if use_godot:
+            command += ["-i", str(capture_path)]
+        else:
+            command += ["-framerate", str(fps), "-i", str(renderer.FR / "frame-%05d.jpg")]
+        command += [
             "-i", str(voice_path),
             "-i", str(music_path),
             "-i", str(sfx_path),
@@ -739,7 +772,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "audio_codec": "AAC",
             "audio_tracks_mixed": ["voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"],
             "captions": "Burned into the rendered frames from the script's scene captions.",
-            "visual_source": "Existing reusable software-rendered 3D-style obby renderer; not a live Godot capture.",
+            "visual_source": visual_source,
             "verification": "ffprobe confirmed video and audio streams, dimensions, duration, and file size.",
             "review_required": True,
         })
