@@ -476,3 +476,16 @@ A dedicated GitHub Actions workflow now uses Godot 4.8 headlessly to import/pars
 ### 12. Full episode pipeline automation check
 
 A dedicated `.github/workflows/episode-e2e.yml` job now provisions FFmpeg, eSpeak NG, DejaVu fonts, and Pillow on a clean Ubuntu runner. It creates a disposable 35-second test episode, runs the registered department handlers through analytics, and asserts that every task passes, the final MP4 exists, technical QA passes, the episode reaches `AWAITING_CREATOR_REVIEW`, release remains `DRAFT_ONLY / NOT_PUBLISHED`, and analytics contains no fabricated metrics. This validates the integrated Linux software-render path. It does not verify Godot Android performance, visual playback, narration quality, or creator approval. No public upload or scheduling is performed.
+
+
+### 13. Verified CI results — 2026-12-29
+
+The following workflows completed successfully on the feature branch:
+
+- **Python unit-test matrix:** Python 3.10, 3.11, 3.12, 3.13, and 3.14 all passed on commit `3db50f1137bff8a06ba3f38ee137ab21c689f3ab`. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52337918627
+- **Godot 4.8 smoke tests:** both the existing Godot project and `godot/hero_factory_prototype/` imported/parsed and started headlessly successfully on commit `b7c6dfa5a2f9bf4fde06e790e2c20941f9759b5d`. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52337897367
+- **Episode end-to-end:** a clean Ubuntu runner created a disposable 35-second episode, ran every registered department through analytics, generated and probed the MP4, passed automated QA, and verified the final state was `AWAITING_CREATOR_REVIEW`; release remained `DRAFT_ONLY / NOT_PUBLISHED`, and analytics metrics remained null pending real platform data. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52337897476
+
+These results verify the Python production pipeline and Godot project startup on a Linux CI runner. They do **not** certify the Android phone's sustained performance, visual quality across the full route, human playback approval, or that the CI-generated test MP4 is the approved creator episode. The actual episode still requires a complete human playback review. Public publishing remains disabled/not registered in the workstation.
+
+**Branch safety:** all work remains on `feature/codespaces-dev-environment`; PR #1 remains a draft against `main`. Do not merge or publish without explicit creator approval.
