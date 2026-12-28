@@ -66,7 +66,9 @@ class CommandCenterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cc, old_root, folder = self._workspace(tmp)
             try:
-                with patch("shutil.which", return_value="/fake/espeak-ng"), patch("subprocess.run", side_effect=fake_espeak):
+                import factory.runtime as runtime
+                handlers_without_render = {key: value for key, value in runtime.HANDLERS.items() if key != "render"}
+                with patch("factory.runtime.HANDLERS", handlers_without_render), patch("shutil.which", return_value="/fake/espeak-ng"), patch("subprocess.run", side_effect=fake_espeak):
                     result = run_available_tasks(folder)
                 self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "voice", "captions", "audio", "thumbnail"])
                 self.assertEqual(result["failed"], [])
@@ -123,6 +125,13 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertEqual(states["audio"]["attempts"], 1)
             finally:
                 cc.ROOT = old_root
+
+    def test_render_requires_real_episode_audio_and_script(self):
+        from factory.departments import run_render
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            with self.assertRaises(FileNotFoundError):
+                run_render(folder, {"episode_id": "TEST", "brief": {"duration_seconds": 35}})
 
     def test_rejects_bad_duration(self):
         with tempfile.TemporaryDirectory() as tmp:
