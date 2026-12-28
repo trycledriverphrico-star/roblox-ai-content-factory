@@ -674,10 +674,19 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 capture_command = [xvfb, "-a", "-s", "-screen 0 1280x1600x24", *capture_command]
             capture_env = dict(os.environ)
             capture_env["LIBGL_ALWAYS_SOFTWARE"] = "1"
-            subprocess.run(
-                capture_command, check=True, capture_output=True, text=True,
-                env=capture_env,
-            )
+            try:
+                subprocess.run(
+                    capture_command, check=True, capture_output=True, text=True,
+                    env=capture_env,
+                )
+            except subprocess.CalledProcessError as exc:
+                detail = (exc.stderr or exc.stdout or str(exc)).strip()
+                raise RuntimeError(
+                    "Godot Movie Maker capture failed. Command: "
+                    + " ".join(capture_command)
+                    + "\\n"
+                    + detail[-6000:]
+                ) from exc
             if not capture_path.is_file() or capture_path.stat().st_size < 100_000:
                 raise RuntimeError("Godot Movie Maker did not create a valid capture file.")
             visual_source = "Godot 4 original 3D hero and obby scene captured through Movie Maker mode."
@@ -742,7 +751,11 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
             "-movflags", "+faststart", str(target),
         ]
-        subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        except subprocess.CalledProcessError as exc:
+            detail = (exc.stderr or b"").decode("utf-8", errors="replace").strip()
+            raise RuntimeError("FFmpeg final encode failed: " + detail[-6000:]) from exc
 
         probe = subprocess.run(
             [ffprobe, "-v", "error", "-show_entries",
