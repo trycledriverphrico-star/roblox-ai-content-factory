@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the approved original blocky obby Episode 1 (vertical, watermark-free)."""
 from PIL import Image, ImageDraw, ImageFont
-import math, os, shutil, subprocess, tempfile, wave, struct, textwrap
+import math, os, shutil, subprocess, tempfile, wave, struct, textwrap, sys
 from pathlib import Path
 
 W, H, FPS, DURATION = 720, 1280, 24, 43.6
@@ -142,15 +142,13 @@ def draw_scene(t, beat):
 def make_audio(work):
     # Prefer a natural neural voice; use slower eSpeak only as a fallback.
     voice_files = []
-    neural = bool(shutil.which("edge-tts"))
+    neural = True  # Always use the installed neural TTS module; never silently fall back to robotic eSpeak.
     for i, beat in enumerate(BEATS):
         voice = work / ("voice_" + str(i) + (".mp3" if neural else ".wav"))
         if neural:
-            subprocess.run(["edge-tts", "--voice", "en-US-AriaNeural", "--rate", "-12%", "--text", beat[3], "--write-media", str(voice)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run([sys.executable, "-m", "edge_tts", "--voice", "en-US-AriaNeural", "--rate", "-8%", "--text", beat[3], "--write-media", str(voice)], check=True)
         else:
-            engine = "espeak-ng" if shutil.which("espeak-ng") else "espeak"
-            if not shutil.which(engine): raise RuntimeError("Install eSpeak with: pkg install espeak")
-            subprocess.run([engine, "-v", "en-us", "-s", "132", "-p", "48", "-a", "150", "-g", "180", "-w", str(voice), beat[3]], check=True)
+            raise RuntimeError("Neural voice generation failed. Check internet access and run: python -m pip install edge-tts")
         voice_files.append(voice)
     music = work / "original_bgm.wav"
     rate = 22050
