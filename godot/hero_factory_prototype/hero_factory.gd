@@ -182,7 +182,7 @@ func _build_course() -> void:
 		_mat(Color(0.05, 0.78, 0.52)),
 		_mat(Color(0.08, 0.62, 0.95))
 	]
-	_box(self, "LavaField", Vector3(26.0, 0.25, 12.0), Vector3(7.0, -1.55, 0.0), lava_mat)
+	_box(self, "LavaSea", Vector3(100.0, 0.25, 80.0), Vector3(7.0, -1.55, 0.0), lava_mat)
 
 	route = [
 		Vector3(0.0, 0.0, 0.0),
