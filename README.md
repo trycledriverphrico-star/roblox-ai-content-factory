@@ -160,3 +160,8 @@ The `voice` handler reads the episode script and uses eSpeak NG's `en-us+f3` fem
 The `audio` handler creates two original, separate mono PCM WAV tracks with Python's standard library: a low-volume procedural suspense music bed and timed synthesized jump/reveal chimes. It writes `audio/audio_manifest.json`. The tracks are not yet mixed with narration; the later render/mix department must balance them and verify sync.
 
 If eSpeak NG is missing, the voice task fails with an install hint; it is not marked passed. After installing it, run `python -m factory retry-failed --episode-dir episodes/E20261228_174917_9c56_the_impossible_lava_obby` and then rerun the workstation. These local handlers need no paid API or external asset.
+
+
+## Browser-based development environment
+
+To edit the complete repository and run real commands in a remote Linux workspace from Android or desktop, follow [CODESPACES_SETUP.md](CODESPACES_SETUP.md). The included `.devcontainer/` installs Python 3.12, FFmpeg, eSpeak NG, project dependencies, and editor tooling. Codespaces availability and billing depend on the GitHub account; review any machine or billing prompt before starting.
