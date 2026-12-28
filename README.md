@@ -195,3 +195,8 @@ The `.github/workflows/godot-smoke.yml` workflow imports/parses both the existin
 ### End-to-end episode verification
 
 The `.github/workflows/episode-e2e.yml` workflow installs FFmpeg, eSpeak NG, and Pillow, creates a disposable 35-second test episode, runs every registered local department, and checks the rendered MP4, QA result, creator-review state, draft-only release package, and empty real-metrics template. It does not publish or schedule anything. CI success validates the Linux software-render pipeline, not Android performance or human playback approval.
+
+
+### Godot-backed final rendering
+
+The episode renderer now prefers the packaged Godot 4 scene when the Godot CLI is available. The scene receives the episode's generated `episode_script.json`, drives the original blocky hero through six timed platform jumps, and displays scene-synchronized titles/captions in its vertical HUD. Godot Movie Maker captures the scene at the requested frame rate; FFmpeg then combines the capture with the generated female narration, original music and sound cues, and produces the validated 720×1280 MP4. Set `FACTORY_RENDER_ENGINE=godot` to require Godot capture (it fails clearly if Godot is unavailable), `auto` to prefer Godot when present, or `software` to explicitly use the existing Pillow renderer. Pillow is now declared as a project runtime dependency for that fallback. CI runs the actual Godot capture path under a virtual display and checks the output manifest. Android visual/performance review remains a separate acceptance gate.
