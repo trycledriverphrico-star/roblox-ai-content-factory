@@ -25,8 +25,8 @@ jobs:
       - name: Import and parse existing Godot project
         run: godot --headless --editor --path godot --quit
       - name: Run existing Godot project smoke test
-        run: godot --headless --path godot --quit-after 120
+        run: godot --headless --fixed-fps 18 --path godot --quit-after 540
       - name: Import and parse reusable hero prototype
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Run reusable hero prototype smoke test
-        run: godot --headless --path godot/hero_factory_prototype --quit-after 180
+        run: godot --headless --fixed-fps 18 --path godot/hero_factory_prototype --quit-after 540
