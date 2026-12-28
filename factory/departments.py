@@ -171,7 +171,86 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     return ["script/script.json", "script/script.md"]
 
 
+
+def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Package the reusable, original Godot hero/world prototype for this episode."""
+    import shutil
+
+    repo_root = Path(__file__).resolve().parent.parent
+    source = repo_root / "godot" / "hero_factory_prototype"
+    if not (source / "project.godot").is_file() or not (source / "hero_factory.gd").is_file():
+        raise FileNotFoundError("Reusable Godot hero prototype is incomplete in the repository.")
+
+    target = folder / "assets" / "godot_project"
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(
+        source,
+        target,
+        ignore=shutil.ignore_patterns(".godot", "*.tmp", ".DS_Store"),
+    )
+
+    story_path = folder / "story" / "story.json"
+    script_path = folder / "script" / "script.json"
+    if not story_path.is_file() or not script_path.is_file():
+        raise FileNotFoundError("Story and script outputs are required before asset packaging.")
+    story = json.loads(story_path.read_text(encoding="utf-8"))
+    script = json.loads(script_path.read_text(encoding="utf-8"))
+
+    asset_manifest = {
+        "episode_id": manifest.get("episode_id"),
+        "title": manifest.get("title"),
+        "asset_strategy": "procedural_original_geometry_and_builtin_materials",
+        "source_project": "godot/hero_factory_prototype",
+        "hero": {
+            "type": "original_blocky_3d_character",
+            "rig": ["torso", "head", "shoulders", "elbows", "hips", "knees"],
+            "materials": "built-in StandardMaterial3D",
+            "paid_assets_required": False,
+        },
+        "environment": {
+            "type": "floating_obby_over_animated_lava_sea",
+            "course_beats": [beat["id"] for beat in story["scene_beats"]],
+            "finish_gate": True,
+            "animated_lava_shader": True,
+        },
+        "limitations": [
+            "This packages the existing reusable prototype; it does not claim a new episode-specific 3D render.",
+            "On-device Godot import, visual quality, and performance still require creator verification.",
+        ],
+    }
+    _write_json(folder / "assets" / "asset_manifest.json", asset_manifest)
+
+    scene_plan = {
+        "episode_id": manifest.get("episode_id"),
+        "title": manifest.get("title"),
+        "duration_seconds": script.get("duration_seconds"),
+        "aspect_ratio": manifest.get("brief", {}).get("aspect_ratio", "9:16"),
+        "resolution": manifest.get("brief", {}).get("resolution", "720x1280"),
+        "scenes": [
+            {
+                "scene": item["scene"],
+                "beat_id": item["beat_id"],
+                "start_seconds": item["start_seconds"],
+                "end_seconds": item["end_seconds"],
+                "visual_direction": item["visual_direction"],
+                "action": item["action"],
+            }
+            for item in script["scenes"]
+        ],
+    }
+    _write_json(folder / "scenes" / "scene_plan.json", scene_plan)
+    return [
+        "assets/asset_manifest.json",
+        "assets/godot_project/project.godot",
+        "assets/godot_project/main.tscn",
+        "assets/godot_project/hero_factory.gd",
+        "scenes/scene_plan.json",
+    ]
+
+
 HANDLERS = {
     "story": run_story,
     "script": run_script,
+    "assets": run_assets,
 }
