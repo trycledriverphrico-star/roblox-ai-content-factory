@@ -48,12 +48,11 @@ class GodotRenderIntegrationTests(unittest.TestCase):
 
             def fake_run(command, **kwargs):
                 calls.append((command, kwargs))
-                if "--write-movie" in command:
-                    capture = Path(command[command.index("--write-movie") + 1])
-                    base = capture.with_suffix("")
-                    base.parent.mkdir(parents=True, exist_ok=True)
-                    Path(str(base) + "00000000.png").write_bytes(b"g" * 120_000)
-                    Path(str(base) + "00000629.png").write_bytes(b"g" * 120_000)
+                if "--script" in command and "res://capture_probe.gd" in command:
+                    capture_dir = Path(kwargs["env"]["GODOT_CAPTURE_OUTPUT"])
+                    capture_dir.mkdir(parents=True, exist_ok=True)
+                    for index in range(630):
+                        (capture_dir / f"frame_{index:04d}.png").write_bytes(b"g" * 120_000)
                     return SimpleNamespace(stdout="", stderr="")
                 if command[0] == "/usr/bin/ffmpeg":
                     output = Path(command[-1])
@@ -79,13 +78,16 @@ class GodotRenderIntegrationTests(unittest.TestCase):
                 })
 
             self.assertIn("renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4", outputs)
-            capture_call = next(call for call in calls if "--write-movie" in call[0])
+            capture_call = next(call for call in calls if "res://capture_probe.gd" in call[0])
             self.assertIn("--fixed-fps", capture_call[0])
             self.assertIn("18", capture_call[0])
-            self.assertIn("--quit-after", capture_call[0])
-            self.assertIn("630", capture_call[0])
-            self.assertIn("720x1280", capture_call[0])
+            self.assertIn("--script", capture_call[0])
+            self.assertIn("--fixed-fps", capture_call[0])
             self.assertEqual(capture_call[1]["env"]["LIBGL_ALWAYS_SOFTWARE"], "1")
+            self.assertEqual(capture_call[1]["env"]["GODOT_CAPTURE_FRAME_COUNT"], "630")
+            self.assertEqual(capture_call[1]["env"]["GODOT_CAPTURE_WIDTH"], "720")
+            self.assertEqual(capture_call[1]["env"]["GODOT_CAPTURE_HEIGHT"], "1280")
+            self.assertEqual(capture_call[1]["env"]["GODOT_CAPTURE_FPS"], "18")
 
             render_manifest = json.loads(
                 (folder / "renders/render_manifest.json").read_text(encoding="utf-8")
