@@ -38,8 +38,7 @@ def _now() -> str:
 def _write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "
-", encoding="utf-8")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp.replace(path)
 
 def _read_json(path: Path) -> dict:
@@ -89,8 +88,7 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
              "language": language, "platforms": platforms, "created_at": manifest["created_at"]}
     _write_json(folder / "brief.json", brief)
     log = folder / "logs" / "command-center.log"
-    log.write_text(f"[{_now()}] CREATED {episode_id}
-", encoding="utf-8")
+    log.write_text(f"[{_now()}] CREATED {episode_id}\n", encoding="utf-8")
     return folder
 
 def status(folder: Path) -> dict:
@@ -160,9 +158,7 @@ def main(argv: list[str] | None = None) -> int:
             _print_status(folder)
             problems = validate(folder)
             if problems:
-                print("VALIDATION: FAILED
-" + "
-".join(f"- {e}" for e in problems))
+                print("VALIDATION: FAILED\n" + "\n".join(f"- {e}" for e in problems))
                 return 1
             print("VALIDATION: PASSED — manifest, task ledger, and workspace folders are ready.")
             print("NOTE: W1 creates and tracks tasks; creative/render/publishing modules are not automated yet.")
