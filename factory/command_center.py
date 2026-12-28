@@ -64,7 +64,7 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     folder = ROOT / f"{episode_id}_{_slug(title)}"
     folder.mkdir(parents=True, exist_ok=False)
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
-                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "logs"):
+                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         (folder / name).mkdir(parents=True, exist_ok=True)
     tasks = [{"id": key, "name": name, "depends_on": deps,
               "status": "pending", "attempts": 0, "outputs": [], "error": None}
@@ -123,7 +123,7 @@ def validate(folder: Path) -> list[str]:
     if not m.get("release", {}).get("approval_required", False):
         errors.append("Publishing approval gate must remain enabled.")
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
-                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "logs"):
+                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         if not (folder / name).is_dir(): errors.append(f"Missing workspace folder: {name}")
     return errors
 
