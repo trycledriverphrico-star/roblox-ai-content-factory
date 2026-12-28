@@ -1,1 +1,181 @@
-"""W1 Command Center: create, inspect, and validate episode workspaces.\n\nStandard-library only. It creates manifests and task ledgers; it does not yet\nclaim to run creative, render, or publishing departments.\n"""\nfrom __future__ import annotations\nimport argparse\nimport json\nimport re\nimport sys\nimport uuid\nfrom datetime import datetime, timezone\nfrom pathlib import Path\n\nTASKS = [\n    ("story", "Story Room", []),\n    ("script", "Script Room", ["story"]),\n    ("assets", "Hero & World", ["script"]),\n    ("camera", "Cinematography", ["assets"]),\n    ("voice", "Voice Studio", ["script"]),\n    ("captions", "Caption Studio", ["script", "voice"]),\n    ("audio", "Music & Sound", ["script"]),\n    ("thumbnail", "Thumbnail & Packaging", ["story"]),\n    ("render", "Video Render", ["assets", "camera", "voice", "captions", "audio"]),\n    ("qa", "Quality Assurance", ["render"]),\n    ("release", "Publishing & Scheduling", ["qa"]),\n    ("analytics", "Analytics & Learning", ["release"]),\n]\nROOT = Path("episodes")\n\ndef _slug(value: str) -> str:\n    slug = re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_")\n    return slug[:48] or "episode"\n\ndef _now() -> str:\n    return datetime.now(timezone.utc).isoformat(timespec="seconds")\n\ndef _write_json(path: Path, data: dict) -> None:\n    path.parent.mkdir(parents=True, exist_ok=True)\n    tmp = path.with_suffix(path.suffix + ".tmp")\n    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")\n    tmp.replace(path)\n\ndef _read_json(path: Path) -> dict:\n    return json.loads(path.read_text(encoding="utf-8"))\n\ndef _episode_dirs() -> list[Path]:\n    return sorted((p for p in ROOT.glob("E*_*") if (p / "episode.json").is_file()), reverse=True)\n\ndef _latest() -> Path:\n    dirs = _episode_dirs()\n    if not dirs:\n        raise ValueError("Wala pang episode. Gumawa muna gamit ang create command.")\n    return dirs[0]\n\ndef create_episode(title: str, duration: int, platforms: list[str], language: str) -> Path:\n    title = title.strip()\n    if not title:\n        raise ValueError("Episode title cannot be empty.")\n    if not 15 <= duration <= 180:\n        raise ValueError("Duration must be between 15 and 180 seconds.")\n    allowed = {"youtube", "facebook", "tiktok"}\n    platforms = list(dict.fromkeys(p.lower() for p in platforms))\n    if not platforms or any(p not in allowed for p in platforms):\n        raise ValueError("Platforms must be one or more of: youtube, facebook, tiktok.")\n    episode_id = "E" + datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:4]\n    folder = ROOT / f"{episode_id}_{_slug(title)}"\n    folder.mkdir(parents=True, exist_ok=False)\n    for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",\n                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "logs"):\n        (folder / name).mkdir(parents=True, exist_ok=True)\n    tasks = [{"id": key, "name": name, "depends_on": deps,\n              "status": "pending", "attempts": 0, "outputs": [], "error": None}\n             for key, name, deps in TASKS]\n    manifest = {\n        "schema_version": 1, "episode_id": episode_id, "title": title,\n        "created_at": _now(), "updated_at": _now(), "status": "IN_PROGRESS",\n        "brief": {"duration_seconds": duration, "language": language,\n                  "platforms": platforms, "aspect_ratio": "9:16",\n                  "resolution": "720x1280", "frame_rate": 18},\n        "release": {"state": "NOT_PUBLISHED", "approval_required": True,\n                    "approved": False, "platforms": {p: {"status": "NOT_STARTED"} for p in platforms}},\n        "tasks": tasks,\n        "human_review": {"required": True, "approved": False, "notes": []},\n    }\n    _write_json(folder / "episode.json", manifest)\n    brief = {"episode_id": episode_id, "title": title, "duration_seconds": duration,\n             "language": language, "platforms": platforms, "created_at": manifest["created_at"]}\n    _write_json(folder / "brief.json", brief)\n    log = folder / "logs" / "command-center.log"\n    log.write_text(f"[{_now()}] CREATED {episode_id}\n", encoding="utf-8")\n    return folder\n\ndef status(folder: Path) -> dict:\n    manifest = _read_json(folder / "episode.json")\n    counts = {s: sum(1 for t in manifest["tasks"] if t["status"] == s)\n              for s in ("pending", "running", "passed", "failed", "needs-review", "skipped")}\n    return {"episode_id": manifest["episode_id"], "title": manifest["title"],\n            "status": manifest["status"], "folder": str(folder), "tasks": counts,\n            "release": manifest["release"]["state"]}\n\ndef validate(folder: Path) -> list[str]:\n    errors = []\n    manifest_path = folder / "episode.json"\n    if not manifest_path.is_file():\n        return ["Missing episode.json"]\n    try:\n        m = _read_json(manifest_path)\n    except (OSError, json.JSONDecodeError) as exc:\n        return [f"Cannot read episode.json: {exc}"]\n    for key in ("schema_version", "episode_id", "title", "brief", "tasks", "release"):\n        if key not in m: errors.append(f"Missing manifest field: {key}")\n    if not isinstance(m.get("tasks"), list) or not m.get("tasks"):\n        errors.append("Task ledger must be a non-empty list.")\n    else:\n        ids = {t.get("id") for t in m["tasks"]}\n        for t in m["tasks"]:\n            if t.get("status") not in {"pending", "running", "passed", "failed", "needs-review", "skipped"}:\n                errors.append(f"Invalid task status: {t.get('id')}")\n            for dep in t.get("depends_on", []):\n                if dep not in ids: errors.append(f"Unknown dependency {dep} in task {t.get('id')}")\n    brief = m.get("brief", {})\n    if not isinstance(brief.get("duration_seconds"), int) or not 15 <= brief["duration_seconds"] <= 180:\n        errors.append("Brief duration_seconds must be an integer from 15 to 180.")\n    if brief.get("aspect_ratio") != "9:16": errors.append("Expected 9:16 aspect ratio.")\n    if not m.get("release", {}).get("approval_required", False):\n        errors.append("Publishing approval gate must remain enabled.")\n    for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",\n                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "logs"):\n        if not (folder / name).is_dir(): errors.append(f"Missing workspace folder: {name}")\n    return errors\n\ndef _print_status(folder: Path) -> int:\n    s = status(folder)\n    print(f'{s["episode_id"]} — {s["title"]}')\n    print(f'Status: {s["status"]} | Release: {s["release"]}')\n    print("Tasks: " + " | ".join(f"{k}={v}" for k, v in s["tasks"].items()))\n    print(f'Folder: {s["folder"]}')\n    return 0\n\ndef main(argv: list[str] | None = None) -> int:\n    parser = argparse.ArgumentParser(prog="python -m factory", description="ROBLOX CHALLENGE PH Command Center")\n    sub = parser.add_subparsers(dest="command", required=True)\n    p_create = sub.add_parser("create", help="Create a new episode workspace and task ledger.")\n    p_create.add_argument("--episode", required=True, help="Episode title or working title.")\n    p_create.add_argument("--duration", type=int, default=35)\n    p_create.add_argument("--platforms", nargs="+", default=["youtube", "facebook", "tiktok"])\n    p_create.add_argument("--language", default="English")\n    p_status = sub.add_parser("status", help="Show the latest or selected episode status.")\n    p_status.add_argument("--episode-dir", type=Path)\n    p_validate = sub.add_parser("validate", help="Validate the latest or selected episode manifest.")\n    p_validate.add_argument("--episode-dir", type=Path)\n    args = parser.parse_args(argv)\n    try:\n        if args.command == "create":\n            folder = create_episode(args.episode, args.duration, args.platforms, args.language)\n            print("COMMAND CENTER: EPISODE WORKSPACE CREATED")\n            _print_status(folder)\n            problems = validate(folder)\n            if problems:\n                print("VALIDATION: FAILED\n" + "\n".join(f"- {e}" for e in problems))\n                return 1\n            print("VALIDATION: PASSED — manifest, task ledger, and workspace folders are ready.")\n            print("NOTE: W1 creates and tracks tasks; creative/render/publishing modules are not automated yet.")\n            return 0\n        folder = args.episode_dir or _latest()\n        if args.command == "status": return _print_status(folder)\n        problems = validate(folder)\n        if problems:\n            print("VALIDATION: FAILED")\n            for problem in problems: print(f"- {problem}")\n            return 1\n        print(f"VALIDATION: PASSED — {folder}")\n        return 0\n    except (ValueError, OSError, json.JSONDecodeError) as exc:\n        print(f"COMMAND CENTER ERROR: {exc}", file=sys.stderr)\n        return 1\n
+"""W1 Command Center: create, inspect, and validate episode workspaces.
+
+Standard-library only. It creates manifests and task ledgers; it does not yet
+claim to run creative, render, or publishing departments.
+"""
+from __future__ import annotations
+import argparse
+import json
+import re
+import sys
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+TASKS = [
+    ("story", "Story Room", []),
+    ("script", "Script Room", ["story"]),
+    ("assets", "Hero & World", ["script"]),
+    ("camera", "Cinematography", ["assets"]),
+    ("voice", "Voice Studio", ["script"]),
+    ("captions", "Caption Studio", ["script", "voice"]),
+    ("audio", "Music & Sound", ["script"]),
+    ("thumbnail", "Thumbnail & Packaging", ["story"]),
+    ("render", "Video Render", ["assets", "camera", "voice", "captions", "audio"]),
+    ("qa", "Quality Assurance", ["render"]),
+    ("release", "Publishing & Scheduling", ["qa"]),
+    ("analytics", "Analytics & Learning", ["release"]),
+]
+ROOT = Path("episodes")
+
+def _slug(value: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_")
+    return slug[:48] or "episode"
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+def _write_json(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "
+", encoding="utf-8")
+    tmp.replace(path)
+
+def _read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+def _episode_dirs() -> list[Path]:
+    return sorted((p for p in ROOT.glob("E*_*") if (p / "episode.json").is_file()), reverse=True)
+
+def _latest() -> Path:
+    dirs = _episode_dirs()
+    if not dirs:
+        raise ValueError("Wala pang episode. Gumawa muna gamit ang create command.")
+    return dirs[0]
+
+def create_episode(title: str, duration: int, platforms: list[str], language: str) -> Path:
+    title = title.strip()
+    if not title:
+        raise ValueError("Episode title cannot be empty.")
+    if not 15 <= duration <= 180:
+        raise ValueError("Duration must be between 15 and 180 seconds.")
+    allowed = {"youtube", "facebook", "tiktok"}
+    platforms = list(dict.fromkeys(p.lower() for p in platforms))
+    if not platforms or any(p not in allowed for p in platforms):
+        raise ValueError("Platforms must be one or more of: youtube, facebook, tiktok.")
+    episode_id = "E" + datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:4]
+    folder = ROOT / f"{episode_id}_{_slug(title)}"
+    folder.mkdir(parents=True, exist_ok=False)
+    for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
+                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "logs"):
+        (folder / name).mkdir(parents=True, exist_ok=True)
+    tasks = [{"id": key, "name": name, "depends_on": deps,
+              "status": "pending", "attempts": 0, "outputs": [], "error": None}
+             for key, name, deps in TASKS]
+    manifest = {
+        "schema_version": 1, "episode_id": episode_id, "title": title,
+        "created_at": _now(), "updated_at": _now(), "status": "IN_PROGRESS",
+        "brief": {"duration_seconds": duration, "language": language,
+                  "platforms": platforms, "aspect_ratio": "9:16",
+                  "resolution": "720x1280", "frame_rate": 18},
+        "release": {"state": "NOT_PUBLISHED", "approval_required": True,
+                    "approved": False, "platforms": {p: {"status": "NOT_STARTED"} for p in platforms}},
+        "tasks": tasks,
+        "human_review": {"required": True, "approved": False, "notes": []},
+    }
+    _write_json(folder / "episode.json", manifest)
+    brief = {"episode_id": episode_id, "title": title, "duration_seconds": duration,
+             "language": language, "platforms": platforms, "created_at": manifest["created_at"]}
+    _write_json(folder / "brief.json", brief)
+    log = folder / "logs" / "command-center.log"
+    log.write_text(f"[{_now()}] CREATED {episode_id}
+", encoding="utf-8")
+    return folder
+
+def status(folder: Path) -> dict:
+    manifest = _read_json(folder / "episode.json")
+    counts = {s: sum(1 for t in manifest["tasks"] if t["status"] == s)
+              for s in ("pending", "running", "passed", "failed", "needs-review", "skipped")}
+    return {"episode_id": manifest["episode_id"], "title": manifest["title"],
+            "status": manifest["status"], "folder": str(folder), "tasks": counts,
+            "release": manifest["release"]["state"]}
+
+def validate(folder: Path) -> list[str]:
+    errors = []
+    manifest_path = folder / "episode.json"
+    if not manifest_path.is_file():
+        return ["Missing episode.json"]
+    try:
+        m = _read_json(manifest_path)
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"Cannot read episode.json: {exc}"]
+    for key in ("schema_version", "episode_id", "title", "brief", "tasks", "release"):
+        if key not in m: errors.append(f"Missing manifest field: {key}")
+    if not isinstance(m.get("tasks"), list) or not m.get("tasks"):
+        errors.append("Task ledger must be a non-empty list.")
+    else:
+        ids = {t.get("id") for t in m["tasks"]}
+        for t in m["tasks"]:
+            if t.get("status") not in {"pending", "running", "passed", "failed", "needs-review", "skipped"}:
+                errors.append(f"Invalid task status: {t.get('id')}")
+            for dep in t.get("depends_on", []):
+                if dep not in ids: errors.append(f"Unknown dependency {dep} in task {t.get('id')}")
+    brief = m.get("brief", {})
+    if not isinstance(brief.get("duration_seconds"), int) or not 15 <= brief["duration_seconds"] <= 180:
+        errors.append("Brief duration_seconds must be an integer from 15 to 180.")
+    if brief.get("aspect_ratio") != "9:16": errors.append("Expected 9:16 aspect ratio.")
+    if not m.get("release", {}).get("approval_required", False):
+        errors.append("Publishing approval gate must remain enabled.")
+    for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
+                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "logs"):
+        if not (folder / name).is_dir(): errors.append(f"Missing workspace folder: {name}")
+    return errors
+
+def _print_status(folder: Path) -> int:
+    s = status(folder)
+    print(f'{s["episode_id"]} — {s["title"]}')
+    print(f'Status: {s["status"]} | Release: {s["release"]}')
+    print("Tasks: " + " | ".join(f"{k}={v}" for k, v in s["tasks"].items()))
+    print(f'Folder: {s["folder"]}')
+    return 0
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m factory", description="ROBLOX CHALLENGE PH Command Center")
+    sub = parser.add_subparsers(dest="command", required=True)
+    p_create = sub.add_parser("create", help="Create a new episode workspace and task ledger.")
+    p_create.add_argument("--episode", required=True, help="Episode title or working title.")
+    p_create.add_argument("--duration", type=int, default=35)
+    p_create.add_argument("--platforms", nargs="+", default=["youtube", "facebook", "tiktok"])
+    p_create.add_argument("--language", default="English")
+    p_status = sub.add_parser("status", help="Show the latest or selected episode status.")
+    p_status.add_argument("--episode-dir", type=Path)
+    p_validate = sub.add_parser("validate", help="Validate the latest or selected episode manifest.")
+    p_validate.add_argument("--episode-dir", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "create":
+            folder = create_episode(args.episode, args.duration, args.platforms, args.language)
+            print("COMMAND CENTER: EPISODE WORKSPACE CREATED")
+            _print_status(folder)
+            problems = validate(folder)
+            if problems:
+                print("VALIDATION: FAILED
+" + "
+".join(f"- {e}" for e in problems))
+                return 1
+            print("VALIDATION: PASSED — manifest, task ledger, and workspace folders are ready.")
+            print("NOTE: W1 creates and tracks tasks; creative/render/publishing modules are not automated yet.")
+            return 0
+        folder = args.episode_dir or _latest()
+        if args.command == "status": return _print_status(folder)
+        problems = validate(folder)
+        if problems:
+            print("VALIDATION: FAILED")
+            for problem in problems: print(f"- {problem}")
+            return 1
+        print(f"VALIDATION: PASSED — {folder}")
+        return 0
+    except (ValueError, OSError, json.JSONDecodeError) as exc:
+        print(f"COMMAND CENTER ERROR: {exc}", file=sys.stderr)
+        return 1
