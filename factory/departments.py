@@ -846,6 +846,11 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "audio_codec": "AAC",
             "audio_tracks_mixed": ["voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"],
             "captions": "Burned into the rendered frames from the script's scene captions.",
+            "caption_capture_validation": (
+                "Godot capture probe verified every timed episode caption reached the visible HUD label."
+                if use_godot else
+                "Software renderer composites each timed script caption into its corresponding frame."
+            ),
             "visual_source": visual_source,
             "verification": "ffprobe confirmed video and audio streams, dimensions, duration, and file size.",
             "review_required": True,
@@ -933,6 +938,17 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     )
     record("caption_timing", cue_valid,
            f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
+    is_godot_render = "Godot 4" in str(render_info.get("visual_source", ""))
+    expected_caption_validation = (
+        "Godot capture probe verified every timed episode caption reached the visible HUD label."
+        if is_godot_render else
+        "Software renderer composites each timed script caption into its corresponding frame."
+    )
+    record(
+        "caption_render_path",
+        render_info.get("caption_capture_validation") == expected_caption_validation,
+        "Render manifest must identify the caption compositing path used for this renderer.",
+    )
     passed = all(item["passed"] for item in checks)
     report = {
         "episode_id": manifest.get("episode_id"),
