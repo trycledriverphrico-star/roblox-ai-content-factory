@@ -602,3 +602,15 @@ These are CI results for the exact source commit above. They verify timeline cue
 The Godot episode-timeline cue handler now derives walk and run pose phase from elapsed time (1.8 and 2.8 gait cycles per second respectively), rather than from normalized scene progress. This keeps cyclic leg/arm motion advancing whenever the cue is active, including across repeated grounded windows. Stumble and victory continue to use normalized scene progress so their recovery/celebration poses remain tied to the scene timeline. Jump, airborne, fall, and landing retain priority.
 
 The Godot motion smoke test now asserts both cue activation and the expected continuous gait phase for walk/run. This is a deterministic timing check, not a visual animation-quality test. The cue still runs only in the grounded tail after landing; extending walk/run across the full episode requires a future movement/animation timeline redesign rather than overriding the protected jump arc. Run all CI workflows on this exact change before marking the refinement verified.
+
+
+
+### 23. Continuous gait refinement verification — 2026-12-29
+
+Verified on feature-branch commit `3939a46396e27e44dca80893d867057d18515b89`:
+
+- **Godot 4.8 smoke and motion timeline:** PASS. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52386951491. The workflow imported and started both Godot projects and exercised the reusable motion/timeline smoke test.
+- **Python test matrix:** PASS on Python 3.10–3.14. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52386951739.
+- **Full episode end-to-end:** PASS using the stable software renderer. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52386951866. The workflow completed all production departments, technical MP4 QA, creator-review safeguards, and analytics-template checks.
+
+The walk/run phase assertions are functional timing checks only. They do not prove visual smoothness, foot contact, scene-to-movement continuity, Android rendering performance, or Godot Movie Maker capture. Godot capture remains a separate unresolved integration milestone.
