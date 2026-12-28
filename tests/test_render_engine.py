@@ -69,8 +69,8 @@ class GodotRenderIntegrationTests(unittest.TestCase):
                 }.get(name)
 
             with patch.dict("os.environ", {"FACTORY_RENDER_ENGINE": "godot"}), \
-                 patch("factory.departments.shutil.which", side_effect=fake_which), \
-                 patch("factory.departments.subprocess.run", side_effect=fake_run):
+                 patch("shutil.which", side_effect=fake_which), \
+                 patch("subprocess.run", side_effect=fake_run):
                 outputs = run_render(folder, {
                     "episode_id": "E_RENDER_TEST",
                     "brief": {"duration_seconds": 35, "frame_rate": 18},
