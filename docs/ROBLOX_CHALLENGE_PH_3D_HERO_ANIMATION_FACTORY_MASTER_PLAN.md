@@ -1,6 +1,6 @@
 # ROBLOX CHALLENGE PH — 3D Hero Animation Factory
 
-Status: **Blueprint committed; implementation and device testing not yet verified.**
+Status: **Godot prototype running on Android; initial wide animated lava-sea appearance accepted by the user. Full movement, animation, and export quality gates remain in progress.**
 
 This document defines the next reusable production system for original Roblox-inspired short-form obby stories. It is designed around the existing Android-first workflow and a zero-cost software/asset target.
 
@@ -45,6 +45,14 @@ Use an animation state machine with explicit transitions. Avoid snapping between
 - Clearly visible safe landing areas.
 - Consistent scale and collision shapes.
 - Lightweight environment scenes that can be assembled into new levels.
+
+#### Lava-sea visual requirement and current prototype
+- The lava must read as a **wide, continuous, living sea surrounding the obby**, visible from the beginning and throughout the hero's route—not merely a small red block or a hazard that appears only near the finish.
+- Keep the animated procedural red, orange, and yellow flowing/ripple pattern active across the visible lava surface so it resembles moving waves on a sea.
+- Ensure lava remains visible on both sides of the platforms and between gaps as the hero moves and the follow camera tracks the course.
+- Current prototype implementation: a lightweight Godot spatial shader uses `TIME`-driven flowing bands/ripples and emissive hot regions on the lava mesh. The mesh was expanded from **26 × 12** to **100 × 80** units and renamed `LavaSea`, centered around the course at `(7.0, -1.55, 0.0)`.
+- Android workflow used: pull the latest GitHub changes in Termux and copy `godot/hero_factory_prototype/.` into `~/storage/shared/Godot/RobloxHeroFactoryPrototype/`, then reload the project in Godot and run the preview.
+- User reported that the expanded lava-sea result looked “Ayus na ayus na” after testing the updated preview. Record this as **user-accepted visual result**, not as an independently measured performance or final-video export test.
 
 ### D. Camera and Presentation
 - Follow camera with smoothing and a clear view of the hero's next landing area.
@@ -165,9 +173,18 @@ Keep the pilot short and focused. The purpose is to prove character quality, rea
 - [x] Isolated Godot Stage 1 prototype files committed (procedural hero, pivot rig, jump poses, sample obby, follow camera).
 - [ ] Prototype imported and run in Godot 4.8 on Android; parse/runtime errors checked.
 - [ ] Animation library and landing behavior passed on-device.
-- [ ] Obby prototype tested on Android.
+- [x] Initial obby preview tested on Android; user accepted the wide surrounding animated lava-sea appearance.
+- [ ] Full obby movement, jump/landing, camera-follow, and sustained lava visibility quality checks completed across the entire route.
 - [ ] Camera and vertical pilot passed.
 - [ ] Reusable episode generator passed.
 - [ ] First release candidate approved.
 
-**Current implementation note:** Stage 1 prototype source has been added under `godot/hero_factory_prototype/` without replacing the existing `godot/hero_world.gd` or renderer. It is code-created but not yet executed in the user's Godot Android app. **Next action:** import this isolated folder in Godot 4.8, run it, and report any parse/runtime issues before claiming the prototype works.
+**Current implementation note:** The isolated prototype remains under `godot/hero_factory_prototype/` and has not replaced the existing `godot/hero_world.gd` or renderer. The user has imported and run the project in Godot 4.8 on Android and accepted the wide lava-sea appearance after the latest update. The lava shader and expanded sea are present in the GitHub source. Do not mark the complete hero animation system or final video pipeline as finished: continue testing jump/landing, camera framing, route-wide lava visibility, performance, and export.
+
+### 9. Latest progress log — 2026-12-28
+1. **Animated lava shader added:** the lava material uses a procedural Godot spatial shader with time-based moving bands/ripples and red, orange, and yellow hot regions. No external texture or paid asset is required.
+2. **First preview feedback:** the user could see the course blocks but did not see the broad, sea-like lava surface they expected. The desired art direction was clarified: lava should already surround the course while the hero is moving, like a living ocean—not just appear at the final obstacle.
+3. **Lava sea expanded:** changed the lava mesh from `Vector3(26.0, 0.25, 12.0)` to `Vector3(100.0, 0.25, 80.0)`, kept it below the platforms at `Vector3(7.0, -1.55, 0.0)`, and renamed it `LavaSea`.
+4. **Android sync completed:** user successfully ran `git pull --ff-only` and copied the updated prototype folder into `~/storage/shared/Godot/RobloxHeroFactoryPrototype/`; Termux printed `WIDE LAVA SEA UPDATE COPIED`.
+5. **User acceptance:** after reloading/running the preview, the user reported the result was “Ayus na ayus na.” This confirms user satisfaction with the visible wide lava-sea update; it does not yet certify the full route, all animations, or MP4 export.
+6. **Next milestone:** preserve this lava-sea look, then verify that it stays visible around the platforms throughout the entire hero route while checking readable takeoff/airtime/landing, correct hero orientation, camera framing, and smooth playback on the Android device. Do not add extra effects until these checks are complete.
