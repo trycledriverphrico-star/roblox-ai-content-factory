@@ -1,0 +1,32 @@
+name: Godot Smoke Tests
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  godot-headless:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8
+          use-dotnet: false
+          include-templates: false
+      - name: Import and parse existing Godot project
+        run: godot --headless --editor --path godot --quit
+      - name: Run existing Godot project smoke test
+        run: godot --headless --path godot --quit-after 120
+      - name: Import and parse reusable hero prototype
+        run: godot --headless --editor --path godot/hero_factory_prototype --quit
+      - name: Run reusable hero prototype smoke test
+        run: godot --headless --path godot/hero_factory_prototype --quit-after 180
