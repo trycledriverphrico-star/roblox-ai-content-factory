@@ -594,3 +594,11 @@ Source commit: `6fb583768b6fecfd6d68fe547e6df6e9084199b7`.
 - **Full episode end-to-end:** PASS using the stable software renderer; all 12 departments completed, the test MP4 passed technical QA, episode state reached `AWAITING_CREATOR_REVIEW`, release remained `DRAFT_ONLY / NOT_PUBLISHED`, and analytics remained `WAITING_FOR_REAL_PLATFORM_METRICS`. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52385358117
 
 These are CI results for the exact source commit above. They verify timeline cue wiring and the software-rendered production pipeline. They do not verify the visual appearance of the poses on an Android device, Godot Movie Maker capture, or creator playback approval. The Godot-to-MP4 capture limitation remains open.
+
+
+
+### 22. Continuous walk/run gait timing — 2026-12-29
+
+The Godot episode-timeline cue handler now derives walk and run pose phase from elapsed time (1.8 and 2.8 gait cycles per second respectively), rather than from normalized scene progress. This keeps cyclic leg/arm motion advancing whenever the cue is active, including across repeated grounded windows. Stumble and victory continue to use normalized scene progress so their recovery/celebration poses remain tied to the scene timeline. Jump, airborne, fall, and landing retain priority.
+
+The Godot motion smoke test now asserts both cue activation and the expected continuous gait phase for walk/run. This is a deterministic timing check, not a visual animation-quality test. The cue still runs only in the grounded tail after landing; extending walk/run across the full episode requires a future movement/animation timeline redesign rather than overriding the protected jump arc. Run all CI workflows on this exact change before marking the refinement verified.
