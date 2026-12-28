@@ -387,3 +387,31 @@ The workstation's intended finish line includes distribution—not just renderin
 - Existing renderer, legacy CLI, and Godot prototype were not replaced or modified.
 
 **Honest status:** W1 source files are committed to GitHub, but tests have not yet been executed in Termux or on the Android device. Do not mark W1 complete until the user pulls the changes and the smoke test plus unit tests pass. The current W1 commands create and inspect the production workspace; they do not yet generate story/script/video or publish. Next: run the W1 smoke test on-device, fix any errors, then add resumable task execution and connect existing story/render modules in W2–W3.
+
+
+### 12. Development workstation setup and verification — 2026-12-29
+
+**Purpose:** provide a browser-based coding environment so repository work can be reviewed and tested without requiring the owner to type source code on the Android phone.
+
+**Implemented on branch `feature/codespaces-dev-environment`:**
+- Added `.devcontainer/Dockerfile` with a Python 3.12 development image and the FFmpeg, eSpeak NG, and font packages needed by the project workflows.
+- Added `.devcontainer/devcontainer.json` to create a repository-local `.venv`, install the project in editable mode, install pytest, and configure Python editor extensions.
+- Added `CODESPACES_SETUP.md` with Android/browser setup, environment checks, safe test commands, and review/branch workflow.
+- Updated README to link the setup guide.
+- Updated the GitHub Actions test workflow to include `feature/**` branches.
+- Fixed the publish-manifest output location so the manifest is written beside the selected content-pack output, matching the output bundle contract.
+
+**Remote CI evidence:** commit `4a04ef846df853afd1c245573f47f9a46d1d58ae` completed the GitHub Actions Python unit-test matrix successfully for Python 3.10, 3.11, 3.12, 3.13, and 3.14 on 2026-12-28. The push and pull-request workflow runs both reported success. This is repository CI evidence; it is not evidence that the owner’s individual Codespace has completed its container setup or that Godot has run inside Codespaces.
+
+**Review boundary:** the changes are held on `feature/codespaces-dev-environment` in draft PR #1 targeting `main`. The PR has not been merged. Do not merge it or modify `main` without the owner’s explicit approval.
+
+**Environment access limitation:** the owner has opened the repository in the browser-based Codespaces editor. The GitHub repository connection available to the assistant can read and modify GitHub files and inspect Actions results, but it does not expose the live Codespaces terminal, browser editor session, or the owner’s Termux filesystem. Therefore, do not claim to have run commands inside that live Codespace. The owner should not need to write source code; when a terminal-only verification is required, provide one consolidated, copy-ready verification command and ask only for its output.
+
+**Next verification sequence:**
+1. Confirm Codespaces container setup has finished and the terminal is available.
+2. Run the environment checks and complete unit-test/compile commands from `CODESPACES_SETUP.md`.
+3. Run `python -m factory status`, `python -m factory validate`, and `python -m factory plan` against the intended episode workspace.
+4. Record exact command output, Python/Godot/FFmpeg versions, failures, fixes, and resulting commit IDs here before marking any workstation milestone complete.
+5. Continue the next implementation milestone on the feature branch; preserve the current approved episode render and keep publishing actions behind the creator approval gate.
+
+**Current milestone status:** browser development environment configuration and remote Python CI are implemented; live Codespaces runtime verification is pending. The full 3D hero/animation workstation remains in progress and is not declared complete.
