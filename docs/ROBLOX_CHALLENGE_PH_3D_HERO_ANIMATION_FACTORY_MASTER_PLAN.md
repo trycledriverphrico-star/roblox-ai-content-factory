@@ -457,3 +457,12 @@ The workstation's intended finish line includes distribution—not just renderin
 - Added unit tests for empty metrics and missing release-package rejection.
 
 **Verification:** CI for the new analytics handler and tests has been triggered on the feature branch. Confirm the latest run before treating W9 as verified. This completes the local 12-task handler registry at source level; it does not mean all tasks can finish successfully without FFmpeg, a valid render, actual playback review, and real creator approval. No upload or scheduling has been performed.
+
+
+## W10 — Runtime state and workspace safety
+
+- The runner now writes an accurate episode-level state after execution: `IN_PROGRESS`, `BLOCKED`, or `AWAITING_CREATOR_REVIEW` when all 12 automated tasks pass.
+- `AWAITING_CREATOR_REVIEW` is not creator approval, not a publication state, and not proof of a successful on-device Godot import or human playback review.
+- The CLI now clearly says that public upload and scheduling are not registered; release package generation remains draft-only.
+- New runtime tests exercise dependency ordering, stop-on-failure behavior, state transitions, and rejection of output paths that escape the episode workspace.
+- Validation evidence must come from the GitHub Actions run for the exact branch commit. Codespaces terminal execution, Android Godot import/performance, and human playback still require separate evidence.
