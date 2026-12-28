@@ -671,7 +671,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             ]
             xvfb = shutil.which("xvfb-run")
             if xvfb:
-                capture_command = [xvfb, "-a", *capture_command]
+                capture_command = [xvfb, "-a", "-s", "-screen 0 1280x1600x24", *capture_command]
             capture_env = dict(os.environ)
             capture_env["LIBGL_ALWAYS_SOFTWARE"] = "1"
             subprocess.run(
