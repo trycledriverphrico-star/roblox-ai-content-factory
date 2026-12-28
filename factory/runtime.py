@@ -84,6 +84,15 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     manifest = _read_json(folder / "episode.json")
     plan = build_plan(manifest)
     unimplemented = [item for item in plan.ready if item not in HANDLERS]
+    task_states = [item.get("status") for item in manifest.get("tasks", [])]
+    if task_states and all(state == "passed" for state in task_states):
+        manifest["status"] = "AWAITING_CREATOR_REVIEW"
+    elif any(state == "failed" for state in task_states):
+        manifest["status"] = "BLOCKED"
+    else:
+        manifest["status"] = "IN_PROGRESS"
+    manifest["updated_at"] = _now()
+    _write_json(folder / "episode.json", manifest)
     return {
         "completed": completed,
         "failed": failures,
