@@ -916,6 +916,60 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
     return ["release/release_package.json", "release/CREATOR_REVIEW_CHECKLIST.md"]
 
 
+def run_analytics(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Create a measurement template; never fabricate metrics or access platform accounts."""
+    release_path = folder / "release" / "release_package.json"
+    if not release_path.is_file():
+        raise FileNotFoundError("Creator release package is required before analytics setup.")
+    release = json.loads(release_path.read_text(encoding="utf-8"))
+    if release.get("publish_state") != "NOT_PUBLISHED":
+        raise ValueError("Unexpected release state; analytics template requires explicit status review.")
+    platforms = release.get("platforms", {})
+    report = {
+        "episode_id": manifest.get("episode_id"),
+        "measurement_status": "WAITING_FOR_REAL_PLATFORM_METRICS",
+        "publish_state": "NOT_PUBLISHED",
+        "data_source": "MANUAL_CREATOR_ENTRY_ONLY",
+        "metrics": {
+            platform: {
+                "post_url": None,
+                "published_at": None,
+                "measurement_window_hours": 24,
+                "views": None,
+                "average_view_duration_seconds": None,
+                "average_percentage_viewed": None,
+                "likes": None,
+                "comments": None,
+                "shares": None,
+                "followers_gained": None,
+                "notes": "Enter only figures read from the creator's platform analytics; leave unknown values null."
+            } for platform in platforms
+        },
+        "learning_questions": [
+            "Which opening moment retained viewers best?",
+            "Where did audience retention decline?",
+            "Did viewers comment, share, or request another challenge?",
+            "What single creative change should be tested in the next episode?"
+        ],
+        "privacy_note": "Do not enter passwords, private account identifiers, or personal viewer information.",
+        "no_fabricated_data": True,
+    }
+    _write_json(folder / "analytics" / "analytics_template.json", report)
+    lines = [
+        "# Episode Analytics — Awaiting Real Metrics", "",
+        f"Episode: {manifest.get('episode_id')}", "",
+        "**Current state: NOT PUBLISHED. No performance data has been collected.**",
+        "Enter only real metrics from the creator's own platform dashboards after publication.",
+        "", "## Learning questions",
+        *[f"- {question}" for question in report["learning_questions"]],
+        "", "## Data collection",
+        *[f"- {platform}: post URL, publish time, views, average view duration, average percentage viewed, likes, comments, shares, and followers gained." for platform in platforms],
+        "", "Do not enter passwords or personal viewer information."
+    ]
+    _write_text(folder / "analytics" / "ANALYTICS_README.md", "\n".join(lines))
+    return ["analytics/analytics_template.json", "analytics/ANALYTICS_README.md"]
+
+
 HANDLERS = {
     "story": run_story,
     "script": run_script,
@@ -928,4 +982,5 @@ HANDLERS = {
     "render": run_render,
     "qa": run_qa,
     "release": run_release,
+    "analytics": run_analytics,
 }
