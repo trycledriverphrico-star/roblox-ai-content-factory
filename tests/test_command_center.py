@@ -70,6 +70,9 @@ class CommandCenterTests(unittest.TestCase):
                 handlers_without_render = {key: value for key, value in runtime.HANDLERS.items() if key != "render"}
                 with patch("factory.runtime.HANDLERS", handlers_without_render), patch("shutil.which", return_value="/fake/espeak-ng"), patch("subprocess.run", side_effect=fake_espeak):
                     result = run_available_tasks(folder)
+                    # Keep render excluded on the idempotency pass too. Otherwise the
+                    # second call executes the real 35-second FFmpeg render in a unit test.
+                    second = run_available_tasks(folder)
                 self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "voice", "captions", "audio", "thumbnail"])
                 self.assertEqual(result["failed"], [])
                 self.assertEqual(result["ready_unimplemented"], ["render"])
@@ -112,7 +115,6 @@ class CommandCenterTests(unittest.TestCase):
                 script = json.loads((folder / "script" / "script.json").read_text(encoding="utf-8"))
                 self.assertEqual(script["scenes"][-1]["end_seconds"], 35)
 
-                second = run_available_tasks(folder)
                 self.assertEqual(second["completed"], [])
                 manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
                 states = {task["id"]: task for task in manifest["tasks"]}
