@@ -27,6 +27,7 @@ class CommandCenterTests(unittest.TestCase):
                 snapshot = status(folder)
                 self.assertEqual(snapshot["tasks"]["pending"], 12)
                 self.assertEqual(snapshot["release"], "NOT_PUBLISHED")
+                self.assertTrue((folder / "analytics").is_dir())
             finally:
                 cc.ROOT = old_root
 
