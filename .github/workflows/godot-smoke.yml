@@ -51,17 +51,22 @@ jobs:
       - name: Install Xvfb and software OpenGL
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri
+          sudo apt-get install -y xvfb libgl1-mesa-dri ffmpeg
       - name: Import the hero prototype
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Capture a real rendered Godot viewport frame
         shell: bash
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
-          GODOT_CAPTURE_OUTPUT: /tmp/godot-viewport-probe.png
+          GODOT_CAPTURE_OUTPUT: /tmp/godot-capture-frames
         run: |
           set -euo pipefail
           output="$(timeout 90s xvfb-run -a godot --path godot/hero_factory_prototype --rendering-method gl_compatibility --rendering-driver opengl3 --script res://capture_probe.gd 2>&1)"
           printf '%s\\n' "$output"
-          grep -F "PASS: Godot rendered and saved a non-uniform 720x1280 viewport image" <<< "$output"
-          test -s /tmp/godot-viewport-probe.png
+          grep -F "PASS: Godot captured 12 changing 720x1280 viewport frames at 18 FPS" <<< "$output"
+          test "$(find /tmp/godot-capture-frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -eq 12
+          ffmpeg -hide_banner -loglevel error -y -framerate 18 -i /tmp/godot-capture-frames/frame_%04d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/godot-capture-probe.mp4
+          probe="$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=width,height,nb_read_frames -of csv=p=0 /tmp/godot-capture-probe.mp4)"
+          printf 'Godot MP4 probe: %s\\n' "$probe"
+          test "$probe" = "720,1280,12"
+          test -s /tmp/godot-capture-probe.mp4
