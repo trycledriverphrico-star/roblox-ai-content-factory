@@ -652,3 +652,20 @@ The job log reports:
 **Important verification boundary:** CI validates that a caption manifest with cues exists, but this run does not independently inspect the video pixels to prove that every caption is visibly burned into the Godot-rendered frames or verify narration/caption timing by listening/watching the full episode. Female voice selection and audible quality are not independently human-reviewed in this CI run. The generated CI MP4 is a test artifact, not the user's approved release file. Android-device playback/performance and visual quality still require creator review. Do not mark the workstation fully complete until those review items are satisfied.
 
 The stable software renderer remains the default. PR #1 remains unmerged and public publishing remains disabled.
+
+### 26. Episode-specific Godot script and visible-HUD caption verification — CI PASS (2026-12-29)
+
+The Godot production renderer now writes the current episode's actual scene data to a temporary `assets/godot_project/episode_script.json` before viewport capture. The handoff includes episode title and, for each timed scene, start/end timing, beat ID, motion state, caption, and narration. The renderer validates that every scene has a non-empty caption, then removes the temporary episode script after capture. This closes the previous gap in which Godot could render its generic fallback scene while the episode manifest independently listed captions.
+
+The Godot capture probe now verifies that the HUD caption Label exists and is visible, samples the actual HUD label text during the captured frame sequence, and fails if any expected timed scene caption never reaches that visible label. The render manifest records a renderer-specific `caption_capture_validation` statement, and QA validates that the renderer's declared caption path is present. Unit tests assert the episode-script handoff, caption/motion values, temporary-file cleanup, and renderer-specific QA metadata.
+
+**Verified on PR head commit** `163768826a3921a50b13f0a9cb2a272a3125c752`:
+
+- **Python unit matrix:** PASS on Python 3.10, 3.11, 3.12, 3.13, and 3.14. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52389303193.
+- **Godot 4.8 smoke and motion tests:** PASS, including headless project import/startup, all nine reusable motion states, and the viewport capture probe. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52389303191.
+- **Full software-renderer episode pipeline:** PASS. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52389303149.
+- **Full 35-second Godot viewport-rendered episode:** PASS. The workflow captured the full 630-frame 720×1280, 18-FPS episode and completed its MP4/audio/caption/QA/release-safeguard verification. This run also verified the episode-specific script handoff and visible HUD caption checks. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52389256643.
+
+**Verification boundary:** The HUD probe verifies that every expected caption string reached the visible HUD Label during the capture. It is not pixel-level OCR, a frame-by-frame human visual inspection, or an audio listening test. It does not prove visual typography quality, caption safe margins, natural motion, foot contact, narration pronunciation, audio loudness, or synchronization as perceived by a viewer. Android GPU performance and playback on the creator's device remain unverified. The generated CI MP4 is a test output, not an approved release master.
+
+**Release and repository safeguards:** PR #1 remains open and draft against `main`; it is not merged. No public upload or scheduling was performed. The production default remains the stable software renderer; Godot rendering remains an explicit opt-in. Do not mark the workstation 100% complete until the full output is visually inspected, played on the target Android device, and explicitly approved by the creator.
