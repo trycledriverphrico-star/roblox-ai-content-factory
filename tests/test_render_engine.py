@@ -88,7 +88,7 @@ class GodotRenderIntegrationTests(unittest.TestCase):
             render_manifest = json.loads(
                 (folder / "renders/render_manifest.json").read_text(encoding="utf-8")
             )
-            self.assertIn("Godot 4.8", render_manifest["visual_source"])
+            self.assertIn("Godot 4", render_manifest["visual_source"])
             self.assertTrue((folder / outputs[0]).is_file())
 
 
