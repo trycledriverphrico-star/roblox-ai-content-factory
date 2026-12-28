@@ -576,3 +576,10 @@ Verified on feature-branch code commit `f9432dac86c17be77764eb01b175a8d4b18d3d39
 The motion-state test is a headless functional check of pose methods and state selection. It does not verify rendered visual polish, natural motion blending, Android GPU/frame-rate behavior, or Godot Movie Maker capture. The latter remains experimental due to the documented Linux Xvfb signal-11 failure.
 
 The workflow wraps the motion smoke command with a 60-second timeout and requires its explicit PASS marker, preventing an indefinitely running or silently skipped test from being counted as successful.
+
+
+### 20. Episode-timed hero motion integration — 2026-12-29
+
+The script department now attaches a reusable motion cue to each standard story beat: `hook → idle`, `challenge → walk`, `near_miss → stumble`, `finish → run`, and `twist → victory`. The asset scene plan carries the same cue into the episode workspace. The Godot prototype reads the timed scene data and applies the selected pose during the grounded tail of each route cycle. The jump, airborne, fall, and landing phases retain priority, preventing a walk/run/stumble pose from replacing the core jump arc.
+
+A Python unit test verifies the generated five-beat cue sequence and full episode timing. The Godot runtime smoke test exercises all nine direct motion states plus the five episode-timeline cue activations. These checks prove deterministic wiring and runtime execution only; they do not establish visual quality, smooth blending, Android performance, or successful Godot Movie Maker capture. Run the Godot and Python workflows on the exact commit before calling this milestone CI-verified.

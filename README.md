@@ -205,3 +205,8 @@ The production renderer supports an explicit Godot 4 Movie Maker capture mode. T
 ### Reusable hero motion library (prototype)
 
 The isolated Godot hero prototype now exposes `play_motion(state, phase)` for reusable pose control. Supported states are `idle`, `walk`, `run`, `jump`, `airborne`, `fall`, `landing`, `stumble`, and `victory`. The built-in route currently drives the jump/airborne/fall/landing/idle/victory sequence; walk, run, and stumble are reusable controller states for future scene timelines, not yet automatically scheduled by the episode generator. Godot CI checks that the script parses and the project starts headlessly; visual quality and Android playback still require on-device review.
+
+
+### Episode-timed hero motion cues
+
+The production script now assigns reusable hero motion cues by scene beat (`idle`, `walk`, `stumble`, `run`, and `victory`). The Godot prototype reads those cues from `episode_script.json` and applies them during grounded route-cycle windows; jump, airborne, fall, and landing poses retain priority during their action phases. Python tests verify the generated cue sequence, and the Godot headless smoke test exercises the timeline activation path. This verifies deterministic cue wiring, not visual polish or Android performance.

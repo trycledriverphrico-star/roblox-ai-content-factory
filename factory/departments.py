@@ -124,6 +124,13 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     remainder = duration % count
     cursor = 0
     scenes = []
+    motion_states = {
+        "hook": "idle",
+        "challenge": "walk",
+        "near_miss": "stumble",
+        "finish": "run",
+        "twist": "victory",
+    }
     for index, beat in enumerate(beats):
         span = base + (remainder if index == count - 1 else 0)
         start = cursor
@@ -137,6 +144,7 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "end_seconds": end,
             "visual_direction": beat["visual"],
             "action": beat["action"],
+            "motion_state": motion_states.get(str(beat.get("id", "")), "idle"),
             "narration": line,
             "caption": line,
         })
@@ -236,6 +244,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 "end_seconds": item["end_seconds"],
                 "visual_direction": item["visual_direction"],
                 "action": item["action"],
+                "motion_state": item.get("motion_state", "idle"),
             }
             for item in script["scenes"]
         ],

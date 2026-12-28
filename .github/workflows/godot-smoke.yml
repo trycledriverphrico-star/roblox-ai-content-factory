@@ -36,4 +36,4 @@ jobs:
           set -euo pipefail
           output="$(timeout 60s godot --headless --path godot/hero_factory_prototype --script res://motion_smoke_test.gd --quit-after 120 2>&1)"
           printf '%s\\n' "$output"
-          grep -F "PASS: all reusable hero motion states executed" <<< "$output"
+          grep -F "PASS: all reusable hero motion states and episode timeline cues executed" <<< "$output"

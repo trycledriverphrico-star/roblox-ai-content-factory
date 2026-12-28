@@ -95,6 +95,17 @@ func _update_hero(delta: float) -> void:
 		animation_phase = (p - 0.94) / 0.06
 		_pose_idle(animation_phase)
 
+	# Scene cues are applied only in the grounded tail of each route cycle.
+	# Airborne, falling, and landing phases retain their dedicated poses.
+	if p >= 0.94:
+		var scene_cue := _scene_at_time(elapsed)
+		var cue_state := str(scene_cue.get("motion_state", "idle"))
+		if cue_state in ["idle", "walk", "run", "stumble", "victory"]:
+			var cue_start := float(scene_cue.get("start_seconds", elapsed))
+			var cue_end := float(scene_cue.get("end_seconds", elapsed + 1.0))
+			var cue_span := maxf(cue_end - cue_start, 0.001)
+			play_motion(cue_state, clampf((elapsed - cue_start) / cue_span, 0.0, 1.0))
+
 	if p >= 0.94 and p < 0.98:
 		landing_hold = 0.12
 
@@ -166,6 +177,16 @@ func _load_episode_script() -> void:
 		if raw_scenes is Array:
 			episode_scenes = raw_scenes
 
+
+func _scene_at_time(time_value: float) -> Dictionary:
+	for scene_variant in episode_scenes:
+		if scene_variant is Dictionary:
+			var scene: Dictionary = scene_variant
+			var start_time := float(scene.get("start_seconds", 0.0))
+			var end_time := float(scene.get("end_seconds", 0.0))
+			if time_value >= start_time and time_value < end_time:
+				return scene
+	return {}
 
 func _update_hud() -> void:
 	if hud_title == null or hud_caption == null:
