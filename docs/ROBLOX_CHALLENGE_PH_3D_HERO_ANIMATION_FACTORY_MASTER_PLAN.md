@@ -444,3 +444,16 @@ The workstation's intended finish line includes distribution—not just renderin
 **Verification boundary:** the new source and tests are committed on the feature branch. GitHub Actions must complete successfully before this milestone is called CI-verified. A release package is not a published post and does not bypass the creator's approval. The SVG thumbnail is a concept draft, not a final platform image.
 
 **Remaining release work:** platform APIs/account authorization are not configured; no live upload or schedule receipt exists. Human full-video playback and Android/Godot checks remain outstanding.
+
+
+### 15. W9 analytics handoff — 2026-12-29
+
+**Implemented:**
+- Registered an analytics department after the release-package task.
+- Creates `analytics/analytics_template.json` and `analytics/ANALYTICS_README.md` with fields for post URL, publication time, views, average view duration, average percentage viewed, likes, comments, shares, and follower change.
+- All performance values begin as null and the report states `WAITING_FOR_REAL_PLATFORM_METRICS`; it explicitly says `NOT_PUBLISHED` and uses creator-entered dashboard data only.
+- Includes learning questions for retention, audience response, and the next creative experiment without inventing metrics or collecting private viewer data.
+- New episode workspaces now create the `analytics/` directory, and validation checks the required workspace structure.
+- Added unit tests for empty metrics and missing release-package rejection.
+
+**Verification:** CI for the new analytics handler and tests has been triggered on the feature branch. Confirm the latest run before treating W9 as verified. This completes the local 12-task handler registry at source level; it does not mean all tasks can finish successfully without FFmpeg, a valid render, actual playback review, and real creator approval. No upload or scheduling has been performed.
