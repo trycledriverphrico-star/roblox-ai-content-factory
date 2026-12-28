@@ -753,6 +753,98 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     ]
 
 
+def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Run a technical release-candidate gate; never approves or publishes content."""
+    import shutil
+    import subprocess
+
+    video = folder / "renders" / "final" / "ROBLOX_CHALLENGE_PH_FINAL.mp4"
+    render_manifest_path = folder / "renders" / "render_manifest.json"
+    caption_manifest_path = folder / "captions" / "caption_manifest.json"
+    required = (video, render_manifest_path, caption_manifest_path)
+    missing = [str(path.relative_to(folder)) for path in required if not path.is_file()]
+    checks: list[dict[str, Any]] = []
+
+    def record(name: str, passed: bool, detail: str) -> None:
+        checks.append({"name": name, "passed": bool(passed), "detail": detail})
+
+    record("required_files", not missing, "Missing: " + ", ".join(missing) if missing else "All required render and caption files exist.")
+    if missing:
+        _write_json(folder / "qa" / "qa_report.json", {
+            "episode_id": manifest.get("episode_id"), "status": "FAILED",
+            "checks": checks, "human_review_required": True,
+            "publishing_state": "NOT_PUBLISHED",
+        })
+        raise FileNotFoundError("QA prerequisites missing: " + ", ".join(missing))
+
+    render_info = json.loads(render_manifest_path.read_text(encoding="utf-8"))
+    caption_info = json.loads(caption_manifest_path.read_text(encoding="utf-8"))
+    record("episode_identity", render_info.get("episode_id") == manifest.get("episode_id")
+           and caption_info.get("episode_id") == manifest.get("episode_id"),
+           "Render and caption manifests must match the current episode ID.")
+
+    expected_duration = int(manifest.get("brief", {}).get("duration_seconds", 0))
+    reported_duration = float(render_info.get("duration_seconds", 0))
+    record("render_manifest", render_info.get("resolution") == "720x1280"
+           and abs(reported_duration - expected_duration) <= 1.0
+           and render_info.get("verification") is not None,
+           f"Manifest reports {render_info.get('resolution')} and {reported_duration:.2f}s; expected 720x1280 and {expected_duration}s.")
+
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        record("ffprobe_streams", False, "ffprobe is unavailable; install FFmpeg before QA.")
+    else:
+        probe = subprocess.run(
+            [ffprobe, "-v", "error", "-show_entries",
+             "format=duration,size:stream=codec_type,width,height",
+             "-of", "json", str(video)],
+            check=True, capture_output=True, text=True,
+        )
+        details = json.loads(probe.stdout)
+        streams = details.get("streams", [])
+        video_stream = next((item for item in streams if item.get("codec_type") == "video"), None)
+        audio_stream = next((item for item in streams if item.get("codec_type") == "audio"), None)
+        actual_duration = float(details.get("format", {}).get("duration", 0))
+        actual_size = int(details.get("format", {}).get("size", 0))
+        valid = bool(video_stream and audio_stream
+                     and video_stream.get("width") == 720
+                     and video_stream.get("height") == 1280
+                     and actual_size > 100_000
+                     and abs(actual_duration - expected_duration) <= 1.0)
+        record("ffprobe_streams", valid,
+               f"Actual file: {actual_size} bytes, {actual_duration:.2f}s, "
+               f"video={video_stream}, audio={'present' if audio_stream else 'missing'}.")
+    cues = caption_info.get("cues", [])
+    cue_valid = bool(cues) and all(
+        isinstance(cue.get("start_seconds"), (int, float))
+        and isinstance(cue.get("end_seconds"), (int, float))
+        and 0 <= cue["start_seconds"] < cue["end_seconds"] <= expected_duration + 0.05
+        for cue in cues
+    )
+    record("caption_timing", cue_valid,
+           f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
+    passed = all(item["passed"] for item in checks)
+    report = {
+        "episode_id": manifest.get("episode_id"),
+        "status": "PASSED" if passed else "FAILED",
+        "checks": checks,
+        "automated_scope": "File presence, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, and caption cue timing.",
+        "not_automated": ["Full human playback review", "Visual continuity and motion quality", "Narration pronunciation and mix quality", "Creator approval"],
+        "human_review_required": True,
+        "publishing_state": "NOT_PUBLISHED",
+    }
+    _write_json(folder / "qa" / "qa_report.json", report)
+    lines = [f"# QA Report — {report['status']}", "",
+             f"Episode: {report['episode_id']}", "",
+             *[f"- [{'x' if item['passed'] else ' '}] **{item['name']}** — {item['detail']}" for item in checks],
+             "", "**Human playback and creator approval are still required.**",
+             "**Publishing state: NOT_PUBLISHED.**"]
+    _write_text(folder / "qa" / "qa_report.md", "\n".join(lines))
+    if not passed:
+        raise RuntimeError("QA failed; inspect qa/qa_report.json for failed checks.")
+    return ["qa/qa_report.json", "qa/qa_report.md"]
+
+
 HANDLERS = {
     "story": run_story,
     "script": run_script,
@@ -763,4 +855,5 @@ HANDLERS = {
     "audio": run_audio,
     "captions": run_captions,
     "render": run_render,
+    "qa": run_qa,
 }
