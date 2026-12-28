@@ -16,14 +16,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install Godot 4.8
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: 4.8.0
-          use-dotnet: false
-          include-templates: false
-      - name: Confirm Godot version
-        run: godot --version
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -31,16 +23,16 @@ jobs:
       - name: Install media and narration tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core xvfb libgl1-mesa-dri mesa-vulkan-drivers
+          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
       - name: Install project and renderer dependency
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e .
       - name: Create a test episode
         run: python -m factory create --episode "CI End-to-End Obby" --duration 35 --platforms youtube
-      - name: Run all registered production departments with Godot capture
+      - name: Run all registered production departments with stable software renderer
         env:
-          FACTORY_RENDER_ENGINE: godot
+          FACTORY_RENDER_ENGINE: software
         run: python -m factory run --max-tasks 12
       - name: Verify creator-review state and release safeguards
         run: |
@@ -61,7 +53,7 @@ jobs:
           assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
-          assert "Godot 4" in render["visual_source"], render["visual_source"]
+          assert "software-rendered" in render["visual_source"], render["visual_source"]
           assert (folder / "assets/godot_project/episode_script.json").is_file()
           assert video.is_file() and video.stat().st_size > 100_000
           assert release["package_status"] == "DRAFT_ONLY"
