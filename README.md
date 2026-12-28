@@ -185,3 +185,8 @@ The `analytics` department creates a metrics-entry template only after the relea
 ### W10 runtime state and safety verification
 
 The command center now updates the episode-level state after each run: `IN_PROGRESS` while work remains, `BLOCKED` when a department fails, and `AWAITING_CREATOR_REVIEW` only when every automated task has passed. This final state does not mean the episode is approved or published. The CLI explicitly distinguishes release drafts from public upload/scheduling, which remain unavailable. Runtime tests cover dependency order, failure stopping, creator-review state, and rejection of output paths outside the episode workspace. Run them with `python -m unittest discover -s tests -p 'test_runtime.py' -v`.
+
+
+### Godot verification
+
+The `.github/workflows/godot-smoke.yml` workflow imports/parses both the existing Godot project and the isolated reusable hero prototype, then runs each headlessly for a short smoke test using Godot 4.8. A passing CI smoke test checks script/resource startup in a Linux runner; it does not certify Android rendering performance, visual quality, touch interaction, or final MP4 export. Those remain on-device acceptance checks.
