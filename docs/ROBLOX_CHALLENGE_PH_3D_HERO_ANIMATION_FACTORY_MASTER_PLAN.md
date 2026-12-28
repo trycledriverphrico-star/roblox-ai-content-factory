@@ -630,3 +630,25 @@ The CI capture test requests 12 frames at 18 FPS at 720×1280, then encodes the 
 - **Full episode end-to-end:** PASS with the existing stable software renderer, including all departments, technical MP4 QA, creator-review safeguards, and analytics template. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387732053. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387724205
 
 **Scope and remaining work:** This is a CI proof using a short 12-frame sample, not yet the production-length episode renderer. It proves that Godot's rendered viewport can be captured and encoded in this Linux CI configuration. It does not yet prove full-length fixed-timestep determinism, audio/narration/music/SFX muxing and sync, caption integration, performance on the user's Android device, visual quality across a full episode, or creator playback approval. The production default therefore remains the stable software renderer; the Godot capture experiment remains isolated until the full production integration and QA are completed. PR #1 remains open/draft/unmerged; main is unchanged.
+
+
+### 25. Full 35-second Godot viewport episode render — CI PASS (2026-12-29)
+
+The renderer's explicit `FACTORY_RENDER_ENGINE=godot` path now uses the verified Godot viewport capture script rather than the previously crashing Movie Maker route. It launches the packaged prototype with Godot 4.8, fixed-FPS settings, Xvfb/Mesa software OpenGL, captures a numbered PNG sequence at 720×1280 and 18 FPS, then feeds the sequence to FFmpeg together with narration, music bed, and jump/reveal SFX. The existing `auto` default and `software` fallback remain unchanged; Godot capture is explicitly selected.
+
+A dedicated `godot-render-e2e` job was added to `.github/workflows/episode-e2e.yml`. It creates a disposable 35-second episode, runs all 12 departments with the Godot renderer, and verifies the output MP4, QA state, 630 video frames, dimensions, duration, mixed audio track manifest, non-empty caption manifest, and draft-only/no-publication safeguards.
+
+**Verified successful run:** https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52388404945 (commit `c915278ac92d9164f42d0a8aec14e91021ef84e5`).
+
+The job log reports:
+- All 12 departments completed; no failed tasks.
+- Godot-rendered 35-second MP4 passed QA.
+- FFprobe verified 720×1280 and exactly 630 video frames at 18 FPS.
+- Output MP4 size: 9,287,741 bytes.
+- Audio mix includes `voice/narration.wav`, `audio/music_bed.wav`, and `audio/jump_and_reveal_sfx.wav`.
+- Caption manifest contains non-zero cue count.
+- Episode remains `AWAITING_CREATOR_REVIEW`; release remains `DRAFT_ONLY` and `NOT_PUBLISHED`.
+
+**Important verification boundary:** CI validates that a caption manifest with cues exists, but this run does not independently inspect the video pixels to prove that every caption is visibly burned into the Godot-rendered frames or verify narration/caption timing by listening/watching the full episode. Female voice selection and audible quality are not independently human-reviewed in this CI run. The generated CI MP4 is a test artifact, not the user's approved release file. Android-device playback/performance and visual quality still require creator review. Do not mark the workstation fully complete until those review items are satisfied.
+
+The stable software renderer remains the default. PR #1 remains unmerged and public publishing remains disabled.
