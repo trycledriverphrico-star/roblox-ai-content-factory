@@ -6,7 +6,7 @@ extends Node3D
 const PLATFORM_GAP := 3.35
 const JUMP_DURATION := 1.35
 const JUMP_HEIGHT := 1.45
-const CAMERA_OFFSET := Vector3(-7.2, 5.0, 8.0)
+const CAMERA_OFFSET := Vector3(-7.2, 5.0, -8.0)
 
 var hero: Node3D
 var rig: Node3D
@@ -23,6 +23,7 @@ var right_knee: Node3D
 var camera: Camera3D
 var elapsed := 0.0
 var jump_index := 0
+var last_cycle := -1
 var landing_hold := 0.0
 var hero_origin := Vector3.ZERO
 var route: Array[Vector3] = []
@@ -43,6 +44,13 @@ func _update_hero(delta: float) -> void:
 	if jump_index >= route.size() - 1:
 		_play_idle(elapsed)
 		return
+
+	# Advance by completed time cycles, not by catching a tiny end-of-jump frame.
+	# This prevents jumps from getting stuck when Android misses a frame.
+	var cycle := int(floor(elapsed / JUMP_DURATION))
+	if cycle > last_cycle:
+		last_cycle = cycle
+		jump_index = mini(cycle, route.size() - 1)
 
 	var t := fposmod(elapsed, JUMP_DURATION)
 	var p := clampf(t / JUMP_DURATION, 0.0, 1.0)
@@ -69,10 +77,7 @@ func _update_hero(delta: float) -> void:
 	else:
 		_set_pose(0.0, 0.0, 0.0, 0.0)
 
-	if p >= 0.995:
-		jump_index += 1
-		if jump_index < route.size():
-			hero.position = route[jump_index]
+	if p >= 0.90 and p < 0.94:
 		landing_hold = 0.12
 
 	if landing_hold > 0.0:
