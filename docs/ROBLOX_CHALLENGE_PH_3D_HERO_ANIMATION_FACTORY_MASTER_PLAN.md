@@ -489,3 +489,30 @@ The following workflows completed successfully on the feature branch:
 These results verify the Python production pipeline and Godot project startup on a Linux CI runner. They do **not** certify the Android phone's sustained performance, visual quality across the full route, human playback approval, or that the CI-generated test MP4 is the approved creator episode. The actual episode still requires a complete human playback review. Public publishing remains disabled/not registered in the workstation.
 
 **Branch safety:** all work remains on `feature/codespaces-dev-environment`; PR #1 remains a draft against `main`. Do not merge or publish without explicit creator approval.
+
+
+### 14. Reproducible operator command reference
+
+Run commands from the repository root. Keep development on the feature branch; do not merge the draft PR unless the creator explicitly approves.
+
+| Command | Purpose / expected result |
+|---|---|
+| `git status --short --branch` | Confirm current branch and whether the working tree has uncommitted changes. |
+| `git switch feature/codespaces-dev-environment` | Return to the isolated development branch. |
+| `python -m pip install -e .` | Install the Python project in editable mode so local source changes are used. |
+| `python -m pip install "Pillow>=10,<13"` | Install the image library used by the software-3D frame renderer. |
+| `python -m unittest discover -s tests -v` | Run all Python unit tests with verbose test names. |
+| `godot --headless --editor --path godot --quit` | Import and parse the existing Godot project without opening a visible editor. |
+| `godot --headless --path godot --quit-after 120` | Start the existing Godot project briefly for a startup smoke test. |
+| `godot --headless --editor --path godot/hero_factory_prototype --quit` | Import and parse the reusable hero prototype. |
+| `godot --headless --path godot/hero_factory_prototype --quit-after 180` | Start the reusable hero prototype briefly for a startup smoke test. |
+| `python -m factory create --episode "THE IMPOSSIBLE LAVA OBBY" --duration 35 --platforms youtube facebook tiktok` | Create a new episode workspace and task ledger. |
+| `python -m factory plan` | Preview which tasks are ready or waiting on dependencies; does not execute tasks. |
+| `python -m factory run --max-tasks 12` | Run registered local departments in dependency order; stops on failure. |
+| `python -m factory status` | Show latest episode state and task counts. |
+| `python -m factory validate` | Validate the latest episode manifest and workspace structure. |
+| `python -m factory retry-failed` | Reset failed tasks only; already-passed tasks remain passed. |
+
+For a local Termux environment, install the required media and offline narration tools with `pkg install ffmpeg espeak`. The Python renderer also requires Pillow. Godot itself is a separate Android app and must be imported/run on the device for visual and performance acceptance.
+
+**Important scope distinction:** the Python end-to-end renderer creates the current software-rendered 3D-style episode. The Godot prototype is separately packaged and smoke-tested; the production pipeline has not yet switched to capturing the Godot scene as its final video source. A passing pipeline test therefore does not prove that a Godot-rendered episode has been exported.
