@@ -93,5 +93,5 @@ Optional: set `--duration 35`, `--language English`, or `--platforms youtube fac
 Run the W1 tests with:
 
 ```bash
-python -m unittest tests.test_command_center -v
+python -m unittest discover -s tests -p 'test_command_center.py' -v
 ```
