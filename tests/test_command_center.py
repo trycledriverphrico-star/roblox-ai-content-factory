@@ -55,15 +55,21 @@ class CommandCenterTests(unittest.TestCase):
             cc, old_root, folder = self._workspace(tmp)
             try:
                 result = run_available_tasks(folder)
-                self.assertEqual(result["completed"], ["story", "script"])
+                self.assertEqual(result["completed"], ["story", "script", "assets"])
                 self.assertEqual(result["failed"], [])
-                self.assertEqual(set(result["ready_unimplemented"]), {"assets", "voice", "audio", "thumbnail"})
+                self.assertEqual(set(result["ready_unimplemented"]), {"voice", "audio", "thumbnail"})
                 manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
                 states = {task["id"]: task for task in manifest["tasks"]}
                 self.assertEqual(states["story"]["status"], "passed")
                 self.assertEqual(states["script"]["status"], "passed")
+                self.assertEqual(states["assets"]["status"], "passed")
                 self.assertEqual(states["story"]["attempts"], 1)
                 self.assertEqual(states["script"]["attempts"], 1)
+                self.assertEqual(states["assets"]["attempts"], 1)
+                self.assertTrue((folder / "assets" / "asset_manifest.json").is_file())
+                self.assertTrue((folder / "assets" / "godot_project" / "project.godot").is_file())
+                self.assertTrue((folder / "assets" / "godot_project" / "hero_factory.gd").is_file())
+                self.assertTrue((folder / "scenes" / "scene_plan.json").is_file())
                 self.assertEqual(states["release"]["status"], "pending")
                 self.assertTrue(manifest["release"]["approval_required"])
                 self.assertTrue((folder / "story" / "story.md").is_file())
@@ -77,6 +83,7 @@ class CommandCenterTests(unittest.TestCase):
                 states = {task["id"]: task for task in manifest["tasks"]}
                 self.assertEqual(states["story"]["attempts"], 1)
                 self.assertEqual(states["script"]["attempts"], 1)
+                self.assertEqual(states["assets"]["attempts"], 1)
             finally:
                 cc.ROOT = old_root
 
