@@ -48,16 +48,16 @@ func _process(delta: float) -> void:
 	_update_hud()
 
 func _update_hero(delta: float) -> void:
-	if jump_index >= route.size() - 1:
+	# Clamp the completed cycle before indexing the next platform. This keeps
+	# the final landing safe even when a frame skips across a cycle boundary.
+	var cycle := int(floor(elapsed / JUMP_DURATION))
+	if cycle >= route.size() - 1:
+		jump_index = route.size() - 1
 		_play_idle(elapsed)
 		return
-
-	# Advance by completed time cycles, not by catching a tiny end-of-jump frame.
-	# This prevents jumps from getting stuck when Android misses a frame.
-	var cycle := int(floor(elapsed / JUMP_DURATION))
 	if cycle > last_cycle:
 		last_cycle = cycle
-		jump_index = mini(cycle, route.size() - 1)
+		jump_index = cycle
 
 	var t := fposmod(elapsed, JUMP_DURATION)
 	var p := clampf(t / JUMP_DURATION, 0.0, 1.0)
