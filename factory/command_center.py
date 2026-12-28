@@ -201,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
             if result["blocked"]:
                 for task_id, deps in result["blocked"].items():
                     print(f"Waiting: {task_id} <- {', '.join(deps)}")
-            print("Publishing is not registered and cannot run automatically; creator approval remains required.")
+            print("Public upload/scheduling are not registered; release drafts remain NOT_PUBLISHED until creator review and explicit approval.")
             return 1 if result["failed"] else 0
         problems = validate(folder)
         if problems:
