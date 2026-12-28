@@ -60,7 +60,7 @@ class CommandCenterTests(unittest.TestCase):
                 wav_file.setnchannels(1)
                 wav_file.setsampwidth(2)
                 wav_file.setframerate(22050)
-                wav_file.writeframes(b"\\x00\\x00" * 22050)
+                wav_file.writeframes(b"\x00\x00" * 22050)
             return None
 
         with tempfile.TemporaryDirectory() as tmp:
