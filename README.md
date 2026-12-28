@@ -88,7 +88,7 @@ python -m factory status
 python -m factory validate
 ```
 
-Optional: set `--duration 35`, `--language English`, or `--platforms youtube facebook tiktok`. Defaults are 35 seconds, English, and all three listed platforms. Each create run makes a fresh episode folder under `episodes/`; status and validate use the latest folder unless `--episode-dir` is supplied. The W1 task ledger tracks work but does not yet automate story, 3D rendering, editing, or publishing. The existing content factory and renderer remain separate and unchanged.
+Optional: set `--duration 35`, `--language English`, or `--platforms youtube facebook tiktok`. Defaults are 35 seconds, English, and all three listed platforms. Each create run makes a fresh episode folder under `episodes/`; status and validate use the latest folder unless `--episode-dir` is supplied. The task ledger tracks each department. The local Story and Script departments are available through `python -m factory run`; 3D assets, camera, voice, captions, music, thumbnail, rendering, QA, and publishing still require their own implementation. The existing content factory and renderer remain separate and unchanged.
 
 Run the W1 tests with:
 
@@ -105,3 +105,25 @@ W2 adds a read-only dependency planner and a safe failed-task reset:
 - Both commands default to the latest episode and accept `--episode-dir PATH`.
 
 The planner does not execute creative, rendering, or publishing work yet. It is the scheduling foundation for registered task handlers; it never marks a task complete just because it appears in the plan.
+
+
+### W3 local Story and Script execution
+
+W3 adds two deterministic, offline department handlers and the first execution command:
+
+```bash
+python -m factory run
+python -m factory status
+python -m factory plan
+```
+
+The runner executes only registered handlers whose dependencies have passed. Story creates `story/story.json` and `story/story.md`; Script reads that story and creates `script/script.json` and `script/script.md`. It verifies that output files exist and are non-empty before marking a task passed, records attempts and logs, and will not repeat passed tasks. It stops when the next ready department has no handler.
+
+W3 does not generate voice audio, captions files, music, thumbnails, 3D scenes, or MP4s. It does not publish or schedule anything. Publishing has no registered handler, and the human approval gate remains required. The Story and Script drafts are offline template-based drafts, not claims of external AI generation.
+
+Run the command-center tests:
+
+```bash
+python -m py_compile factory/*.py tests/test_command_center.py
+python -m unittest discover -s tests -p 'test_command_center.py' -v
+```
