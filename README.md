@@ -75,3 +75,23 @@ Tests mock external AI calls and require no network.
 - `.env`, virtual environments, bytecode, and generated output are excluded from Git.
 - No social-media publishing, upload, scheduling, or account-authentication integrations are included.
 - Review content for accuracy, age appropriateness, Roblox Community Standards, and platform policies before use.
+
+## ROBLOX CHALLENGE PH Command Center (W1)
+
+The first local workstation module creates an episode workspace, a versioned `episode.json` manifest, a 12-stage task ledger, logs, and a release approval gate. It uses only the Python standard library and does not call paid services or publish anything.
+
+After pulling the latest repository, run:
+
+```bash
+python -m factory create --episode "THE IMPOSSIBLE LAVA OBBY"
+python -m factory status
+python -m factory validate
+```
+
+Optional: set `--duration 35`, `--language English`, or `--platforms youtube facebook tiktok`. Defaults are 35 seconds, English, and all three listed platforms. Each create run makes a fresh episode folder under `episodes/`; status and validate use the latest folder unless `--episode-dir` is supplied. The W1 task ledger tracks work but does not yet automate story, 3D rendering, editing, or publishing. The existing content factory and renderer remain separate and unchanged.
+
+Run the W1 tests with:
+
+```bash
+python -m unittest tests.test_command_center -v
+```
