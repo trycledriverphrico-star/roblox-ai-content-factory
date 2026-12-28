@@ -1,18 +1,26 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
+
 from factory.command_center import create_episode, validate, status
 from factory.orchestrator import build_plan, retry_failed
+from factory.runtime import run_available_tasks
+
 
 class CommandCenterTests(unittest.TestCase):
+    def _workspace(self, tmp):
+        import factory.command_center as cc
+        old_root = cc.ROOT
+        cc.ROOT = Path(tmp) / "episodes"
+        folder = create_episode("THE IMPOSSIBLE LAVA OBBY", 35,
+                                ["youtube", "facebook", "tiktok"], "English")
+        return cc, old_root, folder
+
     def test_create_and_validate_workspace(self):
         with tempfile.TemporaryDirectory() as tmp:
-            import factory.command_center as cc
-            old_root = cc.ROOT
-            cc.ROOT = Path(tmp) / "episodes"
+            cc, old_root, folder = self._workspace(tmp)
             try:
-                folder = create_episode("THE IMPOSSIBLE LAVA OBBY", 35,
-                                        ["youtube", "facebook", "tiktok"], "English")
                 self.assertEqual(validate(folder), [])
                 snapshot = status(folder)
                 self.assertEqual(snapshot["tasks"]["pending"], 12)
@@ -42,6 +50,36 @@ class CommandCenterTests(unittest.TestCase):
         self.assertEqual(manifest["tasks"][1]["status"], "pending")
         self.assertIsNone(manifest["tasks"][1]["error"])
 
+    def test_run_executes_story_and_script_once_and_stops_at_unimplemented_tasks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cc, old_root, folder = self._workspace(tmp)
+            try:
+                result = run_available_tasks(folder)
+                self.assertEqual(result["completed"], ["story", "script"])
+                self.assertEqual(result["failed"], [])
+                self.assertEqual(set(result["ready_unimplemented"]), {"assets", "voice", "audio", "thumbnail"})
+                manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+                states = {task["id"]: task for task in manifest["tasks"]}
+                self.assertEqual(states["story"]["status"], "passed")
+                self.assertEqual(states["script"]["status"], "passed")
+                self.assertEqual(states["story"]["attempts"], 1)
+                self.assertEqual(states["script"]["attempts"], 1)
+                self.assertEqual(states["release"]["status"], "pending")
+                self.assertTrue(manifest["release"]["approval_required"])
+                self.assertTrue((folder / "story" / "story.md").is_file())
+                self.assertTrue((folder / "script" / "script.json").is_file())
+                script = json.loads((folder / "script" / "script.json").read_text(encoding="utf-8"))
+                self.assertEqual(script["scenes"][-1]["end_seconds"], 35)
+
+                second = run_available_tasks(folder)
+                self.assertEqual(second["completed"], [])
+                manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+                states = {task["id"]: task for task in manifest["tasks"]}
+                self.assertEqual(states["story"]["attempts"], 1)
+                self.assertEqual(states["script"]["attempts"], 1)
+            finally:
+                cc.ROOT = old_root
+
     def test_rejects_bad_duration(self):
         with tempfile.TemporaryDirectory() as tmp:
             import factory.command_center as cc
@@ -52,6 +90,7 @@ class CommandCenterTests(unittest.TestCase):
                     create_episode("Bad duration", 300, ["youtube"], "English")
             finally:
                 cc.ROOT = old_root
+
 
 if __name__ == "__main__":
     unittest.main()
