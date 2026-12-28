@@ -133,6 +133,7 @@ jobs:
           assert release["package_status"] == "DRAFT_ONLY"
           assert release["publish_state"] == "NOT_PUBLISHED"
           print(f"PASS: {manifest['episode_id']} | Godot 35s | 630 frames | {video.stat().st_size} bytes | awaiting creator review")
+          PY
       - name: Upload Godot visual-review preview (not a release)
         uses: actions/upload-artifact@v4
         with:
@@ -143,4 +144,3 @@ jobs:
             episodes/E*_godot_render_end_to_end/qa/qa_report.json
           if-no-files-found: error
           retention-days: 7
-          PY
