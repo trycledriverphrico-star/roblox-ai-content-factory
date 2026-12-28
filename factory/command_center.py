@@ -1,8 +1,4 @@
-"""W1 Command Center: create, inspect, and validate episode workspaces.
-
-Standard-library only. It creates manifests and task ledgers; it does not yet
-claim to run creative, render, or publishing departments.
-"""
+"""ROBLOX CHALLENGE PH Command Center and local task runner."""
 from __future__ import annotations
 import argparse
 import json
@@ -153,6 +149,9 @@ def main(argv: list[str] | None = None) -> int:
     p_plan.add_argument("--episode-dir", type=Path)
     p_retry = sub.add_parser("retry-failed", help="Reset failed tasks only; keep passed tasks untouched.")
     p_retry.add_argument("--episode-dir", type=Path)
+    p_run = sub.add_parser("run", help="Execute registered local departments whose dependencies are passed.")
+    p_run.add_argument("--episode-dir", type=Path)
+    p_run.add_argument("--max-tasks", type=int, default=12)
     p_validate = sub.add_parser("validate", help="Validate the latest or selected episode manifest.")
     p_validate.add_argument("--episode-dir", type=Path)
     args = parser.parse_args(argv)
@@ -189,6 +188,21 @@ def main(argv: list[str] | None = None) -> int:
             _write_json(manifest_path, manifest)
             print(f"RETRY RESET: {count} failed task(s); passed tasks were preserved.")
             return 0
+        if args.command == "run":
+            if args.max_tasks < 1:
+                raise ValueError("--max-tasks must be at least 1.")
+            from .runtime import run_available_tasks
+            result = run_available_tasks(folder, max_tasks=args.max_tasks)
+            run_manifest = _read_json(folder / "episode.json")
+            print(f"WORKSTATION RUN — {run_manifest['episode_id']}")
+            print("Completed: " + (", ".join(result["completed"]) if result["completed"] else "none"))
+            print("Failed: " + (", ".join(result["failed"]) if result["failed"] else "none"))
+            print("Ready but not implemented yet: " + (", ".join(result["ready_unimplemented"]) if result["ready_unimplemented"] else "none"))
+            if result["blocked"]:
+                for task_id, deps in result["blocked"].items():
+                    print(f"Waiting: {task_id} <- {', '.join(deps)}")
+            print("Publishing is not registered and cannot run automatically; creator approval remains required.")
+            return 1 if result["failed"] else 0
         problems = validate(folder)
         if problems:
             print("VALIDATION: FAILED")
