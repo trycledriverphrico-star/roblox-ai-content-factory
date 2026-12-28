@@ -471,3 +471,8 @@ The workstation's intended finish line includes distribution—not just renderin
 ### 11. Godot automated verification gate
 
 A dedicated GitHub Actions workflow now uses Godot 4.8 headlessly to import/parse both `godot/` and `godot/hero_factory_prototype/`, then starts each project for a short runtime smoke test. This adds reproducible parser/resource/startup validation to CI. It does not establish Android device performance, visual quality, camera framing, jump/landing correctness, or MP4 export quality. Keep those as explicit device/human acceptance gates; never infer them from a green CI badge.
+
+
+### 12. Full episode pipeline automation check
+
+A dedicated `.github/workflows/episode-e2e.yml` job now provisions FFmpeg, eSpeak NG, DejaVu fonts, and Pillow on a clean Ubuntu runner. It creates a disposable 35-second test episode, runs the registered department handlers through analytics, and asserts that every task passes, the final MP4 exists, technical QA passes, the episode reaches `AWAITING_CREATOR_REVIEW`, release remains `DRAFT_ONLY / NOT_PUBLISHED`, and analytics contains no fabricated metrics. This validates the integrated Linux software-render path. It does not verify Godot Android performance, visual playback, narration quality, or creator approval. No public upload or scheduling is performed.
