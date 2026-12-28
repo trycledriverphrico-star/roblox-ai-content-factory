@@ -466,3 +466,8 @@ The workstation's intended finish line includes distribution—not just renderin
 - The CLI now clearly says that public upload and scheduling are not registered; release package generation remains draft-only.
 - New runtime tests exercise dependency ordering, stop-on-failure behavior, state transitions, and rejection of output paths that escape the episode workspace.
 - Validation evidence must come from the GitHub Actions run for the exact branch commit. Codespaces terminal execution, Android Godot import/performance, and human playback still require separate evidence.
+
+
+### 11. Godot automated verification gate
+
+A dedicated GitHub Actions workflow now uses Godot 4.8 headlessly to import/parse both `godot/` and `godot/hero_factory_prototype/`, then starts each project for a short runtime smoke test. This adds reproducible parser/resource/startup validation to CI. It does not establish Android device performance, visual quality, camera framing, jump/landing correctness, or MP4 export quality. Keep those as explicit device/human acceptance gates; never infer them from a green CI badge.
