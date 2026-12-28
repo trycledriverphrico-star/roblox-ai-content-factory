@@ -165,7 +165,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("VALIDATION: FAILED\n" + "\n".join(f"- {e}" for e in problems))
                 return 1
             print("VALIDATION: PASSED — manifest, task ledger, and workspace folders are ready.")
-            print("NOTE: W1 creates and tracks tasks; creative/render/publishing modules are not automated yet.")
+            print("NOTE: Story and Script run offline; remaining departments are still being built.")
             return 0
         folder = args.episode_dir or _latest()
         if args.command == "status": return _print_status(folder)
