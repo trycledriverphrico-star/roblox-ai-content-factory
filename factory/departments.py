@@ -586,12 +586,12 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
         raise ValueError("No caption text found.")
     out = folder / "captions"
     out.mkdir(parents=True, exist_ok=True)
-    srt = "\\n\\n".join(
-        f"{c['index']}\\n{ts(c['start_seconds'], ',')} --> {ts(c['end_seconds'], ',')}\\n{c['text']}"
-        for c in cues) + "\\n"
-    vtt = "WEBVTT\\n\\n" + "\\n\\n".join(
-        f"{ts(c['start_seconds'], '.')} --> {ts(c['end_seconds'], '.')}\\n{c['text']}"
-        for c in cues) + "\\n"
+    srt = "\n\n".join(
+        f"{c['index']}\n{ts(c['start_seconds'], ',')} --> {ts(c['end_seconds'], ',')}\n{c['text']}"
+        for c in cues) + "\n"
+    vtt = "WEBVTT\n\n" + "\n\n".join(
+        f"{ts(c['start_seconds'], '.')} --> {ts(c['end_seconds'], '.')}\n{c['text']}"
+        for c in cues) + "\n"
     _write_text(out / "captions.srt", srt)
     _write_text(out / "captions.vtt", vtt)
     _write_json(out / "caption_manifest.json", {
