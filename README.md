@@ -175,3 +175,8 @@ The `qa` department now checks the actual rendered MP4 with `ffprobe`, verifies 
 ### W8 creator-review release package
 
 After technical QA passes, the `release` handler creates `release/release_package.json` and `release/CREATOR_REVIEW_CHECKLIST.md`. It drafts platform-specific metadata for the selected destinations and lists the final MP4/caption paths. The package remains `DRAFT_ONLY` and `NOT_PUBLISHED`; every platform is marked `MANUAL_ACTION_REQUIRED`. It does not connect accounts, upload, or schedule posts. The SVG thumbnail remains a concept draft and must be exported/reviewed before posting. Creator review and explicit approval are still required.
+
+
+### W9 analytics handoff
+
+The `analytics` department creates a metrics-entry template only after the release draft exists. It leaves all performance values empty until the creator enters real data from platform dashboards. It does not claim the episode was published, connect to accounts, or collect viewer information. Each new episode workspace includes an `analytics/` directory.
