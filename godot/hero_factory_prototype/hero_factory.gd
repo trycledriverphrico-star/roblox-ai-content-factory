@@ -1,0 +1,237 @@
+extends Node3D
+
+# ROBLOX CHALLENGE PH — reusable original blocky hero prototype.
+# Procedural rig + readable jump cycle. Prototype only; validate in Godot 4.8 Android.
+
+const PLATFORM_GAP := 3.35
+const JUMP_DURATION := 1.35
+const JUMP_HEIGHT := 1.45
+const CAMERA_OFFSET := Vector3(-7.2, 5.0, 8.0)
+
+var hero: Node3D
+var rig: Node3D
+var torso: Node3D
+var head: Node3D
+var left_shoulder: Node3D
+var right_shoulder: Node3D
+var left_elbow: Node3D
+var right_elbow: Node3D
+var left_hip: Node3D
+var right_hip: Node3D
+var left_knee: Node3D
+var right_knee: Node3D
+var camera: Camera3D
+var elapsed := 0.0
+var jump_index := 0
+var landing_hold := 0.0
+var hero_origin := Vector3.ZERO
+var route: Array[Vector3] = []
+
+func _ready() -> void:
+	_build_course()
+	_build_character()
+	_build_lighting_and_camera()
+	hero_origin = route[0]
+	hero.position = hero_origin
+
+func _process(delta: float) -> void:
+	elapsed += delta
+	_update_hero(delta)
+	_update_camera(delta)
+
+func _update_hero(delta: float) -> void:
+	if jump_index >= route.size() - 1:
+		_play_idle(elapsed)
+		return
+
+	var t := fposmod(elapsed, JUMP_DURATION)
+	var p := clampf(t / JUMP_DURATION, 0.0, 1.0)
+	var start: Vector3 = route[jump_index]
+	var finish: Vector3 = route[jump_index + 1]
+	var flat_dir := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
+
+	hero.position = start.lerp(finish, _ease_in_out(p))
+	hero.position.y += sin(p * PI) * JUMP_HEIGHT
+
+	if flat_dir.length() > 0.01:
+		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-flat_dir.x, -flat_dir.z), minf(delta * 8.0, 1.0))
+
+	# Takeoff: arms lift; flight: legs tuck; landing: knees compress.
+	if p < 0.18:
+		var takeoff := p / 0.18
+		_set_pose(-0.25 - takeoff * 0.45, 0.35, 0.15, -0.15)
+	elif p < 0.78:
+		var flight := (p - 0.18) / 0.60
+		_set_pose(-0.72 + sin(flight * PI) * 0.12, -0.25, -0.45, 0.48)
+	elif p < 0.90:
+		var landing := (p - 0.78) / 0.12
+		_set_pose(0.35 * landing, 0.1, 0.55 * landing, -0.55 * landing)
+	else:
+		_set_pose(0.0, 0.0, 0.0, 0.0)
+
+	if p >= 0.995:
+		jump_index += 1
+		if jump_index < route.size():
+			hero.position = route[jump_index]
+		landing_hold = 0.12
+
+	if landing_hold > 0.0:
+		landing_hold = maxf(landing_hold - delta, 0.0)
+		torso.position.y = 1.25 - (landing_hold / 0.12) * 0.08
+	else:
+		torso.position.y = 1.25
+
+func _ease_in_out(value: float) -> float:
+	return value * value * (3.0 - 2.0 * value)
+
+func _set_pose(arm_x: float, arm_z: float, leg_x: float, opposite_leg_x: float) -> void:
+	left_shoulder.rotation.x = arm_x
+	right_shoulder.rotation.x = arm_x
+	left_shoulder.rotation.z = arm_z
+	right_shoulder.rotation.z = -arm_z
+	left_elbow.rotation.x = -0.18
+	right_elbow.rotation.x = -0.18
+	left_hip.rotation.x = leg_x
+	right_hip.rotation.x = opposite_leg_x
+	left_knee.rotation.x = maxf(-leg_x, 0.0) * 0.65
+	right_knee.rotation.x = maxf(-opposite_leg_x, 0.0) * 0.65
+
+func _play_idle(time_value: float) -> void:
+	hero.position = route[route.size() - 1]
+	torso.position.y = 1.25 + sin(time_value * 2.0) * 0.025
+	head.rotation.y = sin(time_value * 0.7) * 0.06
+	_set_pose(0.0, 0.0, 0.0, 0.0)
+
+func _update_camera(delta: float) -> void:
+	if camera == null:
+		return
+	var target := hero.global_position + CAMERA_OFFSET
+	camera.global_position = camera.global_position.lerp(target, minf(delta * 3.0, 1.0))
+	camera.look_at(hero.global_position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+
+func _mat(color: Color, emission := false) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.78
+	if emission:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = 1.25
+	return material
+
+func _box(parent: Node3D, label: String, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = label
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	instance.mesh = mesh
+	instance.position = position
+	instance.material_override = material
+	parent.add_child(instance)
+	return instance
+
+func _pivot(parent: Node3D, label: String, position: Vector3) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = label
+	pivot.position = position
+	parent.add_child(pivot)
+	return pivot
+
+func _build_course() -> void:
+	var lava_mat := _mat(Color(1.0, 0.12, 0.025), true)
+	var platform_mats: Array[Material] = [
+		_mat(Color(0.08, 0.62, 0.95)),
+		_mat(Color(0.48, 0.28, 0.92)),
+		_mat(Color(1.0, 0.32, 0.08)),
+		_mat(Color(0.05, 0.78, 0.52)),
+		_mat(Color(0.08, 0.62, 0.95))
+	]
+	_box(self, "LavaField", Vector3(26.0, 0.25, 12.0), Vector3(7.0, -1.55, 0.0), lava_mat)
+
+	route = [
+		Vector3(0.0, 0.0, 0.0),
+		Vector3(PLATFORM_GAP, 0.12, -0.5),
+		Vector3(PLATFORM_GAP * 2.0, 0.28, 0.45),
+		Vector3(PLATFORM_GAP * 3.0, 0.12, -0.45),
+		Vector3(PLATFORM_GAP * 4.0, 0.12, 0.0)
+	]
+	var start_mat := _mat(Color(0.12, 0.20, 0.32))
+	_box(self, "StartDeck", Vector3(3.2, 0.45, 3.2), Vector3(0.0, -0.23, 0.0), start_mat)
+	for index in range(1, route.size()):
+		var point: Vector3 = route[index]
+		var deck_material: Material = platform_mats[(index - 1) % platform_mats.size()]
+		_box(self, "LandingPlatform_%02d" % index, Vector3(2.15, 0.42, 2.15), point + Vector3(0.0, -0.23, 0.0), deck_material)
+
+	var finish_point: Vector3 = route[route.size() - 1]
+	var gate_mat := _mat(Color(0.05, 0.95, 0.82), true)
+	_box(self, "FinishPostL", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(-1.0, 1.35, 0.0), gate_mat)
+	_box(self, "FinishPostR", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(1.0, 1.35, 0.0), gate_mat)
+	_box(self, "FinishHeader", Vector3(2.15, 0.18, 0.18), finish_point + Vector3(0.0, 2.72, 0.0), gate_mat)
+
+func _build_character() -> void:
+	hero = Node3D.new()
+	hero.name = "OriginalBlockyHero"
+	add_child(hero)
+	rig = _pivot(hero, "RigRoot", Vector3.ZERO)
+
+	var shirt := _mat(Color(0.055, 0.30, 0.92))
+	var skin := _mat(Color(0.94, 0.66, 0.43))
+	var pants := _mat(Color(0.075, 0.09, 0.15))
+	var hair := _mat(Color(0.035, 0.045, 0.075))
+	var eye := _mat(Color(0.025, 0.03, 0.045))
+
+	torso = _pivot(rig, "TorsoPivot", Vector3(0.0, 1.25, 0.0))
+	_box(torso, "Torso", Vector3(0.82, 0.88, 0.42), Vector3.ZERO, shirt)
+
+	head = _pivot(torso, "HeadPivot", Vector3(0.0, 0.58, 0.0))
+	_box(head, "Head", Vector3(0.64, 0.62, 0.58), Vector3(0.0, 0.32, 0.0), skin)
+	_box(head, "HairCap", Vector3(0.67, 0.16, 0.61), Vector3(0.0, 0.64, 0.0), hair)
+	_box(head, "EyeLeft", Vector3(0.055, 0.065, 0.025), Vector3(-0.145, 0.34, -0.298), eye)
+	_box(head, "EyeRight", Vector3(0.055, 0.065, 0.025), Vector3(0.145, 0.34, -0.298), eye)
+	_box(head, "Smile", Vector3(0.16, 0.025, 0.025), Vector3(0.0, 0.18, -0.30), eye)
+
+	left_shoulder = _pivot(torso, "LeftShoulder", Vector3(-0.51, 0.30, 0.0))
+	_box(left_shoulder, "LeftUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
+	left_elbow = _pivot(left_shoulder, "LeftElbow", Vector3(0.0, -0.46, 0.0))
+	_box(left_elbow, "LeftLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
+
+	right_shoulder = _pivot(torso, "RightShoulder", Vector3(0.51, 0.30, 0.0))
+	_box(right_shoulder, "RightUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
+	right_elbow = _pivot(right_shoulder, "RightElbow", Vector3(0.0, -0.46, 0.0))
+	_box(right_elbow, "RightLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
+
+	left_hip = _pivot(rig, "LeftHip", Vector3(-0.22, 0.84, 0.0))
+	_box(left_hip, "LeftUpperLeg", Vector3(0.32, 0.48, 0.34), Vector3(0.0, -0.24, 0.0), pants)
+	left_knee = _pivot(left_hip, "LeftKnee", Vector3(0.0, -0.46, 0.0))
+	_box(left_knee, "LeftLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), pants)
+	_box(left_knee, "LeftShoe", Vector3(0.33, 0.15, 0.44), Vector3(0.0, -0.46, -0.055), hair)
+
+	right_hip = _pivot(rig, "RightHip", Vector3(0.22, 0.84, 0.0))
+	_box(right_hip, "RightUpperLeg", Vector3(0.32, 0.48, 0.34), Vector3(0.0, -0.24, 0.0), pants)
+	right_knee = _pivot(right_hip, "RightKnee", Vector3(0.0, -0.46, 0.0))
+	_box(right_knee, "RightLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), pants)
+	_box(right_knee, "RightShoe", Vector3(0.33, 0.15, 0.44), Vector3(0.0, -0.46, -0.055), hair)
+
+func _build_lighting_and_camera() -> void:
+	var environment_node := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color(0.075, 0.11, 0.19)
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.55, 0.63, 0.78)
+	environment.ambient_light_energy = 0.8
+	environment_node.environment = environment
+	add_child(environment_node)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	key_light.light_energy = 1.25
+	key_light.shadow_enabled = true
+	add_child(key_light)
+
+	camera = Camera3D.new()
+	camera.name = "HeroFollowCamera"
+	camera.current = true
+	camera.position = CAMERA_OFFSET
+	add_child(camera)
+	camera.look_at(hero.global_position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
