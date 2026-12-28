@@ -540,3 +540,16 @@ The Godot 4.8 project parser and 540-frame headless route smoke tests pass. The 
 However, the Linux Xvfb runner crashes Godot 4.8 with signal 11 while initializing Movie Maker capture, under both OpenGL compatibility and Vulkan mobile rendering. Switching AVI to PNG did not remove the engine crash. This is an environment/engine capture failure, not a passing render. To keep the production factory reliable, the default `auto` mode now uses the stable Pillow renderer; Godot capture requires explicit `FACTORY_RENDER_ENGINE=godot`. The end-to-end CI uses `software` and validates the full production workflow, while Godot's separate smoke workflow validates import and long-route startup only.
 
 Do not describe a CI-produced software-rendered MP4 as a Godot-rendered episode. Do not mark Godot-to-MP4 integration complete until a real Godot Movie Maker capture is verified in a compatible environment, the MP4 passes technical QA, and the creator reviews playback. All obstacle/jump/lava actions remain fictional in-game avatar animation, not real-world challenge instructions.
+
+
+### 17. Verified stabilization results — 2026-12-29
+
+After switching end-to-end CI to the stable software renderer and making Godot Movie Maker opt-in only, the current feature-branch revision completed these checks successfully:
+
+- **Python unit matrix:** Python 3.10, 3.11, 3.12, 3.13, and 3.14 all passed. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52340212967
+- **Godot project smoke tests:** Godot 4.8 import/parse and the extended 540-frame headless route test passed. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52340212569
+- **Full episode end-to-end:** all 12 departments passed using the stable software renderer; the generated 35-second MP4 passed ffprobe/QA checks; the episode reached `AWAITING_CREATOR_REVIEW`; release remained `DRAFT_ONLY / NOT_PUBLISHED`; analytics remained waiting for real platform data. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52340212593
+
+The Godot Movie Maker capture path remains experimental and explicitly opt-in because Godot 4.8 crashed with signal 11 on the Linux Xvfb runner across the tested OpenGL/Vulkan configurations. This failure is recorded rather than hidden. The stable software renderer is the default, so normal production runs and CI do not unexpectedly crash if Godot is installed.
+
+**Repository safety:** branch `feature/codespaces-dev-environment` head `210cc7144ad739b95c18149591ff0f3cd5ba84da`; PR #1 remains open and draft against `main`. No merge, public upload, or scheduling was performed.
