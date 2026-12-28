@@ -27,11 +27,17 @@ var last_cycle := -1
 var landing_hold := 0.0
 var hero_origin := Vector3.ZERO
 var route: Array[Vector3] = []
+var episode_scenes: Array = []
+var episode_title := "ROBLOX CHALLENGE PH"
+var hud_title: Label
+var hud_caption: Label
 
 func _ready() -> void:
 	_build_course()
 	_build_character()
 	_build_lighting_and_camera()
+	_build_hud()
+	_load_episode_script()
 	hero_origin = route[0]
 	hero.position = hero_origin
 
@@ -39,6 +45,7 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	_update_hero(delta)
 	_update_camera(delta)
+	_update_hud()
 
 func _update_hero(delta: float) -> void:
 	if jump_index >= route.size() - 1:
@@ -85,6 +92,92 @@ func _update_hero(delta: float) -> void:
 		torso.position.y = 1.25 - (landing_hold / 0.12) * 0.08
 	else:
 		torso.position.y = 1.25
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(root)
+
+	var brand_panel := ColorRect.new()
+	brand_panel.position = Vector2(16.0, 16.0)
+	brand_panel.size = Vector2(688.0, 52.0)
+	brand_panel.color = Color(0.035, 0.055, 0.13, 0.94)
+	root.add_child(brand_panel)
+
+	var brand := Label.new()
+	brand.text = "ROBLOX CHALLENGE PH"
+	brand.position = Vector2(24.0, 16.0)
+	brand.size = Vector2(672.0, 52.0)
+	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	brand.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	brand.add_theme_color_override("font_color", Color(0.15, 0.88, 1.0))
+	brand.add_theme_font_size_override("font_size", 19)
+	root.add_child(brand)
+
+	hud_title = Label.new()
+	hud_title.position = Vector2(20.0, 86.0)
+	hud_title.size = Vector2(680.0, 70.0)
+	hud_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hud_title.add_theme_color_override("font_color", Color(0.98, 0.99, 1.0))
+	hud_title.add_theme_font_size_override("font_size", 27)
+	root.add_child(hud_title)
+
+	var caption_panel := ColorRect.new()
+	caption_panel.position = Vector2(20.0, 1060.0)
+	caption_panel.size = Vector2(680.0, 190.0)
+	caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
+	root.add_child(caption_panel)
+
+	hud_caption = Label.new()
+	hud_caption.position = Vector2(42.0, 1075.0)
+	hud_caption.size = Vector2(636.0, 160.0)
+	hud_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hud_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud_caption.add_theme_color_override("font_color", Color(0.98, 0.99, 1.0))
+	hud_caption.add_theme_font_size_override("font_size", 23)
+	root.add_child(hud_caption)
+
+
+func _load_episode_script() -> void:
+	var script_path := "res://episode_script.json"
+	if not FileAccess.file_exists(script_path):
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(script_path))
+	if parsed is Dictionary:
+		episode_title = str(parsed.get("title", episode_title))
+		var raw_scenes = parsed.get("scenes", [])
+		if raw_scenes is Array:
+			episode_scenes = raw_scenes
+
+
+func _update_hud() -> void:
+	if hud_title == null or hud_caption == null:
+		return
+	if episode_scenes.is_empty():
+		hud_title.text = episode_title
+		hud_caption.text = "Run, jump, and reach the finish gate!"
+		return
+	for scene in episode_scenes:
+		if not scene is Dictionary:
+			continue
+		var start_time := float(scene.get("start_seconds", 0.0))
+		var end_time := float(scene.get("end_seconds", 0.0))
+		if elapsed >= start_time and elapsed < end_time:
+			var beat := str(scene.get("beat_id", episode_title))
+			hud_title.text = beat.replace("_", " ").to_upper()
+			hud_caption.text = str(scene.get("caption", scene.get("narration", "")))
+			return
+	var last_scene = episode_scenes[episode_scenes.size() - 1]
+	if last_scene is Dictionary:
+		hud_title.text = str(last_scene.get("beat_id", episode_title)).replace("_", " ").to_upper()
+		hud_caption.text = str(last_scene.get("caption", last_scene.get("narration", "")))
+
 
 func _ease_in_out(value: float) -> float:
 	return value * value * (3.0 - 2.0 * value)
