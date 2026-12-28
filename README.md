@@ -136,3 +136,12 @@ The `assets` task is now a registered local handler. After Story and Script pass
 This is packaging and scene planning, not a new rendered episode or a claim that Godot has been tested on-device. Import, camera framing, animation, and performance still require verification in Godot on the Android device. The copied project uses procedural meshes and built-in materials; no paid assets are required.
 
 The W4 test verifies the copied project files, manifests, dependency ordering, task status, and that a second run does not repeat passed tasks.
+
+
+### W5 Cinematography plan and thumbnail concept
+
+The `camera` handler creates `scenes/camera_plan.json` from the episode scene plan, with timed shot framing, movement, vertical-safe composition, continuity rules, and an explicit full-jump/landing visibility requirement. It is a shot-direction document, not a live Godot camera animation or rendered camera pass.
+
+The `thumbnail` handler creates `thumbnail/thumbnail_concept.svg` (1280×720) and `thumbnail/thumbnail_spec.json`. This is an editable vector concept draft; it still needs visual review and conversion to a platform-ready PNG/JPEG before upload.
+
+Both handlers are local and deterministic. They do not call paid APIs. Voice and audio remain unimplemented until actual audio files can be generated and validated; the runner must not mark text-only notes as completed audio.
