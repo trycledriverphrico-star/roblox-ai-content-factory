@@ -668,7 +668,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     renderer.OUT = folder / "renders" / "previews"
     renderer.FR = renderer.OUT / "frames"
     renderer.FR.mkdir(parents=True, exist_ok=True)
-    capture_dir = renderer.OUT / "godot_capture_frames"
+    capture_dir = (renderer.OUT / "godot_capture_frames").resolve()
     capture_pattern = str(capture_dir / "frame_%04d.png")
     try:
         if use_godot:
