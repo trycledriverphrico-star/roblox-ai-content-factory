@@ -131,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.final and args.audio is None and not args.voice:
                 print("NOTICE: no audio file or supported offline voice engine found; this MP4 is silent.")
             if args.prepare_publish:
-                manifest_path = write_publish_manifest(pack, rendered)
+                manifest_path = write_publish_manifest(pack, rendered, args.output.parent / "publish-manifest.json")
                 print(f"Publishing review bundle saved to {manifest_path}")
                 print("NOT UPLOADED: review the video and captions, then publish only with authorized official platform tools.")
         else:
