@@ -26,6 +26,8 @@ var jump_index := 0
 var last_cycle := -1
 var landing_hold := 0.0
 var hero_origin := Vector3.ZERO
+var animation_state := "idle"
+var animation_phase := 0.0
 var route: Array[Vector3] = []
 var episode_scenes: Array = []
 var episode_title := "ROBLOX CHALLENGE PH"
@@ -53,7 +55,7 @@ func _update_hero(delta: float) -> void:
 	var cycle := int(floor(elapsed / JUMP_DURATION))
 	if cycle >= route.size() - 1:
 		jump_index = route.size() - 1
-		_play_idle(elapsed)
+		_play_victory(elapsed)
 		return
 	if cycle > last_cycle:
 		last_cycle = cycle
@@ -71,18 +73,27 @@ func _update_hero(delta: float) -> void:
 	if flat_dir.length() > 0.01:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-flat_dir.x, -flat_dir.z), minf(delta * 8.0, 1.0))
 
-	# Takeoff: arms lift; flight: legs tuck; landing: knees compress.
+	# Reusable motion states: takeoff, airborne, fall, landing, then idle.
 	if p < 0.16:
-		var takeoff := p / 0.16
-		_set_pose(-0.25 - takeoff * 0.45, 0.35, 0.15, -0.15)
+		animation_state = "jump"
+		animation_phase = p / 0.16
+		_pose_jump(animation_phase)
+	elif p < 0.60:
+		animation_state = "airborne"
+		animation_phase = (p - 0.16) / 0.44
+		_pose_jump(1.0 - animation_phase * 0.25)
 	elif p < 0.76:
-		var flight := (p - 0.16) / 0.60
-		_set_pose(-0.72 + sin(flight * PI) * 0.12, -0.25, -0.45, 0.48)
+		animation_state = "fall"
+		animation_phase = (p - 0.60) / 0.16
+		_pose_fall(animation_phase)
 	elif p < 0.94:
-		var landing := (p - 0.76) / 0.18
-		_set_pose(0.35 * landing, 0.1, 0.55 * landing, -0.55 * landing)
+		animation_state = "landing"
+		animation_phase = (p - 0.76) / 0.18
+		_pose_landing(animation_phase)
 	else:
-		_set_pose(0.0, 0.0, 0.0, 0.0)
+		animation_state = "idle"
+		animation_phase = (p - 0.94) / 0.06
+		_pose_idle(animation_phase)
 
 	if p >= 0.94 and p < 0.98:
 		landing_hold = 0.12
@@ -196,9 +207,65 @@ func _set_pose(arm_x: float, arm_z: float, leg_x: float, opposite_leg_x: float) 
 
 func _play_idle(time_value: float) -> void:
 	hero.position = route[route.size() - 1]
-	torso.position.y = 1.25 + sin(time_value * 2.0) * 0.025
-	head.rotation.y = sin(time_value * 0.7) * 0.06
+	animation_state = "idle"
+	animation_phase = time_value
+	_pose_idle(time_value)
+
+func _pose_idle(phase: float) -> void:
+	torso.position.y = 1.25 + sin(phase * 2.0) * 0.025
+	head.rotation.y = sin(phase * 0.7) * 0.06
 	_set_pose(0.0, 0.0, 0.0, 0.0)
+
+func _pose_walk(phase: float) -> void:
+	var swing := sin(phase * TAU) * 0.48
+	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.035
+	_set_pose(swing * 0.65, 0.08, swing, -swing)
+
+func _pose_run(phase: float) -> void:
+	var swing := sin(phase * TAU) * 0.82
+	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.075
+	torso.rotation.x = -0.12
+	_set_pose(-swing, 0.18, swing, -swing)
+	left_knee.rotation.x = maxf(-swing, 0.0) * 0.9
+	right_knee.rotation.x = maxf(swing, 0.0) * 0.9
+
+func _pose_jump(phase: float) -> void:
+	torso.position.y = 1.25 + sin(phase * PI) * 0.06
+	torso.rotation.x = -0.08
+	_set_pose(-0.68, 0.30, -0.35, 0.42)
+
+func _pose_fall(phase: float) -> void:
+	torso.position.y = 1.25 - phase * 0.06
+	torso.rotation.x = 0.18 + phase * 0.12
+	_set_pose(-0.35 + phase * 0.18, -0.22, -0.42, 0.52)
+
+func _pose_landing(phase: float) -> void:
+	var compression := sin(phase * PI)
+	torso.position.y = 1.25 - compression * 0.13
+	torso.rotation.x = compression * 0.12
+	_set_pose(0.22 * compression, 0.08, 0.52 * compression, -0.52 * compression)
+
+func _pose_stumble(phase: float) -> void:
+	var recover := 1.0 - clampf(phase, 0.0, 1.0)
+	torso.position.y = 1.25 - sin(phase * PI) * 0.12
+	torso.rotation.z = sin(phase * TAU) * 0.18 * recover
+	_set_pose(-0.35 * recover, 0.42 * recover, 0.28 * recover, -0.18 * recover)
+
+func _pose_victory(phase: float) -> void:
+	var wave := sin(phase * 2.4) * 0.12
+	torso.position.y = 1.25 + sin(phase * 2.0) * 0.035
+	torso.rotation.x = 0.0
+	torso.rotation.z = 0.0
+	head.rotation.y = sin(phase * 1.8) * 0.08
+	_set_pose(-1.35 + wave, 0.12, 0.0, 0.0)
+	left_elbow.rotation.x = -0.28
+	right_elbow.rotation.x = -0.28
+
+func _play_victory(time_value: float) -> void:
+	hero.position = route[route.size() - 1]
+	animation_state = "victory"
+	animation_phase = time_value
+	_pose_victory(time_value)
 
 func _update_camera(delta: float) -> void:
 	if camera == null:
