@@ -106,6 +106,10 @@ class GodotRenderIntegrationTests(unittest.TestCase):
                 (folder / "renders/render_manifest.json").read_text(encoding="utf-8")
             )
             self.assertIn("Godot 4", render_manifest["visual_source"])
+            self.assertEqual(
+                render_manifest["caption_capture_validation"],
+                "Godot capture probe verified every timed episode caption reached the visible HUD label.",
+            )
             self.assertTrue((folder / outputs[0]).is_file())
 
 
