@@ -415,3 +415,18 @@ The workstation's intended finish line includes distribution—not just renderin
 5. Continue the next implementation milestone on the feature branch; preserve the current approved episode render and keep publishing actions behind the creator approval gate.
 
 **Current milestone status:** browser development environment configuration and remote Python CI are implemented; live Codespaces runtime verification is pending. The full 3D hero/animation workstation remains in progress and is not declared complete.
+
+
+### 13. W7 technical QA gate implementation — 2026-12-29
+
+**Implemented on the development branch:**
+- Added a registered `qa` department handler that consumes the rendered MP4, render manifest, and caption manifest.
+- Checks required artifacts, episode-ID consistency, 720×1280 render metadata, expected duration, and actual MP4 video/audio streams, dimensions, duration, and file size using `ffprobe`.
+- Validates that every caption cue has a valid start/end range within the episode runtime.
+- Writes machine-readable `qa/qa_report.json` and readable `qa/qa_report.md`; a failed check raises an error so the task runner records QA as failed.
+- The report explicitly keeps human playback review and creator approval outstanding and records `NOT_PUBLISHED`; no publishing handler was added.
+- Added focused unit tests for a passing technical report and rejection of out-of-range captions.
+
+**Verification status:** source and tests have been committed on `feature/codespaces-dev-environment`. GitHub Actions was triggered for the QA change; its final result must be checked before calling W7 verified. The assistant cannot run the owner's live Codespaces terminal or Android Godot runtime. No claim is made that the MP4 has been visually watched or that Godot playback has passed as part of this QA task.
+
+**Next:** inspect the CI result, fix any failing test, then add an explicit human-review/approval record flow. Keep publishing disabled until exact asset, destination, copy, privacy, and schedule are explicitly approved by the creator.
