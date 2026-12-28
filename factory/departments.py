@@ -539,6 +539,70 @@ def run_audio(folder: Path, manifest: dict[str, Any]) -> list[str]:
     ]
 
 
+
+def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Generate scene-synchronized SRT and WebVTT caption files."""
+    script_path = folder / "script" / "script.json"
+    voice_path = folder / "voice" / "voice_manifest.json"
+    if not script_path.is_file() or not voice_path.is_file():
+        raise FileNotFoundError("Script and voice manifest are required.")
+    script = json.loads(script_path.read_text(encoding="utf-8"))
+    voice = json.loads(voice_path.read_text(encoding="utf-8"))
+    if voice.get("episode_id") != manifest.get("episode_id"):
+        raise ValueError("Voice manifest episode ID does not match.")
+    def ts(value: float, sep: str) -> str:
+        ms = max(0, round(value * 1000))
+        h, ms = divmod(ms, 3600000)
+        m, ms = divmod(ms, 60000)
+        sec, ms = divmod(ms, 1000)
+        return f"{h:02d}:{m:02d}:{sec:02d}{sep}{ms:03d}"
+    cues = []
+    for scene in script.get("scenes", []):
+        line = " ".join(str(scene.get("caption") or scene.get("narration") or "").split())
+        if not line:
+            continue
+        chunks, current = [], ""
+        for word in line.split():
+            candidate = (current + " " + word).strip()
+            if current and len(candidate) > 42:
+                chunks.append(current)
+                current = word
+            else:
+                current = candidate
+        if current:
+            chunks.append(current)
+        start, end = float(scene["start_seconds"]), float(scene["end_seconds"])
+        if end <= start:
+            raise ValueError("Invalid caption scene time range.")
+        weights = [len(chunk.split()) for chunk in chunks]
+        total, cursor = sum(weights), start
+        for i, (chunk, weight) in enumerate(zip(chunks, weights)):
+            finish = end if i == len(chunks)-1 else cursor + (end-start)*weight/total
+            cues.append({"index": len(cues)+1, "scene": scene["scene"],
+                         "start_seconds": round(cursor,3), "end_seconds": round(finish,3),
+                         "text": chunk})
+            cursor = finish
+    if not cues:
+        raise ValueError("No caption text found.")
+    out = folder / "captions"
+    out.mkdir(parents=True, exist_ok=True)
+    srt = "\\n\\n".join(
+        f"{c['index']}\\n{ts(c['start_seconds'], ',')} --> {ts(c['end_seconds'], ',')}\\n{c['text']}"
+        for c in cues) + "\\n"
+    vtt = "WEBVTT\\n\\n" + "\\n\\n".join(
+        f"{ts(c['start_seconds'], '.')} --> {ts(c['end_seconds'], '.')}\\n{c['text']}"
+        for c in cues) + "\\n"
+    _write_text(out / "captions.srt", srt)
+    _write_text(out / "captions.vtt", vtt)
+    _write_json(out / "caption_manifest.json", {
+        "episode_id": manifest.get("episode_id"), "language": script.get("language", "English"),
+        "duration_seconds": script.get("duration_seconds"), "cue_count": len(cues),
+        "max_line_characters": 42, "cues": cues, "review_required": True,
+        "timing_note": "Scene-aligned estimate; check against actual narration before release."
+    })
+    return ["captions/captions.srt", "captions/captions.vtt", "captions/caption_manifest.json"]
+
+
 HANDLERS = {
     "story": run_story,
     "script": run_script,
@@ -547,4 +611,5 @@ HANDLERS = {
     "thumbnail": run_thumbnail,
     "voice": run_voice,
     "audio": run_audio,
+    "captions": run_captions,
 }
