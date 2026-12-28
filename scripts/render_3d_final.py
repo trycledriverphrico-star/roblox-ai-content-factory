@@ -122,14 +122,31 @@ def make_audio(td):
             data.extend(struct.pack("<h",max(-32767,min(32767,val))))
             if len(data)>=8192: wf.writeframesraw(data); data.clear()
         if data: wf.writeframesraw(data)
+    # Short original jump chimes, synchronized to each platform leap.
+    sfxp=td/"jump_sfx.wav"
+    with wave.open(str(sfxp),"wb") as wf:
+        wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(rate)
+        samples=bytearray()
+        jumps=[3.15*i for i in range(1,7)]
+        for n in range(rate*DURATION):
+            sec=n/rate; val=0
+            for jt in jumps:
+                age=sec-jt
+                if 0 <= age < .32:
+                    env=math.exp(-age*13)
+                    val += int(4200*env*math.sin(2*math.pi*(880-500*age)*age))
+            samples.extend(struct.pack("<h",max(-32767,min(32767,val))))
+            if len(samples)>=8192: wf.writeframesraw(samples); samples.clear()
+        if samples: wf.writeframesraw(samples)
     cmd=["ffmpeg","-y"]
     for p in voices: cmd+=["-i",str(p)]
-    cmd+=["-i",str(wavp)]
+    cmd+=["-i",str(wavp),"-i",str(sfxp)]
     fs=[]; labs=[]
     for i,b in enumerate(BEATS):
         delay=int(b[0]*1000); fs.append(f"[{i}:a]adelay={delay}|{delay},volume=1.0[v{i}]"); labs.append(f"[v{i}]")
     fs.append(f"[{len(voices)}:a]volume=0.13[m]")
-    fs.append("".join(labs)+"[m]amix=inputs=6:duration=longest:normalize=0,alimiter=limit=0.92[a]")
+    fs.append(f"[{len(voices)+1}:a]volume=0.48[s]")
+    fs.append("".join(labs)+"[m][s]amix=inputs=7:duration=longest:normalize=0,alimiter=limit=0.92[a]")
     mixed=td/"mix.wav"
     cmd+=["-filter_complex",";".join(fs),"-map","[a]","-t",str(DURATION),str(mixed)]
     subprocess.run(cmd,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
