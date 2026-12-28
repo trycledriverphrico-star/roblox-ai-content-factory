@@ -553,3 +553,10 @@ After switching end-to-end CI to the stable software renderer and making Godot M
 The Godot Movie Maker capture path remains experimental and explicitly opt-in because Godot 4.8 crashed with signal 11 on the Linux Xvfb runner across the tested OpenGL/Vulkan configurations. This failure is recorded rather than hidden. The stable software renderer is the default, so normal production runs and CI do not unexpectedly crash if Godot is installed.
 
 **Repository safety:** branch `feature/codespaces-dev-environment` head `210cc7144ad739b95c18149591ff0f3cd5ba84da`; PR #1 remains open and draft against `main`. No merge, public upload, or scheduling was performed.
+
+
+### 18. Reusable hero motion controller — 2026-12-29
+
+The isolated Godot 4.8 hero prototype now exposes a public `play_motion(state, phase)` hook. Supported pose states: `idle`, `walk`, `run`, `jump`, `airborne`, `fall`, `landing`, `stumble`, and `victory`. The current route automatically uses jump, airborne, fall, landing, idle, and victory. Walk/run/stumble poses are available to scene timelines and future orchestration, but are not yet automatically scheduled by the episode generator. This is a procedural pose library, not a full skeletal animation asset library.
+
+The Godot smoke workflow must pass after this change. Passing parser/startup checks proves script/resource validity only; it does not prove animation appearance, animation blending quality, Android frame rate, or Godot Movie Maker capture. The Python production end-to-end remains on the stable software renderer until the Godot capture crash is resolved.
