@@ -104,7 +104,15 @@ func _update_hero(delta: float) -> void:
 			var cue_start := float(scene_cue.get("start_seconds", elapsed))
 			var cue_end := float(scene_cue.get("end_seconds", elapsed + 1.0))
 			var cue_span := maxf(cue_end - cue_start, 0.001)
-			play_motion(cue_state, clampf((elapsed - cue_start) / cue_span, 0.0, 1.0))
+			var cue_progress := clampf((elapsed - cue_start) / cue_span, 0.0, 1.0)
+			# Walk/run are cyclic gaits: derive phase from elapsed time so the
+			# legs keep moving instead of completing only one cycle per scene.
+			var pose_phase := cue_progress
+			if cue_state == "walk":
+				pose_phase = fposmod(elapsed * 1.8, 1.0)
+			elif cue_state == "run":
+				pose_phase = fposmod(elapsed * 2.8, 1.0)
+			play_motion(cue_state, pose_phase)
 
 	if p >= 0.94 and p < 0.98:
 		landing_hold = 0.12
