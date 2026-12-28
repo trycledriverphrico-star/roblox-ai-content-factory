@@ -845,6 +845,77 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     return ["qa/qa_report.json", "qa/qa_report.md"]
 
 
+def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Prepare a creator-review package; never upload, schedule, or publish."""
+    qa_path = folder / "qa" / "qa_report.json"
+    story_path = folder / "story" / "story.json"
+    script_path = folder / "script" / "script.json"
+    if not all(path.is_file() for path in (qa_path, story_path, script_path)):
+        raise FileNotFoundError("QA report, story, and script are required before release packaging.")
+    qa = json.loads(qa_path.read_text(encoding="utf-8"))
+    if qa.get("status") != "PASSED":
+        raise ValueError("Release package blocked: technical QA has not passed.")
+    story = json.loads(story_path.read_text(encoding="utf-8"))
+    script = json.loads(script_path.read_text(encoding="utf-8"))
+    platforms = manifest.get("brief", {}).get("platforms", [])
+    allowed = {"youtube", "facebook", "tiktok"}
+    if not platforms or any(item not in allowed for item in platforms):
+        raise ValueError("Release platforms must be selected from youtube, facebook, and tiktok.")
+    title = str(manifest.get("title") or story.get("title") or "Untitled episode").strip()
+    description = " ".join([
+        str(story.get("logline", "")).strip(),
+        str(story.get("premise", "")).strip(),
+        "Watch the next challenge to see what happens after the gate opens.",
+    ]).strip()
+    tags = ["RobloxInspired", "ObbyChallenge", "3DAnimation", "GamingShorts"]
+    platforms_data = {}
+    for platform in platforms:
+        platforms_data[platform] = {
+            "title": title[:95],
+            "description": description,
+            "hashtags": [f"#{tag}" for tag in tags],
+            "video_file": "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
+            "caption_files": ["captions/captions.srt", "captions/captions.vtt"],
+            "thumbnail_draft": "thumbnail/thumbnail_concept.svg",
+            "thumbnail_warning": "SVG concept only; export and review a platform-ready image before posting.",
+            "status": "MANUAL_ACTION_REQUIRED",
+            "destination": None,
+            "privacy": None,
+            "publish_at": None,
+        }
+    package = {
+        "episode_id": manifest.get("episode_id"),
+        "package_status": "DRAFT_ONLY",
+        "publish_state": "NOT_PUBLISHED",
+        "requires_creator_approval": True,
+        "technical_qa": "PASSED",
+        "human_playback_review": "REQUIRED",
+        "platforms": platforms_data,
+        "source_script_language": script.get("language", "English"),
+        "notes": [
+            "No platform upload or scheduling integration was invoked.",
+            "Confirm the correct creator-owned account and destination manually.",
+            "Review the full video, narration, captions, thumbnail, title, description, privacy, and schedule before any post.",
+        ],
+    }
+    _write_json(folder / "release" / "release_package.json", package)
+    checklist = [
+        f"# Creator Release Review — {title}", "",
+        f"Episode: {manifest.get('episode_id')}", "",
+        "- [ ] Watch the complete MP4 and approve picture, motion, narration, and sound.",
+        "- [ ] Review captions and timing against the actual narration.",
+        "- [ ] Export and approve a platform-ready thumbnail (the supplied SVG is a concept draft).",
+        "- [ ] Check each platform's title, description, and hashtags.",
+        "- [ ] Select the correct creator-owned account and destination.",
+        "- [ ] Choose privacy and publish-now or an exact scheduled time/timezone.",
+        "- [ ] Explicitly approve each destination before any upload or scheduling.",
+        "", "**Current state: DRAFT ONLY — NOT PUBLISHED.**",
+        "**Platform action: MANUAL ACTION REQUIRED.** No upload or schedule was attempted.",
+    ]
+    _write_text(folder / "release" / "CREATOR_REVIEW_CHECKLIST.md", "\n".join(checklist))
+    return ["release/release_package.json", "release/CREATOR_REVIEW_CHECKLIST.md"]
+
+
 HANDLERS = {
     "story": run_story,
     "script": run_script,
@@ -856,4 +927,5 @@ HANDLERS = {
     "captions": run_captions,
     "render": run_render,
     "qa": run_qa,
+    "release": run_release,
 }
