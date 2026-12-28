@@ -668,51 +668,62 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     renderer.OUT = folder / "renders" / "previews"
     renderer.FR = renderer.OUT / "frames"
     renderer.FR.mkdir(parents=True, exist_ok=True)
-    capture_path = renderer.OUT / "godot_capture.png"
-    capture_base = renderer.OUT / "godot_capture"
-    capture_pattern = str(capture_base) + "%08d.png"
+    capture_dir = renderer.OUT / "godot_capture_frames"
+    capture_pattern = str(capture_dir / "frame_%04d.png")
     try:
         if use_godot:
+            shutil.rmtree(capture_dir, ignore_errors=True)
+            capture_dir.mkdir(parents=True, exist_ok=True)
             capture_command = [
                 godot, "--path", str(godot_project),
-                "--write-movie", str(capture_path),
                 "--fixed-fps", str(fps),
-                "--quit-after", str(frame_count),
-                "--resolution", "720x1280",
-                "--rendering-method", "mobile",
-                "--rendering-driver", "vulkan",
-                "--display-driver", "x11",
                 "--disable-vsync",
                 "--audio-driver", "Dummy",
+                "--rendering-method", "gl_compatibility",
+                "--rendering-driver", "opengl3",
+                "--script", "res://capture_probe.gd",
             ]
             xvfb = shutil.which("xvfb-run")
             if xvfb:
                 capture_command = [xvfb, "-a", "-s", "-screen 0 1280x1600x24", *capture_command]
             capture_env = dict(os.environ)
-            capture_env["LIBGL_ALWAYS_SOFTWARE"] = "1"
+            capture_env.update({
+                "LIBGL_ALWAYS_SOFTWARE": "1",
+                "GODOT_CAPTURE_OUTPUT": str(capture_dir),
+                "GODOT_CAPTURE_WIDTH": "720",
+                "GODOT_CAPTURE_HEIGHT": "1280",
+                "GODOT_CAPTURE_FPS": str(fps),
+                "GODOT_CAPTURE_FRAME_COUNT": str(frame_count),
+            })
+            timeout_seconds = max(180, duration * 30)
             try:
                 subprocess.run(
                     capture_command, check=True, capture_output=True, text=True,
-                    env=capture_env,
+                    env=capture_env, timeout=timeout_seconds,
                 )
             except subprocess.CalledProcessError as exc:
                 detail = (exc.stderr or exc.stdout or str(exc)).strip()
                 raise RuntimeError(
-                    "Godot Movie Maker capture failed. Command: "
+                    "Godot viewport frame-sequence capture failed. Command: "
                     + " ".join(capture_command)
                     + "\\n"
                     + detail[-6000:]
                 ) from exc
-            first_frame = Path(str(capture_base) + "00000000.png")
-            last_frame = Path(str(capture_base) + f"{frame_count - 1:08d}.png")
-            if not first_frame.is_file() or not last_frame.is_file():
+            except subprocess.TimeoutExpired as exc:
                 raise RuntimeError(
-                    "Godot Movie Maker did not create the expected PNG sequence: "
-                    f"first={first_frame.is_file()}, last={last_frame.is_file()}."
+                    f"Godot viewport capture exceeded {timeout_seconds} seconds."
+                ) from exc
+            frames = sorted(capture_dir.glob("frame_*.png"))
+            first_frame = capture_dir / "frame_0000.png"
+            last_frame = capture_dir / f"frame_{frame_count - 1:04d}.png"
+            if len(frames) != frame_count or not first_frame.is_file() or not last_frame.is_file():
+                raise RuntimeError(
+                    "Godot viewport capture produced an incomplete PNG sequence: "
+                    f"found={len(frames)}, expected={frame_count}."
                 )
             if first_frame.stat().st_size < 1_000 or last_frame.stat().st_size < 1_000:
-                raise RuntimeError("Godot Movie Maker created an empty or invalid PNG frame.")
-            visual_source = "Godot 4 original 3D hero and obby scene captured through Movie Maker PNG sequence."
+                raise RuntimeError("Godot viewport capture created an empty or invalid PNG frame.")
+            visual_source = "Godot 4 original 3D hero and obby scene captured from the rendered viewport as a fixed-FPS PNG sequence."
         else:
             animation_seconds = 24.0
             beat_titles = {
@@ -759,7 +770,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
         )
         command = [ffmpeg, "-y"]
         if use_godot:
-            command += ["-framerate", str(fps), "-i", capture_pattern]
+            command += ["-framerate", str(fps), "-start_number", "0", "-i", capture_pattern]
         else:
             command += ["-framerate", str(fps), "-i", str(renderer.FR / "frame-%05d.jpg")]
         command += [
@@ -818,9 +829,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
         # Keep storage use low on Android; keep only the final MP4 and manifest.
         shutil.rmtree(renderer.FR, ignore_errors=True)
         if use_godot:
-            for frame_path in renderer.OUT.glob("godot_capture*.png"):
-                frame_path.unlink(missing_ok=True)
-            (renderer.OUT / "godot_capture.wav").unlink(missing_ok=True)
+            shutil.rmtree(capture_dir, ignore_errors=True)
 
     return [
         "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
