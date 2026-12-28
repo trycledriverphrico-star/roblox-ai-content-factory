@@ -1,0 +1,11 @@
+FROM mcr.microsoft.com/devcontainers/python:1-3.12-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       ffmpeg \
+       espeak-ng \
+       fonts-dejavu-core \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspaces/roblox-ai-content-factory
