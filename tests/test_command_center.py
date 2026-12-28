@@ -55,17 +55,21 @@ class CommandCenterTests(unittest.TestCase):
             cc, old_root, folder = self._workspace(tmp)
             try:
                 result = run_available_tasks(folder)
-                self.assertEqual(result["completed"], ["story", "script", "assets"])
+                self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "thumbnail"])
                 self.assertEqual(result["failed"], [])
-                self.assertEqual(set(result["ready_unimplemented"]), {"camera", "voice", "audio", "thumbnail"})
+                self.assertEqual(set(result["ready_unimplemented"]), {"voice", "audio"})
                 manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
                 states = {task["id"]: task for task in manifest["tasks"]}
                 self.assertEqual(states["story"]["status"], "passed")
                 self.assertEqual(states["script"]["status"], "passed")
                 self.assertEqual(states["assets"]["status"], "passed")
+                self.assertEqual(states["camera"]["status"], "passed")
+                self.assertEqual(states["thumbnail"]["status"], "passed")
                 self.assertEqual(states["story"]["attempts"], 1)
                 self.assertEqual(states["script"]["attempts"], 1)
                 self.assertEqual(states["assets"]["attempts"], 1)
+                self.assertEqual(states["camera"]["attempts"], 1)
+                self.assertEqual(states["thumbnail"]["attempts"], 1)
                 self.assertTrue((folder / "assets" / "asset_manifest.json").is_file())
                 self.assertTrue((folder / "assets" / "godot_project" / "project.godot").is_file())
                 self.assertTrue((folder / "assets" / "godot_project" / "hero_factory.gd").is_file())
@@ -84,6 +88,8 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertEqual(states["story"]["attempts"], 1)
                 self.assertEqual(states["script"]["attempts"], 1)
                 self.assertEqual(states["assets"]["attempts"], 1)
+                self.assertEqual(states["camera"]["attempts"], 1)
+                self.assertEqual(states["thumbnail"]["attempts"], 1)
             finally:
                 cc.ROOT = old_root
 
