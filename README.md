@@ -95,3 +95,13 @@ Run the W1 tests with:
 ```bash
 python -m unittest discover -s tests -p 'test_command_center.py' -v
 ```
+
+
+### W2 dependency-aware orchestrator
+
+W2 adds a read-only dependency planner and a safe failed-task reset:
+- `python -m factory plan` lists tasks whose dependencies are passed, completed tasks that will not repeat, and tasks waiting on dependencies.
+- `python -m factory retry-failed` resets only failed task states; passed tasks remain passed.
+- Both commands default to the latest episode and accept `--episode-dir PATH`.
+
+The planner does not execute creative, rendering, or publishing work yet. It is the scheduling foundation for registered task handlers; it never marks a task complete just because it appears in the plan.
