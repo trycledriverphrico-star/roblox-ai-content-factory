@@ -68,9 +68,9 @@ class CommandCenterTests(unittest.TestCase):
             try:
                 with patch("shutil.which", return_value="/fake/espeak-ng"), patch("subprocess.run", side_effect=fake_espeak):
                     result = run_available_tasks(folder)
-                self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "voice", "audio", "thumbnail"])
+                self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "voice", "audio", "thumbnail", "captions"])
                 self.assertEqual(result["failed"], [])
-                self.assertEqual(set(result["ready_unimplemented"]), {"captions"})
+                self.assertEqual(result["ready_unimplemented"], [])
                 manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
                 states = {task["id"]: task for task in manifest["tasks"]}
                 self.assertEqual(states["story"]["status"], "passed")
@@ -80,6 +80,7 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertEqual(states["thumbnail"]["status"], "passed")
                 self.assertEqual(states["voice"]["status"], "passed")
                 self.assertEqual(states["audio"]["status"], "passed")
+                self.assertEqual(states["captions"]["status"], "passed")
                 self.assertEqual(states["story"]["attempts"], 1)
                 self.assertEqual(states["script"]["attempts"], 1)
                 self.assertEqual(states["assets"]["attempts"], 1)
