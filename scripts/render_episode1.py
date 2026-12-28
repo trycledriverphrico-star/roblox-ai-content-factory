@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the approved original blocky obby Episode 1 (vertical, watermark-free)."""
 from PIL import Image, ImageDraw, ImageFont
-import math, os, shutil, subprocess, tempfile, wave, struct
+import math, os, shutil, subprocess, tempfile, wave, struct, textwrap
 from pathlib import Path
 
 W, H, FPS, DURATION = 720, 1280, 24, 43.6
@@ -129,42 +129,57 @@ def draw_scene(t, beat):
         for i in range(12):
             x=(i*67+int(t*65))%W; y=520+(i*43)%250
             d.ellipse((x,y,x+9,y+9), fill=CYAN if i%2 else PURPLE)
-    # bottom caption panel
-    rect(d,(30,1045,690,1190),(7,10,30),(55,66,120),3)
-    centered(d,1070,beat[2],F_CAP,WHITE,3)
-    centered(d,1140,"PLAY • JUMP • WIN",F_SMALL,CYAN,2)
+    # Exact narration caption, wrapped to fit the panel.
+    rect(d,(30,1035,690,1200),(7,10,30),(55,66,120),3)
+    caption = textwrap.fill(beat[3], width=34)
+    cap_font = font(27)
+    bb = d.multiline_textbbox((0,0), caption, font=cap_font, spacing=7, align="center", stroke_width=2)
+    cap_w, cap_h = bb[2]-bb[0], bb[3]-bb[1]
+    d.multiline_text(((W-cap_w)//2, 1050+max(0,72-cap_h)//2), caption, font=cap_font, fill=WHITE, spacing=7, align="center", stroke_width=2, stroke_fill=(5,7,20))
+    centered(d,1160,"PLAY • JUMP • WIN",F_SMALL,CYAN,2)
     return im
 
 def make_audio(work):
-    # Original generated sound bed (no commercial music) plus offline English TTS.
-    narration = " ".join(b[3] for b in BEATS)
-    voice = work/"voice.wav"
-    if shutil.which("espeak-ng"):
-        subprocess.run(["espeak-ng","-v","en-us","-s","148","-a","165","-w",str(voice),narration],check=True)
-    elif shutil.which("espeak"):
-        subprocess.run(["espeak","-v","en-us","-s","148","-a","165","-w",str(voice),narration],check=True)
-    else:
-        raise RuntimeError("eSpeak NG is missing; install it with: pkg install espeak-ng")
-    music=work/"original_bgm.wav"
-    rate=22050
-    with wave.open(str(music),"wb") as wf:
+    # Prefer a natural neural voice; use slower eSpeak only as a fallback.
+    voice_files = []
+    neural = bool(shutil.which("edge-tts"))
+    for i, beat in enumerate(BEATS):
+        voice = work / ("voice_" + str(i) + (".mp3" if neural else ".wav"))
+        if neural:
+            subprocess.run(["edge-tts", "--voice", "en-US-AriaNeural", "--rate", "-12%", "--text", beat[3], "--write-media", str(voice)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            engine = "espeak-ng" if shutil.which("espeak-ng") else "espeak"
+            if not shutil.which(engine): raise RuntimeError("Install eSpeak with: pkg install espeak")
+            subprocess.run([engine, "-v", "en-us", "-s", "132", "-p", "48", "-a", "150", "-g", "180", "-w", str(voice), beat[3]], check=True)
+        voice_files.append(voice)
+    music = work / "original_bgm.wav"
+    rate = 22050
+    with wave.open(str(music), "wb") as wf:
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(rate)
-        chunk=bytearray()
-        for n in range(int(rate*DURATION)):
-            sec=n/rate
-            # gentle original synth pulse, deliberately quiet under narration
-            notes=(110.0,138.59,164.81,220.0)
-            f=notes[int(sec//2.2)%len(notes)]
-            env=0.45+0.55*(0.5+0.5*math.sin(2*math.pi*0.8*sec))
-            val=int(1700*env*(math.sin(2*math.pi*f*sec)+0.35*math.sin(2*math.pi*2*f*sec)))
-            chunk += struct.pack("<h",max(-32767,min(32767,val)))
-            if len(chunk)>=8192:
-                wf.writeframesraw(chunk); chunk.clear()
+        chunk = bytearray()
+        for n in range(int(rate * DURATION)):
+            sec = n / rate
+            notes = (110.0, 138.59, 164.81, 220.0)
+            freq = notes[int(sec // 2.2) % len(notes)]
+            env = 0.45 + 0.55 * (0.5 + 0.5 * math.sin(2 * math.pi * 0.8 * sec))
+            val = int(700 * env * (math.sin(2 * math.pi * freq * sec) + 0.35 * math.sin(2 * math.pi * 2 * freq * sec)))
+            chunk += struct.pack("<h", max(-32767, min(32767, val)))
+            if len(chunk) >= 8192: wf.writeframesraw(chunk); chunk.clear()
         if chunk: wf.writeframesraw(chunk)
-    mixed=work/"mix.wav"
-    subprocess.run(["ffmpeg","-y","-i",str(voice),"-i",str(music),"-filter_complex",
-                    "[0:a]volume=1.0[v];[1:a]volume=0.34[m];[v][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.92[a]",
-                    "-map","[a]","-t",str(DURATION),str(mixed)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    cmd = ["ffmpeg", "-y"]
+    for voice in voice_files: cmd += ["-i", str(voice)]
+    cmd += ["-i", str(music)]
+    filters, labels = [], []
+    for i, beat in enumerate(BEATS):
+        delay = int(beat[0] * 1000)
+        filters.append("[%d:a]adelay=%d|%d,volume=1.0[v%d]" % (i, delay, delay, i))
+        labels.append("[v%d]" % i)
+    mi = len(voice_files)
+    filters.append("[%d:a]volume=0.12[m]" % mi)
+    filters.append("".join(labels) + "[m]amix=inputs=%d:duration=longest:normalize=0,alimiter=limit=0.92[a]" % (len(voice_files)+1))
+    mixed = work / "mix.wav"
+    cmd += ["-filter_complex", ";".join(filters), "-map", "[a]", "-t", str(DURATION), str(mixed)]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return mixed
 
 def main():
