@@ -374,3 +374,16 @@ The workstation's intended finish line includes distribution—not just renderin
 **Release states:** `NOT_READY` → `READY_FOR_REVIEW` → `AWAITING_CREATOR_APPROVAL` → `APPROVED_TO_PUBLISH` → `UPLOADING` or `SCHEDULING` → `PUBLISHED` or `SCHEDULED`. Failures become `PARTIAL_FAILURE` or `MANUAL_ACTION_REQUIRED`; never mark them successful by inference.
 
 **One-command target:** after the production modules and publishing integrations are implemented and connected, the create workflow can carry the episode all the way through export, QA, review, approved upload/scheduling and release reporting. The command must pause at the approval gate; it must not publish publicly just because rendering finished.
+
+
+### 11. W1 implementation progress — 2026-12-28
+
+**Code added to the repository (not yet device-tested):**
+- `factory/` is a new standard-library-only command package with `python -m factory`.
+- `create --episode ...` creates a timestamped episode folder, the `episode.json` manifest, a brief snapshot, required department folders, and a 12-stage task ledger with dependencies.
+- `status` reports task counts and release state for the latest episode; `validate` checks manifest fields, dependency references, task states, required folders, render profile, and the publishing approval gate.
+- New W1 tests cover workspace creation/validation and invalid duration handling.
+- `pyproject.toml` registers the new package; README documents the commands.
+- Existing renderer, legacy CLI, and Godot prototype were not replaced or modified.
+
+**Honest status:** W1 source files are committed to GitHub, but tests have not yet been executed in Termux or on the Android device. Do not mark W1 complete until the user pulls the changes and the smoke test plus unit tests pass. The current W1 commands create and inspect the production workspace; they do not yet generate story/script/video or publish. Next: run the W1 smoke test on-device, fix any errors, then add resumable task execution and connect existing story/render modules in W2–W3.
