@@ -614,3 +614,19 @@ Verified on feature-branch commit `3939a46396e27e44dca80893d867057d18515b89`:
 - **Full episode end-to-end:** PASS using the stable software renderer. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52386951866. The workflow completed all production departments, technical MP4 QA, creator-review safeguards, and analytics-template checks.
 
 The walk/run phase assertions are functional timing checks only. They do not prove visual smoothness, foot contact, scene-to-movement continuity, Android rendering performance, or Godot Movie Maker capture. Godot capture remains a separate unresolved integration milestone.
+
+
+### 24. Godot viewport frame-sequence capture and MP4 proof — 2026-12-29
+
+A separate capture experiment now bypasses Godot Movie Maker. The prototype scene is launched as a normal Godot 4.8 window under Xvfb with Mesa software OpenGL. A dedicated SceneTree capture script waits for rendering frames, reads the actual root viewport texture via get_texture().get_image(), and writes a numbered PNG sequence. It checks image dimensions and rejects a sequence in which every frame is byte-identical.
+
+The CI capture test requests 12 frames at 18 FPS at 720×1280, then encodes the numbered PNG sequence with FFmpeg/libx264 to an MP4. ffprobe must report exactly 720×1280 and 12 decoded video frames. This establishes a working, automated Godot viewport-to-PNG-sequence-to-MP4 proof in the Linux CI environment, independent of the previously crashing Movie Maker path.
+
+**Verified on workflow commit** d995ecf8fafc50d131d889de39c88d1c2ca85985:
+
+- **Godot viewport sequence + MP4 capture probe:** PASS. The job installed Godot 4.8, Xvfb, Mesa software OpenGL, imported the prototype, captured the changing viewport frame sequence, encoded MP4, and passed ffprobe dimension/frame-count checks. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387732102
+- **Godot headless and motion smoke:** PASS in the same workflow run.
+- **Python test matrix:** PASS on Python 3.10, 3.11, 3.12, 3.13, and 3.14. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387731997. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387724381
+- **Full episode end-to-end:** PASS with the existing stable software renderer, including all departments, technical MP4 QA, creator-review safeguards, and analytics template. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387732053. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387724205
+
+**Scope and remaining work:** This is a CI proof using a short 12-frame sample, not yet the production-length episode renderer. It proves that Godot's rendered viewport can be captured and encoded in this Linux CI configuration. It does not yet prove full-length fixed-timestep determinism, audio/narration/music/SFX muxing and sync, caption integration, performance on the user's Android device, visual quality across a full episode, or creator playback approval. The production default therefore remains the stable software renderer; the Godot capture experiment remains isolated until the full production integration and QA are completed. PR #1 remains open/draft/unmerged; main is unchanged.
