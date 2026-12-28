@@ -20,7 +20,8 @@ class QualityGateTests(unittest.TestCase):
             episode_id = "E_TEST"
             (folder / "renders/render_manifest.json").write_text(json.dumps({
                 "episode_id": episode_id, "resolution": "720x1280",
-                "duration_seconds": 35, "verification": "ffprobe passed"
+                "duration_seconds": 35, "verification": "ffprobe passed",
+                "caption_capture_validation": "Software renderer composites each timed script caption into its corresponding frame."
             }), encoding="utf-8")
             (folder / "captions/caption_manifest.json").write_text(json.dumps({
                 "episode_id": episode_id, "cues": [
@@ -53,7 +54,8 @@ class QualityGateTests(unittest.TestCase):
             (folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4").write_bytes(b"x" * 120_000)
             (folder / "renders/render_manifest.json").write_text(json.dumps({
                 "episode_id": "E_TEST", "resolution": "720x1280",
-                "duration_seconds": 35, "verification": "ffprobe passed"
+                "duration_seconds": 35, "verification": "ffprobe passed",
+                "caption_capture_validation": "Software renderer composites each timed script caption into its corresponding frame."
             }), encoding="utf-8")
             (folder / "captions/caption_manifest.json").write_text(json.dumps({
                 "episode_id": "E_TEST", "cues": [
