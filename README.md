@@ -180,3 +180,8 @@ After technical QA passes, the `release` handler creates `release/release_packag
 ### W9 analytics handoff
 
 The `analytics` department creates a metrics-entry template only after the release draft exists. It leaves all performance values empty until the creator enters real data from platform dashboards. It does not claim the episode was published, connect to accounts, or collect viewer information. Each new episode workspace includes an `analytics/` directory.
+
+
+### W10 runtime state and safety verification
+
+The command center now updates the episode-level state after each run: `IN_PROGRESS` while work remains, `BLOCKED` when a department fails, and `AWAITING_CREATOR_REVIEW` only when every automated task has passed. This final state does not mean the episode is approved or published. The CLI explicitly distinguishes release drafts from public upload/scheduling, which remain unavailable. Runtime tests cover dependency order, failure stopping, creator-review state, and rejection of output paths outside the episode workspace. Run them with `python -m unittest discover -s tests -p 'test_runtime.py' -v`.
