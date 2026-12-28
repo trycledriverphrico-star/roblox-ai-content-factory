@@ -66,12 +66,12 @@ def avatar(d, x, y, t, scale=1.0, jumping=0):
 def draw_scene(t, beat):
     idx = beat[4]
     im = Image.new("RGB",(W,H))
-    pix = im.load()
-    for y in range(H):
+    d=ImageDraw.Draw(im)
+    # Draw a banded vertical gradient (fast and memory-efficient).
+    for y in range(0, H, 8):
         q=y/H
         c=tuple(int(BG1[k]*(1-q)+BG2[k]*q) for k in range(3))
-        for x in range(W): pix[x,y]=c
-    d=ImageDraw.Draw(im)
+        d.rectangle((0,y,W,y+7), fill=c)
     # distant neon grid and stars
     for x in range(20,W,80):
         d.line((x,210,x,1050), fill=(37,39,91), width=1)
