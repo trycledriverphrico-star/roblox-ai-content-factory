@@ -61,3 +61,76 @@ jobs:
           assert analytics["measurement_status"] == "WAITING_FOR_REAL_PLATFORM_METRICS"
           print(f"PASS: {manifest['episode_id']} | {video.stat().st_size} bytes | awaiting creator review")
           PY
+
+
+  godot-render-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+      - name: Install virtual display and media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri ffmpeg espeak-ng fonts-dejavu-core
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Import reusable Godot prototype
+        run: godot --headless --editor --path godot/hero_factory_prototype --quit
+      - name: Create a full-length test episode
+        run: python -m factory create --episode "Godot Render End-to-End" --duration 35 --platforms youtube
+      - name: Render all departments using captured Godot viewport frames
+        env:
+          FACTORY_RENDER_ENGINE: godot
+        run: python -m factory run --max-tasks 12
+      - name: Verify full Godot MP4, audio, captions, QA and release safeguards
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          episodes = sorted(Path("episodes").glob("E*_godot_render_end_to_end"))
+          assert episodes, "Godot render episode workspace was not created"
+          folder = episodes[-1]
+          manifest = json.loads((folder / "episode.json").read_text())
+          qa = json.loads((folder / "qa/qa_report.json").read_text())
+          render = json.loads((folder / "renders/render_manifest.json").read_text())
+          release = json.loads((folder / "release/release_package.json").read_text())
+          captions = json.loads((folder / "captions/caption_manifest.json").read_text())
+          video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
+
+          assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
+          assert all(task["status"] == "passed" for task in manifest["tasks"])
+          assert qa["status"] == "PASSED", qa
+          assert "Godot 4 original 3D hero" in render["visual_source"], render["visual_source"]
+          assert render["duration_seconds"] == 35, render["duration_seconds"]
+          assert render["frame_rate"] == 18, render["frame_rate"]
+          assert render["audio_tracks_mixed"] == [
+              "voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"
+          ]
+          assert captions["cue_count"] > 0
+          assert video.is_file() and video.stat().st_size > 100_000
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+               "-show_entries", "stream=width,height,nb_read_frames",
+               "-of", "json", str(video)],
+              check=True, capture_output=True, text=True,
+          )
+          stream = json.loads(probe.stdout)["streams"][0]
+          assert (stream["width"], stream["height"], int(stream["nb_read_frames"])) == (720, 1280, 630), stream
+          assert release["package_status"] == "DRAFT_ONLY"
+          assert release["publish_state"] == "NOT_PUBLISHED"
+          print(f"PASS: {manifest['episode_id']} | Godot 35s | 630 frames | {video.stat().st_size} bytes | awaiting creator review")
+          PY
