@@ -196,6 +196,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         raise FileNotFoundError("Story and script outputs are required before asset packaging.")
     story = json.loads(story_path.read_text(encoding="utf-8"))
     script = json.loads(script_path.read_text(encoding="utf-8"))
+    _write_json(target / "episode_script.json", script)
 
     asset_manifest = {
         "episode_id": manifest.get("episode_id"),
