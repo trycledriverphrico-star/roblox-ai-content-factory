@@ -14,4 +14,4 @@ dependencies = ["python-dotenv>=1.0.1,<2.0.0"]
 roblox-content-factory = "roblox_content_factory.cli:main"
 
 [tool.setuptools]
-packages = ["roblox_content_factory"]
+packages = ["roblox_content_factory", "factory"]
