@@ -127,3 +127,12 @@ Run the command-center tests:
 python -m py_compile factory/*.py tests/test_command_center.py
 python -m unittest discover -s tests -p 'test_command_center.py' -v
 ```
+
+
+### W4 Hero & World asset packaging
+
+The `assets` task is now a registered local handler. After Story and Script pass, it copies the reusable original Godot prototype into the episode workspace at `assets/godot_project/`, writes `assets/asset_manifest.json`, and maps script scene beats into `scenes/scene_plan.json`. It does not overwrite the shared prototype or the existing renderer.
+
+This is packaging and scene planning, not a new rendered episode or a claim that Godot has been tested on-device. Import, camera framing, animation, and performance still require verification in Godot on the Android device. The copied project uses procedural meshes and built-in materials; no paid assets are required.
+
+The W4 test verifies the copied project files, manifests, dependency ordering, task status, and that a second run does not repeat passed tasks.
