@@ -70,7 +70,7 @@ class CommandCenterTests(unittest.TestCase):
                     result = run_available_tasks(folder)
                 self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "voice", "captions", "audio", "thumbnail"])
                 self.assertEqual(result["failed"], [])
-                self.assertEqual(result["ready_unimplemented"], [])
+                self.assertEqual(result["ready_unimplemented"], ["render"])
                 manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
                 states = {task["id"]: task for task in manifest["tasks"]}
                 self.assertEqual(states["story"]["status"], "passed")
