@@ -1,7 +1,9 @@
 import json
 import tempfile
 import unittest
+import wave
 from pathlib import Path
+from unittest.mock import patch
 
 from factory.command_center import create_episode, validate, status
 from factory.orchestrator import build_plan, retry_failed
@@ -50,14 +52,25 @@ class CommandCenterTests(unittest.TestCase):
         self.assertEqual(manifest["tasks"][1]["status"], "pending")
         self.assertIsNone(manifest["tasks"][1]["error"])
 
-    def test_run_executes_story_and_script_once_and_stops_at_unimplemented_tasks(self):
+    def test_run_executes_registered_departments_once(self):
+        def fake_espeak(command, **kwargs):
+            output_path = Path(command[command.index("-w") + 1])
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with wave.open(str(output_path), "wb") as wav_file:
+                wav_file.setnchannels(1)
+                wav_file.setsampwidth(2)
+                wav_file.setframerate(22050)
+                wav_file.writeframes(b"\\x00\\x00" * 22050)
+            return None
+
         with tempfile.TemporaryDirectory() as tmp:
             cc, old_root, folder = self._workspace(tmp)
             try:
-                result = run_available_tasks(folder)
-                self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "thumbnail"])
+                with patch("shutil.which", return_value="/fake/espeak-ng"), patch("subprocess.run", side_effect=fake_espeak):
+                    result = run_available_tasks(folder)
+                self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "thumbnail", "voice", "audio"])
                 self.assertEqual(result["failed"], [])
-                self.assertEqual(set(result["ready_unimplemented"]), {"voice", "audio"})
+                self.assertEqual(set(result["ready_unimplemented"]), {"captions"})
                 manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
                 states = {task["id"]: task for task in manifest["tasks"]}
                 self.assertEqual(states["story"]["status"], "passed")
@@ -65,11 +78,20 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertEqual(states["assets"]["status"], "passed")
                 self.assertEqual(states["camera"]["status"], "passed")
                 self.assertEqual(states["thumbnail"]["status"], "passed")
+                self.assertEqual(states["voice"]["status"], "passed")
+                self.assertEqual(states["audio"]["status"], "passed")
                 self.assertEqual(states["story"]["attempts"], 1)
                 self.assertEqual(states["script"]["attempts"], 1)
                 self.assertEqual(states["assets"]["attempts"], 1)
                 self.assertEqual(states["camera"]["attempts"], 1)
                 self.assertEqual(states["thumbnail"]["attempts"], 1)
+                self.assertEqual(states["voice"]["attempts"], 1)
+                self.assertEqual(states["audio"]["attempts"], 1)
+                self.assertTrue((folder / "voice" / "narration.wav").is_file())
+                self.assertTrue((folder / "voice" / "voice_manifest.json").is_file())
+                self.assertTrue((folder / "audio" / "music_bed.wav").is_file())
+                self.assertTrue((folder / "audio" / "jump_and_reveal_sfx.wav").is_file())
+                self.assertTrue((folder / "audio" / "audio_manifest.json").is_file())
                 self.assertTrue((folder / "assets" / "asset_manifest.json").is_file())
                 self.assertTrue((folder / "assets" / "godot_project" / "project.godot").is_file())
                 self.assertTrue((folder / "assets" / "godot_project" / "hero_factory.gd").is_file())
@@ -96,6 +118,8 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertEqual(states["assets"]["attempts"], 1)
                 self.assertEqual(states["camera"]["attempts"], 1)
                 self.assertEqual(states["thumbnail"]["attempts"], 1)
+                self.assertEqual(states["voice"]["attempts"], 1)
+                self.assertEqual(states["audio"]["attempts"], 1)
             finally:
                 cc.ROOT = old_root
 
