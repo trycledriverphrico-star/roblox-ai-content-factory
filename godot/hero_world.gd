@@ -4,10 +4,10 @@ extends Node3D
 # Attach this script to the root Node3D of an empty 3D scene.
 
 var hero: Node3D
-var left_arm: MeshInstance3D
-var right_arm: MeshInstance3D
-var left_leg: MeshInstance3D
-var right_leg: MeshInstance3D
+var left_arm: Node3D
+var right_arm: Node3D
+var left_leg: Node3D
+var right_leg: Node3D
 var elapsed := 0.0
 
 func _ready() -> void:
