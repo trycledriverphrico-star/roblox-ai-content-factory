@@ -4,7 +4,7 @@ extends Node3D
 # Procedural rig + readable jump cycle. Prototype only; validate in Godot 4.8 Android.
 
 const PLATFORM_GAP := 3.35
-const JUMP_DURATION := 1.65
+const JUMP_DURATION := 4.5
 const JUMP_HEIGHT := 1.55
 const CAMERA_OFFSET := Vector3(7.2, 5.0, -8.0)
 
@@ -189,7 +189,9 @@ func _build_course() -> void:
 		Vector3(PLATFORM_GAP, 0.12, -0.5),
 		Vector3(PLATFORM_GAP * 2.0, 0.28, 0.45),
 		Vector3(PLATFORM_GAP * 3.0, 0.12, -0.45),
-		Vector3(PLATFORM_GAP * 4.0, 0.12, 0.0)
+		Vector3(PLATFORM_GAP * 4.0, 0.12, 0.0),
+		Vector3(PLATFORM_GAP * 5.0, 0.28, -0.5),
+		Vector3(PLATFORM_GAP * 6.0, 0.12, 0.45)
 	]
 	var start_mat := _mat(Color(0.12, 0.20, 0.32))
 	_box(self, "StartDeck", Vector3(3.2, 0.45, 3.2), Vector3(0.0, -0.23, 0.0), start_mat)
