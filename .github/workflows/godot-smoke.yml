@@ -37,3 +37,31 @@ jobs:
           output="$(timeout 60s godot --headless --path godot/hero_factory_prototype --script res://motion_smoke_test.gd --quit-after 120 2>&1)"
           printf '%s\\n' "$output"
           grep -F "PASS: all reusable hero motion states and episode timeline cues executed" <<< "$output"
+  godot-viewport-capture-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.8 and virtual display
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+      - name: Install Xvfb and software OpenGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+      - name: Import the hero prototype
+        run: godot --headless --editor --path godot/hero_factory_prototype --quit
+      - name: Capture a real rendered Godot viewport frame
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GODOT_CAPTURE_OUTPUT: /tmp/godot-viewport-probe.png
+        run: |
+          set -euo pipefail
+          output="$(timeout 90s xvfb-run -a godot --path godot/hero_factory_prototype --rendering-method gl_compatibility --rendering-driver opengl3 --script res://capture_probe.gd 2>&1)"
+          printf '%s\\n' "$output"
+          grep -F "PASS: Godot rendered and saved a non-uniform 720x1280 viewport image" <<< "$output"
+          test -s /tmp/godot-viewport-probe.png
