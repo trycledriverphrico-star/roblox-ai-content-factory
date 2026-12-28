@@ -1,0 +1,93 @@
+"""W3 execution loop for registered local departments."""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from .command_center import _now, _read_json, _write_json
+from .departments import HANDLERS
+from .orchestrator import build_plan
+
+
+def _append_log(folder: Path, message: str) -> None:
+    log_path = folder / "logs" / "command-center.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("a", encoding="utf-8") as handle:
+        handle.write(f"[{_now()}] {message}\n")
+
+
+def _verify_outputs(folder: Path, outputs: list[str]) -> list[str]:
+    if not outputs:
+        raise ValueError("Department returned no output files.")
+    root = folder.resolve()
+    verified = []
+    for item in outputs:
+        candidate = (folder / item).resolve()
+        if root not in candidate.parents:
+            raise ValueError(f"Output path escapes episode workspace: {item}")
+        if not candidate.is_file():
+            raise FileNotFoundError(f"Declared output was not created: {item}")
+        if candidate.stat().st_size == 0:
+            raise ValueError(f"Output file is empty: {item}")
+        verified.append(candidate.relative_to(root).as_posix())
+    return verified
+
+
+def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
+    """Execute only registered handlers whose dependencies have passed."""
+    completed: list[str] = []
+    failures: list[str] = []
+
+    for _ in range(max_tasks):
+        manifest_path = folder / "episode.json"
+        manifest = _read_json(manifest_path)
+        plan = build_plan(manifest)
+        task_id = next((item for item in plan.ready if item in HANDLERS), None)
+        if task_id is None:
+            break
+
+        task = next(item for item in manifest["tasks"] if item.get("id") == task_id)
+        task["status"] = "running"
+        task["attempts"] = int(task.get("attempts", 0)) + 1
+        task["started_at"] = _now()
+        task["error"] = None
+        manifest["updated_at"] = _now()
+        _write_json(manifest_path, manifest)
+        _append_log(folder, f"START {task_id} attempt={task['attempts']}")
+
+        try:
+            outputs = HANDLERS[task_id](folder, manifest)
+            verified = _verify_outputs(folder, outputs)
+            # Re-read before committing status so unrelated manifest edits are not overwritten.
+            manifest = _read_json(manifest_path)
+            task = next(item for item in manifest["tasks"] if item.get("id") == task_id)
+            task["status"] = "passed"
+            task["outputs"] = verified
+            task["completed_at"] = _now()
+            task["error"] = None
+            manifest["updated_at"] = _now()
+            _write_json(manifest_path, manifest)
+            _append_log(folder, f"PASS {task_id} outputs={','.join(verified)}")
+            completed.append(task_id)
+        except Exception as exc:
+            manifest = _read_json(manifest_path)
+            task = next(item for item in manifest["tasks"] if item.get("id") == task_id)
+            task["status"] = "failed"
+            task["error"] = f"{type(exc).__name__}: {exc}"
+            task["failed_at"] = _now()
+            manifest["updated_at"] = _now()
+            _write_json(manifest_path, manifest)
+            _append_log(folder, f"FAIL {task_id} error={task['error']}")
+            failures.append(task_id)
+            break
+
+    manifest = _read_json(folder / "episode.json")
+    plan = build_plan(manifest)
+    unimplemented = [item for item in plan.ready if item not in HANDLERS]
+    return {
+        "completed": completed,
+        "failed": failures,
+        "ready_unimplemented": unimplemented,
+        "blocked": plan.blocked,
+        "remaining_ready": list(plan.ready),
+    }
