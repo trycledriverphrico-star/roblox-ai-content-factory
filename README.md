@@ -200,3 +200,8 @@ The `.github/workflows/episode-e2e.yml` workflow installs FFmpeg, eSpeak NG, and
 ### Godot-backed final rendering
 
 The production renderer supports an explicit Godot 4 Movie Maker capture mode. The packaged scene receives the episode's generated `episode_script.json`, drives the original blocky hero through six timed platform jumps, and displays scene-synchronized titles/captions in its vertical HUD. When capture succeeds, FFmpeg combines the Godot PNG frame sequence with the generated female narration, original music and sound cues, and produces the validated 720×1280 MP4. `FACTORY_RENDER_ENGINE=godot` explicitly requires Godot capture; `auto` (the safe default) and `software` use the stable Pillow renderer. Pillow is declared as a project runtime dependency. Godot's project import and long-route headless smoke tests pass in CI, but Godot Movie Maker currently crashes with signal 11 on the Linux Xvfb runner, so the end-to-end CI deliberately uses the stable software renderer until a compatible capture environment is verified. Android visual/performance review remains a separate acceptance gate.
+
+
+### Reusable hero motion library (prototype)
+
+The isolated Godot hero prototype now exposes `play_motion(state, phase)` for reusable pose control. Supported states are `idle`, `walk`, `run`, `jump`, `airborne`, `fall`, `landing`, `stumble`, and `victory`. The built-in route currently drives the jump/airborne/fall/landing/idle/victory sequence; walk, run, and stumble are reusable controller states for future scene timelines, not yet automatically scheduled by the episode generator. Godot CI checks that the script parses and the project starts headlessly; visual quality and Android playback still require on-device review.
