@@ -657,6 +657,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     render_engine = os.environ.get("FACTORY_RENDER_ENGINE", "auto").strip().lower()
     godot = shutil.which("godot")
     godot_project = folder / "assets" / "godot_project"
+    godot_episode_script_path = godot_project / "episode_script.json"
     use_godot = render_engine == "godot"
     if render_engine not in {"auto", "godot", "software"}:
         raise ValueError("FACTORY_RENDER_ENGINE must be auto, godot, or software.")
@@ -672,6 +673,30 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     capture_pattern = str(capture_dir / "frame_%04d.png")
     try:
         if use_godot:
+            # Feed the actual episode timeline into the Godot scene. Without this
+            # file, the prototype would render its generic fallback HUD rather than
+            # the current episode's title, motion cues, and timed captions.
+            godot_scenes = []
+            for scene in scenes:
+                caption = str(scene.get("caption") or scene.get("narration") or "").strip()
+                if not caption:
+                    raise ValueError(
+                        f"Godot scene {scene.get('scene')} is missing a visible caption."
+                    )
+                godot_scenes.append({
+                    "start_seconds": float(scene["start_seconds"]),
+                    "end_seconds": float(scene["end_seconds"]),
+                    "beat_id": str(scene.get("beat_id", "challenge")),
+                    "motion_state": str(scene.get("motion_state", "idle")),
+                    "caption": caption,
+                    "narration": str(scene.get("narration", caption)),
+                })
+            if not godot_scenes:
+                raise ValueError("Godot rendering requires at least one timed episode scene.")
+            _write_json(godot_episode_script_path, {
+                "title": str(script.get("title", manifest.get("title", "ROBLOX CHALLENGE PH"))),
+                "scenes": godot_scenes,
+            })
             shutil.rmtree(capture_dir, ignore_errors=True)
             capture_dir.mkdir(parents=True, exist_ok=True)
             capture_command = [
@@ -830,6 +855,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
         shutil.rmtree(renderer.FR, ignore_errors=True)
         if use_godot:
             shutil.rmtree(capture_dir, ignore_errors=True)
+            godot_episode_script_path.unlink(missing_ok=True)
 
     return [
         "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
