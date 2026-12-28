@@ -142,8 +142,39 @@ func _pivot(parent: Node3D, label: String, position: Vector3) -> Node3D:
 	parent.add_child(pivot)
 	return pivot
 
+func _make_animated_lava_material() -> ShaderMaterial:
+	# Lightweight procedural lava: animated flowing bands and glowing hot patches.
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+void fragment() {
+	vec2 uv = UV * vec2(5.0, 2.4);
+	float flow_a = sin(uv.x * 2.8 + uv.y * 1.7 + TIME * 1.15);
+	float flow_b = sin(uv.x * 4.1 - uv.y * 2.3 - TIME * 0.82);
+	float ripple = sin(uv.x * 7.0 + sin(uv.y * 4.0 + TIME) * 1.4 + TIME * 1.7);
+	float heat = smoothstep(-0.25, 0.82, flow_a * 0.48 + flow_b * 0.34 + ripple * 0.22);
+	float crust = smoothstep(0.48, 0.88, sin(uv.x * 3.2 - uv.y * 2.1 + TIME * 0.55));
+	vec3 deep = vec3(0.16, 0.012, 0.004);
+	vec3 red = vec3(0.72, 0.035, 0.006);
+	vec3 orange = vec3(1.0, 0.19, 0.012);
+	vec3 yellow = vec3(1.0, 0.62, 0.055);
+	vec3 lava = mix(deep, red, heat);
+	lava = mix(lava, orange, smoothstep(0.38, 0.78, heat));
+	lava = mix(lava, yellow, smoothstep(0.82, 0.98, heat) * 0.72);
+	lava = mix(lava, deep * 0.55, crust * 0.28);
+	ALBEDO = lava;
+	EMISSION = lava * (0.65 + heat * 1.1);
+	ROUGHNESS = 0.34;
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
+
 func _build_course() -> void:
-	var lava_mat := _mat(Color(1.0, 0.12, 0.025), true)
+	var lava_mat := _make_animated_lava_material()
 	var platform_mats: Array[Material] = [
 		_mat(Color(0.08, 0.62, 0.95)),
 		_mat(Color(0.48, 0.28, 0.92)),
