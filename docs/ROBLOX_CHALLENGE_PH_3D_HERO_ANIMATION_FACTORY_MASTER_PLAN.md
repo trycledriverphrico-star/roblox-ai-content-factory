@@ -430,3 +430,17 @@ The workstation's intended finish line includes distribution—not just renderin
 **Verification status:** source and focused QA tests are committed on `feature/codespaces-dev-environment`. GitHub Actions pull-request run `52336400579` completed with conclusion `success` for commit `97dbe3c3cf220d670a22c74d10110238bd6178a3`, including the new QA test module. This verifies the automated Python test suite on GitHub Actions for that source commit. Documentation-only follow-up commits were then added; their CI runs were queued when this note was written. The assistant cannot run the owner's live Codespaces terminal or Android Godot runtime. No claim is made that the MP4 has been visually watched or that Godot playback has passed as part of this QA task.
 
 **Next:** inspect the CI result, fix any failing test, then add an explicit human-review/approval record flow. Keep publishing disabled until exact asset, destination, copy, privacy, and schedule are explicitly approved by the creator.
+
+
+### 14. W8 creator-review release package — 2026-12-29
+
+**Implemented on the development branch:**
+- Added a release-package handler that runs only after the QA task passes.
+- Produces `release/release_package.json` with destination-specific draft metadata for the selected platforms, links to the MP4 and caption files, and an explicit thumbnail-concept warning.
+- Produces `release/CREATOR_REVIEW_CHECKLIST.md` covering full playback, narration/audio, captions, thumbnail, metadata, account/destination, privacy, and schedule review.
+- The package is explicitly `DRAFT_ONLY` and `NOT_PUBLISHED`; each destination is `MANUAL_ACTION_REQUIRED`. No platform connection, upload, or scheduling action is performed.
+- Added unit tests for successful draft packaging and blocking release packaging when QA has not passed.
+
+**Verification boundary:** the new source and tests are committed on the feature branch. GitHub Actions must complete successfully before this milestone is called CI-verified. A release package is not a published post and does not bypass the creator's approval. The SVG thumbnail is a concept draft, not a final platform image.
+
+**Remaining release work:** platform APIs/account authorization are not configured; no live upload or schedule receipt exists. Human full-video playback and Android/Godot checks remain outstanding.
