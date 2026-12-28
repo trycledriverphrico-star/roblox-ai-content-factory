@@ -190,3 +190,8 @@ The command center now updates the episode-level state after each run: `IN_PROGR
 ### Godot verification
 
 The `.github/workflows/godot-smoke.yml` workflow imports/parses both the existing Godot project and the isolated reusable hero prototype, then runs each headlessly for a short smoke test using Godot 4.8. A passing CI smoke test checks script/resource startup in a Linux runner; it does not certify Android rendering performance, visual quality, touch interaction, or final MP4 export. Those remain on-device acceptance checks.
+
+
+### End-to-end episode verification
+
+The `.github/workflows/episode-e2e.yml` workflow installs FFmpeg, eSpeak NG, and Pillow, creates a disposable 35-second test episode, runs every registered local department, and checks the rendered MP4, QA result, creator-review state, draft-only release package, and empty real-metrics template. It does not publish or schedule anything. CI success validates the Linux software-render pipeline, not Android performance or human playback approval.
