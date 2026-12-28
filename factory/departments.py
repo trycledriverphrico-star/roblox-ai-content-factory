@@ -606,6 +606,7 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
 def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Render an episode-specific vertical MP4 and mix the department audio tracks."""
     import importlib.util
+    import os
     import shutil
     import subprocess
 
