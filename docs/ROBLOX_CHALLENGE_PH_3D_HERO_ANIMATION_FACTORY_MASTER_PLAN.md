@@ -583,3 +583,14 @@ The workflow wraps the motion smoke command with a 60-second timeout and require
 The script department now attaches a reusable motion cue to each standard story beat: `hook → idle`, `challenge → walk`, `near_miss → stumble`, `finish → run`, and `twist → victory`. The asset scene plan carries the same cue into the episode workspace. The Godot prototype reads the timed scene data and applies the selected pose during the grounded tail of each route cycle. The jump, airborne, fall, and landing phases retain priority, preventing a walk/run/stumble pose from replacing the core jump arc.
 
 A Python unit test verifies the generated five-beat cue sequence and full episode timing. The Godot runtime smoke test exercises all nine direct motion states plus the five episode-timeline cue activations. These checks prove deterministic wiring and runtime execution only; they do not establish visual quality, smooth blending, Android performance, or successful Godot Movie Maker capture. Run the Godot and Python workflows on the exact commit before calling this milestone CI-verified.
+
+
+### 21. Verified episode-timed motion integration — 2026-12-29
+
+Source commit: `6fb583768b6fecfd6d68fe547e6df6e9084199b7`.
+
+- **Godot 4.8 smoke + episode motion cues:** PASS. Both projects imported and ran their headless smoke tests; the reusable prototype exercised all nine direct motion states and all five timeline cue states. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52385366248
+- **Python test matrix:** PASS on Python 3.10, 3.11, 3.12, 3.13, and 3.14, including the new scene-to-motion cue unit test. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52385358064
+- **Full episode end-to-end:** PASS using the stable software renderer; all 12 departments completed, the test MP4 passed technical QA, episode state reached `AWAITING_CREATOR_REVIEW`, release remained `DRAFT_ONLY / NOT_PUBLISHED`, and analytics remained `WAITING_FOR_REAL_PLATFORM_METRICS`. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52385358117
+
+These are CI results for the exact source commit above. They verify timeline cue wiring and the software-rendered production pipeline. They do not verify the visual appearance of the poses on an Android device, Godot Movie Maker capture, or creator playback approval. The Godot-to-MP4 capture limitation remains open.
