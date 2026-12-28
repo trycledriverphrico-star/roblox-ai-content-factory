@@ -50,8 +50,10 @@ class GodotRenderIntegrationTests(unittest.TestCase):
                 calls.append((command, kwargs))
                 if "--write-movie" in command:
                     capture = Path(command[command.index("--write-movie") + 1])
-                    capture.parent.mkdir(parents=True, exist_ok=True)
-                    capture.write_bytes(b"g" * 120_000)
+                    base = capture.with_suffix("")
+                    base.parent.mkdir(parents=True, exist_ok=True)
+                    Path(str(base) + "00000000.png").write_bytes(b"g" * 120_000)
+                    Path(str(base) + "00000629.png").write_bytes(b"g" * 120_000)
                     return SimpleNamespace(stdout="", stderr="")
                 if command[0] == "/usr/bin/ffmpeg":
                     output = Path(command[-1])
