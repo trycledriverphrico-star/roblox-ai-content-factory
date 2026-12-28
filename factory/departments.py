@@ -680,7 +680,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             )
             if not capture_path.is_file() or capture_path.stat().st_size < 100_000:
                 raise RuntimeError("Godot Movie Maker did not create a valid capture file.")
-            visual_source = "Godot 4.8 original 3D hero and obby scene captured through Movie Maker mode."
+            visual_source = "Godot 4 original 3D hero and obby scene captured through Movie Maker mode."
         else:
             animation_seconds = 24.0
             beat_titles = {
