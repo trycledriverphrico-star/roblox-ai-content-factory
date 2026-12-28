@@ -669,6 +669,9 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 "--quit-after", str(frame_count),
                 "--resolution", "720x1280",
                 "--rendering-method", "gl_compatibility",
+                "--rendering-driver", "opengl3",
+                "--display-driver", "x11",
+                "--disable-vsync",
                 "--audio-driver", "Dummy",
             ]
             xvfb = shutil.which("xvfb-run")
