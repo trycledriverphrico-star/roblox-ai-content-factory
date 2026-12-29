@@ -62,6 +62,31 @@ class CaptionTimingTests(unittest.TestCase):
                 "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
             )
 
+    def test_missing_voice_segment_is_labeled_as_scene_timing_fallback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "script").mkdir()
+            (folder / "voice").mkdir()
+            (folder / "captions").mkdir()
+            script = {
+                "duration_seconds": 5,
+                "language": "English",
+                "scenes": [{
+                    "scene": 1,
+                    "start_seconds": 0,
+                    "end_seconds": 5,
+                    "caption": "Reach the finish!",
+                    "narration": "Reach the finish!",
+                }],
+            }
+            voice = {"episode_id": "E_CAPTION_FALLBACK", "segments": []}
+            (folder / "script" / "script.json").write_text(json.dumps(script))
+            (folder / "voice" / "voice_manifest.json").write_text(json.dumps(voice))
+            run_captions(folder, {"episode_id": "E_CAPTION_FALLBACK"})
+            manifest = json.loads((folder / "captions" / "caption_manifest.json").read_text())
+            self.assertEqual(manifest["timing_basis"], "scene_duration_fallback_missing_voice_segment")
+            self.assertIn("block release for review", manifest["timing_note"])
+
     def test_godot_hud_timeline_uses_each_caption_cue_and_scene_motion(self):
         script = {
             "duration_seconds": 12,
