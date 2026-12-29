@@ -117,3 +117,19 @@ The creator confirmed the dark-cap visual direction and requested a successful, 
 - Color harmony is a scene-wide requirement: maintain readable separation between the blue/cyan hero and the environment while balancing green floating islands/terrain, blue sky/clouds, cyan platform accents, purple rim light, and warm lava/finish highlights. Avoid clipped highlights, washed-out skin, oversaturated cyan, muddy navy, or a hero that looks pasted onto the background.
 - Keep the cinematic 3D material response, soft key/fill/rim lighting, grounded shadows, natural rig articulation, and readable face/logo at phone size. Review the full frame and hero/environment balance, not only the avatar close-up.
 - Acceptance remains blocked until a fresh full-quality Godot render is compared against the exact earlier high-match hero source and the creator approves playback on Android. The exact earlier ~97% source image is still not recovered; these web-style reference traits do not prove exact recovery or authorize a redesign.
+
+
+## 13. Episode-specific hero and world rule — creator's latest instruction (2026-12-29)
+
+**This section supersedes any earlier wording in this document that says the same hero skin, face, hair, outfit, or level must be reused across every episode.** The creator's latest explicit instruction is:
+
+- Episode 1's approved hero is a quality/style reference only.
+- Starting with Episode 2, every episode must use a genuinely new original hero. Change the face, hair/headwear, silhouette, outfit, colors, and character details. A recolor, accessory swap, or minor face edit is not a new hero.
+- Preserve only the channel identity: a friendly/confident smile, positive energy, success aura, and the ROBLOX CHALLENGE PH brand/presentation quality.
+- Every episode must also use a genuinely new level and environment. Change the route geometry and traversal pattern, platform shapes/placement/elevation, obstacle mechanics and placement, environment theme, background landmarks/props, lighting/atmosphere, camera composition, and finish/victory area.
+- Never reuse the prior episode's route or scenery with cosmetic changes. A new hero placed into the old course is a failed episode.
+- Both the new hero and the new world must be visibly present in the rendered MP4 across multiple shots. Metadata, IDs, filenames, JSON plans, and CI success alone are not evidence.
+- Compare the current episode against the previous episode's actual rendered frames and scene/level manifests. Any meaningful similarity/reuse in hero identity or course layout must block the render for creator review.
+- Episode 1 remains unchanged and approved only as its exact previously reviewed preview. Do not replace or overwrite that file.
+
+**Release gate:** Any render that repeats the old hero face or the old floating-platform/lava route is marked REJECTED — NOT FOR CREATOR REVIEW. Keep the project DRAFT_ONLY / NOT_PUBLISHED. No merge to main and no public posting without separate explicit approval.
