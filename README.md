@@ -160,3 +160,63 @@ The `voice` handler reads the episode script and uses eSpeak NG's `en-us+f3` fem
 The `audio` handler creates two original, separate mono PCM WAV tracks with Python's standard library: a low-volume procedural suspense music bed and timed synthesized jump/reveal chimes. It writes `audio/audio_manifest.json`. The tracks are not yet mixed with narration; the later render/mix department must balance them and verify sync.
 
 If eSpeak NG is missing, the voice task fails with an install hint; it is not marked passed. After installing it, run `python -m factory retry-failed --episode-dir episodes/E20261228_174917_9c56_the_impossible_lava_obby` and then rerun the workstation. These local handlers need no paid API or external asset.
+
+
+### One-command update and workstation run (Android Termux / Linux)
+
+From the repository root, on the `feature/codespaces-dev-environment` branch, run:
+
+```bash
+bash scripts/update-and-run.sh
+```
+
+This checks that the correct branch is active and the working tree is clean, fast-forwards from that branch, refreshes the local package, runs up to 12 ready tasks for the latest existing episode, and prints its status. It does not create a new episode, overwrite uncommitted work, merge to `main`, or upload/schedule/publish anything. If a task is not implemented or needs manual review, the command reports that rather than pretending it finished.
+
+## Browser-based development environment
+
+To edit the complete repository and run real commands in a remote Linux workspace from Android or desktop, follow [CODESPACES_SETUP.md](CODESPACES_SETUP.md). The included `.devcontainer/` installs Python 3.12, FFmpeg, eSpeak NG, project dependencies, and editor tooling. Codespaces availability and billing depend on the GitHub account; review any machine or billing prompt before starting.
+
+
+### W7 technical Quality Assurance gate
+
+The `qa` department now checks the actual rendered MP4 with `ffprobe`, verifies video/audio streams, 720×1280 dimensions, file size and duration, checks that render/caption manifests belong to the current episode, and validates every caption cue against the episode duration. It writes `qa/qa_report.json` and `qa/qa_report.md`. A failed check blocks the QA task. A passed automated report still requires full human playback review and creator approval; it never publishes or changes the release state.
+
+
+### W8 creator-review release package
+
+After technical QA passes, the `release` handler creates `release/release_package.json` and `release/CREATOR_REVIEW_CHECKLIST.md`. It drafts platform-specific metadata for the selected destinations and lists the final MP4/caption paths. The package remains `DRAFT_ONLY` and `NOT_PUBLISHED`; every platform is marked `MANUAL_ACTION_REQUIRED`. It does not connect accounts, upload, or schedule posts. The SVG thumbnail remains a concept draft and must be exported/reviewed before posting. Creator review and explicit approval are still required.
+
+
+### W9 analytics handoff
+
+The `analytics` department creates a metrics-entry template only after the release draft exists. It leaves all performance values empty until the creator enters real data from platform dashboards. It does not claim the episode was published, connect to accounts, or collect viewer information. Each new episode workspace includes an `analytics/` directory.
+
+
+### W10 runtime state and safety verification
+
+The command center now updates the episode-level state after each run: `IN_PROGRESS` while work remains, `BLOCKED` when a department fails, and `AWAITING_CREATOR_REVIEW` only when every automated task has passed. This final state does not mean the episode is approved or published. The CLI explicitly distinguishes release drafts from public upload/scheduling, which remain unavailable. Runtime tests cover dependency order, failure stopping, creator-review state, and rejection of output paths outside the episode workspace. Run them with `python -m unittest discover -s tests -p 'test_runtime.py' -v`.
+
+
+### Godot verification
+
+The `.github/workflows/godot-smoke.yml` workflow imports/parses both the existing Godot project and the isolated reusable hero prototype, then runs each headlessly for a short smoke test using Godot 4.8. A passing CI smoke test checks script/resource startup in a Linux runner; it does not certify Android rendering performance, visual quality, touch interaction, or final MP4 export. Those remain on-device acceptance checks.
+
+
+### End-to-end episode verification
+
+The `.github/workflows/episode-e2e.yml` workflow installs FFmpeg, eSpeak NG, and Pillow, creates a disposable 35-second test episode, runs every registered local department, and checks the rendered MP4, QA result, creator-review state, draft-only release package, and empty real-metrics template. It does not publish or schedule anything. CI success validates the Linux software-render pipeline, not Android performance or human playback approval.
+
+
+### Godot-backed final rendering
+
+The production renderer supports an explicit Godot 4 Movie Maker capture mode. The packaged scene receives the episode's generated `episode_script.json`, drives the original blocky hero through six timed platform jumps, and displays scene-synchronized titles/captions in its vertical HUD. When capture succeeds, FFmpeg combines the Godot PNG frame sequence with the generated female narration, original music and sound cues, and produces the validated 720×1280 MP4. `FACTORY_RENDER_ENGINE=godot` explicitly requires Godot capture; `auto` (the safe default) and `software` use the stable Pillow renderer. Pillow is declared as a project runtime dependency. Godot's project import and long-route headless smoke tests pass in CI, but Godot Movie Maker currently crashes with signal 11 on the Linux Xvfb runner, so the end-to-end CI deliberately uses the stable software renderer until a compatible capture environment is verified. Android visual/performance review remains a separate acceptance gate.
+
+
+### Reusable hero motion library (prototype)
+
+The isolated Godot hero prototype now exposes `play_motion(state, phase)` for reusable pose control. Supported states are `idle`, `walk`, `run`, `jump`, `airborne`, `fall`, `landing`, `stumble`, and `victory`. The built-in route currently drives the jump/airborne/fall/landing/idle/victory sequence; walk, run, and stumble are reusable controller states for future scene timelines, not yet automatically scheduled by the episode generator. Godot CI checks that the script parses and the project starts headlessly; visual quality and Android playback still require on-device review.
+
+
+### Episode-timed hero motion cues
+
+The production script now assigns reusable hero motion cues by scene beat (`idle`, `walk`, `stumble`, `run`, and `victory`). The Godot prototype reads those cues from `episode_script.json` and applies them during grounded route-cycle windows; jump, airborne, fall, and landing poses retain priority during their action phases. Python tests verify the generated cue sequence, and the Godot headless smoke test exercises the timeline activation path. This verifies deterministic cue wiring, not visual polish or Android performance.

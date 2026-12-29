@@ -1,0 +1,175 @@
+name: Episode End-to-End
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  episode-pipeline:
+    if: github.actor == 'trycledriverphrico-star'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install media and narration tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Install project and renderer dependency
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Create a test episode
+        run: python -m factory create --episode "CI End-to-End Obby" --duration 48 --platforms youtube
+      - name: Run all registered production departments with stable software renderer
+        env:
+          FACTORY_RENDER_ENGINE: software
+        run: python -m factory run --max-tasks 12
+      - name: Verify creator-review state and release safeguards
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          episodes = sorted(Path("episodes").glob("E*_ci_end_to_end_obby"))
+          assert episodes, "Episode workspace was not created"
+          folder = episodes[-1]
+          manifest = json.loads((folder / "episode.json").read_text())
+          qa = json.loads((folder / "qa/qa_report.json").read_text())
+          render = json.loads((folder / "renders/render_manifest.json").read_text())
+          voice = json.loads((folder / "voice/voice_manifest.json").read_text())
+          release = json.loads((folder / "release/release_package.json").read_text())
+          analytics = json.loads((folder / "analytics/analytics_template.json").read_text())
+          video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
+
+          assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
+          assert all(task["status"] == "passed" for task in manifest["tasks"])
+          assert qa["status"] == "PASSED", qa
+          assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
+          assert voice["voice"] == "en-US-AriaNeural", voice
+          assert voice["offline"] is False, voice
+          assert "software-rendered" in render["visual_source"], render["visual_source"]
+          assert (folder / "assets/godot_project/episode_script.json").is_file()
+          assert video.is_file() and video.stat().st_size > 100_000
+          assert release["package_status"] == "DRAFT_ONLY"
+          assert release["publish_state"] == "NOT_PUBLISHED"
+          assert analytics["measurement_status"] == "WAITING_FOR_REAL_PLATFORM_METRICS"
+          print(f"PASS: {manifest['episode_id']} | {video.stat().st_size} bytes | awaiting creator review")
+          PY
+
+
+  godot-render-e2e:
+    if: github.actor == 'trycledriverphrico-star'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+      - name: Install virtual display and media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri ffmpeg fonts-dejavu-core
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Import reusable Godot prototype
+        run: godot --headless --editor --path godot/hero_factory_prototype --quit
+      - name: Create a full-length test episode
+        run: python -m factory create --episode "Can You Beat This Obby" --duration 48 --platforms youtube
+      - name: Render all departments using captured Godot viewport frames
+        env:
+          FACTORY_RENDER_ENGINE: godot
+          FACTORY_REQUIRE_APPROVED_HERO: "1"
+        run: python -m factory run --max-tasks 12
+      - name: Verify full Godot MP4, audio, captions, QA and release safeguards
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          episodes = sorted(Path("episodes").glob("E*_can_you_beat_this_obby"))
+          assert episodes, "Godot render episode workspace was not created"
+          folder = episodes[-1]
+          manifest = json.loads((folder / "episode.json").read_text())
+          qa = json.loads((folder / "qa/qa_report.json").read_text())
+          render = json.loads((folder / "renders/render_manifest.json").read_text())
+          voice = json.loads((folder / "voice/voice_manifest.json").read_text())
+          release = json.loads((folder / "release/release_package.json").read_text())
+          captions = json.loads((folder / "captions/caption_manifest.json").read_text())
+          video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
+
+          assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
+          assert all(task["status"] == "passed" for task in manifest["tasks"])
+          assert qa["status"] == "PASSED", qa
+          assert "Godot 4 original 3D hero" in render["visual_source"], render["visual_source"]
+          asset_manifest = json.loads((folder / "assets/asset_manifest.json").read_text())
+          hero_profile = json.loads((folder / "assets/godot_project/episode_hero_profile.json").read_text())
+          hero_instance = json.loads((folder / "assets/godot_project/hero_instance.json").read_text())
+          hero_source = (folder / "assets/godot_project/hero_factory.gd").read_text()
+          assert "episode_hero_profile.json" in hero_source, "Godot must load the episode-specific hero profile"
+          assert asset_manifest["hero"]["profile_id"] == hero_profile["profile_id"]
+          assert hero_profile["profile_id"] == f"episode_hero_{manifest['episode_id']}"
+          assert hero_profile["approval"]["scope"] == "episode_specific_original_design"
+          assert hero_profile["approval"]["channel_identity"] == "positive_confident_smile_success_aura"
+          assert hero_profile["constraints"]["episode_specific_design"] is True
+          assert hero_profile["constraints"]["palette_only_variation_forbidden"] is True
+          assert hero_instance["profile_id"] == hero_profile["profile_id"]
+          assert hero_instance["generation"] == "fresh_episode_specific_procedural_3d_design"
+          assert hero_instance["reuse_previous_render"] is False
+          assert asset_manifest["hero"]["design_profile"] == "episode_hero_profile.json"
+          assert hero_profile["design"]["hair_style"] != ""
+          assert hero_profile["design"]["headwear"] != ""
+          assert hero_profile["design"]["outfit_silhouette"] != ""
+          assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
+          assert voice["voice"] == "en-US-AriaNeural", voice
+          assert voice["offline"] is False, voice
+          assert render["duration_seconds"] == 48, render["duration_seconds"]
+          assert render["frame_rate"] == 30, render["frame_rate"]
+          assert render["audio_tracks_mixed"] == [
+              "voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"
+          ]
+          assert captions["cue_count"] > 0
+          assert video.is_file() and video.stat().st_size > 100_000
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+               "-show_entries", "stream=width,height,nb_read_frames",
+               "-of", "json", str(video)],
+              check=True, capture_output=True, text=True,
+          )
+          stream = json.loads(probe.stdout)["streams"][0]
+          assert (stream["width"], stream["height"], int(stream["nb_read_frames"])) == (720, 1280, 1440), stream
+          assert release["package_status"] == "DRAFT_ONLY"
+          assert release["publish_state"] == "NOT_PUBLISHED"
+          print(f"PASS: {manifest['episode_id']} | Godot 48s | 1440 frames | {video.stat().st_size} bytes | awaiting creator review")
+          PY
+      - name: Upload Godot visual-review preview (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CI TEST PREVIEW - NOT RELEASE
+          path: |
+            episodes/E*_can_you_beat_this_obby/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
+            episodes/E*_can_you_beat_this_obby/renders/render_manifest.json
+            episodes/E*_can_you_beat_this_obby/qa/qa_report.json
+          if-no-files-found: error
+          retention-days: 7

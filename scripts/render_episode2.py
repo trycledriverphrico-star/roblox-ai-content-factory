@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the original blocky obby Episode 2: The Impossible Lava Run."""
+"""Render the original underwater temple obby Episode 2 with a new explorer hero."""
 from PIL import Image, ImageDraw, ImageFont
 import math, os, shutil, subprocess, tempfile, wave, struct, textwrap, sys
 from pathlib import Path
@@ -11,14 +11,14 @@ FRAMES = OUT / "episode2_frames"
 FRAMES.mkdir(exist_ok=True)
 
 BEATS = [
-    (0.0, 6.5, "THE IMPOSSIBLE LAVA RUN!", "Think you can survive the impossible lava run?", "hook"),
-    (6.5, 15.0, "JUMP… DON'T LOOK DOWN!", "Leap across the floating platforms. One missed jump and you're out!", "platforms"),
-    (15.0, 24.0, "DODGE THE MOVING TRAPS!", "The bridge is moving. Dodge the traps and keep your balance!", "bridge"),
-    (24.0, 34.0, "THE LAVA IS RISING!", "Now the lava run! Time each jump before the platforms disappear!", "lava"),
-    (34.0, 41.5, "YOU MADE IT… OR DID YOU?", "You reached the finish. But wait… what is that glowing gate?", "finish"),
-    (41.5, 46.0, "ANOTHER LEVEL?!", "There's another level?! Would you beat this obby? Comment below!", "end"),
+    (0.0, 6.5, "THE SUNKEN TEMPLE!", "A hidden ocean temple has appeared. Can our new explorer uncover its secret?", "hook"),
+    (6.5, 15.0, "DIVE THROUGH THE RUINS!", "Swim between ancient stone arches and drifting sea crystals. Watch the current!", "arches"),
+    (15.0, 24.0, "WEAVE THE KELP MAZE!", "The giant kelp is moving. Find the twisting path through the underwater garden!", "kelp"),
+    (24.0, 34.0, "THE PEARL GATE TRIAL!", "Ride the rising bubbles and pass through the pearl rings without losing your way!", "rings"),
+    (34.0, 41.5, "THE TEMPLE AWAKENS!", "The ancient doors are opening. Our explorer found the hidden ocean treasure!", "finish"),
+    (41.5, 46.0, "WHAT LIES BELOW?", "A deeper chamber just opened. Would you explore the next underwater level?", "end"),
 ]
-BG1, BG2 = (10, 16, 43), (27, 10, 67)
+BG1, BG2 = (4, 58, 91), (5, 18, 55)
 CYAN, PURPLE, WHITE = (0, 212, 255), (123, 97, 255), (248, 250, 255)
 
 def font(size, bold=True):
@@ -40,102 +40,137 @@ def centered(d, y, text, f, fill, stroke=3):
     d.text((x,y), text, font=f, fill=fill, stroke_width=stroke, stroke_fill=(5,7,20))
 
 def avatar(d, x, y, t, scale=1.0, jumping=0):
+    """Episode 2's original deep-sea explorer: bubble helmet, coral suit and flippers."""
     s = scale
-    # shadow
-    d.ellipse((x-43*s, y+112*s, x+47*s, y+130*s), fill=(5,7,22))
-    # legs and shoes
-    leg = int(48*s)
-    bob = int(8*math.sin(t*8))
-    rect(d,(x-28*s,y+58*s+bob,x-5*s,y+58*s+leg),(36,74,170))
-    rect(d,(x+5*s,y+58*s-bob,x+28*s,y+58*s+leg),(36,74,170))
-    rect(d,(x-34*s,y+99*s+bob,x-1*s,y+112*s+bob),(20,225,255))
-    rect(d,(x+1*s,y+99*s-bob,x+34*s,y+112*s-bob),(20,225,255))
-    # torso and arms
-    rect(d,(x-39*s,y+4*s,x+39*s,y+65*s),(123,97,255), (205,195,255), max(1,int(3*s)))
-    arm = int(20*s)
-    rect(d,(x-57*s,y+10*s,x-39*s,y+53*s),(0,190,235))
-    rect(d,(x+39*s,y+10*s,x+57*s,y+53*s),(0,190,235))
-    # square head
-    rect(d,(x-34*s,y-58*s,x+34*s,y+7*s),(255,190,130),(255,230,200),max(1,int(3*s)))
-    # hair, eyes, smile
-    rect(d,(x-35*s,y-62*s,x+35*s,y-45*s),(28,22,52))
-    rect(d,(x-20*s,y-29*s,x-10*s,y-19*s),(18,20,32))
-    rect(d,(x+10*s,y-29*s,x+20*s,y-19*s),(18,20,32))
-    d.line((x-10*s,y-5*s,x+10*s,y-5*s), fill=(115,45,50), width=max(2,int(3*s)))
+    bob = int(7 * math.sin(t * 2.4))
+    y += bob
+    # Soft shadow / water glow
+    d.ellipse((x-54*s, y+111*s, x+56*s, y+128*s), fill=(3, 24, 48))
+    # Orange flippers and navy boots
+    d.polygon([(x-30*s,y+102*s),(x-7*s,y+105*s),(x-2*s,y+137*s),(x-39*s,y+132*s)], fill=(255,137,48))
+    d.polygon([(x+7*s,y+105*s),(x+30*s,y+102*s),(x+40*s,y+132*s),(x+3*s,y+137*s)], fill=(255,137,48))
+    # Legs, teal wetsuit
+    rect(d,(x-27*s,y+55*s,x-5*s,y+111*s),(12,104,116))
+    rect(d,(x+5*s,y+55*s,x+27*s,y+111*s),(12,104,116))
+    # Torso with bright coral-orange harness
+    rect(d,(x-39*s,y+1*s,x+39*s,y+67*s),(10,151,157),(135,248,235),max(2,int(3*s)))
+    rect(d,(x-34*s,y+10*s,x+34*s,y+20*s),(255,137,48))
+    rect(d,(x-8*s,y+24*s,x+8*s,y+43*s),(255,220,95))
+    # Arms with chunky aqua gloves
+    arm_swing = int(9*math.sin(t*3.2)*s)
+    rect(d,(x-58*s,y+8*s+arm_swing,x-38*s,y+52*s+arm_swing),(12,104,116))
+    rect(d,(x+38*s,y+8*s-arm_swing,x+58*s,y+52*s-arm_swing),(12,104,116))
+    d.ellipse((x-61*s,y+43*s+arm_swing,x-36*s,y+63*s+arm_swing),fill=(65,235,211))
+    d.ellipse((x+36*s,y+43*s-arm_swing,x+61*s,y+63*s-arm_swing),fill=(65,235,211))
+    # Large golden diving helmet: unmistakably different head silhouette
+    d.ellipse((x-43*s,y-78*s,x+43*s,y+9*s),fill=(245,185,58),outline=(255,236,145),width=max(2,int(4*s)))
+    d.ellipse((x-33*s,y-68*s,x+33*s,y-1*s),fill=(125,224,225),outline=(235,255,250),width=max(2,int(4*s)))
+    # Visible friendly face behind glass, with curly dark hair
+    d.arc((x-24*s,y-57*s,x+2*s,y-26*s),190,350,fill=(53,35,43),width=max(3,int(7*s)))
+    d.ellipse((x-17*s,y-43*s,x-8*s,y-34*s),fill=(18,40,54))
+    d.ellipse((x+8*s,y-43*s,x+17*s,y-34*s),fill=(18,40,54))
+    d.arc((x-13*s,y-30*s,x+13*s,y-10*s),5,175,fill=(105,50,48),width=max(2,int(3*s)))
+    # Helmet side fittings and oxygen pack
+    d.ellipse((x-48*s,y-42*s,x-34*s,y-28*s),fill=(255,137,48),outline=(255,230,140))
+    d.ellipse((x+34*s,y-42*s,x+48*s,y-28*s),fill=(255,137,48),outline=(255,230,140))
+    rect(d,(x+36*s,y+15*s,x+54*s,y+57*s),(255,137,48),(255,220,120),max(1,int(2*s)))
 
 def draw_scene(t, beat):
     idx = beat[4]
     im = Image.new("RGB",(W,H))
     d=ImageDraw.Draw(im)
-    # Draw a banded vertical gradient (fast and memory-efficient).
-    for y in range(0, H, 8):
+    # Deep-ocean gradient and distant light shafts: a completely different world from Episode 1.
+    for y in range(0,H,8):
         q=y/H
         c=tuple(int(BG1[k]*(1-q)+BG2[k]*q) for k in range(3))
-        d.rectangle((0,y,W,y+7), fill=c)
-    # distant neon grid and stars
-    for x in range(20,W,80):
-        d.line((x,210,x,1050), fill=(37,39,91), width=1)
-    for y in range(240,1060,80):
-        d.line((0,y,W,y), fill=(37,39,91), width=1)
-    for i in range(18):
-        sx=(i*97+31)%W; sy=(i*173+80)%650
-        d.ellipse((sx,sy,sx+4,sy+4), fill=(100,110,190))
+        d.rectangle((0,y,W,y+7),fill=c)
+    for i in range(7):
+        x=35+i*112
+        d.polygon([(x,150),(x+34,150),(x+145,940),(x+72,940)],fill=(8,75,105))
+    # Distant reef silhouettes and coral fans
+    for i in range(9):
+        x=(i*91+22)%W
+        d.ellipse((x-65,790+(i%3)*35,x+65,1040),fill=(7,48,77))
+        for k in range(4):
+            d.line((x,960-k*22,x+(k-2)*19,850-k*27),fill=(22,135+8*k,133),width=7)
+    # Floating bubbles at different depths
+    for i in range(34):
+        x=(i*83+int(t*19*(1+(i%3)*.2)))%W
+        y=(H-180-(i*137+int(t*48))%1050)
+        r=3+(i%5)*2
+        d.ellipse((x-r,y-r,x+r,y+r),outline=(105,226,242),width=2)
     centered(d,55,"ROBLOX CHALLENGE PH",F_SMALL,CYAN,2)
     centered(d,105,beat[2],F_TITLE,WHITE,3)
-    # scene stage
-    ground=950
-    if idx in ("hook","platforms"):
+
+    # Distinct route: broken temple stairways, curved arch corridor, moving kelp maze,
+    # rising bubble columns and a monumental double-door pearl chamber.
+    if idx in ("hook","arches"):
+        # Ancient stepped stone ruins; staggered heights and offset columns.
         for i in range(5):
-            px=75+i*135
-            py=ground-95-(i%2)*65+int(7*math.sin(t*3+i))
-            rect(d,(px,py,px+105,py+25),PURPLE,(190,180,255),3)
-            rect(d,(px+8,py+25,px+97,py+37),(48,42,112))
-        ax=110+((t*90)%500)
-        ay=ground-145-abs(math.sin(t*3))*90
-        avatar(d,ax,ay,t,0.9)
-        centered(d,760,"FLOATING PLATFORM RUN",F_SMALL,CYAN,2)
-    elif idx=="bridge":
-        # bridge deck and rails
-        rect(d,(55,790,665,900),(46,49,102),(140,132,255),4)
-        for x in range(70,660,70):
-            rect(d,(x,760,x+10,790),CYAN)
-            rect(d,(x,900,x+10,930),CYAN)
-        # animated obstacles
-        for i in range(3):
-            ox=180+i*180
-            oy=815+int(35*math.sin(t*3+i))
-            rect(d,(ox,oy,ox+28,oy+75),CYAN,(220,250,255),2)
-        avatar(d,115+int((t%8)*55),770,t,0.85)
-        centered(d,700,"OBSTACLE BRIDGE",F_SMALL,CYAN,2)
-    elif idx=="lava":
-        rect(d,(0,900,W,1050),(235,65,28))
-        for x in range(0,W,90):
-            yy=900+int(15*math.sin(t*4+x))
-            d.ellipse((x,yy,x+85,yy+36), fill=(255,150,32))
+            px=38+i*132
+            py=900-(i%3)*74+int(5*math.sin(t*1.7+i))
+            rect(d,(px,py,px+94,py+28),(63,111,132),(137,207,203),3)
+            rect(d,(px+10,py+28,px+84,py+42),(31,72,101))
+            d.ellipse((px+28,py-18,px+65,py+18),outline=(255,203,100),width=5)
+        # broken temple arch in the distance
+        rect(d,(505,490,535,835),(29,105,130))
+        rect(d,(640,490,670,835),(29,105,130))
+        rect(d,(505,470,670,505),(45,143,157))
+        avatar(d,110+int((t*48)%390),700-abs(math.sin(t*2.1))*70,t,0.95)
+        centered(d,760,"ANCIENT SUNKEN ARCHWAY",F_SMALL,(125,245,235),2)
+    elif idx=="kelp":
+        # Tall twisting kelp stalks create a vertical slalom, not a bridge.
+        for i in range(7):
+            x=65+i*98
+            sway=int(28*math.sin(t*2.2+i*.8))
+            d.line((x,1000,x+sway,510),fill=(20,158,119),width=13)
+            for k in range(5):
+                yy=570+k*76
+                side=-1 if (k+i)%2 else 1
+                d.ellipse((x+sway//2+side*24-19,yy-31,x+sway//2+side*24+19,yy+31),fill=(37,191,139),outline=(100,235,184),width=2)
+        # coral hoops form a winding swim path
         for i in range(4):
-            px=35+i*175
-            py=790-(i%2)*35
-            rect(d,(px,py,px+120,py+25),PURPLE,(200,190,255),3)
-        avatar(d,100+int((t%9)*52),660-abs(math.sin(t*2))*65,t,0.9)
-        centered(d,700,"LAVA JUMP CHALLENGE",F_SMALL,(255,185,70),2)
+            x=130+i*155
+            y=690+int(50*math.sin(t*1.4+i))
+            d.ellipse((x-43,y-75,x+43,y+75),outline=(255,134,99),width=9)
+        avatar( d, 90+int((t%9)*55), 670-abs(math.sin(t*1.5))*45, t, .9)
+        centered(d,760,"TWISTING KELP GARDEN",F_SMALL,(117,246,190),2)
+    elif idx=="rings":
+        # Bubble columns and luminous pearl rings at three different elevations.
+        for i in range(3):
+            x=125+i*235
+            d.rounded_rectangle((x-42,500,x+42,1000),radius=38,fill=(10,91,132),outline=(52,196,221),width=4)
+            for j in range(7):
+                yy=930-((j*73+int(t*85))%410)
+                rr=7+(j%3)*4
+                d.ellipse((x-rr,yy-rr,x+rr,yy+rr),outline=(165,244,255),width=3)
+            y=660+(i%2)*105
+            d.ellipse((x-58,y-58,x+58,y+58),outline=(255,215,110),width=11)
+            d.ellipse((x-39,y-39,x+39,y+39),outline=(255,248,205),width=4)
+        avatar(d,75+int((t%8)*68),690-abs(math.sin(t*2))*110,t,.88)
+        centered(d,760,"PEARL RING ASCENT",F_SMALL,(255,225,135),2)
     else:
-        # finish platform and arch
-        rect(d,(65,870,655,980),(44,49,100),(150,140,255),4)
-        rect(d,(245,600,275,870),CYAN)
-        rect(d,(445,600,475,870),CYAN)
-        rect(d,(245,590,475,630),PURPLE,(220,210,255),3)
-        centered(d,635,"FINISH",font(38),WHITE,3)
-        avatar(d,360,735,t,1.05)
-        for i in range(12):
-            x=(i*67+int(t*65))%W; y=520+(i*43)%250
-            d.ellipse((x,y,x+9,y+9), fill=CYAN if i%2 else PURPLE)
-    # Exact narration caption, wrapped to fit the panel.
-    rect(d,(30,1035,690,1200),(7,10,30),(55,66,120),3)
-    caption = textwrap.fill(beat[3], width=34)
-    cap_font = font(27)
-    bb = d.multiline_textbbox((0,0), caption, font=cap_font, spacing=7, align="center", stroke_width=2)
-    cap_w, cap_h = bb[2]-bb[0], bb[3]-bb[1]
-    d.multiline_text(((W-cap_w)//2, 1050+max(0,72-cap_h)//2), caption, font=cap_font, fill=WHITE, spacing=7, align="center", stroke_width=2, stroke_fill=(5,7,20))
+        # Monumental carved doors and pearl dais, unlike the old neon finish gate.
+        rect(d,(75,720,645,1010),(36,89,112),(116,214,211),6)
+        rect(d,(145,420,300,820),(23,105,127),(121,215,204),8)
+        rect(d,(420,420,575,820),(23,105,127),(121,215,204),8)
+        for x in (222,498):
+            d.ellipse((x-35,555,x+35,625),fill=(255,218,122),outline=(255,247,204),width=6)
+        d.ellipse((290,650,430,790),fill=(255,218,122),outline=(255,250,215),width=8)
+        d.ellipse((322,682,398,758),fill=(245,255,246),outline=(255,255,255),width=5)
+        centered(d,635,"TEMPLE OF THE TIDAL PEARL",font(30),WHITE,3)
+        avatar(d,360,730,t,1.0)
+        for i in range(16):
+            x=(i*47+int(t*22))%W
+            y=500+(i*59)%280
+            d.ellipse((x,y,x+8,y+8),fill=(255,220,125) if i%2 else (112,242,228))
+    # Caption panel and persistent channel identity.
+    rect(d,(30,1035,690,1200),(4,23,43),(65,151,176),3)
+    caption=textwrap.fill(beat[3],width=34)
+    cap_font=font(27)
+    bb=d.multiline_textbbox((0,0),caption,font=cap_font,spacing=7,align="center",stroke_width=2)
+    cap_w,cap_h=bb[2]-bb[0],bb[3]-bb[1]
+    d.multiline_text(((W-cap_w)//2,1050+max(0,72-cap_h)//2),caption,font=cap_font,fill=WHITE,spacing=7,align="center",stroke_width=2,stroke_fill=(2,13,25))
     centered(d,1160,"PLAY • JUMP • WIN",F_SMALL,CYAN,2)
     return im
 

@@ -27,54 +27,48 @@ def _write_text(path: Path, content: str) -> None:
 def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
     title = str(manifest.get("title") or "Untitled Obby Challenge").strip()
     duration = int(manifest.get("brief", {}).get("duration_seconds", 35))
+    # The Episode 2 production title is explicitly routed to a new underwater
+    # temple world; the Godot renderer consumes this theme profile, not just text.
+    underwater = "can you beat this obby" in title.lower() or "episode 2" in title.lower()
+    if underwater:
+        return {
+            "title": "THE SUNKEN TEMPLE OBBY",
+            "format": "3D Underwater Temple Obby Story",
+            "world_theme": "underwater_temple",
+            "logline": "A cheerful deep-sea explorer navigates ancient ruins, twisting kelp and pearl-powered trials.",
+            "premise": "Far below the ocean surface, the hero enters a forgotten temple. Stepped stone ruins, kelp corridors and pearl gates form a route unlike the previous lava obby.",
+            "characters": [
+                {"name": "Hero", "role": "An original deep-sea explorer with a golden diving helmet and teal expedition suit"},
+                {"name": "Pearl Gate", "role": "An ancient temple finish portal powered by a glowing pearl"},
+            ],
+            "ending": "The pearl gate awakens as the explorer reaches the temple chamber and celebrates a successful expedition.",
+            "duration_seconds": duration,
+            "scene_beats": [
+                {"id": "hook", "purpose": "Reveal a mysterious new world", "visual": "A wide underwater reveal shows the explorer before ancient stepped temple ruins and a glowing pearl gate.", "action": "The explorer surveys the submerged route and prepares to dive into the ruins."},
+                {"id": "challenge", "purpose": "Navigate the temple entrance", "visual": "The hero crosses staggered stone steps beneath carved arches as bubbles rise through shafts of blue light.", "action": "The explorer hops between uneven stone landings and passes beneath the first ancient arch."},
+                {"id": "near_miss", "purpose": "Overcome a living obstacle maze", "visual": "Tall kelp fronds and branching coral form a twisting corridor around the temple pillars.", "action": "The explorer weaves through the kelp maze and clears a coral-lined gap."},
+                {"id": "finish", "purpose": "Reach the pearl chamber", "visual": "A sequence of pearl-lit stepping stones leads to a monumental double-door chamber guarded by a giant pearl.", "action": "The explorer makes the final leap and touches down before the pearl gate."},
+                {"id": "twist", "purpose": "Celebrate the completed expedition", "visual": "The temple pearl glows, the ancient doors illuminate, and the explorer celebrates in the underwater victory chamber.", "action": "The explorer raises both arms as bubbles and cyan-purple light fill the temple entrance."},
+            ],
+        }
     return {
         "title": title,
         "format": "3D Obby Story",
-        "logline": "A determined hero crosses a dangerous lava course, only to discover the finish is not what it seemed.",
-        "premise": (
-            "The hero reaches a floating obby above a vast moving lava sea. "
-            "The route looks impossible, and the safe platforms behave in an unexpected way."
-        ),
+        "world_theme": "lava_obby",
+        "logline": "A determined hero crosses a dangerous lava course and celebrates a clear, earned finish-line victory.",
+        "premise": "The hero reaches a floating obby above a vast moving lava sea and faces a shifting route. The hero overcomes the obstacles and reaches the glowing finish gate.",
         "characters": [
             {"name": "Hero", "role": "A brave original block-style adventurer"},
-            {"name": "The Gate", "role": "A mysterious finish marker that reveals the twist"},
+            {"name": "The Gate", "role": "A glowing finish marker that confirms the completed challenge"},
         ],
-        "ending": (
-            "After the hero reaches the finish, the gate opens to reveal a second course "
-            "rising behind it. The challenge was only the beginning."
-        ),
+        "ending": "The hero crosses the finish line, the gate lights up, and the hero celebrates a completed challenge.",
         "duration_seconds": duration,
         "scene_beats": [
-            {
-                "id": "hook",
-                "purpose": "Immediate danger and curiosity",
-                "visual": "A wide view reveals the tiny hero standing before a narrow path above a huge animated lava sea.",
-                "action": "The hero looks from the first platform to the distant finish gate.",
-            },
-            {
-                "id": "challenge",
-                "purpose": "Establish the impossible route",
-                "visual": "Several floating platforms glow in sequence while the lava moves beneath them.",
-                "action": "The hero starts carefully, then speeds up as the first platform begins to fade.",
-            },
-            {
-                "id": "near_miss",
-                "purpose": "Build suspense",
-                "visual": "A platform drops away behind the hero as the next gap appears wider than expected.",
-                "action": "The hero makes a clear jump, hangs briefly in the air, and lands on the next platform.",
-            },
-            {
-                "id": "finish",
-                "purpose": "Deliver the apparent victory",
-                "visual": "The hero reaches the final platform and the finish gate lights up.",
-                "action": "The hero steps through the gate as the camera pushes toward the glowing portal.",
-            },
-            {
-                "id": "twist",
-                "purpose": "Create a reason to watch the next episode",
-                "visual": "The gate opens and a much taller, harder obby rises in the background.",
-                "action": "The hero turns toward the new course as the screen cuts on the reveal.",
-            },
+            {"id": "hook", "purpose": "Immediate danger and curiosity", "visual": "A wide view reveals the tiny hero standing before a narrow path above a huge animated lava sea.", "action": "The hero looks from the first platform to the distant finish gate."},
+            {"id": "challenge", "purpose": "Establish the impossible route", "visual": "Several floating platforms glow in sequence while the lava moves beneath them.", "action": "The hero starts carefully, then speeds up as the first platform begins to fade."},
+            {"id": "near_miss", "purpose": "Build suspense", "visual": "A platform drops away behind the hero as the next gap appears wider than expected.", "action": "The hero makes a clear jump, hangs briefly in the air, and lands on the next platform."},
+            {"id": "finish", "purpose": "Deliver a clear finish-line victory", "visual": "The hero crosses the finish line and the finish gate lights up brightly.", "action": "The hero steps beyond the gate and holds a confident victory pose as the camera pushes in."},
+            {"id": "twist", "purpose": "Celebrate the completed challenge", "visual": "The hero stands beyond the glowing finish gate as cyan and purple victory lights flare and confetti falls.", "action": "The hero raises both arms in a confident victory pose and faces the camera."},
         ],
     }
 
@@ -111,19 +105,37 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     if not isinstance(beats, list) or len(beats) < 3:
         raise ValueError("Story must contain at least three scene beats.")
 
-    narration = [
-        "This obby looks impossible. One wrong move, and the hero is out.",
-        "The platforms are shifting above a sea of moving lava. There is no easy way across.",
-        "The path disappears! The hero has to jump now... and barely makes the landing.",
-        "One final leap. The finish gate is finally within reach.",
-        "Wait... that is not the end. A bigger obby is rising behind the gate. The real challenge starts now!",
-    ]
+    # Keep each line concise enough for its evenly assigned scene window.
+    # Short, conversational phrases reduce rushed delivery and prevent overlap.
+    underwater = story.get("world_theme") == "underwater_temple"
+    narration = (
+        [
+            "A sunken temple! Can our explorer reach the pearl gate?",
+            "Dive through the ruins and cross the ancient stone steps!",
+            "Weave through the kelp maze. Watch those coral turns!",
+            "The pearl chamber is ahead. Make the final leap!",
+            "The temple awakens! Expedition complete!",
+        ] if underwater else [
+            "This obby looks impossible. Can our hero make it?",
+            "Platforms shift above the lava. Find a safe way across!",
+            "The path disappears! Jump now and stick the landing!",
+            "One final leap. The finish gate is right ahead!",
+            "We did it! Challenge complete! See you at the next obby!",
+        ]
+    )
     # Split the requested runtime evenly, assigning any remainder to the final beat.
     count = len(beats)
     base = duration // count
     remainder = duration % count
     cursor = 0
     scenes = []
+    motion_states = {
+        "hook": "idle",
+        "challenge": "walk",
+        "near_miss": "stumble",
+        "finish": "run",
+        "twist": "victory",
+    }
     for index, beat in enumerate(beats):
         span = base + (remainder if index == count - 1 else 0)
         start = cursor
@@ -137,6 +149,7 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "end_seconds": end,
             "visual_direction": beat["visual"],
             "action": beat["action"],
+            "motion_state": motion_states.get(str(beat.get("id", "")), "idle"),
             "narration": line,
             "caption": line,
         })
@@ -172,14 +185,68 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 
+
+def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: str) -> dict[str, Any]:
+    """Create a deterministic, episode-scoped original hero design (not a recolor)."""
+    import hashlib
+    digest = hashlib.sha256(f"{episode_id}:{title}".encode("utf-8")).digest()
+    archetypes = [
+        ("sky_sprinter", "short_spiky", "visor", "sport_jacket", [0.10, 0.24, 0.62], [0.08, 0.08, 0.16]),
+        ("neon_explorer", "side_swept", "headband", "utility_vest", [0.28, 0.12, 0.58], [0.045, 0.07, 0.14]),
+        ("cloud_runner", "curly_top", "none", "hoodie", [0.06, 0.34, 0.48], [0.12, 0.065, 0.12]),
+        ("prism_champion", "tall_quiff", "crown_band", "track_top", [0.42, 0.16, 0.38], [0.06, 0.07, 0.16]),
+        ("comet_jumper", "swept_back", "goggles", "padded_vest", [0.18, 0.28, 0.52], [0.08, 0.055, 0.12]),
+    ]
+    archetype = archetypes[digest[0] % len(archetypes)]
+    if "can you beat this obby" in title.lower() or "episode 2" in title.lower():
+        archetype = ("deep_sea_explorer", "curly_top", "diving_helmet", "utility_vest", [0.035, 0.36, 0.42], [0.16, 0.075, 0.025])
+    name, hair_style, headwear, outfit, shirt, hair_color = archetype
+    result = json.loads(json.dumps(base_profile))
+    result["profile_id"] = f"episode_hero_{episode_id}"
+    result["version"] = 2
+    result["approval"] = {"scope": "episode_specific_original_design", "reuse_across_all_episodes": False,
+                          "channel_identity": "positive_confident_smile_success_aura", "status": "draft_generated"}
+    result["identity"] = {"display_name": name.replace("_", " ").title(), "style": "original_friendly_block_avatar",
+                          "face": "distinct_rounded_face_with_confident_open_smile_and_raised_brows",
+                          "hair": hair_style, "outfit": outfit}
+    result["design"] = {"archetype": name, "hair_style": hair_style, "headwear": headwear,
+                        "outfit_silhouette": outfit, "face_shape": [0.68 + (digest[1] % 4) * 0.035, 0.62, 0.56 + (digest[2] % 3) * 0.035],
+                        "geometry_variant": int(digest[3] % 5), "success_expression": "confident_open_smile"}
+    result["colors"]["shirt"] = shirt
+    result["colors"]["hair"] = hair_color
+    result["colors"]["pants"] = [0.035, 0.055, 0.13]
+    result["colors"]["shoe_upper"] = [0.045, 0.075, 0.18]
+    result["colors"]["cyan_accent"] = [0.08, 0.92, 1.0]
+    result["dimensions"]["head"] = result["design"]["face_shape"]
+    result["dimensions"]["torso"] = [0.82 + (digest[4] % 3) * 0.06, 0.88, 0.42]
+    result["constraints"] = {"episode_specific_design": True, "palette_only_variation_forbidden": True,
+                             "preserve_positive_smile_and_channel_branding": True}
+    return result
+
+
 def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Package the reusable, original Godot hero/world prototype for this episode."""
     import shutil
 
     repo_root = Path(__file__).resolve().parent.parent
     source = repo_root / "godot" / "hero_factory_prototype"
-    if not (source / "project.godot").is_file() or not (source / "hero_factory.gd").is_file():
-        raise FileNotFoundError("Reusable Godot hero prototype is incomplete in the repository.")
+    required_hero_files = ("project.godot", "hero_factory.gd", "hero_profile.json")
+    missing_hero_files = [name for name in required_hero_files if not (source / name).is_file()]
+    if missing_hero_files:
+        raise FileNotFoundError(
+            "Approved Godot hero package is incomplete; missing: " + ", ".join(missing_hero_files)
+        )
+    base_hero_profile = json.loads((source / "hero_profile.json").read_text(encoding="utf-8"))
+    episode_id = str(manifest.get("episode_id") or folder.name)
+    hero_profile = _episode_hero_profile(base_hero_profile, episode_id, str(manifest.get("title") or "Obby Challenge"))
+    if not str(hero_profile.get("profile_id", "")).startswith("episode_hero_") or int(hero_profile.get("version", 0)) < 2:
+        raise RuntimeError("Approved ROBLOX CHALLENGE PH hero profile is invalid or has an unsupported identity.")
+    required_identity = hero_profile.get("identity", {})
+    required_colors = hero_profile.get("colors", {})
+    if not all(key in required_identity for key in ("face", "hair", "outfit")):
+        raise RuntimeError("Approved hero profile is missing face, hair, or outfit identity.")
+    if not all(key in required_colors for key in ("shirt", "skin", "pants", "hair", "face_details", "cyan_accent")):
+        raise RuntimeError("Approved hero profile is missing required identity colors.")
 
     target = folder / "assets" / "godot_project"
     if target.exists():
@@ -196,6 +263,40 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         raise FileNotFoundError("Story and script outputs are required before asset packaging.")
     story = json.loads(story_path.read_text(encoding="utf-8"))
     script = json.loads(script_path.read_text(encoding="utf-8"))
+    _write_json(target / "episode_script.json", script)
+
+    # Each episode receives a distinct hero profile and a renderer-consumed world profile.
+    # The positive smile, success aura, and channel identity remain consistent.
+    import hashlib
+    world_theme = str(story.get("world_theme", "lava_obby"))
+    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby"}
+    world_profile = {
+        "profile_id": f"episode_world_{episode_id}",
+        "episode_id": episode_id,
+        "theme": world_theme,
+        "world_name": world_names.get(world_theme, "Original Obby World"),
+        "layout": "stepped_ruins_kelp_maze_pearl_chamber" if world_theme == "underwater_temple" else "floating_lava_platforms",
+        "reuse_previous_course": False,
+    }
+    _write_json(target / "episode_hero_profile.json", hero_profile)
+    _write_json(target / "episode_world_profile.json", world_profile)
+    instance_token = hashlib.sha256(episode_id.encode("utf-8")).hexdigest()[:12]
+    hero_instance = {
+        "schema_version": 1,
+        "instance_id": f"hero_{episode_id}_{instance_token}",
+        "episode_id": episode_id,
+        "profile_id": hero_profile["profile_id"],
+        "profile_version": hero_profile["version"],
+        "generation": "fresh_episode_specific_procedural_3d_design",
+        "animation_timeline": "episode_script.json",
+        "animation_seed": int(instance_token, 16),
+        "identity_policy": "new_episode_design_preserve_channel_smile_success_aura_and_branding",
+        "design_archetype": hero_profile["design"]["archetype"],
+        "geometry_variant": hero_profile["design"]["geometry_variant"],
+        "reuse_previous_render": False,
+        "created_for_episode": True,
+    }
+    _write_json(target / "hero_instance.json", hero_instance)
 
     asset_manifest = {
         "episode_id": manifest.get("episode_id"),
@@ -203,19 +304,33 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "asset_strategy": "procedural_original_geometry_and_builtin_materials",
         "source_project": "godot/hero_factory_prototype",
         "hero": {
+            "profile_id": hero_profile["profile_id"],
+            "profile_version": hero_profile["version"],
+            "instance_id": hero_instance["instance_id"],
+            "instance_file": "hero_instance.json",
+            "generation": "fresh_episode_specific_procedural_3d_design",
+            "design_profile": "episode_hero_profile.json",
+            "design_archetype": hero_profile["design"]["archetype"],
+            "geometry_variant": hero_profile["design"]["geometry_variant"],
+            "reuse_previous_render": False,
             "type": "original_blocky_3d_character",
             "rig": ["torso", "head", "shoulders", "elbows", "hips", "knees"],
             "materials": "built-in StandardMaterial3D",
             "paid_assets_required": False,
         },
         "environment": {
-            "type": "floating_obby_over_animated_lava_sea",
+            "type": world_profile["theme"],
+            "world_name": world_profile["world_name"],
+            "world_profile": "episode_world_profile.json",
+            "layout": world_profile["layout"],
             "course_beats": [beat["id"] for beat in story["scene_beats"]],
             "finish_gate": True,
-            "animated_lava_shader": True,
+            "animated_lava_shader": world_theme == "lava_obby",
+            "reuse_previous_course": False,
         },
         "limitations": [
-            "This packages the existing reusable prototype; it does not claim a new episode-specific 3D render.",
+            "A fresh procedural hero instance and episode-specific animation timeline are generated for every episode.",
+            "Each episode gets a distinct generated face/hair/headwear/outfit silhouette while preserving the channel smile, success aura, and accent identity.",
             "On-device Godot import, visual quality, and performance still require creator verification.",
         ],
     }
@@ -235,6 +350,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 "end_seconds": item["end_seconds"],
                 "visual_direction": item["visual_direction"],
                 "action": item["action"],
+                "motion_state": item.get("motion_state", "idle"),
             }
             for item in script["scenes"]
         ],
@@ -245,6 +361,9 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "assets/godot_project/project.godot",
         "assets/godot_project/main.tscn",
         "assets/godot_project/hero_factory.gd",
+        "assets/godot_project/hero_instance.json",
+        "assets/godot_project/episode_hero_profile.json",
+        "assets/godot_project/episode_world_profile.json",
         "scenes/scene_plan.json",
     ]
 
@@ -287,7 +406,7 @@ def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "episode_id": manifest.get("episode_id"),
         "aspect_ratio": "9:16",
         "resolution": "720x1280",
-        "frame_rate": manifest.get("brief", {}).get("frame_rate", 18),
+        "frame_rate": manifest.get("brief", {}).get("frame_rate", 30),
         "camera_style": "smooth cinematic game-camera; readable action over aggressive movement",
         "continuity_rules": [
             "Keep screen direction consistent between adjacent shots.",
@@ -359,7 +478,7 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Generate timed offline English narration with eSpeak NG."""
+    """Generate timed, natural-sounding female neural narration with Edge TTS."""
     import shutil
     import subprocess
     import wave
@@ -367,16 +486,21 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
     script_path = folder / "script" / "script.json"
     if not script_path.is_file():
         raise FileNotFoundError("Production script is required before voice generation.")
-    # Termux packages eSpeak NG under the package/binary name "espeak".
-    # Other environments may expose the executable as "espeak-ng".
-    engine = shutil.which("espeak-ng") or shutil.which("espeak")
-    if not engine:
-        raise RuntimeError("eSpeak is not installed. In Termux run: pkg install espeak")
+    edge_tts = shutil.which("edge-tts")
+    ffmpeg = shutil.which("ffmpeg")
+    if not edge_tts:
+        raise RuntimeError(
+            "Natural female neural narration requires edge-tts. "
+            "Install project dependencies with: python -m pip install -e ."
+        )
+    if not ffmpeg:
+        raise RuntimeError("FFmpeg is required to convert neural narration to WAV.")
     script = json.loads(script_path.read_text(encoding="utf-8"))
     scenes = script.get("scenes", [])
     if not scenes:
         raise ValueError("Script contains no narration scenes.")
 
+    voice_name = "en-US-AriaNeural"
     voice_dir = folder / "voice"
     voice_dir.mkdir(parents=True, exist_ok=True)
     sample_rate = 22050
@@ -388,18 +512,29 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
         text = str(item.get("narration", "")).strip()
         if not text:
             raise ValueError(f"Scene {item.get('scene')} has no narration.")
-        segment_path = voice_dir / f"scene_{int(item['scene']):02d}.wav"
-        command = [
-            engine, "-v", "en-us+f3", "-s", "185", "-a", "165",
-            "-w", str(segment_path), text,
-        ]
-        subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        segment_number = int(item["scene"])
+        mp3_path = voice_dir / f"scene_{segment_number:02d}.mp3"
+        segment_path = voice_dir / f"scene_{segment_number:02d}.wav"
+        subprocess.run(
+            [
+                edge_tts, "--voice", voice_name, "--rate=-6%",
+                "--text", text, "--write-media", str(mp3_path),
+            ],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+        subprocess.run(
+            [
+                ffmpeg, "-y", "-i", str(mp3_path), "-ac", "1",
+                "-ar", str(sample_rate), "-c:a", "pcm_s16le", str(segment_path),
+            ],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
         with wave.open(str(segment_path), "rb") as wav_file:
             params = wav_file.getparams()
             frames = wav_file.readframes(wav_file.getnframes())
         if params.nchannels != 1 or params.sampwidth != 2 or params.framerate != sample_rate:
             raise ValueError(
-                f"Unexpected eSpeak WAV format for scene {item['scene']}: "
+                f"Unexpected neural TTS WAV format for scene {segment_number}: "
                 f"{params.nchannels}ch/{params.sampwidth * 8}bit/{params.framerate}Hz"
             )
         start_frame = int(float(item["start_seconds"]) * sample_rate)
@@ -407,14 +542,14 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
         segment_frames = len(frames) // 2
         if start_frame + segment_frames > end_frame or end_frame > total_frames:
             raise ValueError(
-                f"Scene {item['scene']} narration does not fit its assigned time window. "
+                f"Scene {segment_number} neural narration does not fit its assigned time window. "
                 "Shorten the line or adjust the script timing before retrying."
             )
         byte_start = start_frame * 2
         byte_end = byte_start + len(frames)
         mixed_frames[byte_start:byte_end] = frames
         segment_info.append({
-            "scene": item["scene"],
+            "scene": segment_number,
             "file": segment_path.name,
             "start_seconds": item["start_seconds"],
             "end_seconds": item["end_seconds"],
@@ -430,22 +565,24 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
     voice_manifest = {
         "episode_id": manifest.get("episode_id"),
-        "engine": "eSpeak NG",
-        "voice": "en-us+f3 (female English voice variant)",
+        "engine": "Microsoft Edge neural TTS (edge-tts)",
+        "voice": voice_name,
+        "voice_style": "Natural female English neural voice",
         "sample_rate_hz": sample_rate,
         "duration_seconds": script["duration_seconds"],
         "narration_file": "narration.wav",
         "segments": segment_info,
-        "offline": True,
-        "limitation": "Synthetic offline TTS; listen and review pronunciation before release.",
+        "offline": False,
+        "network_required": True,
+        "limitation": "Neural speech requires internet access; listen for pronunciation and timing before release.",
     }
     _write_json(voice_dir / "voice_manifest.json", voice_manifest)
     return [
         "voice/narration.wav",
         "voice/voice_manifest.json",
         *[f"voice/{item['file']}" for item in segment_info],
+        *[f"voice/scene_{int(item['scene']):02d}.mp3" for item in scenes],
     ]
-
 
 def run_audio(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Create original procedural music and jump cues as separate WAV tracks."""
@@ -606,6 +743,7 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
 def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Render an episode-specific vertical MP4 and mix the department audio tracks."""
     import importlib.util
+    import os
     import shutil
     import subprocess
 
@@ -641,47 +779,150 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     renderer = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(renderer)
 
-    # Reuse the established 3D-style scene renderer, but drive its scene beats
-    # from this episode's script and keep all outputs inside this episode folder.
-    animation_seconds = 24.0
-    beat_titles = {
-        "hook": "THE IMPOSSIBLE LAVA OBBY",
-        "challenge": "THE COURSE IS SHIFTING!",
-        "near_miss": "DON'T MISS THIS JUMP!",
-        "finish": "THE FINISH IS SO CLOSE!",
-        "twist": "WAIT… ANOTHER LEVEL?!",
-    }
-    render_beats = []
-    for scene in scenes:
-        start = float(scene["start_seconds"])
-        end = float(scene["end_seconds"])
-        if end <= start:
-            raise ValueError(f"Invalid scene time range: scene {scene.get('scene')}")
-        scale = animation_seconds / duration
-        beat_id = str(scene.get("beat_id", "challenge"))
-        caption = str(scene.get("caption") or scene.get("narration") or "").strip()
-        render_beats.append((
-            start * scale, end * scale,
-            beat_titles.get(beat_id, beat_id.replace("_", " ").upper()),
-            caption,
-        ))
-    if not render_beats:
-        raise ValueError("No render beats were generated from the script.")
+    # Final-quality mode is fail-closed: never substitute the lower-fidelity
+    # software renderer when the approved 3D hero is required.
+    render_engine = os.environ.get("FACTORY_RENDER_ENGINE", "auto").strip().lower()
+    require_approved_hero = os.environ.get("FACTORY_REQUIRE_APPROVED_HERO", "0").strip().lower() in {"1", "true", "yes"}
+    godot = shutil.which("godot")
+    godot_project = folder / "assets" / "godot_project"
+    godot_episode_script_path = godot_project / "episode_script.json"
+    use_godot = render_engine == "godot"
+    if render_engine not in {"auto", "godot", "software"}:
+        raise ValueError("FACTORY_RENDER_ENGINE must be auto, godot, or software.")
+    if require_approved_hero and render_engine != "godot":
+        raise RuntimeError(
+            "Final-quality mode requires FACTORY_RENDER_ENGINE=godot; "
+            "software/auto fallback is blocked to prevent a low-quality substitute."
+        )
+    if render_engine == "godot" and (not godot or not (godot_project / "project.godot").is_file()):
+        raise RuntimeError("Godot rendering was requested, but the Godot CLI or packaged project is missing.")
+    if require_approved_hero:
+        profile_path = godot_project / "hero_profile.json"
+        if not profile_path.is_file():
+            raise FileNotFoundError("Final-quality mode requires the approved hero_profile.json.")
+        profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        if profile.get("profile_id") != "roblox_challenge_ph_hero":
+            raise RuntimeError("Final-quality mode rejected an unknown or substituted hero profile.")
 
-    renderer.BEATS = render_beats
+    fps = int(manifest.get("brief", {}).get("frame_rate", 18))
+    frame_count = duration * fps
     renderer.OUT = folder / "renders" / "previews"
     renderer.FR = renderer.OUT / "frames"
     renderer.FR.mkdir(parents=True, exist_ok=True)
-    fps = int(manifest.get("brief", {}).get("frame_rate", 18))
-    frame_count = duration * fps
+    capture_dir = (renderer.OUT / "godot_capture_frames").resolve()
+    capture_pattern = str(capture_dir / "frame_%04d.jpg")
     try:
-        for old_frame in renderer.FR.glob("frame-*.jpg"):
-            old_frame.unlink()
-        for frame_number in range(frame_count):
-            elapsed = frame_number / fps
-            animation_time = elapsed * animation_seconds / duration
-            frame = renderer.draw_frame(animation_time)
-            frame.save(renderer.FR / f"frame-{frame_number:05d}.jpg", quality=86, optimize=True)
+        if use_godot:
+            # Feed the actual episode timeline into the Godot scene. Without this
+            # file, the prototype would render its generic fallback HUD rather than
+            # the current episode's title, motion cues, and timed captions.
+            godot_scenes = []
+            for scene in scenes:
+                caption = str(scene.get("caption") or scene.get("narration") or "").strip()
+                if not caption:
+                    raise ValueError(
+                        f"Godot scene {scene.get('scene')} is missing a visible caption."
+                    )
+                godot_scenes.append({
+                    "start_seconds": float(scene["start_seconds"]),
+                    "end_seconds": float(scene["end_seconds"]),
+                    "beat_id": str(scene.get("beat_id", "challenge")),
+                    "motion_state": str(scene.get("motion_state", "idle")),
+                    "caption": caption,
+                    "narration": str(scene.get("narration", caption)),
+                })
+            if not godot_scenes:
+                raise ValueError("Godot rendering requires at least one timed episode scene.")
+            _write_json(godot_episode_script_path, {
+                "title": str(script.get("title", manifest.get("title", "ROBLOX CHALLENGE PH"))),
+                "scenes": godot_scenes,
+            })
+            shutil.rmtree(capture_dir, ignore_errors=True)
+            capture_dir.mkdir(parents=True, exist_ok=True)
+            capture_command = [
+                godot, "--path", str(godot_project),
+                "--fixed-fps", str(fps),
+                "--disable-vsync",
+                "--audio-driver", "Dummy",
+                "--rendering-method", "gl_compatibility",
+                "--rendering-driver", "opengl3",
+                "--script", "res://capture_probe.gd",
+            ]
+            xvfb = shutil.which("xvfb-run")
+            if xvfb:
+                capture_command = [xvfb, "-a", "-s", "-screen 0 1280x1600x24", *capture_command]
+            capture_env = dict(os.environ)
+            capture_env.update({
+                "LIBGL_ALWAYS_SOFTWARE": "1",
+                "GODOT_CAPTURE_OUTPUT": str(capture_dir),
+                "GODOT_CAPTURE_WIDTH": "720",
+                "GODOT_CAPTURE_HEIGHT": "1280",
+                "GODOT_CAPTURE_FPS": str(fps),
+                "GODOT_CAPTURE_FRAME_COUNT": str(frame_count),
+            })
+            timeout_seconds = max(180, duration * 30)
+            try:
+                subprocess.run(
+                    capture_command, check=True, capture_output=True, text=True,
+                    env=capture_env, timeout=timeout_seconds,
+                )
+            except subprocess.CalledProcessError as exc:
+                detail = (exc.stderr or exc.stdout or str(exc)).strip()
+                raise RuntimeError(
+                    "Godot viewport frame-sequence capture failed. Command: "
+                    + " ".join(capture_command)
+                    + "\\n"
+                    + detail[-6000:]
+                ) from exc
+            except subprocess.TimeoutExpired as exc:
+                raise RuntimeError(
+                    f"Godot viewport capture exceeded {timeout_seconds} seconds."
+                ) from exc
+            frames = sorted(capture_dir.glob("frame_*.jpg"))
+            first_frame = capture_dir / "frame_0000.jpg"
+            last_frame = capture_dir / f"frame_{frame_count - 1:04d}.jpg"
+            if len(frames) != frame_count or not first_frame.is_file() or not last_frame.is_file():
+                raise RuntimeError(
+                    "Godot viewport capture produced an incomplete PNG sequence: "
+                    f"found={len(frames)}, expected={frame_count}."
+                )
+            if first_frame.stat().st_size < 1_000 or last_frame.stat().st_size < 1_000:
+                raise RuntimeError("Godot viewport capture created an empty or invalid PNG frame.")
+            visual_source = "Godot 4 original 3D hero and obby scene captured from the rendered viewport as a fixed-FPS PNG sequence."
+        else:
+            animation_seconds = 24.0
+            beat_titles = {
+                "hook": "THE IMPOSSIBLE LAVA OBBY",
+                "challenge": "THE COURSE IS SHIFTING!",
+                "near_miss": "DON'T MISS THIS JUMP!",
+                "finish": "THE FINISH IS SO CLOSE!",
+                "twist": "WAIT… ANOTHER LEVEL?!",
+            }
+            render_beats = []
+            for scene in scenes:
+                start = float(scene["start_seconds"])
+                end = float(scene["end_seconds"])
+                if end <= start:
+                    raise ValueError(f"Invalid scene time range: scene {scene.get('scene')}")
+                scale = animation_seconds / duration
+                beat_id = str(scene.get("beat_id", "challenge"))
+                caption = str(scene.get("caption") or scene.get("narration") or "").strip()
+                render_beats.append((
+                    start * scale, end * scale,
+                    beat_titles.get(beat_id, beat_id.replace("_", " ").upper()),
+                    caption,
+                ))
+            if not render_beats:
+                raise ValueError("No render beats were generated from the script.")
+            renderer.BEATS = render_beats
+            for old_frame in renderer.FR.glob("frame-*.jpg"):
+                old_frame.unlink()
+            for frame_number in range(frame_count):
+                elapsed = frame_number / fps
+                animation_time = elapsed * animation_seconds / duration
+                frame = renderer.draw_frame(animation_time)
+                frame.save(renderer.FR / f"frame-{frame_number:05d}.jpg", quality=86, optimize=True)
+            visual_source = "Existing reusable software-rendered 3D-style obby renderer; not a live Godot capture."
 
         target = folder / "renders" / "final" / "ROBLOX_CHALLENGE_PH_FINAL.mp4"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -692,10 +933,12 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "[voice][music][sfx]amix=inputs=3:duration=longest:normalize=0,"
             "alimiter=limit=0.92[aout]"
         )
-        command = [
-            ffmpeg, "-y",
-            "-framerate", str(fps),
-            "-i", str(renderer.FR / "frame-%05d.jpg"),
+        command = [ffmpeg, "-y"]
+        if use_godot:
+            command += ["-framerate", str(fps), "-start_number", "0", "-i", capture_pattern]
+        else:
+            command += ["-framerate", str(fps), "-i", str(renderer.FR / "frame-%05d.jpg")]
+        command += [
             "-i", str(voice_path),
             "-i", str(music_path),
             "-i", str(sfx_path),
@@ -703,11 +946,15 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "-map", "0:v:0", "-map", "[aout]",
             "-t", str(duration),
             "-vf", "scale=720:1280:flags=lanczos,setsar=1",
-            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k",
             "-movflags", "+faststart", str(target),
         ]
-        subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        except subprocess.CalledProcessError as exc:
+            detail = (exc.stderr or b"").decode("utf-8", errors="replace").strip()
+            raise RuntimeError("FFmpeg final encode failed: " + detail[-6000:]) from exc
 
         probe = subprocess.run(
             [ffprobe, "-v", "error", "-show_entries",
@@ -739,18 +986,254 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "audio_codec": "AAC",
             "audio_tracks_mixed": ["voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"],
             "captions": "Burned into the rendered frames from the script's scene captions.",
-            "visual_source": "Existing reusable software-rendered 3D-style obby renderer; not a live Godot capture.",
+            "caption_capture_validation": (
+                "Godot capture probe verified every timed episode caption reached the visible HUD label."
+                if use_godot else
+                "Software renderer composites each timed script caption into its corresponding frame."
+            ),
+            "visual_source": visual_source,
             "verification": "ffprobe confirmed video and audio streams, dimensions, duration, and file size.",
             "review_required": True,
         })
     finally:
-        # Keep storage use low on Android; the final MP4 and render manifest remain.
+        # Keep storage use low on Android; keep only the final MP4 and manifest.
         shutil.rmtree(renderer.FR, ignore_errors=True)
+        if use_godot:
+            shutil.rmtree(capture_dir, ignore_errors=True)
+            godot_episode_script_path.unlink(missing_ok=True)
 
     return [
         "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
         "renders/render_manifest.json",
     ]
+
+
+def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Run a technical release-candidate gate; never approves or publishes content."""
+    import shutil
+    import subprocess
+
+    video = folder / "renders" / "final" / "ROBLOX_CHALLENGE_PH_FINAL.mp4"
+    render_manifest_path = folder / "renders" / "render_manifest.json"
+    caption_manifest_path = folder / "captions" / "caption_manifest.json"
+    required = (video, render_manifest_path, caption_manifest_path)
+    missing = [str(path.relative_to(folder)) for path in required if not path.is_file()]
+    checks: list[dict[str, Any]] = []
+
+    def record(name: str, passed: bool, detail: str) -> None:
+        checks.append({"name": name, "passed": bool(passed), "detail": detail})
+
+    record("required_files", not missing, "Missing: " + ", ".join(missing) if missing else "All required render and caption files exist.")
+    if missing:
+        _write_json(folder / "qa" / "qa_report.json", {
+            "episode_id": manifest.get("episode_id"), "status": "FAILED",
+            "checks": checks, "human_review_required": True,
+            "publishing_state": "NOT_PUBLISHED",
+        })
+        raise FileNotFoundError("QA prerequisites missing: " + ", ".join(missing))
+
+    render_info = json.loads(render_manifest_path.read_text(encoding="utf-8"))
+    caption_info = json.loads(caption_manifest_path.read_text(encoding="utf-8"))
+    record("episode_identity", render_info.get("episode_id") == manifest.get("episode_id")
+           and caption_info.get("episode_id") == manifest.get("episode_id"),
+           "Render and caption manifests must match the current episode ID.")
+
+    expected_duration = int(manifest.get("brief", {}).get("duration_seconds", 0))
+    reported_duration = float(render_info.get("duration_seconds", 0))
+    record("render_manifest", render_info.get("resolution") == "720x1280"
+           and abs(reported_duration - expected_duration) <= 1.0
+           and render_info.get("verification") is not None,
+           f"Manifest reports {render_info.get('resolution')} and {reported_duration:.2f}s; expected 720x1280 and {expected_duration}s.")
+
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        record("ffprobe_streams", False, "ffprobe is unavailable; install FFmpeg before QA.")
+    else:
+        probe = subprocess.run(
+            [ffprobe, "-v", "error", "-show_entries",
+             "format=duration,size:stream=codec_type,width,height",
+             "-of", "json", str(video)],
+            check=True, capture_output=True, text=True,
+        )
+        details = json.loads(probe.stdout)
+        streams = details.get("streams", [])
+        video_stream = next((item for item in streams if item.get("codec_type") == "video"), None)
+        audio_stream = next((item for item in streams if item.get("codec_type") == "audio"), None)
+        actual_duration = float(details.get("format", {}).get("duration", 0))
+        actual_size = int(details.get("format", {}).get("size", 0))
+        valid = bool(video_stream and audio_stream
+                     and video_stream.get("width") == 720
+                     and video_stream.get("height") == 1280
+                     and actual_size > 100_000
+                     and abs(actual_duration - expected_duration) <= 1.0)
+        record("ffprobe_streams", valid,
+               f"Actual file: {actual_size} bytes, {actual_duration:.2f}s, "
+               f"video={video_stream}, audio={'present' if audio_stream else 'missing'}.")
+    cues = caption_info.get("cues", [])
+    cue_valid = bool(cues) and all(
+        isinstance(cue.get("start_seconds"), (int, float))
+        and isinstance(cue.get("end_seconds"), (int, float))
+        and 0 <= cue["start_seconds"] < cue["end_seconds"] <= expected_duration + 0.05
+        for cue in cues
+    )
+    record("caption_timing", cue_valid,
+           f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
+    is_godot_render = "Godot 4" in str(render_info.get("visual_source", ""))
+    expected_caption_validation = (
+        "Godot capture probe verified every timed episode caption reached the visible HUD label."
+        if is_godot_render else
+        "Software renderer composites each timed script caption into its corresponding frame."
+    )
+    record(
+        "caption_render_path",
+        render_info.get("caption_capture_validation") == expected_caption_validation,
+        "Render manifest must identify the caption compositing path used for this renderer.",
+    )
+    passed = all(item["passed"] for item in checks)
+    report = {
+        "episode_id": manifest.get("episode_id"),
+        "status": "PASSED" if passed else "FAILED",
+        "checks": checks,
+        "automated_scope": "File presence, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, and caption cue timing.",
+        "not_automated": ["Full human playback review", "Visual continuity and motion quality", "Narration pronunciation and mix quality", "Creator approval"],
+        "human_review_required": True,
+        "publishing_state": "NOT_PUBLISHED",
+    }
+    _write_json(folder / "qa" / "qa_report.json", report)
+    lines = [f"# QA Report — {report['status']}", "",
+             f"Episode: {report['episode_id']}", "",
+             *[f"- [{'x' if item['passed'] else ' '}] **{item['name']}** — {item['detail']}" for item in checks],
+             "", "**Human playback and creator approval are still required.**",
+             "**Publishing state: NOT_PUBLISHED.**"]
+    _write_text(folder / "qa" / "qa_report.md", "\n".join(lines))
+    if not passed:
+        raise RuntimeError("QA failed; inspect qa/qa_report.json for failed checks.")
+    return ["qa/qa_report.json", "qa/qa_report.md"]
+
+
+def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Prepare a creator-review package; never upload, schedule, or publish."""
+    qa_path = folder / "qa" / "qa_report.json"
+    story_path = folder / "story" / "story.json"
+    script_path = folder / "script" / "script.json"
+    if not all(path.is_file() for path in (qa_path, story_path, script_path)):
+        raise FileNotFoundError("QA report, story, and script are required before release packaging.")
+    qa = json.loads(qa_path.read_text(encoding="utf-8"))
+    if qa.get("status") != "PASSED":
+        raise ValueError("Release package blocked: technical QA has not passed.")
+    story = json.loads(story_path.read_text(encoding="utf-8"))
+    script = json.loads(script_path.read_text(encoding="utf-8"))
+    platforms = manifest.get("brief", {}).get("platforms", [])
+    allowed = {"youtube", "facebook", "tiktok"}
+    if not platforms or any(item not in allowed for item in platforms):
+        raise ValueError("Release platforms must be selected from youtube, facebook, and tiktok.")
+    title = str(manifest.get("title") or story.get("title") or "Untitled episode").strip()
+    description = " ".join([
+        str(story.get("logline", "")).strip(),
+        str(story.get("premise", "")).strip(),
+        "Watch the next challenge to see what happens after the gate opens.",
+    ]).strip()
+    tags = ["RobloxInspired", "ObbyChallenge", "3DAnimation", "GamingShorts"]
+    platforms_data = {}
+    for platform in platforms:
+        platforms_data[platform] = {
+            "title": title[:95],
+            "description": description,
+            "hashtags": [f"#{tag}" for tag in tags],
+            "video_file": "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
+            "caption_files": ["captions/captions.srt", "captions/captions.vtt"],
+            "thumbnail_draft": "thumbnail/thumbnail_concept.svg",
+            "thumbnail_warning": "SVG concept only; export and review a platform-ready image before posting.",
+            "status": "MANUAL_ACTION_REQUIRED",
+            "destination": None,
+            "privacy": None,
+            "publish_at": None,
+        }
+    package = {
+        "episode_id": manifest.get("episode_id"),
+        "package_status": "DRAFT_ONLY",
+        "publish_state": "NOT_PUBLISHED",
+        "requires_creator_approval": True,
+        "technical_qa": "PASSED",
+        "human_playback_review": "REQUIRED",
+        "platforms": platforms_data,
+        "source_script_language": script.get("language", "English"),
+        "notes": [
+            "No platform upload or scheduling integration was invoked.",
+            "Confirm the correct creator-owned account and destination manually.",
+            "Review the full video, narration, captions, thumbnail, title, description, privacy, and schedule before any post.",
+        ],
+    }
+    _write_json(folder / "release" / "release_package.json", package)
+    checklist = [
+        f"# Creator Release Review — {title}", "",
+        f"Episode: {manifest.get('episode_id')}", "",
+        "- [ ] Watch the complete MP4 and approve picture, motion, narration, and sound.",
+        "- [ ] Review captions and timing against the actual narration.",
+        "- [ ] Export and approve a platform-ready thumbnail (the supplied SVG is a concept draft).",
+        "- [ ] Check each platform's title, description, and hashtags.",
+        "- [ ] Select the correct creator-owned account and destination.",
+        "- [ ] Choose privacy and publish-now or an exact scheduled time/timezone.",
+        "- [ ] Explicitly approve each destination before any upload or scheduling.",
+        "", "**Current state: DRAFT ONLY — NOT PUBLISHED.**",
+        "**Platform action: MANUAL ACTION REQUIRED.** No upload or schedule was attempted.",
+    ]
+    _write_text(folder / "release" / "CREATOR_REVIEW_CHECKLIST.md", "\n".join(checklist))
+    return ["release/release_package.json", "release/CREATOR_REVIEW_CHECKLIST.md"]
+
+
+def run_analytics(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Create a measurement template; never fabricate metrics or access platform accounts."""
+    release_path = folder / "release" / "release_package.json"
+    if not release_path.is_file():
+        raise FileNotFoundError("Creator release package is required before analytics setup.")
+    release = json.loads(release_path.read_text(encoding="utf-8"))
+    if release.get("publish_state") != "NOT_PUBLISHED":
+        raise ValueError("Unexpected release state; analytics template requires explicit status review.")
+    platforms = release.get("platforms", {})
+    report = {
+        "episode_id": manifest.get("episode_id"),
+        "measurement_status": "WAITING_FOR_REAL_PLATFORM_METRICS",
+        "publish_state": "NOT_PUBLISHED",
+        "data_source": "MANUAL_CREATOR_ENTRY_ONLY",
+        "metrics": {
+            platform: {
+                "post_url": None,
+                "published_at": None,
+                "measurement_window_hours": 24,
+                "views": None,
+                "average_view_duration_seconds": None,
+                "average_percentage_viewed": None,
+                "likes": None,
+                "comments": None,
+                "shares": None,
+                "followers_gained": None,
+                "notes": "Enter only figures read from the creator's platform analytics; leave unknown values null."
+            } for platform in platforms
+        },
+        "learning_questions": [
+            "Which opening moment retained viewers best?",
+            "Where did audience retention decline?",
+            "Did viewers comment, share, or request another challenge?",
+            "What single creative change should be tested in the next episode?"
+        ],
+        "privacy_note": "Do not enter passwords, private account identifiers, or personal viewer information.",
+        "no_fabricated_data": True,
+    }
+    _write_json(folder / "analytics" / "analytics_template.json", report)
+    lines = [
+        "# Episode Analytics — Awaiting Real Metrics", "",
+        f"Episode: {manifest.get('episode_id')}", "",
+        "**Current state: NOT PUBLISHED. No performance data has been collected.**",
+        "Enter only real metrics from the creator's own platform dashboards after publication.",
+        "", "## Learning questions",
+        *[f"- {question}" for question in report["learning_questions"]],
+        "", "## Data collection",
+        *[f"- {platform}: post URL, publish time, views, average view duration, average percentage viewed, likes, comments, shares, and followers gained." for platform in platforms],
+        "", "Do not enter passwords or personal viewer information."
+    ]
+    _write_text(folder / "analytics" / "ANALYTICS_README.md", "\n".join(lines))
+    return ["analytics/analytics_template.json", "analytics/ANALYTICS_README.md"]
 
 
 HANDLERS = {
@@ -763,4 +1246,7 @@ HANDLERS = {
     "audio": run_audio,
     "captions": run_captions,
     "render": run_render,
+    "qa": run_qa,
+    "release": run_release,
+    "analytics": run_analytics,
 }

@@ -4,9 +4,10 @@ extends Node3D
 # Procedural rig + readable jump cycle. Prototype only; validate in Godot 4.8 Android.
 
 const PLATFORM_GAP := 3.35
-const JUMP_DURATION := 1.65
+# Six route jumps now span 45 seconds of a 48-second episode, leaving a short victory beat.
+const JUMP_DURATION := 7.5
 const JUMP_HEIGHT := 1.55
-const CAMERA_OFFSET := Vector3(7.2, 5.0, -8.0)
+const CAMERA_OFFSET := Vector3(4.8, 3.5, -6.0)
 
 var hero: Node3D
 var rig: Node3D
@@ -26,12 +27,33 @@ var jump_index := 0
 var last_cycle := -1
 var landing_hold := 0.0
 var hero_origin := Vector3.ZERO
+var animation_state := "idle"
+var animation_phase := 0.0
 var route: Array[Vector3] = []
+var episode_scenes: Array = []
+var episode_title := "ROBLOX CHALLENGE PH"
+var hero_profile: Dictionary = {}
+var hero_instance: Dictionary = {}
+var world_profile: Dictionary = {}
+var hud_title: Label
+var hud_caption: Label
+var success_mouth: MeshInstance3D
+var success_teeth: MeshInstance3D
+var success_brow_left: MeshInstance3D
+var success_brow_right: MeshInstance3D
 
 func _ready() -> void:
+	_load_hero_profile()
+	_load_world_profile()
+	if hero_profile.is_empty() or world_profile.is_empty():
+		push_error("Final hero render blocked: approved hero profile is missing or invalid.")
+		get_tree().quit(1)
+		return
 	_build_course()
 	_build_character()
 	_build_lighting_and_camera()
+	_build_hud()
+	_load_episode_script()
 	hero_origin = route[0]
 	hero.position = hero_origin
 
@@ -39,18 +61,19 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	_update_hero(delta)
 	_update_camera(delta)
+	_update_hud()
 
 func _update_hero(delta: float) -> void:
-	if jump_index >= route.size() - 1:
-		_play_idle(elapsed)
-		return
-
-	# Advance by completed time cycles, not by catching a tiny end-of-jump frame.
-	# This prevents jumps from getting stuck when Android misses a frame.
+	# Clamp the completed cycle before indexing the next platform. This keeps
+	# the final landing safe even when a frame skips across a cycle boundary.
 	var cycle := int(floor(elapsed / JUMP_DURATION))
+	if cycle >= route.size() - 1:
+		jump_index = route.size() - 1
+		_play_victory(elapsed, delta)
+		return
 	if cycle > last_cycle:
 		last_cycle = cycle
-		jump_index = mini(cycle, route.size() - 1)
+		jump_index = cycle
 
 	var t := fposmod(elapsed, JUMP_DURATION)
 	var p := clampf(t / JUMP_DURATION, 0.0, 1.0)
@@ -64,18 +87,47 @@ func _update_hero(delta: float) -> void:
 	if flat_dir.length() > 0.01:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-flat_dir.x, -flat_dir.z), minf(delta * 8.0, 1.0))
 
-	# Takeoff: arms lift; flight: legs tuck; landing: knees compress.
+	# Reusable motion states: takeoff, airborne, fall, landing, then idle.
 	if p < 0.16:
-		var takeoff := p / 0.16
-		_set_pose(-0.25 - takeoff * 0.45, 0.35, 0.15, -0.15)
+		animation_state = "jump"
+		animation_phase = p / 0.16
+		_pose_jump(animation_phase)
+	elif p < 0.60:
+		animation_state = "airborne"
+		animation_phase = (p - 0.16) / 0.44
+		_pose_jump(1.0 - animation_phase * 0.25)
 	elif p < 0.76:
-		var flight := (p - 0.16) / 0.60
-		_set_pose(-0.72 + sin(flight * PI) * 0.12, -0.25, -0.45, 0.48)
+		animation_state = "fall"
+		animation_phase = (p - 0.60) / 0.16
+		_pose_fall(animation_phase)
 	elif p < 0.94:
-		var landing := (p - 0.76) / 0.18
-		_set_pose(0.35 * landing, 0.1, 0.55 * landing, -0.55 * landing)
+		animation_state = "landing"
+		animation_phase = (p - 0.76) / 0.18
+		_pose_landing(animation_phase)
 	else:
-		_set_pose(0.0, 0.0, 0.0, 0.0)
+		animation_state = "idle"
+		animation_phase = (p - 0.94) / 0.06
+		_pose_idle(animation_phase)
+
+	# Scene cues enter during the final descent/landing window, so each story
+	# beat has a readable character accent instead of a near-invisible idle tail.
+	# The main takeoff and airborne poses remain dedicated jump animation.
+	if p >= 0.82:
+		var scene_cue := _scene_at_time(elapsed)
+		var cue_state := str(scene_cue.get("motion_state", "idle"))
+		if cue_state in ["idle", "walk", "run", "stumble", "victory"]:
+			var cue_start := float(scene_cue.get("start_seconds", elapsed))
+			var cue_end := float(scene_cue.get("end_seconds", elapsed + 1.0))
+			var cue_span := maxf(cue_end - cue_start, 0.001)
+			var cue_progress := clampf((elapsed - cue_start) / cue_span, 0.0, 1.0)
+			# Walk/run are cyclic gaits: derive phase from elapsed time so the
+			# legs keep moving instead of completing only one cycle per scene.
+			var pose_phase := cue_progress
+			if cue_state == "walk":
+				pose_phase = fposmod(elapsed * 1.8, 1.0)
+			elif cue_state == "run":
+				pose_phase = fposmod(elapsed * 2.8, 1.0)
+			play_motion(cue_state, pose_phase)
 
 	if p >= 0.94 and p < 0.98:
 		landing_hold = 0.12
@@ -85,6 +137,103 @@ func _update_hero(delta: float) -> void:
 		torso.position.y = 1.25 - (landing_hold / 0.12) * 0.08
 	else:
 		torso.position.y = 1.25
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(root)
+
+	var brand_panel := ColorRect.new()
+	brand_panel.position = Vector2(16.0, 16.0)
+	brand_panel.size = Vector2(688.0, 52.0)
+	brand_panel.color = Color(0.035, 0.055, 0.13, 0.94)
+	root.add_child(brand_panel)
+
+	var brand := Label.new()
+	brand.text = "ROBLOX CHALLENGE PH"
+	brand.position = Vector2(24.0, 16.0)
+	brand.size = Vector2(672.0, 52.0)
+	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	brand.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	brand.add_theme_color_override("font_color", Color(0.15, 0.88, 1.0))
+	brand.add_theme_font_size_override("font_size", 19)
+	root.add_child(brand)
+
+	hud_title = Label.new()
+	hud_title.position = Vector2(20.0, 86.0)
+	hud_title.size = Vector2(680.0, 70.0)
+	hud_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hud_title.add_theme_color_override("font_color", Color(0.98, 0.99, 1.0))
+	hud_title.add_theme_font_size_override("font_size", 27)
+	root.add_child(hud_title)
+
+	var caption_panel := ColorRect.new()
+	caption_panel.position = Vector2(20.0, 1060.0)
+	caption_panel.size = Vector2(680.0, 190.0)
+	caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
+	root.add_child(caption_panel)
+
+	hud_caption = Label.new()
+	hud_caption.position = Vector2(42.0, 1075.0)
+	hud_caption.size = Vector2(636.0, 160.0)
+	hud_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hud_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud_caption.add_theme_color_override("font_color", Color(0.98, 0.99, 1.0))
+	hud_caption.add_theme_font_size_override("font_size", 23)
+	root.add_child(hud_caption)
+
+
+func _load_episode_script() -> void:
+	var script_path := "res://episode_script.json"
+	if not FileAccess.file_exists(script_path):
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(script_path))
+	if parsed is Dictionary:
+		episode_title = str(parsed.get("title", episode_title))
+		var raw_scenes = parsed.get("scenes", [])
+		if raw_scenes is Array:
+			episode_scenes = raw_scenes
+
+
+func _scene_at_time(time_value: float) -> Dictionary:
+	for scene_variant in episode_scenes:
+		if scene_variant is Dictionary:
+			var scene: Dictionary = scene_variant
+			var start_time := float(scene.get("start_seconds", 0.0))
+			var end_time := float(scene.get("end_seconds", 0.0))
+			if time_value >= start_time and time_value < end_time:
+				return scene
+	return {}
+
+func _update_hud() -> void:
+	if hud_title == null or hud_caption == null:
+		return
+	if episode_scenes.is_empty():
+		hud_title.text = episode_title
+		hud_caption.text = "Run, jump, and reach the finish gate!"
+		return
+	# Keep internal production beat IDs out of the viewer-facing HUD.
+	# The brand banner already identifies the channel; show only the episode title here.
+	# Show the episode title only during the opening hook; keep the brand banner throughout.
+	hud_title.text = episode_title if elapsed < 2.5 else ""
+	for scene in episode_scenes:
+		if not scene is Dictionary:
+			continue
+		var start_time := float(scene.get("start_seconds", 0.0))
+		var end_time := float(scene.get("end_seconds", 0.0))
+		if elapsed >= start_time and elapsed < end_time:
+			hud_caption.text = str(scene.get("caption", scene.get("narration", "")))
+			return
+	var last_scene = episode_scenes[episode_scenes.size() - 1]
+	if last_scene is Dictionary:
+		hud_caption.text = str(last_scene.get("caption", last_scene.get("narration", "")))
+
 
 func _ease_in_out(value: float) -> float:
 	return value * value * (3.0 - 2.0 * value)
@@ -103,16 +252,139 @@ func _set_pose(arm_x: float, arm_z: float, leg_x: float, opposite_leg_x: float) 
 
 func _play_idle(time_value: float) -> void:
 	hero.position = route[route.size() - 1]
-	torso.position.y = 1.25 + sin(time_value * 2.0) * 0.025
-	head.rotation.y = sin(time_value * 0.7) * 0.06
+	animation_state = "idle"
+	animation_phase = time_value
+	_pose_idle(time_value)
+
+# Public animation hook for future episode timelines and reusable scene scripts.
+func play_motion(state: String, phase: float = 0.0) -> void:
+	animation_state = state
+	animation_phase = phase
+	match state:
+		"idle": _pose_idle(phase)
+		"walk": _pose_walk(phase)
+		"run": _pose_run(phase)
+		"jump", "airborne": _pose_jump(phase)
+		"fall": _pose_fall(phase)
+		"landing": _pose_landing(phase)
+		"stumble": _pose_stumble(phase)
+		"victory": _pose_victory(phase)
+		_: _pose_idle(phase)
+
+func _pose_idle(phase: float) -> void:
+	torso.rotation = Vector3.ZERO
+	torso.position.y = 1.25 + sin(phase * 2.0) * 0.025
+	head.rotation.y = sin(phase * 0.7) * 0.06
 	_set_pose(0.0, 0.0, 0.0, 0.0)
+
+func _pose_walk(phase: float) -> void:
+	torso.rotation = Vector3.ZERO
+	var swing := sin(phase * TAU) * 0.48
+	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.035
+	_set_pose(swing * 0.65, 0.08, swing, -swing)
+
+func _pose_run(phase: float) -> void:
+	torso.rotation = Vector3(-0.12, 0.0, 0.0)
+	var swing := sin(phase * TAU) * 0.82
+	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.075
+	_set_pose(-swing, 0.18, swing, -swing)
+	left_knee.rotation.x = maxf(-swing, 0.0) * 0.9
+	right_knee.rotation.x = maxf(swing, 0.0) * 0.9
+
+func _pose_jump(phase: float) -> void:
+	torso.rotation = Vector3(-0.08, 0.0, 0.0)
+	torso.position.y = 1.25 + sin(phase * PI) * 0.06
+	_set_pose(-0.68, 0.30, -0.35, 0.42)
+
+func _pose_fall(phase: float) -> void:
+	torso.rotation = Vector3(0.18 + phase * 0.12, 0.0, 0.0)
+	torso.position.y = 1.25 - phase * 0.06
+	_set_pose(-0.35 + phase * 0.18, -0.22, -0.42, 0.52)
+
+func _pose_landing(phase: float) -> void:
+	torso.rotation = Vector3.ZERO
+	var compression := sin(phase * PI)
+	torso.position.y = 1.25 - compression * 0.13
+	torso.rotation.x = compression * 0.12
+	_set_pose(0.22 * compression, 0.08, 0.52 * compression, -0.52 * compression)
+
+func _pose_stumble(phase: float) -> void:
+	torso.rotation.x = 0.0
+	var recover := 1.0 - clampf(phase, 0.0, 1.0)
+	torso.position.y = 1.25 - sin(phase * PI) * 0.12
+	torso.rotation.z = sin(phase * TAU) * 0.18 * recover
+	_set_pose(-0.35 * recover, 0.42 * recover, 0.28 * recover, -0.18 * recover)
+
+func _pose_victory(phase: float) -> void:
+	var wave := sin(phase * 2.4) * 0.12
+	torso.position.y = 1.25 + sin(phase * 2.0) * 0.035
+	torso.rotation.x = 0.0
+	torso.rotation.z = 0.0
+	head.rotation.y = sin(phase * 1.8) * 0.08
+	_set_pose(-1.35 + wave, 0.12, 0.0, 0.0)
+	left_elbow.rotation.x = -0.28
+	right_elbow.rotation.x = -0.28
+	# Success reaction: broaden the open grin, reveal more upper teeth, and
+	# lift the brows in a cheerful expression during the finish-line celebration.
+	var smile_pulse := 0.5 + 0.5 * sin(phase * 5.0)
+	if success_mouth != null:
+		success_mouth.scale = Vector3(1.18 + smile_pulse * 0.24, 0.72 + smile_pulse * 0.20, 0.22)
+	if success_teeth != null:
+		success_teeth.scale = Vector3(1.0 + smile_pulse * 0.22, 1.0, 1.0)
+	if success_brow_left != null:
+		success_brow_left.rotation.z = deg_to_rad(-7.0 - smile_pulse * 5.0)
+	if success_brow_right != null:
+		success_brow_right.rotation.z = deg_to_rad(7.0 + smile_pulse * 5.0)
+
+func _play_victory(time_value: float, delta: float = 1.0 / 60.0) -> void:
+	if route.is_empty():
+		return
+	hero.position = route[route.size() - 1]
+	# Turn the approved hero toward the established camera for a clear,
+	# memorable finish pose. This changes animation only, never the skin.
+	# Exponential smoothing keeps the turn consistent at different frame rates.
+	var active_camera_offset := _camera_offset_for_scene()
+	var camera_facing_yaw := atan2(-active_camera_offset.x, -active_camera_offset.z)
+	var turn_weight := 1.0 - exp(-3.0 * maxf(delta, 0.0))
+	hero.rotation.y = lerp_angle(hero.rotation.y, camera_facing_yaw, turn_weight)
+	animation_state = "victory"
+	animation_phase = time_value
+	_pose_victory(time_value)
+
+func _camera_offset_for_scene() -> Vector3:
+	var scene := _scene_at_time(elapsed)
+	if str(world_profile.get("theme", "")) == "underwater_temple":
+		match str(scene.get("beat_id", "challenge")):
+			"hook": return Vector3(8.8, 5.8, -10.5)
+			"near_miss": return Vector3(7.2, 3.0, -7.2)
+			"finish": return Vector3(5.0, 3.4, -7.0)
+			"twist": return Vector3(11.0, 6.4, -13.0)
+		return Vector3(7.0, 5.2, -9.2)
+	match str(scene.get("beat_id", "challenge")):
+		"hook":
+			return Vector3(6.2, 4.2, -7.8) # establish the lava field and route
+		"challenge":
+			return Vector3(4.8, 3.3, -6.0) # readable three-quarter tracking
+		"near_miss":
+			return Vector3(6.4, 2.6, -4.8) # lower side angle for the jump arc
+		"finish":
+			return Vector3(3.6, 2.7, -5.0) # closer, lower victory framing
+		"twist":
+			return Vector3(7.8, 4.8, -9.0) # pull back for the final reveal
+	return CAMERA_OFFSET
+
 
 func _update_camera(delta: float) -> void:
 	if camera == null:
 		return
-	var target := hero.global_position + CAMERA_OFFSET
-	camera.global_position = camera.global_position.lerp(target, minf(delta * 3.0, 1.0))
-	camera.look_at(hero.global_position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	var offset := _camera_offset_for_scene()
+	var target := hero.global_position + offset
+	var smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
+	camera.global_position = camera.global_position.lerp(target, smoothing)
+	var look_target := hero.global_position + Vector3(0.0, 1.15, 0.0)
+	if str(_scene_at_time(elapsed).get("beat_id", "")) == "twist":
+		look_target += Vector3(1.2, 0.65, 0.0)
+	camera.look_at(look_target, Vector3.UP)
 
 func _mat(color: Color, emission := false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -122,6 +394,17 @@ func _mat(color: Color, emission := false) -> StandardMaterial3D:
 		material.emission_enabled = true
 		material.emission = color
 		material.emission_energy_multiplier = 1.25
+	return material
+
+
+func _skin_material(color: Color) -> StandardMaterial3D:
+	# Dedicated skin response: retain the approved skin color while adding
+	# softer highlights and a more natural, less plastic surface finish.
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.64
+	material.metallic = 0.0
+	material.metallic_specular = 0.42
 	return material
 
 func _box(parent: Node3D, label: String, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
@@ -142,31 +425,74 @@ func _pivot(parent: Node3D, label: String, position: Vector3) -> Node3D:
 	parent.add_child(pivot)
 	return pivot
 
+
+func _joint_sphere(parent: Node3D, label: String, position: Vector3, radius: float, material: Material) -> MeshInstance3D:
+	var joint := MeshInstance3D.new()
+	joint.name = label
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	joint.mesh = mesh
+	joint.position = position
+	joint.material_override = material
+	parent.add_child(joint)
+	return joint
+
+
+func _build_block_hand(parent: Node3D, side: String, skin_material: Material, side_sign: float) -> void:
+	# Three compact block fingers and a thumb keep the silhouette readable
+	# at phone scale while remaining compatible with the existing elbow pivot.
+	_box(parent, side + "Palm", Vector3(0.25, 0.20, 0.29), Vector3(0.0, -0.52, -0.015), skin_material)
+	for finger_index in range(3):
+		var finger_x := (float(finger_index) - 1.0) * 0.075
+		_box(parent, side + "Finger_%d" % finger_index, Vector3(0.065, 0.14, 0.085), Vector3(finger_x, -0.68, -0.045), skin_material)
+	_box(parent, side + "Thumb", Vector3(0.085, 0.13, 0.09), Vector3(side_sign * 0.16, -0.55, -0.04), skin_material)
+
 func _make_animated_lava_material() -> ShaderMaterial:
-	# Lightweight procedural lava: animated flowing bands and glowing hot patches.
+	# A subdivided sea surface gives the flowing lava visible wave relief as well
+	# as animated color bands. Keep the shader procedural and lightweight.
 	var shader := Shader.new()
 	shader.code = """
 shader_type spatial;
-render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+render_mode unshaded, cull_back;
+
+void vertex() {
+	vec2 p = UV * vec2(5.0, 2.8);
+	float bend = sin(p.y * 2.1 + TIME * 0.55) * 0.34
+		+ sin(p.y * 4.3 - TIME * 0.32) * 0.12;
+	float channel = sin((p.x + bend) * TAU * 1.65 + TIME * 1.25);
+	float ripple = sin(p.y * 8.0 + p.x * 2.0 - TIME * 1.8);
+	VERTEX.y += channel * 0.075 + ripple * 0.018;
+}
 
 void fragment() {
-	vec2 uv = UV * vec2(5.0, 2.4);
-	float flow_a = sin(uv.x * 2.8 + uv.y * 1.7 + TIME * 1.15);
-	float flow_b = sin(uv.x * 4.1 - uv.y * 2.3 - TIME * 0.82);
-	float ripple = sin(uv.x * 7.0 + sin(uv.y * 4.0 + TIME) * 1.4 + TIME * 1.7);
-	float heat = smoothstep(-0.25, 0.82, flow_a * 0.48 + flow_b * 0.34 + ripple * 0.22);
-	float crust = smoothstep(0.48, 0.88, sin(uv.x * 3.2 - uv.y * 2.1 + TIME * 0.55));
-	vec3 deep = vec3(0.16, 0.012, 0.004);
-	vec3 red = vec3(0.72, 0.035, 0.006);
-	vec3 orange = vec3(1.0, 0.19, 0.012);
-	vec3 yellow = vec3(1.0, 0.62, 0.055);
-	vec3 lava = mix(deep, red, heat);
-	lava = mix(lava, orange, smoothstep(0.38, 0.78, heat));
-	lava = mix(lava, yellow, smoothstep(0.82, 0.98, heat) * 0.72);
-	lava = mix(lava, deep * 0.55, crust * 0.28);
+	vec2 p = UV * vec2(5.0, 2.8);
+	float bend = sin(p.y * 2.1 + TIME * 0.55) * 0.34
+		+ sin(p.y * 4.3 - TIME * 0.32) * 0.12;
+	float stream = sin((p.x + bend) * TAU * 1.65 + TIME * 1.25);
+	float cross_flow = sin(p.y * 5.0 - p.x * 1.4 + TIME * 0.7);
+	float heat = smoothstep(0.43, 0.88, stream * 0.64 + cross_flow * 0.045);
+	float crack_pattern = sin((p.x + bend * 0.7) * TAU * 3.2 - p.y * 2.4 + TIME * 0.45);
+	float crust = smoothstep(0.18, 0.68, crack_pattern);
+	// Lift the crust out of near-black while preserving clear separation
+	// from the molten channels; this is a material-only readability pass.
+	// Keep crust visibly warm and textured at portrait scale; avoid near-black
+	// terrain while preserving a clear value gap from the molten channels.
+	vec3 crust_dark = vec3(0.14, 0.038, 0.024);
+	vec3 deep_red = vec3(0.30, 0.018, 0.012);
+	vec3 molten_red = vec3(0.72, 0.045, 0.012);
+	vec3 orange = vec3(1.0, 0.20, 0.018);
+	vec3 hot_core = vec3(1.0, 0.38, 0.045);
+	vec3 lava = mix(crust_dark, deep_red, smoothstep(0.04, 0.34, heat));
+	lava = mix(lava, molten_red, smoothstep(0.42, 0.76, heat));
+	lava = mix(lava, orange, smoothstep(0.92, 0.99, heat));
+	lava = mix(lava, hot_core, smoothstep(0.97, 0.999, heat) * 0.20);
+	lava = mix(lava, crust_dark, crust * 0.93);
 	ALBEDO = lava;
-	EMISSION = lava * (0.65 + heat * 1.1);
-	ROUGHNESS = 0.34;
+	EMISSION = lava * (0.045 + heat * 0.095);
+	ROUGHNESS = 0.78;
 }
 """
 	var material := ShaderMaterial.new()
@@ -174,6 +500,9 @@ void fragment() {
 	return material
 
 func _build_course() -> void:
+	if str(world_profile.get("theme", "lava_obby")) == "underwater_temple":
+		_build_underwater_temple_course()
+		return
 	var lava_mat := _make_animated_lava_material()
 	var platform_mats: Array[Material] = [
 		_mat(Color(0.08, 0.62, 0.95)),
@@ -182,14 +511,25 @@ func _build_course() -> void:
 		_mat(Color(0.05, 0.78, 0.52)),
 		_mat(Color(0.08, 0.62, 0.95))
 	]
-	_box(self, "LavaSea", Vector3(100.0, 0.25, 80.0), Vector3(7.0, -1.55, 0.0), lava_mat)
+	var lava_sea := MeshInstance3D.new()
+	lava_sea.name = "LavaSea"
+	var lava_mesh := PlaneMesh.new()
+	lava_mesh.size = Vector2(26.0, 7.0)
+	lava_mesh.subdivide_width = 96
+	lava_mesh.subdivide_depth = 96
+	lava_sea.mesh = lava_mesh
+	lava_sea.position = Vector3(10.0, -1.55, 0.0)
+	lava_sea.material_override = lava_mat
+	add_child(lava_sea)
 
 	route = [
 		Vector3(0.0, 0.0, 0.0),
 		Vector3(PLATFORM_GAP, 0.12, -0.5),
 		Vector3(PLATFORM_GAP * 2.0, 0.28, 0.45),
 		Vector3(PLATFORM_GAP * 3.0, 0.12, -0.45),
-		Vector3(PLATFORM_GAP * 4.0, 0.12, 0.0)
+		Vector3(PLATFORM_GAP * 4.0, 0.12, 0.0),
+		Vector3(PLATFORM_GAP * 5.0, 0.28, -0.5),
+		Vector3(PLATFORM_GAP * 6.0, 0.12, 0.45)
 	]
 	var start_mat := _mat(Color(0.12, 0.20, 0.32))
 	_box(self, "StartDeck", Vector3(3.2, 0.45, 3.2), Vector3(0.0, -0.23, 0.0), start_mat)
@@ -198,76 +538,650 @@ func _build_course() -> void:
 		var deck_material: Material = platform_mats[(index - 1) % platform_mats.size()]
 		_box(self, "LandingPlatform_%02d" % index, Vector3(2.15, 0.42, 2.15), point + Vector3(0.0, -0.23, 0.0), deck_material)
 
+	_build_obstacle_bridge(platform_mats)
+
 	var finish_point: Vector3 = route[route.size() - 1]
 	var gate_mat := _mat(Color(0.05, 0.95, 0.82), true)
 	_box(self, "FinishPostL", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(-1.0, 1.35, 0.0), gate_mat)
 	_box(self, "FinishPostR", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(1.0, 1.35, 0.0), gate_mat)
 	_box(self, "FinishHeader", Vector3(2.15, 0.18, 0.18), finish_point + Vector3(0.0, 2.72, 0.0), gate_mat)
+	_build_scenic_environment()
+
+
+func _build_underwater_temple_course() -> void:
+	var stone := _mat(Color(0.20, 0.43, 0.54))
+	var stone_light := _mat(Color(0.48, 0.76, 0.79))
+	var glow := _mat(Color(0.08, 0.88, 0.92), true)
+	var kelp := _mat(Color(0.08, 0.68, 0.48))
+	var coral := _mat(Color(1.0, 0.42, 0.32))
+	var coral_gold := _mat(Color(1.0, 0.70, 0.28), true)
+	var coral_violet := _mat(Color(0.70, 0.42, 0.96))
+	var reef_sand := _mat(Color(0.22, 0.55, 0.62))
+	var pearl := _mat(Color(0.82, 0.98, 1.0), true)
+	var seabed := MeshInstance3D.new()
+	seabed.name = "AbyssalTempleFloor"
+	var seabed_mesh := PlaneMesh.new()
+	seabed_mesh.size = Vector2(42.0, 28.0)
+	seabed.mesh = seabed_mesh
+	seabed.position = Vector3(10.0, -2.1, 0.0)
+	seabed.material_override = _mat(Color(0.10, 0.34, 0.42))
+	add_child(seabed)
+	# Soft reef shelves fill the lower portrait frame without blocking the route.
+	for shelf_index in range(7):
+		var shelf_x := -2.0 + float(shelf_index) * 4.0
+		var shelf_z := 13.2 if shelf_index % 2 == 0 else -13.2
+		_scenic_sphere("SeabedReefShelf_%02d" % shelf_index, Vector3(shelf_x, -1.55, shelf_z), Vector3(3.1, 0.62, 2.0), reef_sand)
+		_scenic_sphere("SeabedSoftRidge_%02d" % shelf_index, Vector3(shelf_x + 0.4, -1.18, shelf_z - 0.35), Vector3(1.7, 0.30, 1.25), stone_light)
+	route = [
+		Vector3(0.0, 0.0, 0.0), Vector3(3.0, 0.28, -1.8),
+		Vector3(6.0, 0.72, -3.4), Vector3(9.1, 0.35, -0.6),
+		Vector3(12.2, 0.82, 2.4), Vector3(15.4, 1.05, 0.4),
+		Vector3(18.7, 1.35, -2.0)
+	]
+	_box(self, "TempleEntryLanding", Vector3(3.3, 0.62, 3.1), Vector3(-0.1, -0.30, 0.0), stone)
+	for i in range(1, route.size()):
+		var p: Vector3 = route[i]
+		_box(self, "AncientSteppedStone_%02d" % i, Vector3(2.35, 0.48, 2.2), p + Vector3(0.0, -0.24, 0.0), stone_light if i % 2 == 0 else stone)
+	for i in range(4):
+		var x := 3.5 + float(i) * 4.2
+		for side in [-1.0, 1.0]:
+			_box(self, "TemplePillar_%d_%s" % [i, str(side)], Vector3(0.34, 2.5, 0.34), Vector3(x, 0.25, side * 7.2), stone)
+	for i in range(5):
+		var x := 7.0 + float(i) * 1.45
+		var z := -5.0 if i % 2 == 0 else 3.8
+		_box(self, "KelpStem_%02d" % i, Vector3(0.22, 2.8, 0.22), Vector3(x, 0.75, z), kelp)
+		for frond in range(2):
+			_box(self, "KelpFrond_%02d_%02d" % [i, frond], Vector3(0.16, 1.2, 0.12), Vector3(x + (0.5 if frond == 0 else -0.5), 1.0, z), kelp)
+	for i in range(4):
+		var cp := Vector3(5.0 + float(i) * 3.4, 0.35, 5.0 if i % 2 == 0 else -5.2)
+		_scenic_sphere("CoralBloom_%02d" % i, cp, Vector3(0.9, 0.75, 0.9), coral)
+		_scenic_sphere("PearlMarker_%02d" % i, cp + Vector3(0.0, 1.0, 0.0), Vector3(0.3, 0.3, 0.3), pearl)
+	var finish: Vector3 = route[route.size() - 1]
+	# Keep the finish landmark beyond the final landing so the camera never
+	# passes through a large foreground lintel or hides the hero.
+	var gate_center := finish + Vector3(4.5, 0.0, 0.0)
+	_box(self, "PearlGateLeft", Vector3(0.32, 2.25, 0.38), gate_center + Vector3(-1.25, 1.05, 0.0), stone_light)
+	_box(self, "PearlGateRight", Vector3(0.32, 2.25, 0.38), gate_center + Vector3(1.25, 1.05, 0.0), stone_light)
+	_box(self, "PearlGateLintel", Vector3(2.8, 0.22, 0.28), gate_center + Vector3(0.0, 2.25, 0.0), glow)
+	_scenic_sphere("TidalTemplePearl", gate_center + Vector3(0.0, 1.65, -0.45), Vector3(0.58, 0.58, 0.58), pearl)
+	_box(self, "PearlGateThreshold", Vector3(2.8, 0.12, 1.8), gate_center + Vector3(0.0, -0.02, 0.0), glow)
+	_build_underwater_temple_scenery(stone, stone_light, kelp, coral, pearl, glow, coral_gold, coral_violet, reef_sand)
+
+
+func _build_underwater_temple_scenery(stone: Material, stone_light: Material, kelp: Material, coral: Material, pearl: Material, glow: Material, coral_gold: Material, coral_violet: Material, reef_sand: Material) -> void:
+	# Dense, readable underwater landmarks surround the traversable route.
+	# These are deliberately separate from the Episode 1 floating-island set.
+	for arch_index in range(3):
+		var x := 2.0 + float(arch_index) * 7.2
+		var z := -10.5 if arch_index % 2 == 0 else 10.5
+		_box(self, "TempleArchLeft_%02d" % arch_index, Vector3(0.62, 4.4, 0.72), Vector3(x, 1.35, z - 2.0), stone)
+		_box(self, "TempleArchRight_%02d" % arch_index, Vector3(0.62, 4.4, 0.72), Vector3(x, 1.35, z + 2.0), stone)
+		_box(self, "TempleArchTop_%02d" % arch_index, Vector3(0.62, 0.62, 4.7), Vector3(x, 3.65, z), stone_light)
+		_box(self, "TempleArchRune_%02d" % arch_index, Vector3(0.16, 1.25, 0.16), Vector3(x - 0.36, 2.0, z), glow)
+	for plant_index in range(16):
+		var px := -5.0 + float(plant_index) * 2.0
+		var pz := 10.4 if plant_index % 2 == 0 else -10.4
+		var base := Vector3(px, -0.25, pz)
+		_box(self, "KelpTrunk_%02d" % plant_index, Vector3(0.24, 3.1, 0.24), base + Vector3(0.0, 1.25, 0.0), kelp)
+		for leaf_index in range(4):
+			var side := -1.0 if leaf_index % 2 == 0 else 1.0
+			var frond := _scenic_sphere("KelpLeaf_%02d_%02d" % [plant_index, leaf_index], base + Vector3(side * (0.42 + float(leaf_index) * 0.08), 0.85 + float(leaf_index) * 0.52, 0.0), Vector3(0.24, 0.92, 0.18), kelp)
+			frond.rotation.z = side * deg_to_rad(27.0)
+	for coral_index in range(20):
+		var cx := -5.0 + float(coral_index) * 1.55
+		var cz := 11.8 if coral_index % 2 == 0 else -11.8
+		var origin := Vector3(cx, -0.18, cz)
+		var base_material: Material = reef_sand if coral_index % 3 == 0 else stone
+		_scenic_sphere("ReefBase_%02d" % coral_index, origin, Vector3(0.82, 0.42, 0.78), base_material)
+		var branch_material: Material = coral if coral_index % 3 == 0 else (coral_gold if coral_index % 3 == 1 else coral_violet)
+		for branch in range(5):
+			var branch_pos := origin + Vector3((float(branch) - 2.0) * 0.26, 0.48 + float(branch % 3) * 0.19, 0.0)
+			var bloom := _scenic_sphere("CoralBranch_%02d_%02d" % [coral_index, branch], branch_pos, Vector3(0.19, 0.48 + float(branch % 2) * 0.18, 0.19), branch_material)
+			bloom.rotation.z = deg_to_rad(float(branch - 2) * 15.0)
+		for fan in range(2):
+			var fan_leaf := _scenic_sphere("CoralFan_%02d_%02d" % [coral_index, fan], origin + Vector3(-0.48 + float(fan) * 0.96, 0.36, 0.22), Vector3(0.32, 0.48, 0.12), branch_material)
+			fan_leaf.rotation.z = deg_to_rad(-24.0 if fan == 0 else 24.0)
+	for bubble_index in range(18):
+		var bx := -2.0 + float(bubble_index) * 1.35
+		var bz := -9.0 if bubble_index % 2 == 0 else 9.0
+		_scenic_sphere("PearlBubble_%02d" % bubble_index, Vector3(bx, 2.2 + float(bubble_index % 4) * 0.62, bz), Vector3(0.16, 0.16, 0.16), pearl)
+	# Layered temple skyline fills the upper distance behind the action plane.
+	for tower_index in range(5):
+		var tower_x := 8.0 + float(tower_index) * 4.4
+		var tower_z := -15.0 if tower_index % 2 == 0 else 15.0
+		_box(self, "DistantSanctumTower_%02d" % tower_index, Vector3(2.2, 7.0 + float(tower_index % 2) * 1.4, 2.2), Vector3(tower_x, 1.6, tower_z), stone_light)
+		_box(self, "DistantSanctumCrown_%02d" % tower_index, Vector3(3.0, 0.72, 3.0), Vector3(tower_x, 5.5 + float(tower_index % 2) * 0.7, tower_z), stone)
+		_box(self, "SanctumRune_%02d" % tower_index, Vector3(0.16, 2.0, 0.16), Vector3(tower_x, 2.0, tower_z - 1.16), glow)
+	# Keep the sanctum towers as distant landmarks. A cross-route glowing bridge
+	# previously crossed the finish camera and obscured the hero for the final beats.
+
+
+func _scenic_sphere(label: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = label
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 14
+	mesh.rings = 7
+	instance.mesh = mesh
+	instance.position = position
+	instance.scale = scale_value
+	instance.material_override = material
+	add_child(instance)
+	return instance
+
+
+func _build_scenic_environment() -> void:
+	# Bright, playful block-world obby scenery: green grass islands, chunky
+	# trees, floating clouds and colorful landmark blocks. All geometry is original.
+	var island_top := _mat(Color(0.22, 0.78, 0.24))
+	var island_rock := _mat(Color(0.34, 0.24, 0.17))
+	var island_glow := _mat(Color(0.06, 0.82, 1.0), true)
+	var tree_trunk := _mat(Color(0.48, 0.27, 0.12))
+	var tree_leaf := _mat(Color(0.12, 0.66, 0.20))
+	var accent_mats: Array[Material] = [
+		_mat(Color(1.0, 0.25, 0.22)), _mat(Color(1.0, 0.78, 0.12)),
+		_mat(Color(0.12, 0.55, 1.0)), _mat(Color(0.66, 0.30, 0.95))
+	]
+	var cloud_material := StandardMaterial3D.new()
+	cloud_material.albedo_color = Color(0.98, 0.99, 1.0, 0.92)
+	cloud_material.roughness = 1.0
+	cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+	# Larger grassy floating platforms frame the route like a colorful obby map.
+	var island_positions := [
+		Vector3(-5.0, 2.4, -8.0), Vector3(1.5, 3.0, 9.0),
+		Vector3(8.0, 2.7, -9.0), Vector3(14.5, 3.2, 9.5),
+		Vector3(22.0, 2.5, -8.0), Vector3(26.0, 3.1, 10.0)
+	]
+	for index in range(island_positions.size()):
+		var point: Vector3 = island_positions[index]
+		_scenic_sphere("FloatingIslandRock_%02d" % index, point + Vector3(0.0, -0.55, 0.0), Vector3(3.8, 1.25, 3.0), island_rock)
+		_scenic_sphere("FloatingIslandGrass_%02d" % index, point, Vector3(3.9, 0.52, 3.1), island_top)
+		if index % 2 == 0:
+			var trunk_base := point + Vector3(-1.0, 0.95, 0.0)
+			_box(self, "BlockTreeTrunk_%02d" % index, Vector3(0.42, 1.25, 0.42), trunk_base, tree_trunk)
+			_box(self, "BlockTreeLeaves_%02d" % index, Vector3(1.35, 1.25, 1.25), trunk_base + Vector3(0.0, 1.0, 0.0), tree_leaf)
+		# Floating colored blocks act as distant game-map landmarks.
+		_box(self, "FloatingColorBlock_%02d" % index, Vector3(0.8, 0.8, 0.8), point + Vector3(1.7, 1.0, 0.7), accent_mats[index % accent_mats.size()])
+
+	# Puffy white cloud clusters against a clear blue daytime sky.
+	var cloud_centers := [
+		Vector3(-3.0, 7.0, -6.0), Vector3(5.0, 8.0, 8.0),
+		Vector3(13.0, 7.5, -7.0), Vector3(21.0, 8.5, 8.0),
+		Vector3(28.0, 7.0, -5.0)
+	]
+	for index in range(cloud_centers.size()):
+		var center: Vector3 = cloud_centers[index]
+		_scenic_sphere("Cloud_%02d_A" % index, center, Vector3(2.3, 0.72, 1.1), cloud_material)
+		_scenic_sphere("Cloud_%02d_B" % index, center + Vector3(1.35, 0.12, 0.0), Vector3(1.55, 0.82, 0.95), cloud_material)
+		_scenic_sphere("Cloud_%02d_C" % index, center + Vector3(-1.25, -0.08, 0.1), Vector3(1.35, 0.62, 0.85), cloud_material)
+
+	# Foreground side-islands create the familiar bright obby world around the route.
+	# Keep the lava as a narrow hazard channel rather than the dominant landscape.
+	var side_grass := _mat(Color(0.24, 0.82, 0.22))
+	var side_soil := _mat(Color(0.42, 0.28, 0.17))
+	var side_stone := _mat(Color(0.58, 0.60, 0.66))
+	for island_index in range(6):
+		var island_x := float(island_index) * 4.2
+		for side in [-1.0, 1.0]:
+			var island_z: float = side * 5.1
+			var island_center := Vector3(island_x, -0.78, island_z)
+			_box(self, "SideIslandSoil_%02d_%s" % [island_index, str(side)], Vector3(4.5, 0.72, 3.45), island_center + Vector3(0.0, -0.45, 0.0), side_soil)
+			_box(self, "SideIslandGrass_%02d_%s" % [island_index, str(side)], Vector3(4.65, 0.24, 3.6), island_center, side_grass)
+			_box(self, "SideIslandStone_%02d_%s" % [island_index, str(side)], Vector3(3.9, 0.22, 3.0), island_center + Vector3(0.0, -0.84, 0.0), side_stone)
+			if island_index % 2 == 0:
+				var tree_x: float = island_x + (0.85 if side > 0.0 else -0.85)
+				var tree_z := island_z
+				_box(self, "SideBlockTreeTrunk_%02d_%s" % [island_index, str(side)], Vector3(0.38, 1.25, 0.38), Vector3(tree_x, 0.05, tree_z), tree_trunk)
+				_box(self, "SideBlockTreeCanopy_%02d_%s" % [island_index, str(side)], Vector3(1.35, 1.2, 1.25), Vector3(tree_x, 0.95, tree_z), tree_leaf)
+
+	# Bright checkpoint pylons and floating studs make the course read as a game.
+	for index in range(1, route.size() - 1):
+		var point: Vector3 = route[index]
+		var accent: Material = accent_mats[index % accent_mats.size()]
+		_box(self, "CheckpointPylon_%02d" % index, Vector3(0.16, 0.9, 0.16), point + Vector3(0.0, 0.72, 1.28), accent)
+		_box(self, "PlatformStud_%02d" % index, Vector3(0.28, 0.10, 0.28), point + Vector3(0.0, 0.03, 0.0), accent)
+
+
+func _build_obstacle_bridge(platform_mats: Array[Material]) -> void:
+	# A distinct, readable bridge section connects the middle obby platforms.
+	# Keep it below the hero route so it enriches the environment without
+	# changing the approved character, route timing, or jump trajectory.
+	var bridge_start: Vector3 = route[3]
+	var bridge_end: Vector3 = route[5]
+	var span := bridge_end.x - bridge_start.x
+	var plank_count := 14
+	var bridge_top := 0.04
+	for index in range(plank_count):
+		var t := float(index) / float(plank_count - 1)
+		var plank_x := lerpf(bridge_start.x + 0.65, bridge_end.x - 0.65, t)
+		var plank_z := lerpf(bridge_start.z, bridge_end.z, t)
+		var plank_mat: Material = platform_mats[index % platform_mats.size()]
+		_box(self, "BridgeDeckPlank_%02d" % index, Vector3(span / float(plank_count) * 0.88, 0.16, 2.25), Vector3(plank_x, bridge_top, plank_z), plank_mat)
+	var rail_mat := _mat(Color(0.08, 0.78, 1.0), true)
+	var rail_center_x := (bridge_start.x + bridge_end.x) * 0.5
+	var rail_center_z := (bridge_start.z + bridge_end.z) * 0.5
+	var rail_length := span + 0.25
+	for side in [-1.0, 1.0]:
+		var rail := _box(self, "BridgeSideRail_%s" % str(side), Vector3(rail_length, 0.13, 0.13), Vector3(rail_center_x, 0.62, rail_center_z + side * 1.12), rail_mat)
+		var support_count := 5
+		for support_index in range(support_count):
+			var support_t := float(support_index) / float(support_count - 1)
+			var support_x := lerpf(bridge_start.x, bridge_end.x, support_t)
+			_box(self, "BridgeRailSupport_%s_%02d" % [str(side), support_index], Vector3(0.12, 0.60, 0.12), Vector3(support_x, 0.31, rail_center_z + side * 1.12), rail_mat)
+
+
+func _load_world_profile() -> void:
+	var path := "res://episode_world_profile.json"
+	if not FileAccess.file_exists(path):
+		if not FileAccess.file_exists("res://episode_hero_profile.json"):
+			world_profile = {"theme": "lava_obby", "profile_id": "standalone_smoke_test"}
+			return
+		push_error("Episode world profile missing: " + path)
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary):
+		push_error("Episode world profile is invalid.")
+		return
+	if not str(parsed.get("profile_id", "")).begins_with("episode_world_") or bool(parsed.get("reuse_previous_course", true)):
+		push_error("Episode world identity invalid or course reuse forbidden.")
+		return
+	if str(parsed.get("theme", "")) not in ["underwater_temple", "lava_obby"]:
+		push_error("Unsupported world theme.")
+		return
+	world_profile = parsed
+
+
+func _load_hero_profile() -> void:
+	# Production episodes load their generated profile. The checked-in base profile
+	# remains a safe fallback for standalone editor/smoke-test runs only.
+	var profile_path := "res://episode_hero_profile.json"
+	var production_profile := FileAccess.file_exists(profile_path)
+	if not production_profile:
+		profile_path = "res://hero_profile.json"
+	if not FileAccess.file_exists(profile_path):
+		push_error("Required hero profile missing: " + profile_path)
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(profile_path))
+	var valid_profile := parsed is Dictionary
+	if production_profile:
+		valid_profile = valid_profile and str(parsed.get("profile_id", "")).begins_with("episode_hero_")
+	else:
+		valid_profile = valid_profile and str(parsed.get("profile_id", "")) == "roblox_challenge_ph_hero"
+	if valid_profile:
+		var identity: Dictionary = parsed.get("identity", {})
+		var colors: Dictionary = parsed.get("colors", {})
+		var required_identity := ["face", "hair", "outfit"]
+		var required_colors := ["shirt", "skin", "pants", "hair", "face_details", "cyan_accent"]
+		for key in required_identity:
+			if not identity.has(key):
+				push_error("Approved hero profile is missing identity field: " + key)
+				return
+		for key in required_colors:
+			if not colors.has(key):
+				push_error("Approved hero profile is missing color field: " + key)
+				return
+		hero_profile = parsed
+		var instance_path := "res://hero_instance.json"
+		var instance_data: Variant
+		if not FileAccess.file_exists(instance_path) and not production_profile:
+			instance_data = {"instance_id": "editor_smoke_test", "episode_id": "EDITOR", "profile_id": str(parsed.get("profile_id", "")), "generation": "standalone_smoke_test", "reuse_previous_render": false}
+		elif not FileAccess.file_exists(instance_path):
+			push_error("Episode-specific hero instance missing: " + instance_path)
+			return
+		else:
+			instance_data = JSON.parse_string(FileAccess.get_file_as_string(instance_path))
+		if not (instance_data is Dictionary):
+			push_error("Episode-specific hero instance is invalid JSON.")
+			return
+		if str(instance_data.get("profile_id", "")) != str(parsed.get("profile_id", "")):
+			push_error("Episode-specific hero instance/profile mismatch.")
+			return
+		var expected_generation := "fresh_episode_specific_procedural_3d_design" if production_profile else "standalone_smoke_test"
+		if str(instance_data.get("generation", "")) != expected_generation:
+			push_error("Hero instance generation policy is invalid.")
+			return
+		if bool(instance_data.get("reuse_previous_render", true)):
+			push_error("Previous rendered hero reuse is forbidden.")
+			return
+		hero_instance = instance_data
+	else:
+		push_error("Hero profile is invalid or has an unexpected profile_id.")
+
+func _hero_color(key: String, fallback: Color) -> Color:
+	var colors = hero_profile.get("colors", {})
+	if colors is Dictionary and colors.has(key):
+		var values = colors[key]
+		if values is Array and values.size() == 3:
+			return Color(float(values[0]), float(values[1]), float(values[2]))
+	return fallback
+
+func _hero_size(key: String, fallback: Vector3) -> Vector3:
+	var sizes = hero_profile.get("dimensions", {})
+	if sizes is Dictionary and sizes.has(key):
+		var values = sizes[key]
+		if values is Array and values.size() == 3:
+			return Vector3(float(values[0]), float(values[1]), float(values[2]))
+	return fallback
 
 func _build_character() -> void:
 	hero = Node3D.new()
-	hero.name = "OriginalBlockyHero"
+	hero.name = "OriginalBlockyHero_" + str(hero_instance.get("instance_id", "missing_instance"))
+	hero.set_meta("episode_id", str(hero_instance.get("episode_id", "")))
+	hero.set_meta("hero_instance_id", str(hero_instance.get("instance_id", "")))
 	add_child(hero)
 	rig = _pivot(hero, "RigRoot", Vector3.ZERO)
 
-	var shirt := _mat(Color(0.055, 0.30, 0.92))
-	var skin := _mat(Color(0.94, 0.66, 0.43))
-	var pants := _mat(Color(0.075, 0.09, 0.15))
-	var hair := _mat(Color(0.035, 0.045, 0.075))
-	var eye := _mat(Color(0.025, 0.03, 0.045))
+	var shirt := _mat(_hero_color("shirt", Color(0.055, 0.30, 0.92)))
+	var skin := _skin_material(_hero_color("skin", Color(0.94, 0.66, 0.43)))
+	var shorts := _mat(_hero_color("pants", Color(0.075, 0.09, 0.15)))
+	var leg_skin := _skin_material(_hero_color("skin", Color(0.94, 0.66, 0.43)))
+	var shoe_upper := _mat(Color(0.035, 0.075, 0.19))
+	var shoe_sole := _mat(_hero_color("cyan_accent", Color(0.08, 0.92, 1.0)), true)
+	var hair := _mat(_hero_color("hair", Color(0.035, 0.045, 0.075)))
+	var eye := _mat(_hero_color("face_details", Color(0.025, 0.03, 0.045)))
+	var design: Dictionary = hero_profile.get("design", {})
 
 	torso = _pivot(rig, "TorsoPivot", Vector3(0.0, 1.25, 0.0))
-	_box(torso, "Torso", Vector3(0.82, 0.88, 0.42), Vector3.ZERO, shirt)
+	_box(torso, "Torso", _hero_size("torso", Vector3(0.82, 0.88, 0.42)), Vector3.ZERO, shirt)
+	# Signature cyan chest panel and shoulder piping make the hero recognizable
+	# at phone size while keeping the block-avatar silhouette original.
+	var cyan := _mat(_hero_color("cyan_accent", Color(0.08, 0.92, 1.0)), true)
+	var trim := _mat(_hero_color("shoulder_trim", Color(0.16, 0.72, 1.0)))
+	_box(torso, "ChestBadge", Vector3(0.76, 0.42, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
+	var channel_logo := Label3D.new()
+	channel_logo.name = "ChannelLogo_RCPH"
+	channel_logo.text = "ROBLOX\nCHALLENGE PH"
+	channel_logo.font_size = 36
+	channel_logo.pixel_size = 0.0022
+	channel_logo.modulate = Color(0.025, 0.055, 0.15)
+	channel_logo.outline_size = 5
+	channel_logo.outline_modulate = Color(0.96, 0.99, 1.0)
+	channel_logo.position = Vector3(0.0, 0.12, -0.251)
+	# Label3D's default text-facing direction is reversed for this chest surface.
+	# Rotate the label so the channel name reads correctly from the camera side.
+	channel_logo.rotation.y = PI
+	channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	torso.add_child(channel_logo)
+	_box(torso, "LeftShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(-0.48, 0.34, 0.0), trim)
+	_box(torso, "RightShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(0.48, 0.34, 0.0), trim)
 
-	head = _pivot(torso, "HeadPivot", Vector3(0.0, 0.58, 0.0))
-	_box(head, "Head", Vector3(0.64, 0.62, 0.58), Vector3(0.0, 0.32, 0.0), skin)
+	head = _pivot(torso, "HeadPivot", Vector3(0.0, 0.46, 0.0))
+	# Slightly rounded original game-avatar head: keeps the same head scale and
+	# silhouette, but softens the hard square corners without copying Roblox assets.
+	var rounded_head := MeshInstance3D.new()
+	rounded_head.name = "Head"
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.5
+	head_mesh.height = 1.0
+	head_mesh.radial_segments = 24
+	head_mesh.rings = 16
+	rounded_head.mesh = head_mesh
+	rounded_head.scale = _hero_size("head", Vector3(0.64, 0.62, 0.58))
+	rounded_head.position = Vector3(0.0, 0.32, 0.0)
+	rounded_head.material_override = skin
+	head.add_child(rounded_head)
 	_box(head, "HairCap", Vector3(0.67, 0.16, 0.61), Vector3(0.0, 0.64, 0.0), hair)
-	_box(head, "EyeLeft", Vector3(0.055, 0.065, 0.025), Vector3(-0.145, 0.34, -0.298), eye)
-	_box(head, "EyeRight", Vector3(0.055, 0.065, 0.025), Vector3(0.145, 0.34, -0.298), eye)
-	_box(head, "Smile", Vector3(0.16, 0.025, 0.025), Vector3(0.0, 0.18, -0.30), eye)
+	_box(head, "HairSideLeft", Vector3(0.12, 0.30, 0.60), Vector3(-0.29, 0.48, 0.0), hair)
+	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
+	# Approved dark backward cap, refined to a softer rounded baseball-cap shape.
+	# Keep the crown matte navy and the curved brim behind the head (+Z),
+	# opposite the face/camera (-Z); preserve the established cap placement.
+	var cap_mat := _mat(Color(0.018, 0.025, 0.055))
+	var cap_crown := MeshInstance3D.new()
+	cap_crown.name = "BackwardCapCrown"
+	var cap_crown_mesh := SphereMesh.new()
+	cap_crown_mesh.radius = 0.5
+	cap_crown_mesh.height = 1.0
+	cap_crown_mesh.radial_segments = 24
+	cap_crown_mesh.rings = 12
+	cap_crown.mesh = cap_crown_mesh
+	cap_crown.scale = Vector3(0.70, 0.205, 0.64)
+	cap_crown.position = Vector3(0.0, 0.755, 0.015)
+	cap_crown.material_override = cap_mat
+	head.add_child(cap_crown)
+	var cap_brim := MeshInstance3D.new()
+	cap_brim.name = "BackwardCapBrim"
+	var cap_brim_mesh := SphereMesh.new()
+	cap_brim_mesh.radius = 0.5
+	cap_brim_mesh.height = 1.0
+	cap_brim_mesh.radial_segments = 24
+	cap_brim_mesh.rings = 12
+	cap_brim.mesh = cap_brim_mesh
+	cap_brim.scale = Vector3(0.78, 0.055, 0.34)
+	cap_brim.position = Vector3(0.0, 0.685, 0.285)
+	cap_brim.material_override = cap_mat
+	head.add_child(cap_brim)
+	# Episode-scoped headwear and hair silhouettes; never rely on recolor alone.
+	var headwear := str(design.get("headwear", "none"))
+	if headwear == "none" or headwear == "headband" or headwear == "diving_helmet":
+		cap_crown.visible = false
+		cap_brim.visible = false
+	if headwear == "diving_helmet":
+		var glass := StandardMaterial3D.new()
+		glass.albedo_color = Color(0.28, 0.88, 0.96, 0.20)
+		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var helmet := MeshInstance3D.new()
+		helmet.name = "OriginalDivingHelmetGlass"
+		var helmet_mesh := SphereMesh.new()
+		helmet_mesh.radius = 0.5
+		helmet_mesh.height = 1.0
+		helmet.mesh = helmet_mesh
+		helmet.scale = Vector3(0.88, 0.88, 0.82)
+		helmet.position = Vector3(0.0, 0.36, 0.0)
+		helmet.material_override = glass
+		head.add_child(helmet)
+		var gold := _mat(Color(1.0, 0.62, 0.12), true)
+		_box(head, "HelmetGoldLowerRim", Vector3(0.86, 0.09, 0.82), Vector3(0.0, 0.02, 0.0), gold)
+		_box(head, "HelmetSideFittingLeft", Vector3(0.18, 0.30, 0.22), Vector3(-0.48, 0.28, 0.0), gold)
+		_box(head, "HelmetSideFittingRight", Vector3(0.18, 0.30, 0.22), Vector3(0.48, 0.28, 0.0), gold)
+	elif headwear == "headband":
+		_box(head, "EpisodeHeadband", Vector3(0.72, 0.075, 0.62), Vector3(0.0, 0.57, 0.0), cyan)
+	elif headwear == "visor":
+		cap_crown.visible = false
+		cap_brim.visible = true
+		cap_brim.position = Vector3(0.0, 0.59, -0.30)
+		cap_brim.scale = Vector3(0.82, 0.065, 0.38)
+	elif headwear == "crown_band":
+		cap_crown.visible = false
+		cap_brim.visible = false
+		_box(head, "EpisodeCrownBand", Vector3(0.72, 0.10, 0.62), Vector3(0.0, 0.69, 0.0), cyan)
+	elif headwear == "goggles":
+		cap_crown.visible = false
+		cap_brim.visible = false
+		_box(head, "GoggleFrame", Vector3(0.48, 0.13, 0.045), Vector3(0.0, 0.36, -0.32), cyan)
+	var hair_style := str(design.get("hair_style", "short_spiky"))
+	match hair_style:
+		"short_spiky":
+			for spike in range(3):
+				_box(head, "HairSpike_%d" % spike, Vector3(0.16, 0.28, 0.20), Vector3((float(spike) - 1.0) * 0.19, 0.78, 0.0), hair)
+		"side_swept":
+			_box(head, "SweptHair", Vector3(0.74, 0.20, 0.42), Vector3(0.10, 0.68, -0.06), hair)
+		"curly_top":
+			for curl in range(5):
+				_joint_sphere(head, "Curl_%d" % curl, Vector3((float(curl) - 2.0) * 0.14, 0.72 + (0.04 if curl % 2 == 0 else 0.0), -0.02), 0.13, hair)
+		"tall_quiff":
+			_box(head, "TallQuiff", Vector3(0.36, 0.42, 0.34), Vector3(-0.12, 0.82, 0.02), hair)
+		"swept_back":
+			_box(head, "SweptBackHair", Vector3(0.72, 0.24, 0.50), Vector3(0.0, 0.68, 0.12), hair)
+	# Outfit silhouette cues add real geometry while keeping the channel chest mark.
+	var outfit_shape := str(design.get("outfit_silhouette", "sport_jacket"))
+	if outfit_shape in ["sport_jacket", "hoodie", "padded_vest"]:
+		_box(torso, "EpisodeOuterLayerLeft", Vector3(0.13, 0.70, 0.45), Vector3(-0.34, -0.02, 0.0), trim)
+		_box(torso, "EpisodeOuterLayerRight", Vector3(0.13, 0.70, 0.45), Vector3(0.34, -0.02, 0.0), trim)
+	if outfit_shape == "hoodie":
+		_box(torso, "HoodSilhouette", Vector3(0.62, 0.26, 0.22), Vector3(0.0, 0.46, 0.20), hair)
+	elif outfit_shape == "padded_vest":
+		_box(torso, "VestFrontPanel", Vector3(0.56, 0.56, 0.06), Vector3(0.0, 0.02, -0.25), cyan)
+	elif outfit_shape == "utility_vest":
+		var expedition_orange := _mat(Color(1.0, 0.38, 0.08))
+		_box(torso, "ExplorerVestFront", Vector3(0.60, 0.62, 0.08), Vector3(0.0, 0.0, -0.26), expedition_orange)
+		_box(torso, "ExplorerHarnessLeft", Vector3(0.12, 0.72, 0.48), Vector3(-0.30, 0.0, 0.0), expedition_orange)
+		_box(torso, "ExplorerHarnessRight", Vector3(0.12, 0.72, 0.48), Vector3(0.30, 0.0, 0.0), expedition_orange)
+		_box(torso, "OxygenPack", Vector3(0.58, 0.62, 0.22), Vector3(0.0, 0.0, 0.30), trim)
+	if headwear == "diving_helmet":
+		# Add a recognizable expedition harness, air tanks, regulator hose and gauge.
+		var tank_mat := _mat(Color(0.96, 0.48, 0.12), true)
+		var hose_mat := _mat(Color(0.08, 0.90, 0.92), true)
+		_box(torso, "DiveTankLeft", Vector3(0.22, 0.72, 0.24), Vector3(-0.22, 0.02, 0.34), tank_mat)
+		_box(torso, "DiveTankRight", Vector3(0.22, 0.72, 0.24), Vector3(0.22, 0.02, 0.34), tank_mat)
+		_box(torso, "DiveTankTopLeft", Vector3(0.25, 0.10, 0.26), Vector3(-0.22, 0.40, 0.34), cyan)
+		_box(torso, "DiveTankTopRight", Vector3(0.25, 0.10, 0.26), Vector3(0.22, 0.40, 0.34), cyan)
+		_box(torso, "DiveHarnessLeft", Vector3(0.12, 0.82, 0.48), Vector3(-0.34, 0.02, 0.02), trim)
+		_box(torso, "DiveHarnessRight", Vector3(0.12, 0.82, 0.48), Vector3(0.34, 0.02, 0.02), trim)
+		_box(torso, "DiveChestBuckle", Vector3(0.22, 0.18, 0.08), Vector3(0.0, -0.24, -0.27), tank_mat)
+		_joint_sphere(torso, "DivePressureGauge", Vector3(0.30, 0.22, -0.30), 0.12, cyan)
+		_box(torso, "DiveRegulatorHose", Vector3(0.07, 0.58, 0.07), Vector3(-0.42, 0.22, -0.24), hose_mat)
+		_box(torso, "DiveWaistUtilityBelt", Vector3(0.86, 0.12, 0.48), Vector3(0.0, -0.42, 0.0), tank_mat)
+
+	# Permanent channel identity patch: place this AFTER every episode outfit layer
+	# so vests, harnesses, and diving gear cannot cover the ROBLOX CHALLENGE PH mark.
+	# The raised navy patch keeps the logo readable against every episode palette.
+	var channel_patch_mat := _mat(Color(0.025, 0.055, 0.15), true)
+	var channel_patch_trim := _mat(Color(0.08, 0.92, 1.0), true)
+	_box(torso, "PermanentChannelIdentityPatch", Vector3(0.62, 0.34, 0.035), Vector3(0.0, 0.055, -0.355), channel_patch_trim)
+	_box(torso, "PermanentChannelIdentityFace", Vector3(0.59, 0.31, 0.025), Vector3(0.0, 0.055, -0.379), channel_patch_mat)
+	var permanent_channel_logo := Label3D.new()
+	permanent_channel_logo.name = "PermanentROBLOX_CHALLENGE_PH_ChestLogo"
+	permanent_channel_logo.text = "ROBLOX\\nCHALLENGE PH"
+	permanent_channel_logo.font_size = 34
+	permanent_channel_logo.pixel_size = 0.0020
+	permanent_channel_logo.modulate = Color(0.98, 0.99, 1.0)
+	permanent_channel_logo.outline_size = 4
+	permanent_channel_logo.outline_modulate = Color(0.02, 0.08, 0.18)
+	permanent_channel_logo.position = Vector3(0.0, 0.055, -0.398)
+	permanent_channel_logo.rotation.y = PI
+	permanent_channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	permanent_channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	torso.add_child(permanent_channel_logo)
+
+	# Minimalist friendly face: two small dark eyes, without oversized white sclera
+	# or bright catchlights that change the approved simple face identity.
+	_joint_sphere(head, "EyeLeft", Vector3(-0.145, 0.355, -0.302), 0.038, eye)
+	_joint_sphere(head, "EyeRight", Vector3(0.145, 0.355, -0.302), 0.038, eye)
+	success_brow_left = _box(head, "BrowLeft", Vector3(0.095, 0.022, 0.018), Vector3(-0.145, 0.425, -0.267), hair)
+	success_brow_left.rotation.z = deg_to_rad(-7.0)
+	success_brow_right = _box(head, "BrowRight", Vector3(0.095, 0.022, 0.018), Vector3(0.145, 0.425, -0.267), hair)
+	success_brow_right.rotation.z = deg_to_rad(7.0)
+	# Open cheerful mouth with visible upper teeth and a small rounded nose.
+	var nose_mat := skin
+	var nose := _joint_sphere(head, "Nose", Vector3(0.0, 0.275, -0.315), 0.030, nose_mat)
+	nose.scale = Vector3(1.18, 0.82, 0.82)
+	var mouth_mat := _mat(Color(0.16, 0.035, 0.045))
+	success_mouth = _joint_sphere(head, "OpenSmileMouth", Vector3(0.0, 0.175, -0.292), 0.072, mouth_mat)
+	success_mouth.scale = Vector3(1.18, 0.72, 0.22)
+	var teeth_mat := _mat(Color(1.0, 0.985, 0.90), true)
+	success_teeth = _box(head, "VisibleUpperTeeth", Vector3(0.105, 0.026, 0.014), Vector3(0.0, 0.198, -0.323), teeth_mat)
+	success_teeth.rotation.z = 0.0
 
 	left_shoulder = _pivot(torso, "LeftShoulder", Vector3(-0.51, 0.30, 0.0))
 	_box(left_shoulder, "LeftUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
 	left_elbow = _pivot(left_shoulder, "LeftElbow", Vector3(0.0, -0.46, 0.0))
+	_joint_sphere(left_shoulder, "LeftShoulderJoint", Vector3.ZERO, 0.145, skin)
 	_box(left_elbow, "LeftLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
+	_joint_sphere(left_elbow, "LeftElbowJoint", Vector3.ZERO, 0.125, skin)
+	_box(left_elbow, "LeftWristBand", Vector3(0.27, 0.09, 0.30), Vector3(0.0, -0.39, 0.0), cyan)
+	_build_block_hand(left_elbow, "LeftHand", skin, -1.0)
 
 	right_shoulder = _pivot(torso, "RightShoulder", Vector3(0.51, 0.30, 0.0))
 	_box(right_shoulder, "RightUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
+	_joint_sphere(right_shoulder, "RightShoulderJoint", Vector3.ZERO, 0.145, skin)
 	right_elbow = _pivot(right_shoulder, "RightElbow", Vector3(0.0, -0.46, 0.0))
 	_box(right_elbow, "RightLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
+	_joint_sphere(right_elbow, "RightElbowJoint", Vector3.ZERO, 0.125, skin)
+	_box(right_elbow, "RightWristBand", Vector3(0.27, 0.09, 0.30), Vector3(0.0, -0.39, 0.0), cyan)
+	_build_block_hand(right_elbow, "RightHand", skin, 1.0)
 
 	left_hip = _pivot(rig, "LeftHip", Vector3(-0.22, 0.84, 0.0))
-	_box(left_hip, "LeftUpperLeg", Vector3(0.32, 0.48, 0.34), Vector3(0.0, -0.24, 0.0), pants)
+	_box(left_hip, "LeftShortsLeg", Vector3(0.34, 0.34, 0.36), Vector3(0.0, -0.16, 0.0), shorts)
 	left_knee = _pivot(left_hip, "LeftKnee", Vector3(0.0, -0.46, 0.0))
-	_box(left_knee, "LeftLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), pants)
-	_box(left_knee, "LeftShoe", Vector3(0.33, 0.15, 0.44), Vector3(0.0, -0.46, -0.055), hair)
+	_box(left_knee, "LeftLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), leg_skin)
+	if str(design.get("headwear", "")) == "diving_helmet":
+		var flipper := _mat(Color(0.04, 0.82, 0.78), true)
+		_box(left_knee, "LeftDiveBoot", Vector3(0.34, 0.15, 0.38), Vector3(0.0, -0.425, -0.055), shoe_upper)
+		_box(left_knee, "LeftFlipper", Vector3(0.48, 0.10, 0.82), Vector3(0.0, -0.49, -0.28), flipper)
+	else:
+		_box(left_knee, "LeftSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
+		_box(left_knee, "LeftSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
 
 	right_hip = _pivot(rig, "RightHip", Vector3(0.22, 0.84, 0.0))
-	_box(right_hip, "RightUpperLeg", Vector3(0.32, 0.48, 0.34), Vector3(0.0, -0.24, 0.0), pants)
+	_box(right_hip, "RightShortsLeg", Vector3(0.34, 0.34, 0.36), Vector3(0.0, -0.16, 0.0), shorts)
 	right_knee = _pivot(right_hip, "RightKnee", Vector3(0.0, -0.46, 0.0))
-	_box(right_knee, "RightLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), pants)
-	_box(right_knee, "RightShoe", Vector3(0.33, 0.15, 0.44), Vector3(0.0, -0.46, -0.055), hair)
+	_box(right_knee, "RightLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), leg_skin)
+	if str(design.get("headwear", "")) == "diving_helmet":
+		var flipper_right := _mat(Color(0.04, 0.82, 0.78), true)
+		_box(right_knee, "RightDiveBoot", Vector3(0.34, 0.15, 0.38), Vector3(0.0, -0.425, -0.055), shoe_upper)
+		_box(right_knee, "RightFlipper", Vector3(0.48, 0.10, 0.82), Vector3(0.0, -0.49, -0.28), flipper_right)
+	else:
+		_box(right_knee, "RightSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
+		_box(right_knee, "RightSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
 
 func _build_lighting_and_camera() -> void:
+	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.075, 0.11, 0.19)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.55, 0.63, 0.78)
-	environment.ambient_light_energy = 0.8
+	# Procedural gradient sky replaces the flat background color with a richer
+	# twilight horizon while keeping the project fully offline and asset-free.
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.015, 0.075, 0.19) if underwater else Color(0.10, 0.48, 0.96)
+	sky_material.sky_horizon_color = Color(0.025, 0.34, 0.43) if underwater else Color(0.58, 0.84, 1.0)
+	sky_material.ground_bottom_color = Color(0.01, 0.09, 0.16) if underwater else Color(0.34, 0.66, 0.88)
+	sky_material.ground_horizon_color = Color(0.025, 0.22, 0.30) if underwater else Color(0.52, 0.78, 0.94)
+	sky_material.sun_angle_max = 18.0
+	sky_material.sun_curve = 0.18
+	sky.sky_material = sky_material
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else Color(0.72, 0.82, 0.96)
+	environment.ambient_light_energy = 1.55 if underwater else 0.88
+	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
+	# and the finish gate a more cinematic highlight without washing out skin.
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.28
+	environment.glow_bloom = 0.12
+	environment.glow_hdr_threshold = 1.15
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.18 if underwater else 1.04
+	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = 1.16
 	environment_node.environment = environment
 	add_child(environment_node)
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key_light.light_energy = 1.25
-	key_light.shadow_enabled = true
+	key_light.light_energy = 1.75 if underwater else 1.35
+	key_light.shadow_enabled = not underwater
+	key_light.directional_shadow_max_distance = 48.0
 	add_child(key_light)
+
+	# Soft cyan fill and purple rim separate the hero from the dark world.
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(0.0, 4.2, 3.0)
+	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else Color(0.12, 0.72, 1.0)
+	fill_light.light_energy = 1.9 if underwater else 1.1
+	fill_light.omni_range = 15.0 if underwater else 10.0
+	add_child(fill_light)
+
+	var rim_light := OmniLight3D.new()
+	rim_light.position = Vector3(1.5, 3.6, -2.8)
+	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else Color(0.58, 0.22, 1.0)
+	rim_light.light_energy = 1.65 if underwater else 1.35
+	rim_light.omni_range = 9.0
+	add_child(rim_light)
 
 	camera = Camera3D.new()
 	camera.name = "HeroFollowCamera"
 	camera.current = true
+	# Tighter portrait framing keeps the approved hero large and readable on phones.
+	camera.fov = 50.0
+	camera.near = 0.05
+	camera.far = 120.0
 	camera.position = CAMERA_OFFSET
 	add_child(camera)
-	camera.look_at(hero.global_position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	camera.look_at(hero.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)

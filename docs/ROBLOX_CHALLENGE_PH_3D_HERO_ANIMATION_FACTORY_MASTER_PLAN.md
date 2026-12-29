@@ -387,3 +387,953 @@ The workstation's intended finish line includes distribution—not just renderin
 - Existing renderer, legacy CLI, and Godot prototype were not replaced or modified.
 
 **Honest status:** W1 source files are committed to GitHub, but tests have not yet been executed in Termux or on the Android device. Do not mark W1 complete until the user pulls the changes and the smoke test plus unit tests pass. The current W1 commands create and inspect the production workspace; they do not yet generate story/script/video or publish. Next: run the W1 smoke test on-device, fix any errors, then add resumable task execution and connect existing story/render modules in W2–W3.
+
+
+### 12. Development workstation setup and verification — 2026-12-29
+
+**Purpose:** provide a browser-based coding environment so repository work can be reviewed and tested without requiring the owner to type source code on the Android phone.
+
+**Implemented on branch `feature/codespaces-dev-environment`:**
+- Added `.devcontainer/Dockerfile` with a Python 3.12 development image and the FFmpeg, eSpeak NG, and font packages needed by the project workflows.
+- Added `.devcontainer/devcontainer.json` to create a repository-local `.venv`, install the project in editable mode, install pytest, and configure Python editor extensions.
+- Added `CODESPACES_SETUP.md` with Android/browser setup, environment checks, safe test commands, and review/branch workflow.
+- Updated README to link the setup guide.
+- Updated the GitHub Actions test workflow to include `feature/**` branches.
+- Fixed the publish-manifest output location so the manifest is written beside the selected content-pack output, matching the output bundle contract.
+
+**Remote CI evidence:** commit `4a04ef846df853afd1c245573f47f9a46d1d58ae` completed the GitHub Actions Python unit-test matrix successfully for Python 3.10, 3.11, 3.12, 3.13, and 3.14 on 2026-12-28. The push and pull-request workflow runs both reported success. This is repository CI evidence; it is not evidence that the owner’s individual Codespace has completed its container setup or that Godot has run inside Codespaces.
+
+**Review boundary:** the changes are held on `feature/codespaces-dev-environment` in draft PR #1 targeting `main`. The PR has not been merged. Do not merge it or modify `main` without the owner’s explicit approval.
+
+**Environment access limitation:** the owner has opened the repository in the browser-based Codespaces editor. The GitHub repository connection available to the assistant can read and modify GitHub files and inspect Actions results, but it does not expose the live Codespaces terminal, browser editor session, or the owner’s Termux filesystem. Therefore, do not claim to have run commands inside that live Codespace. The owner should not need to write source code; when a terminal-only verification is required, provide one consolidated, copy-ready verification command and ask only for its output.
+
+**Next verification sequence:**
+1. Confirm Codespaces container setup has finished and the terminal is available.
+2. Run the environment checks and complete unit-test/compile commands from `CODESPACES_SETUP.md`.
+3. Run `python -m factory status`, `python -m factory validate`, and `python -m factory plan` against the intended episode workspace.
+4. Record exact command output, Python/Godot/FFmpeg versions, failures, fixes, and resulting commit IDs here before marking any workstation milestone complete.
+5. Continue the next implementation milestone on the feature branch; preserve the current approved episode render and keep publishing actions behind the creator approval gate.
+
+**Current milestone status:** browser development environment configuration and remote Python CI are implemented; live Codespaces runtime verification is pending. The full 3D hero/animation workstation remains in progress and is not declared complete.
+
+
+### 13. W7 technical QA gate implementation — 2026-12-29
+
+**Implemented on the development branch:**
+- Added a registered `qa` department handler that consumes the rendered MP4, render manifest, and caption manifest.
+- Checks required artifacts, episode-ID consistency, 720×1280 render metadata, expected duration, and actual MP4 video/audio streams, dimensions, duration, and file size using `ffprobe`.
+- Validates that every caption cue has a valid start/end range within the episode runtime.
+- Writes machine-readable `qa/qa_report.json` and readable `qa/qa_report.md`; a failed check raises an error so the task runner records QA as failed.
+- The report explicitly keeps human playback review and creator approval outstanding and records `NOT_PUBLISHED`; no publishing handler was added.
+- Added focused unit tests for a passing technical report and rejection of out-of-range captions.
+
+**Verification status:** source and focused QA tests are committed on `feature/codespaces-dev-environment`. GitHub Actions pull-request run `52336400579` completed with conclusion `success` for commit `97dbe3c3cf220d670a22c74d10110238bd6178a3`, including the new QA test module. This verifies the automated Python test suite on GitHub Actions for that source commit. Documentation-only follow-up commits were then added; their CI runs were queued when this note was written. The assistant cannot run the owner's live Codespaces terminal or Android Godot runtime. No claim is made that the MP4 has been visually watched or that Godot playback has passed as part of this QA task.
+
+**Next:** inspect the CI result, fix any failing test, then add an explicit human-review/approval record flow. Keep publishing disabled until exact asset, destination, copy, privacy, and schedule are explicitly approved by the creator.
+
+
+### 14. W8 creator-review release package — 2026-12-29
+
+**Implemented on the development branch:**
+- Added a release-package handler that runs only after the QA task passes.
+- Produces `release/release_package.json` with destination-specific draft metadata for the selected platforms, links to the MP4 and caption files, and an explicit thumbnail-concept warning.
+- Produces `release/CREATOR_REVIEW_CHECKLIST.md` covering full playback, narration/audio, captions, thumbnail, metadata, account/destination, privacy, and schedule review.
+- The package is explicitly `DRAFT_ONLY` and `NOT_PUBLISHED`; each destination is `MANUAL_ACTION_REQUIRED`. No platform connection, upload, or scheduling action is performed.
+- Added unit tests for successful draft packaging and blocking release packaging when QA has not passed.
+
+**Verification boundary:** the new source and tests are committed on the feature branch. GitHub Actions must complete successfully before this milestone is called CI-verified. A release package is not a published post and does not bypass the creator's approval. The SVG thumbnail is a concept draft, not a final platform image.
+
+**Remaining release work:** platform APIs/account authorization are not configured; no live upload or schedule receipt exists. Human full-video playback and Android/Godot checks remain outstanding.
+
+
+### 15. W9 analytics handoff — 2026-12-29
+
+**Implemented:**
+- Registered an analytics department after the release-package task.
+- Creates `analytics/analytics_template.json` and `analytics/ANALYTICS_README.md` with fields for post URL, publication time, views, average view duration, average percentage viewed, likes, comments, shares, and follower change.
+- All performance values begin as null and the report states `WAITING_FOR_REAL_PLATFORM_METRICS`; it explicitly says `NOT_PUBLISHED` and uses creator-entered dashboard data only.
+- Includes learning questions for retention, audience response, and the next creative experiment without inventing metrics or collecting private viewer data.
+- New episode workspaces now create the `analytics/` directory, and validation checks the required workspace structure.
+- Added unit tests for empty metrics and missing release-package rejection.
+
+**Verification:** CI for the new analytics handler and tests has been triggered on the feature branch. Confirm the latest run before treating W9 as verified. This completes the local 12-task handler registry at source level; it does not mean all tasks can finish successfully without FFmpeg, a valid render, actual playback review, and real creator approval. No upload or scheduling has been performed.
+
+
+## W10 — Runtime state and workspace safety
+
+- The runner now writes an accurate episode-level state after execution: `IN_PROGRESS`, `BLOCKED`, or `AWAITING_CREATOR_REVIEW` when all 12 automated tasks pass.
+- `AWAITING_CREATOR_REVIEW` is not creator approval, not a publication state, and not proof of a successful on-device Godot import or human playback review.
+- The CLI now clearly says that public upload and scheduling are not registered; release package generation remains draft-only.
+- New runtime tests exercise dependency ordering, stop-on-failure behavior, state transitions, and rejection of output paths that escape the episode workspace.
+- Validation evidence must come from the GitHub Actions run for the exact branch commit. Codespaces terminal execution, Android Godot import/performance, and human playback still require separate evidence.
+
+
+### 11. Godot automated verification gate
+
+A dedicated GitHub Actions workflow now uses Godot 4.8 headlessly to import/parse both `godot/` and `godot/hero_factory_prototype/`, then starts each project for a short runtime smoke test. This adds reproducible parser/resource/startup validation to CI. It does not establish Android device performance, visual quality, camera framing, jump/landing correctness, or MP4 export quality. Keep those as explicit device/human acceptance gates; never infer them from a green CI badge.
+
+
+### 12. Full episode pipeline automation check
+
+A dedicated `.github/workflows/episode-e2e.yml` job now provisions FFmpeg, eSpeak NG, DejaVu fonts, and Pillow on a clean Ubuntu runner. It creates a disposable 35-second test episode, runs the registered department handlers through analytics, and asserts that every task passes, the final MP4 exists, technical QA passes, the episode reaches `AWAITING_CREATOR_REVIEW`, release remains `DRAFT_ONLY / NOT_PUBLISHED`, and analytics contains no fabricated metrics. This validates the integrated Linux software-render path. It does not verify Godot Android performance, visual playback, narration quality, or creator approval. No public upload or scheduling is performed.
+
+
+### 13. Verified CI results — 2026-12-29
+
+The following workflows completed successfully on the feature branch:
+
+- **Python unit-test matrix:** Python 3.10, 3.11, 3.12, 3.13, and 3.14 all passed on commit `3db50f1137bff8a06ba3f38ee137ab21c689f3ab`. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52337918627
+- **Godot 4.8 smoke tests:** both the existing Godot project and `godot/hero_factory_prototype/` imported/parsed and started headlessly successfully on commit `b7c6dfa5a2f9bf4fde06e790e2c20941f9759b5d`. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52337897367
+- **Episode end-to-end:** a clean Ubuntu runner created a disposable 35-second episode, ran every registered department through analytics, generated and probed the MP4, passed automated QA, and verified the final state was `AWAITING_CREATOR_REVIEW`; release remained `DRAFT_ONLY / NOT_PUBLISHED`, and analytics metrics remained null pending real platform data. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52337897476
+
+These results verify the Python production pipeline and Godot project startup on a Linux CI runner. They do **not** certify the Android phone's sustained performance, visual quality across the full route, human playback approval, or that the CI-generated test MP4 is the approved creator episode. The actual episode still requires a complete human playback review. Public publishing remains disabled/not registered in the workstation.
+
+**Branch safety:** all work remains on `feature/codespaces-dev-environment`; PR #1 remains a draft against `main`. Do not merge or publish without explicit creator approval.
+
+
+### 14. Reproducible operator command reference
+
+Run commands from the repository root. Keep development on the feature branch; do not merge the draft PR unless the creator explicitly approves.
+
+| Command | Purpose / expected result |
+|---|---|
+| `git status --short --branch` | Confirm current branch and whether the working tree has uncommitted changes. |
+| `git switch feature/codespaces-dev-environment` | Return to the isolated development branch. |
+| `python -m pip install -e .` | Install the Python project in editable mode so local source changes are used. |
+| `python -m pip install "Pillow>=10,<13"` | Install the image library used by the software-3D frame renderer. |
+| `python -m unittest discover -s tests -v` | Run all Python unit tests with verbose test names. |
+| `godot --headless --editor --path godot --quit` | Import and parse the existing Godot project without opening a visible editor. |
+| `godot --headless --path godot --quit-after 120` | Start the existing Godot project briefly for a startup smoke test. |
+| `godot --headless --editor --path godot/hero_factory_prototype --quit` | Import and parse the reusable hero prototype. |
+| `godot --headless --path godot/hero_factory_prototype --quit-after 180` | Start the reusable hero prototype briefly for a startup smoke test. |
+| `python -m factory create --episode "THE IMPOSSIBLE LAVA OBBY" --duration 35 --platforms youtube facebook tiktok` | Create a new episode workspace and task ledger. |
+| `python -m factory plan` | Preview which tasks are ready or waiting on dependencies; does not execute tasks. |
+| `python -m factory run --max-tasks 12` | Run registered local departments in dependency order; stops on failure. |
+| `python -m factory status` | Show latest episode state and task counts. |
+| `python -m factory validate` | Validate the latest episode manifest and workspace structure. |
+| `python -m factory retry-failed` | Reset failed tasks only; already-passed tasks remain passed. |
+
+For a local Termux environment, install the required media and offline narration tools with `pkg install ffmpeg espeak`. The Python renderer also requires Pillow. Godot itself is a separate Android app and must be imported/run on the device for visual and performance acceptance.
+
+**Important scope distinction:** the Python end-to-end renderer creates the current software-rendered 3D-style episode. The Godot prototype is separately packaged and smoke-tested; the production pipeline has not yet switched to capturing the Godot scene as its final video source. A passing pipeline test therefore does not prove that a Godot-rendered episode has been exported.
+
+
+### 15. Godot-to-MP4 rendering integration
+
+The production render handler now supports three engine modes through `FACTORY_RENDER_ENGINE`:
+
+- `godot`: require the Godot CLI and the packaged episode project; capture with Godot Movie Maker at the requested FPS and frame count. Fail rather than silently switching renderer if unavailable.
+- `auto` (default): prefer the packaged Godot project when a Godot CLI is present; otherwise use the existing Pillow software renderer.
+- `software`: explicitly select the existing software-rendered fallback.
+
+The asset department copies the generated script to `assets/godot_project/episode_script.json`. The Godot scene reads the timed scene list, moves the original blocky hero through six timed platform jumps, and displays synchronized beat titles and captions in a vertical CanvasLayer HUD. Godot Movie Maker records the vertical scene to AVI; FFmpeg mixes the female eSpeak narration, original music bed, and synthesized sound cues, then encodes the final H.264/AAC 720×1280 MP4. The render manifest records the selected visual source. Pillow is now a declared runtime dependency because the fallback renderer still uses it.
+
+The episode end-to-end workflow installs FFmpeg and eSpeak NG, forces `FACTORY_RENDER_ENGINE=software`, runs all 12 production departments, and asserts the software-render source marker, packaged episode script, MP4, QA, creator-review state, draft-only release, and real-metrics-only analytics. Godot import/parser and long-route headless smoke tests are covered by the separate Godot workflow. Attempts to capture Godot Movie Maker output on the Linux Xvfb runner crashed Godot 4.8 with signal 11 under both OpenGL and Vulkan; therefore the end-to-end workflow deliberately uses the stable Pillow renderer until a compatible Godot capture environment is verified. This does not certify Android GPU performance, touch interaction, or human playback approval.
+
+**Renderer commands:** `python -m factory run --max-tasks 12` uses the stable software renderer by default. `FACTORY_RENDER_ENGINE=software python -m factory run --max-tasks 12` explicitly selects the same fallback. `FACTORY_RENDER_ENGINE=godot python -m factory run --max-tasks 12` opts into Godot Movie Maker PNG capture and currently requires a compatible display/rendering environment; it fails clearly if capture fails. `python -m unittest discover -s tests -v` checks unit behavior. The Godot CI workflow validates project import and long-route headless startup, not Movie Maker capture.
+
+
+### 16. Godot capture investigation and stable CI decision
+
+The Godot 4.8 project parser and 540-frame headless route smoke tests pass. The optional Movie Maker integration now requests a PNG image sequence (Godot appends eight-digit frame numbers) and lets FFmpeg encode the frames with the separately generated female narration, music, and SFX. This follows Godot's documented PNG-sequence workflow.
+
+However, the Linux Xvfb runner crashes Godot 4.8 with signal 11 while initializing Movie Maker capture, under both OpenGL compatibility and Vulkan mobile rendering. Switching AVI to PNG did not remove the engine crash. This is an environment/engine capture failure, not a passing render. To keep the production factory reliable, the default `auto` mode now uses the stable Pillow renderer; Godot capture requires explicit `FACTORY_RENDER_ENGINE=godot`. The end-to-end CI uses `software` and validates the full production workflow, while Godot's separate smoke workflow validates import and long-route startup only.
+
+Do not describe a CI-produced software-rendered MP4 as a Godot-rendered episode. Do not mark Godot-to-MP4 integration complete until a real Godot Movie Maker capture is verified in a compatible environment, the MP4 passes technical QA, and the creator reviews playback. All obstacle/jump/lava actions remain fictional in-game avatar animation, not real-world challenge instructions.
+
+
+### 17. Verified stabilization results — 2026-12-29
+
+After switching end-to-end CI to the stable software renderer and making Godot Movie Maker opt-in only, the current feature-branch revision completed these checks successfully:
+
+- **Python unit matrix:** Python 3.10, 3.11, 3.12, 3.13, and 3.14 all passed. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52340212967
+- **Godot project smoke tests:** Godot 4.8 import/parse and the extended 540-frame headless route test passed. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52340212569
+- **Full episode end-to-end:** all 12 departments passed using the stable software renderer; the generated 35-second MP4 passed ffprobe/QA checks; the episode reached `AWAITING_CREATOR_REVIEW`; release remained `DRAFT_ONLY / NOT_PUBLISHED`; analytics remained waiting for real platform data. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52340212593
+
+The Godot Movie Maker capture path remains experimental and explicitly opt-in because Godot 4.8 crashed with signal 11 on the Linux Xvfb runner across the tested OpenGL/Vulkan configurations. This failure is recorded rather than hidden. The stable software renderer is the default, so normal production runs and CI do not unexpectedly crash if Godot is installed.
+
+**Repository safety:** branch `feature/codespaces-dev-environment` head `210cc7144ad739b95c18149591ff0f3cd5ba84da`; PR #1 remains open and draft against `main`. No merge, public upload, or scheduling was performed.
+
+
+### 18. Reusable hero motion controller — 2026-12-29
+
+The isolated Godot 4.8 hero prototype now exposes a public `play_motion(state, phase)` hook. Supported pose states: `idle`, `walk`, `run`, `jump`, `airborne`, `fall`, `landing`, `stumble`, and `victory`. The current route automatically uses jump, airborne, fall, landing, idle, and victory. Walk/run/stumble poses are available to scene timelines and future orchestration, but are not yet automatically scheduled by the episode generator. This is a procedural pose library, not a full skeletal animation asset library.
+
+The Godot smoke workflow must pass after this change. Passing parser/startup checks proves script/resource validity only; it does not prove animation appearance, animation blending quality, Android frame rate, or Godot Movie Maker capture. The Python production end-to-end remains on the stable software renderer until the Godot capture crash is resolved.
+
+
+The reusable motion controller now has a dedicated Godot runtime smoke script at `godot/hero_factory_prototype/motion_smoke_test.gd`. The Godot CI workflow invokes each of the nine supported states (`idle`, `walk`, `run`, `jump`, `airborne`, `fall`, `landing`, `stumble`, `victory`) on an instantiated prototype scene and checks that the selected state is activated. This guards against missing method paths and runtime errors in the procedural pose functions; it still does not assess rendered animation quality or Android performance.
+
+
+### 19. Motion-controller runtime verification — 2026-12-29
+
+Verified on feature-branch code commit `f9432dac86c17be77764eb01b175a8d4b18d3d39`:
+
+- **Godot 4.8 smoke and motion-state execution:** PASS. Both projects imported/parsed, both headless route smoke tests completed, and the dedicated script instantiated the reusable hero and exercised all nine motion states. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52383769460
+- **Python test matrix:** PASS on Python 3.10, 3.11, 3.12, 3.13, and 3.14. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52383769497
+- **Full episode end-to-end:** PASS using the stable software renderer; all 12 departments passed, MP4 technical QA passed, state was `AWAITING_CREATOR_REVIEW`, release stayed `DRAFT_ONLY / NOT_PUBLISHED`, and analytics remained blank pending real platform data. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52383769383
+
+The motion-state test is a headless functional check of pose methods and state selection. It does not verify rendered visual polish, natural motion blending, Android GPU/frame-rate behavior, or Godot Movie Maker capture. The latter remains experimental due to the documented Linux Xvfb signal-11 failure.
+
+The workflow wraps the motion smoke command with a 60-second timeout and requires its explicit PASS marker, preventing an indefinitely running or silently skipped test from being counted as successful.
+
+
+### 20. Episode-timed hero motion integration — 2026-12-29
+
+The script department now attaches a reusable motion cue to each standard story beat: `hook → idle`, `challenge → walk`, `near_miss → stumble`, `finish → run`, and `twist → victory`. The asset scene plan carries the same cue into the episode workspace. The Godot prototype reads the timed scene data and applies the selected pose during the grounded tail of each route cycle. The jump, airborne, fall, and landing phases retain priority, preventing a walk/run/stumble pose from replacing the core jump arc.
+
+A Python unit test verifies the generated five-beat cue sequence and full episode timing. The Godot runtime smoke test exercises all nine direct motion states plus the five episode-timeline cue activations. These checks prove deterministic wiring and runtime execution only; they do not establish visual quality, smooth blending, Android performance, or successful Godot Movie Maker capture. Run the Godot and Python workflows on the exact commit before calling this milestone CI-verified.
+
+
+### 21. Verified episode-timed motion integration — 2026-12-29
+
+Source commit: `6fb583768b6fecfd6d68fe547e6df6e9084199b7`.
+
+- **Godot 4.8 smoke + episode motion cues:** PASS. Both projects imported and ran their headless smoke tests; the reusable prototype exercised all nine direct motion states and all five timeline cue states. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52385366248
+- **Python test matrix:** PASS on Python 3.10, 3.11, 3.12, 3.13, and 3.14, including the new scene-to-motion cue unit test. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52385358064
+- **Full episode end-to-end:** PASS using the stable software renderer; all 12 departments completed, the test MP4 passed technical QA, episode state reached `AWAITING_CREATOR_REVIEW`, release remained `DRAFT_ONLY / NOT_PUBLISHED`, and analytics remained `WAITING_FOR_REAL_PLATFORM_METRICS`. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52385358117
+
+These are CI results for the exact source commit above. They verify timeline cue wiring and the software-rendered production pipeline. They do not verify the visual appearance of the poses on an Android device, Godot Movie Maker capture, or creator playback approval. The Godot-to-MP4 capture limitation remains open.
+
+
+
+### 22. Continuous walk/run gait timing — 2026-12-29
+
+The Godot episode-timeline cue handler now derives walk and run pose phase from elapsed time (1.8 and 2.8 gait cycles per second respectively), rather than from normalized scene progress. This keeps cyclic leg/arm motion advancing whenever the cue is active, including across repeated grounded windows. Stumble and victory continue to use normalized scene progress so their recovery/celebration poses remain tied to the scene timeline. Jump, airborne, fall, and landing retain priority.
+
+The Godot motion smoke test now asserts both cue activation and the expected continuous gait phase for walk/run. This is a deterministic timing check, not a visual animation-quality test. The cue still runs only in the grounded tail after landing; extending walk/run across the full episode requires a future movement/animation timeline redesign rather than overriding the protected jump arc. Run all CI workflows on this exact change before marking the refinement verified.
+
+
+
+### 23. Continuous gait refinement verification — 2026-12-29
+
+Verified on feature-branch commit `3939a46396e27e44dca80893d867057d18515b89`:
+
+- **Godot 4.8 smoke and motion timeline:** PASS. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52386951491. The workflow imported and started both Godot projects and exercised the reusable motion/timeline smoke test.
+- **Python test matrix:** PASS on Python 3.10–3.14. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52386951739.
+- **Full episode end-to-end:** PASS using the stable software renderer. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52386951866. The workflow completed all production departments, technical MP4 QA, creator-review safeguards, and analytics-template checks.
+
+The walk/run phase assertions are functional timing checks only. They do not prove visual smoothness, foot contact, scene-to-movement continuity, Android rendering performance, or Godot Movie Maker capture. Godot capture remains a separate unresolved integration milestone.
+
+
+### 24. Godot viewport frame-sequence capture and MP4 proof — 2026-12-29
+
+A separate capture experiment now bypasses Godot Movie Maker. The prototype scene is launched as a normal Godot 4.8 window under Xvfb with Mesa software OpenGL. A dedicated SceneTree capture script waits for rendering frames, reads the actual root viewport texture via get_texture().get_image(), and writes a numbered PNG sequence. It checks image dimensions and rejects a sequence in which every frame is byte-identical.
+
+The CI capture test requests 12 frames at 18 FPS at 720×1280, then encodes the numbered PNG sequence with FFmpeg/libx264 to an MP4. ffprobe must report exactly 720×1280 and 12 decoded video frames. This establishes a working, automated Godot viewport-to-PNG-sequence-to-MP4 proof in the Linux CI environment, independent of the previously crashing Movie Maker path.
+
+**Verified on workflow commit** d995ecf8fafc50d131d889de39c88d1c2ca85985:
+
+- **Godot viewport sequence + MP4 capture probe:** PASS. The job installed Godot 4.8, Xvfb, Mesa software OpenGL, imported the prototype, captured the changing viewport frame sequence, encoded MP4, and passed ffprobe dimension/frame-count checks. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387732102
+- **Godot headless and motion smoke:** PASS in the same workflow run.
+- **Python test matrix:** PASS on Python 3.10, 3.11, 3.12, 3.13, and 3.14. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387731997. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387724381
+- **Full episode end-to-end:** PASS with the existing stable software renderer, including all departments, technical MP4 QA, creator-review safeguards, and analytics template. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387732053. Push run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52387724205
+
+**Scope and remaining work:** This is a CI proof using a short 12-frame sample, not yet the production-length episode renderer. It proves that Godot's rendered viewport can be captured and encoded in this Linux CI configuration. It does not yet prove full-length fixed-timestep determinism, audio/narration/music/SFX muxing and sync, caption integration, performance on the user's Android device, visual quality across a full episode, or creator playback approval. The production default therefore remains the stable software renderer; the Godot capture experiment remains isolated until the full production integration and QA are completed. PR #1 remains open/draft/unmerged; main is unchanged.
+
+
+### 25. Full 35-second Godot viewport episode render — CI PASS (2026-12-29)
+
+The renderer's explicit `FACTORY_RENDER_ENGINE=godot` path now uses the verified Godot viewport capture script rather than the previously crashing Movie Maker route. It launches the packaged prototype with Godot 4.8, fixed-FPS settings, Xvfb/Mesa software OpenGL, captures a numbered PNG sequence at 720×1280 and 18 FPS, then feeds the sequence to FFmpeg together with narration, music bed, and jump/reveal SFX. The existing `auto` default and `software` fallback remain unchanged; Godot capture is explicitly selected.
+
+A dedicated `godot-render-e2e` job was added to `.github/workflows/episode-e2e.yml`. It creates a disposable 35-second episode, runs all 12 departments with the Godot renderer, and verifies the output MP4, QA state, 630 video frames, dimensions, duration, mixed audio track manifest, non-empty caption manifest, and draft-only/no-publication safeguards.
+
+**Verified successful run:** https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52388404945 (commit `c915278ac92d9164f42d0a8aec14e91021ef84e5`).
+
+The job log reports:
+- All 12 departments completed; no failed tasks.
+- Godot-rendered 35-second MP4 passed QA.
+- FFprobe verified 720×1280 and exactly 630 video frames at 18 FPS.
+- Output MP4 size: 9,287,741 bytes.
+- Audio mix includes `voice/narration.wav`, `audio/music_bed.wav`, and `audio/jump_and_reveal_sfx.wav`.
+- Caption manifest contains non-zero cue count.
+- Episode remains `AWAITING_CREATOR_REVIEW`; release remains `DRAFT_ONLY` and `NOT_PUBLISHED`.
+
+**Important verification boundary:** CI validates that a caption manifest with cues exists, but this run does not independently inspect the video pixels to prove that every caption is visibly burned into the Godot-rendered frames or verify narration/caption timing by listening/watching the full episode. Female voice selection and audible quality are not independently human-reviewed in this CI run. The generated CI MP4 is a test artifact, not the user's approved release file. Android-device playback/performance and visual quality still require creator review. Do not mark the workstation fully complete until those review items are satisfied.
+
+The stable software renderer remains the default. PR #1 remains unmerged and public publishing remains disabled.
+
+### 26. Episode-specific Godot script and visible-HUD caption verification — CI PASS (2026-12-29)
+
+The Godot production renderer now writes the current episode's actual scene data to a temporary `assets/godot_project/episode_script.json` before viewport capture. The handoff includes episode title and, for each timed scene, start/end timing, beat ID, motion state, caption, and narration. The renderer validates that every scene has a non-empty caption, then removes the temporary episode script after capture. This closes the previous gap in which Godot could render its generic fallback scene while the episode manifest independently listed captions.
+
+The Godot capture probe now verifies that the HUD caption Label exists and is visible, samples the actual HUD label text during the captured frame sequence, and fails if any expected timed scene caption never reaches that visible label. The render manifest records a renderer-specific `caption_capture_validation` statement, and QA validates that the renderer's declared caption path is present. Unit tests assert the episode-script handoff, caption/motion values, temporary-file cleanup, and renderer-specific QA metadata.
+
+**Verified on PR head commit** `163768826a3921a50b13f0a9cb2a272a3125c752`:
+
+- **Python unit matrix:** PASS on Python 3.10, 3.11, 3.12, 3.13, and 3.14. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52389303193.
+- **Godot 4.8 smoke and motion tests:** PASS, including headless project import/startup, all nine reusable motion states, and the viewport capture probe. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52389303191.
+- **Full software-renderer episode pipeline:** PASS. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52389303149.
+- **Full 35-second Godot viewport-rendered episode:** PASS. The workflow captured the full 630-frame 720×1280, 18-FPS episode and completed its MP4/audio/caption/QA/release-safeguard verification. This run also verified the episode-specific script handoff and visible HUD caption checks. PR run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52389256643.
+
+**Verification boundary:** The HUD probe verifies that every expected caption string reached the visible HUD Label during the capture. It is not pixel-level OCR, a frame-by-frame human visual inspection, or an audio listening test. It does not prove visual typography quality, caption safe margins, natural motion, foot contact, narration pronunciation, audio loudness, or synchronization as perceived by a viewer. Android GPU performance and playback on the creator's device remain unverified. The generated CI MP4 is a test output, not an approved release master.
+
+**Release and repository safeguards:** PR #1 remains open and draft against `main`; it is not merged. No public upload or scheduling was performed. The production default remains the stable software renderer; Godot rendering remains an explicit opt-in. Do not mark the workstation 100% complete until the full output is visually inspected, played on the target Android device, and explicitly approved by the creator.
+
+## 27. Natural female neural narration (2026-12-29)
+
+- Root cause of the robotic voice regression: `factory.departments.run_voice` was explicitly synthesizing every scene with eSpeak NG (`en-us+f3`). The script's female voice direction was metadata only; it did not control the actual speech engine.
+- Replaced the eSpeak synthesis path with Microsoft Edge neural TTS through the `edge-tts` Python package, using the female English voice `en-US-AriaNeural` at a slightly relaxed speech rate (`-6%`).
+- Each scene is generated separately as MP3, converted by FFmpeg to mono 22.05 kHz PCM WAV, checked against its scene time window, and placed on the exact timeline before the narration mix.
+- The voice manifest now records the actual engine, voice, neural style, and network requirement. It explicitly marks the output as online-generated; there is no silent fallback to eSpeak. If the neural engine is unavailable, voice generation fails with an actionable dependency message instead of producing another robotic track.
+- Added `edge-tts>=7.2.0,<8.0.0` to project dependencies, removed the eSpeak package from the Codespaces image and episode E2E workflow, updated setup documentation, and added `tests/test_voice.py` for neural voice selection, WAV assembly, and no-robotic-fallback behavior.
+- Episode CI now asserts that the generated voice manifest identifies `Microsoft Edge neural TTS (edge-tts)`, `en-US-AriaNeural`, and `offline=false` for both software and Godot render paths.
+- Verification status at documentation time: source and workflow changes committed on `feature/codespaces-dev-environment`; Python, Godot, and Episode E2E GitHub Actions runs have been queued. Do not mark the voice repair complete until the full Godot render E2E passes and the resulting MP4 is listened to for naturalness, pronunciation, timing, and mix balance.
+- Privacy/network note: neural narration sends the script text to the Edge TTS service over the network. No API key or paid TTS account is configured. Public release remains blocked pending creator playback approval.
+
+## 28. Neural narration timing correction (2026-12-29)
+
+- The first live Edge neural TTS E2E attempt exposed a real timing defect: Scene 2's narration exceeded its seven-second allocation in the 35-second, five-scene episode. Both software and Godot production runs correctly stopped at the voice department rather than truncating or overlapping the narration.
+- Shortened all five default narration lines to concise, conversational phrases that fit the evenly divided scene windows more comfortably. This also reduces rushed delivery and preserves the selected relaxed female neural voice.
+- Corrective commit: `a17fdc8871b97ee23a6eb9dc13072a5a32bc7c5b`.
+- New validation runs for this commit: Episode End-to-End https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52459508500; Godot Smoke https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52459508475; Python Tests https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52459508449. These were queued at the time of this entry; no pass is claimed.
+- The earlier Godot headless and viewport smoke tests passed on the preceding commit, but the full episode E2E failed at voice timing. The latest shortened script must pass both the software and Godot render pipelines before the neural narration repair can be considered technically verified.
+- Keep the strict per-scene duration check. Do not force-fit audio by cutting words, speeding speech excessively, or allowing overlap. Public release remains blocked until the new MP4 is played and the narration is heard and approved.
+
+## 29. Legacy voice-mock test migration (2026-12-29)
+
+- The first shortened-narration CI cycle exposed one additional stale unit test: `tests/test_command_center.py` still mocked the removed eSpeak `-w` command and therefore failed after the production engine changed to Edge neural TTS.
+- Updated the orchestration test's fake subprocess to model the two actual neural pipeline stages: Edge TTS writes a mock MP3, then FFmpeg writes a valid mono 22.05 kHz WAV. The test continues to verify the department order, artifacts, and idempotent task execution without network calls.
+- Corrective commit: `cc4a4b3558b0b6411c609d8710f63b499b114170`.
+- This is a test-fixture correction only; production narration remains real Edge neural TTS and the explicit no-eSpeak-fallback rule is unchanged.
+- New commit CI must pass the full Python matrix, Godot smoke suite, and both full episode render paths before any repaired MP4 is offered for review.
+
+## 30. Viewer-facing HUD cleanup — remove internal scene beat labels
+
+The first Godot 3D CI preview exposed internal production beat IDs in the upper HUD title (for example, HOOK and TWIST). These are production metadata, not viewer-facing copy.
+
+Implemented on `feature/codespaces-dev-environment`:
+- `godot/hero_factory_prototype/hero_factory.gd`: the upper HUD title now remains the episode title throughout playback; it no longer displays `beat_id`. Timed captions continue to update independently.
+- `godot/hero_factory_prototype/capture_probe.gd`: added a regression assertion on every captured frame that the visible HUD title equals the episode title. This prevents internal beat IDs from leaking into the rendered preview while preserving the timed caption checks.
+- Re-run the full Godot Episode E2E workflow after this change. The previous CI artifact remains a historical test preview and must not be treated as the corrected output.
+- Release remains blocked pending a fresh preview, visual/audio review, Android playback, and explicit creator approval. PR #1 remains open, draft, and unmerged; no public publishing is authorized by this code change.
+
+
+## 31. Standard 3D episode quality gate and creator review workflow (2026-12-29)
+
+Apply this checklist to **every future ROBLOX CHALLENGE PH 3D episode**, not only Episode 1. A green CI run is necessary but is not the same as a visually approved video.
+
+### Required progress reporting
+- Keep the Master Plan current whenever a render, test, defect, fix, or review changes the project's verified status.
+- Report the exact GitHub Actions run link and distinguish **PASS**, **FAIL**, and **IN PROGRESS**. Do not describe an installation or running job as a completed render.
+- Tell the creator plainly what is ready to inspect, where the preview/artifact can be found, and what remains blocked.
+- Never claim an MP4 exists until the workflow artifact is present and its download has been verified. Never reuse an old preview as if it were the latest corrected render.
+
+### Per-episode 3D visual and audio review
+1. **Render integrity:** confirm the complete expected duration, 9:16 portrait frame, 720×1280 target, expected frame rate/frame count, playable MP4, and working audio stream. Check the beginning, middle, and ending; reject black frames, frozen/duplicate sections, missing scenes, abrupt cuts, or corrupt playback.
+2. **Hero and animation:** confirm the same original hero design throughout; clear readable idle/walk/run/jump/fall/landing/stumble/victory actions where the script calls for them; believable jump arc; grounded foot contact; no floating, sliding, clipping, broken joints, or pose snapping. Check camera follow and ensure the next platform/landing area remains visible.
+3. **World and lighting:** confirm the obby route is understandable, platforms and hazards are visible, the wide animated lava sea remains visible around the course as intended, and lighting/materials preserve clear separation between hero, platforms, and background.
+4. **Viewer-facing text:** show the episode title rather than internal beat IDs such as HOOK/TWIST. Captions must be readable, correctly spelled, synchronized to speech, and inside vertical safe margins. Check that no production/debug labels appear.
+5. **Female narration and sound:** verify the manifest identifies the intended female English neural voice (`en-US-AriaNeural`); listen to the entire narration for natural delivery, complete words, pronunciation, scene fit, and consistent volume. Confirm music and SFX are audible but do not overpower speech, and all audio starts/ends cleanly. A manifest or TTS engine name alone is not proof of audible quality.
+6. **Packaging:** review the thumbnail as an actual exported image (not only an SVG concept), title, description, captions, and platform-specific text. Confirm no watermark or unapproved/copyright-restricted media.
+7. **Device playback:** provide the newest preview for the creator to play on the target Android phone. Check portrait playback, sound, and any device-specific stutter or rendering problems. CI playback checks do not replace this device review.
+8. **Approval and release:** record review findings and fixes. If anything fails, return only the affected stage to production and render a fresh preview. Set `AWAITING_CREATOR_REVIEW` until the creator explicitly approves the corrected full video. Keep release `DRAFT_ONLY / NOT_PUBLISHED`; no upload, scheduling, or public release without explicit approval of the actual final video and the destination details.
+
+### Completion rule
+A future 3D episode may be called **FINAL / APPROVED** only after the full production render passes technical QA, the newest video passes visual and full-audio review, Android playback is checked, the creator explicitly approves it, and the release state is independently verified. Until then, label it **PREVIEW**, **CI TEST ARTIFACT**, or **AWAITING_CREATOR_REVIEW** as appropriate. Do not mark the workstation 100% complete while any of these gates remain open.
+
+### Current Episode 1 status at the time of this entry
+The Python software-render pipeline and Python test matrix have passed on the latest verified CI cycle; Godot headless/motion checks also passed on the reported cycle. The latest full Godot viewport capture/render was still in progress while media tools were being installed, so no new final MP4 or creator-approved release is claimed here. The next step is to finish the exact-commit Godot render, inspect its actual artifact, listen to the female narration, and present the verified preview for Android playback and creator review. PR #1 remains open, draft, and unmerged; main remains unchanged.
+
+
+## 32. Reusable cinematic 3D visual identity and female voice standard (2026-12-29)
+
+This is the shared art-direction preset for **every future 3D episode**. Use the previously shown cinematic obby reference as the target mood and composition: a polished original block-style hero clearly performing an action on floating platforms above a huge glowing animated lava sea, with vivid purple/cyan/orange lighting and a readable finish gate. The reference is a quality target, not a claim that the current prototype already matches it.
+
+### A. Visual identity — apply consistently
+- **Hero first:** keep the original recognizable block-style hero large enough to read on a phone. Preserve the same face, proportions, clothing, palette, and rig in every shot. Use clean bevels/rounded edges where appropriate, high-quality material response, clear silhouette, and expressive pose.
+- **Cinematic obby world:** use layered floating platforms with depth and perspective; a wide continuous animated lava sea beneath and around the route; a clearly readable destination/portal; and a background that adds scale without competing with the action.
+- **Brand palette:** deep navy/purple environment, bright cyan highlights, white readable type, and orange/red/yellow lava glow. Use restrained glow and emissive accents; avoid washing out the hero or captions.
+- **Lighting:** establish a readable key light on the hero, soft fill to preserve shadow detail, and a subtle rim/back light to separate the hero from the background. Keep shadows stable and lightweight for the Android target. Avoid expensive effects when a cheaper material/light solution gives the same readability.
+- **Camera language:** open with a strong wide establishing shot, then use smooth tracking/three-quarter views that keep the hero and next landing platform visible. Use closer shots only for important jumps, near-misses, and the reveal. No abrupt camera snaps, horizon roll, obstructed hero, or framing that hides the obstacle.
+- **Motion:** show a clear anticipation/takeoff, readable airborne arc, landing compression/recovery, and purposeful follow-through. Walk/run should have continuous alternating gait and foot contact; blend transitions instead of snapping. Camera and character motion must remain coherent.
+- **Composition:** protect phone-safe areas. Keep the hero/action in the central visual region, keep important obstacles away from text overlays, and reserve clean space for short captions. Avoid internal beat labels, debug text, unnecessary HUD clutter, and watermarks.
+- **Pacing:** hook immediately; establish the route; escalate with distinct obstacles; give the hero a clear payoff; finish with a concise twist/teaser. Each shot must show meaningful movement or story information.
+
+### B. Standard video master
+- Portrait 9:16, target 720×1280, 18 FPS and 35 seconds unless an episode brief explicitly approves another format.
+- Render the actual 3D scene for the full timeline; do not substitute static title cards or text-only scenes for the hero animation.
+- Use a consistent render profile, scene lighting, material palette, camera rules, and hero model across episodes. Store profile values as reusable project configuration rather than copying ad-hoc values into each episode.
+- Keep the wide animated lava-sea treatment from the Android-accepted prototype, while verifying that it remains visible around the course throughout the route.
+- Encode a clean MP4 with a continuous video stream and a properly mixed audio stream. Verify duration, dimensions, frame count, decode/playback, and absence of frozen/black sections.
+
+### C. Female English narration and sound identity
+- Default narrator: Microsoft Edge neural TTS female English voice `en-US-AriaNeural`, at the current relaxed rate unless a reviewed episode needs a small adjustment.
+- Write short, natural, conversational lines that fit their scene windows. Never truncate words or overlap scenes to force a fit.
+- Generate scene-level narration, assemble it at exact timeline positions, and retain the voice manifest. If neural TTS is unavailable, fail clearly; never silently fall back to robotic eSpeak.
+- Mix narration as the priority: speech must remain clear above original/cleared background music and sound effects. Use restrained music and timed SFX for jumps, landings, reveals, and transitions. Avoid clipping, abrupt starts/ends, and sudden volume changes.
+- Captions must derive from the approved narration, be phrase-readable, synchronized to the actual audio, and remain within safe margins. The visible in-scene HUD caption check is useful but does not replace full playback review.
+
+### D. Reusable episode profile contract
+Every episode configuration should inherit a named profile (initial target name: `cinematic_obby_v1`) containing:
+- hero/model/material identity and animation blend settings;
+- environment palette, lava shader settings, platform/portal materials and lighting;
+- camera framing/follow smoothing and shot presets;
+- output dimensions, frame rate, duration and encode profile;
+- female voice ID, rate, audio sample format, music/SFX mix targets;
+- caption font/size/outline/background, safe margins and timing validation.
+Allow a per-episode override only when recorded in the manifest and reviewed; do not let a one-off episode silently change the channel's visual identity.
+
+### E. Acceptance gate for the cinematic target
+A render only passes this art-direction gate when a reviewer can clearly see the hero's face/body and action on a phone; the lava sea and route read as a coherent 3D environment; lighting separates the hero from the world; camera movement is smooth; motion has believable anticipation/airtime/landing; captions do not cover key action; and female narration is natural, complete, synchronized, and easy to hear. Compare the opening, one action sequence, and the ending against the reference target, then watch/listen to the complete export.
+
+### F. Implementation status — do not overstate
+- The project already has a procedural Godot block-style hero, route/platform scene, animated lava shader, follow camera, timed scene captions, motion-state functions, episode-specific scene handoff, and an Edge neural female narration pipeline.
+- The current Godot script still uses a simple prototype route and motion cycle; existing unit/headless tests prove code paths and state execution, not polished cinematic geometry, realistic foot contact, smooth animation blending, advanced lighting, or finished camera coverage.
+- The renderer and episode pipeline have CI-level full-length 3D capture proof on earlier commits, but the latest corrected source must pass its own CI again. The latest preview must be visually inspected and listened to; a manifest saying `en-US-AriaNeural` does not prove the voice sounds natural.
+- Treat `cinematic_obby_v1` as the required target specification until each feature is implemented and verified. Do not label every future video cinematic-quality merely because this section exists. Track each implementation and test result in the progress log; keep creator review and Android playback as mandatory gates.
+
+
+## 33. User-approved hero identity preservation and latest cinematic quality baseline (2026-12-29)
+
+The creator has explicitly requested that the improving 3D hero quality and the lively narration/timing standard be preserved across future updates. This section is a production continuity rule, not a claim that every subjective quality dimension has passed final review.
+
+### A. Immutable approved hero identity
+- Preserve the creator-approved hero skin and recognizable Roblox-inspired appearance in every future episode.
+- Do not alter the approved body/clothing color palette, face design and expression, eyes, hair/cap/accessories, proportions, or overall silhouette without the creator's explicit approval.
+- Reuse the shared hero profile and existing model/material configuration. Do not regenerate or substitute a different hero merely to make a scene easier to render.
+- Any required technical improvement must be additive and must retain the approved identity. Before accepting a change to the hero model/materials, compare it against the approved reference and reject unintended changes.
+
+### B. Preserve the improving 3D animation and visual treatment
+- Retain the current 3D presentation direction: visible expressive hero action, vivid but controlled colors, clear material separation, lively environment, readable obby route, and cinematic camera/lighting treatment.
+- Preserve the latest lighting/post-processing baseline in `godot/hero_factory_prototype/hero_factory.gd` unless a tested improvement is demonstrably better and does not change the approved hero identity:
+  - ambient light energy: 0.72;
+  - filmic tonemapping;
+  - glow enabled, intensity 0.45, bloom 0.12, HDR threshold 1.15;
+  - color adjustment brightness 1.04, contrast 1.08, saturation 1.10;
+  - portrait camera baseline: offset (4.8, 3.5, -6.0), FOV 50, target height 1.15.
+- Keep the channel palette coherent: deep navy/purple, cyan highlights, white readable captions, and vivid orange/red/yellow lava. Do not overexpose or wash out the hero, face, clothing, or captions.
+- Preserve readable anticipation, jump arc, airborne pose, landing/recovery, and victory action. Do not regress animation continuity, camera framing, or route readability.
+- Treat these values as a known-good baseline to preserve, not as proof that all motion has achieved final cinematic polish. Continue visual review on each fresh render.
+
+### C. Preserve female voice-over quality and timing
+- Keep the female English neural narrator standard: Microsoft Edge neural TTS `en-US-AriaNeural`, current relaxed speech rate, with clear, lively, natural delivery.
+- Keep narration lines concise enough to fit their scene windows naturally. Preserve pauses, emphasis, energy, and synchronization with the hero's actions and captions.
+- Do not truncate words, force excessive speed, overlap scene lines, or silently substitute a robotic voice. If neural TTS fails, stop and report the failure.
+- Keep narration clearly audible above music and SFX; effects should reinforce jumps, landings, transitions, and payoff without masking speech.
+- Technical presence of an audio stream or a voice manifest is not proof of natural voice quality. Full playback/listening and creator review remain mandatory before release.
+
+### D. Latest verified CI baseline — commit `23d43355b25e79e53fa2dfc7efbc0f2d8917bb5d`
+- Godot smoke tests: PASS, including Godot 4.8 headless import/startup, reusable hero motion-state exercise, and real viewport capture probe. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52481646662
+- Python test matrix: PASS on Python 3.10, 3.11, 3.12, 3.13, and 3.14. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52481646667
+- Episode pipeline: PASS. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52481646727
+- Godot render E2E: PASS. The full 35-second Godot-rendered test episode completed rendering and its automated MP4/audio/caption/QA/release-safeguard checks.
+- CI preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18127578495`, created 2026-12-29 and expires 2027-01-05. This is a test preview, not a public release master.
+- Render target verified by workflow: 9:16 portrait, 720×1280, 18 FPS, 35 seconds (630 frames), with an MP4 and audio stream. Automated checks do not establish subjective image quality, natural narration, pronunciation, or perfect perceived synchronization.
+- Creator feedback: the creator reports that the hero's quality is improving and explicitly requests that the current 3D animation, color treatment, lively voice-over, and timing be preserved. Treat this as a continuity instruction for subsequent work.
+- Remaining review: creator must play the newest preview and assess the complete hero appearance/action and listen to the full narration/music/SFX mix. Do not claim final approval until this review is complete.
+
+### E. Change-control and release safeguards
+- Before any visual, hero, animation, voice, timing, or render-profile change, inspect the current approved baseline and identify exactly what will change.
+- Prefer small, isolated, reversible changes. Do not overwrite the approved hero profile or replace the current quality baseline with an unreviewed experiment.
+- After changes, rerun the relevant Python, Godot smoke, and full episode E2E workflows; inspect the newest artifact rather than reusing an older preview.
+- Keep PR #1 open, draft, and unmerged; do not touch `main`.
+- Keep the video `DRAFT_ONLY / NOT_PUBLISHED` until the creator watches and approves the actual final MP4. Skin approval, visual-quality preference, preview feedback, and final-release approval are separate decisions.
+
+
+## 34. Audience-stopping storytelling and memorable character standard (2026-12-29)
+
+The creator's direction is to build original Roblox-inspired short-form episodes that earn attention quickly, make the hero recognizable, and leave a memorable story moment. Apply this standard to every new episode while preserving the approved hero identity and the visual/audio baseline in Section 33.
+
+### A. First seconds and retention
+- Open with a clear visual question, surprising obstacle, unusual movement, or immediate story stakes. The first frame should communicate what is happening even with sound off.
+- Show the approved hero and the challenge early; avoid long logo intros, empty establishing shots, or title cards that delay the action.
+- Build a simple escalation: readable first attempt, harder obstacle, near-miss or unexpected change, then a satisfying payoff.
+- Every shot must add action, information, suspense, humor, or character. Remove repeated shots and dead time.
+- Use concise spoken lines and short synchronized captions. Do not let text cover the hero's face, body action, or landing area.
+- End with a clear payoff and a natural reason to remember or anticipate the next challenge; avoid misleading hooks that the episode does not fulfill.
+
+### B. Memorable recurring hero
+- The approved hero is the channel's recurring visual anchor. Preserve the same colors, face, silhouette, proportions, hair/cap, and accessories.
+- Build recognition through consistent animation personality: readable anticipation before a jump, confident movement, expressive reactions to surprises, and a distinct victory pose.
+- Give the hero a consistent, family-friendly personality through actions and narration rather than changing the skin or relying on random costume swaps.
+- Keep the hero large and clearly lit enough to recognize on a phone screen. Prioritize face readability and silhouette over decorative effects.
+- Introduce new supporting characters only when they serve the story; keep them visually distinct and do not replace or obscure the approved hero.
+
+### C. Quality and improvement loop
+- Maintain vivid, controlled 3D color, lighting, camera movement, animation readability, and lively female English narration with precise scene timing as defined in Section 33.
+- Improve one identifiable weakness at a time. Preserve the approved baseline, record the change, run tests, and compare the newest preview against the prior approved reference.
+- Use available audience retention, replay, comments, and engagement data after publication to form hypotheses for future hooks and pacing. Do not promise virality or treat views as guaranteed.
+- Automated tests may verify duration, streams, captions, and render integrity; they cannot certify that a hook is compelling, a character is memorable, or narration sounds natural. Human review remains required.
+
+### D. Release boundary
+- These creative standards are production direction, not approval to publish. Keep each episode in creator review until the actual full MP4 has been watched and heard and explicitly approved.
+- Keep PR #1 draft and unmerged; do not touch `main`. Keep release state `DRAFT_ONLY / NOT_PUBLISHED` until separate release approval is given.
+
+
+## 35. High-fidelity original Roblox-inspired hero target (2026-12-29)
+
+The creator wants the hero factory to approach the visual familiarity and polish of the broad Roblox avatar style, with an aspirational **97% style-and-quality target**. This is a creative benchmark, not a measured score, a guarantee, or permission to reproduce a specific official Roblox avatar.
+
+### A. Originality boundary
+- Build an original, recognizable block-style hero that evokes the broad visual language of user-customizable block avatars: readable geometric silhouette, clear head/torso/limb proportions, expressive simple face, articulated movement, and colorful wearable styling.
+- Do not trace, clone, or closely reproduce a specific official Roblox avatar, branded character, proprietary model, face texture, clothing item, accessory, animation, or other protected asset.
+- Do not use Roblox logos or imply that this original animation is official Roblox content.
+- Preserve the creator-approved hero skin exactly as the identity baseline: colors, face, body look, proportions, hair/cap/accessories, and silhouette. Any proposed identity change requires explicit creator approval.
+
+### B. Aspirational 97% style-and-quality scorecard
+Use the following dimensions as a human-review rubric for broad style resemblance and production polish, not as a claim of exact copying:
+- Block-avatar silhouette and proportion readability: 20 points.
+- Face readability and expressive personality while retaining the approved face design: 15 points.
+- Material, color, clothing, and accessory finish: 15 points.
+- Rig articulation and animation quality (idle, walk/run, jump, fall, landing, reactions, victory): 25 points.
+- Camera, lighting, shading, and visual clarity: 15 points.
+- Consistency and recognizability across scenes and episodes: 10 points.
+Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject to documented human review. Do not label a build 97% until reviewers score the actual rendered hero and motion against every dimension; automated tests alone cannot assign this score.
+
+### C. Implementation priorities
+- Improve geometry and bevel quality, joint placement, rig deformation, foot contact, facial readability, and material response without changing the approved skin.
+- Refine natural movement: anticipation, takeoff, airborne pose, landing compression/recovery, reactions, and a signature victory pose.
+- Use consistent camera scale, three-quarter views, stable lighting, and clean silhouette separation so the hero reads clearly on a phone.
+- Keep the hero lightweight and performant on the Android target; prefer efficient original meshes/materials over paid or copied asset packs.
+- Compare each fresh render with the approved hero reference. Record the exact improvements, test outcomes, reviewer scores, and any regressions. Reject changes that improve one score dimension by damaging the approved identity or another critical dimension.
+
+### D. Acceptance and release safeguards
+- The 97/100 target is aspirational and must never be presented as already achieved without an actual scored review.
+- A passing score does not replace technical QA, complete video/audio playback, Android device review, or creator approval of the final MP4.
+- Keep PR #1 open, draft, and unmerged; do not touch `main`. Keep release state `DRAFT_ONLY / NOT_PUBLISHED` until separate explicit release approval.
+
+
+## 36. Camera-facing victory payoff and verified CI preview (2026-12-29)
+
+- The reusable hero's finish-line victory state now eases the hero's yaw toward the established camera so the approved face is visible during the payoff. This is an animation-only change; it does not alter the approved skin, colors, face design, proportions, accessories, or silhouette.
+- The motion smoke test checks that the victory state turns toward the camera. The workflow's expected PASS marker was updated to match the expanded smoke-test message.
+- Verified commit: `79cd579486485eadd9b1c28809899e8bdaf24cc5`.
+- CI results for that commit: Python Tests passed across Python 3.10–3.14; Godot Smoke Tests passed; Episode End-to-End passed, including Godot viewport render, MP4/audio/caption/QA verification, and preview artifact upload.
+- CI preview episode: `E20261229_084901_2df1`; 35.00 seconds; H.264 720x1280 at 18 FPS; AAC audio stream present; 10 timed caption cues; automated QA status `PASSED`.
+- The preview is a test artifact, not a release. Automated QA does not certify visual continuity, animation appeal, narration pronunciation/mix quality, full human playback, or creator approval. Human review remains required.
+- Release remains `NOT_PUBLISHED`; PR #1 remains open, draft, and unmerged; `main` remains untouched.
+
+## 37. Frame-rate-independent victory camera turn (2026-12-29)
+
+- Updated the victory camera-facing turn to use exponential smoothing based on the frame delta rather than a fixed per-frame interpolation amount.
+- The hero now receives the current frame delta from the main animation update. This keeps the finish-pose turn consistent across different rendering frame rates without changing the approved skin, face, colors, proportions, accessories, or camera placement.
+- Extended the Godot motion smoke test to compare the same one-second turn at 30 FPS and 60 FPS, in addition to verifying that the hero turns toward the established camera.
+- This is a narrowly scoped animation-stability improvement, not a claim that the model geometry, facial rig, or full cinematic animation has reached the 97/100 aspirational target.
+- Validation fix: Godot 4.8 initially rejected two inferred yaw comparison variables in the test script because their source values were not statically typed. Declared both comparison variables explicitly as `float`; no production hero or camera code was changed to address this test-only parse error.
+- Verified commit: `71310de62cdc5d9b6abf179ec62253c42b49b268`. Python Tests passed and Godot Smoke Tests passed, including the 30-vs-60-FPS victory-turn comparison and the viewport capture probe.
+- Episode End-to-End is still running for this commit. The independent episode-pipeline job has passed, but the full Godot render, MP4/audio/caption/QA verification, and preview artifact upload are not yet complete. Do not reuse an older preview as evidence for this commit.
+- Keep PR #1 open, draft, and unmerged. Do not touch `main`. Keep release state `DRAFT_ONLY / NOT_PUBLISHED`; final video/audio playback and creator approval remain separate gates.
+
+
+## 38. Latest 35-second Godot preview — automated QA and visual review (2026-12-29)
+
+- Source code commit tested: `71310de62cdc5d9b6abf179ec62253c42b49b268`.
+- Episode End-to-End run: `52487097595`, completed successfully. Both the Godot viewport render and episode-pipeline jobs passed.
+- Preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18130022532`, episode ID `E20261229_090313_e287`. The artifact is temporary and expires 2027-01-05; it is not a permanent release asset.
+- Downloaded and inspected the exact artifact. MP4: 9,010,581 bytes, 35.000 seconds, H.264, 720×1280, 18 FPS; AAC mono audio at 22,050 Hz. FFprobe confirmed both video and audio streams.
+- Automated QA report: PASSED. Required files, episode identity, render manifest, actual stream/duration/dimension checks, and 10 caption cue time ranges all passed. Caption capture validation reports the timed captions reached the visible HUD label.
+- Audio signal scan: mean level -22.5 dBFS and peak -1.9 dBFS; no silence segment longer than 0.7 seconds was detected at the -42 dB threshold. These measurements do not establish narration pronunciation, naturalness, intelligibility, or voice/music balance; listening review is still required.
+- Visual contact-sheet inspection: the same recognizable blue-shirted, dark-haired/capped block hero is present through the obby and finish gate, with the cyan/purple/orange platform palette. The finish gate and camera-facing hero pose are visible. However, the lava/background reads as a broad flat pink-orange surface in these sampled frames rather than clearly readable flowing lava waves, and the sampled poses/action progression still look comparatively simple. This is a visual-review observation, not an automated QA failure.
+- Next visual iteration: preserve the exact approved hero skin and the existing color/lighting baseline; investigate lava shader visibility under the CI viewport renderer and improve readable motion/shot progression without replacing the hero. Make one reversible change at a time and compare a fresh full render.
+- The complete MP4 has not yet received creator playback approval. Do not claim final cinematic quality or 97/100; do not release or publish. State remains `NOT_PUBLISHED`.
+- PR #1 remains open, draft, and unmerged; `main` remains untouched. A documentation update and subsequent CI rerun are separate from approval of the preview.
+
+
+## 39. Procedural lava surface relief and CI validation (2026-12-29)
+
+- Commit: `db9951171311ab743dccea7646f0652ff4b73d2a` — `feat: add visible wave relief to procedural lava sea`.
+- Replaced the single flat lava box with a subdivided PlaneMesh surface (96 subdivisions in each direction) while preserving the existing course footprint and placement.
+- Added procedural vertex displacement using multiple time-varying wave components and matching animated fragment patterns, with deep red, orange, and yellow hot regions. The shader remains procedural and does not add external assets or paid dependencies.
+- The approved hero skin, hero rig identity, camera placement, and established cyan/purple/orange palette were not intentionally changed by this patch.
+- CI for this commit: Python test matrix passed; Godot Smoke Tests passed, including headless project/prototype import, existing smoke checks, reusable hero motion-state exercise, and viewport-capture probe; episode-pipeline passed including creator-review and release-safeguard checks.
+- The separate Godot full-render job is still running. Do not claim the updated lava is visually verified in the new MP4 until the new artifact is uploaded and its frames are inspected.
+- Next: inspect the new rendered lava in the full 35-second preview, confirm MP4 streams, caption timing, QA report, and listen to narration/music. If the shader does not render with adequate contrast in the software renderer, adjust the material/mesh carefully and re-run CI.
+- Release remains `DRAFT_ONLY / NOT_PUBLISHED`; creator playback approval is still required. PR #1 remains open, draft, and unmerged; `main` is untouched.
+
+
+## 39. Latest full Godot Episode 1 preview — render, QA, and visual inspection (2026-12-29)
+
+- Source branch: `feature/codespaces-dev-environment`; source commit: `6b66cf0f9f6c4fdf90c36850d4526304dcecfe04`.
+- Episode End-to-End run `52488032639` completed successfully. Both `godot-render-e2e` and `episode-pipeline` jobs passed, including the full Godot viewport render, MP4 verification, and preview upload.
+- Test artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18130882613`, episode ID `E20261229_090938_e806`. Artifact expires 2027-01-05; it is a temporary review artifact, not a permanent release asset.
+- MP4: 10,085,540 bytes; 35.00 seconds; H.264; 720x1280; 18 FPS; AAC mono 22050 Hz. Actual ffprobe inspection confirmed both audio and video streams.
+- Automated QA report: PASSED. Required files, episode identity, render manifest, actual media streams/dimensions/duration/size, 10 caption cue ranges, and caption render-path checks passed.
+- Audio signal scan: peak -1.87 dBFS; RMS -22.52 dBFS. The manifest confirms narration, music bed, and jump/reveal SFX were mixed. These measurements do not establish pronunciation, naturalness, intelligibility, or voice/music balance; full listening review remains required.
+- Contact-sheet visual inspection confirms the approved recognizable blue-shirted, dark-haired/capped block hero, vertical framing, cyan/purple platforms, orange/yellow lava field, and cyan finish gate. The lava shader now produces clearly visible bright wave-like molten patterns instead of the prior flat surface. However, the surface reads as repeating glowing patches/ripples rather than highly realistic flowing lava. Hero motion and camera progression remain comparatively simple/repetitive in sampled frames; improve movement variety and shot progression without changing the approved skin.
+- Finish-gate sequence visibly presents the hero facing camera in a victory/arrival pose, followed by a teaser caption about a larger challenge beyond the gate. Review story continuity and payoff in full playback.
+- Human review remains mandatory for complete playback, visual continuity, motion quality, narration pronunciation/mix, and creator approval. Automated QA does not certify cinematic quality or the aspirational 97/100 style target.
+- Creator has not yet approved this full MP4. Keep the state `DRAFT_ONLY / NOT_PUBLISHED`; do not release or publish. Preserve approved hero skin and current visual baseline. Keep PR #1 open/draft/unmerged and do not touch `main`.
+
+
+## 40. Obstacle bridge implementation — full Godot render and QA verified (2026-12-29)
+
+- Source branch: `feature/codespaces-dev-environment`; source code commit: `c8db3aa12967e1cbd7f1f7639dd368147994abf6` — `feat: add readable obstacle bridge to hero obby course`.
+- The course builder now adds a 14-plank obstacle bridge between route points 3 and 5, with alternating platform-color deck planks, cyan emissive side rails, and vertical supports. The bridge is placed beneath the existing hero route. The approved hero skin, route timing, and jump trajectory were not intentionally changed.
+- Validation runs for this commit: Python Tests `52489377057` passed; Godot Smoke Tests `52489377165` passed, including all reusable hero motion-state checks and the viewport-capture probe; Episode End-to-End `52489377140` passed, including both `godot-render-e2e` and `episode-pipeline` jobs.
+- New preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18131502085`, episode ID `E20261229_091717_0fa1`. This is a temporary CI visual-review artifact, not a permanent release asset.
+- Actual MP4 inspection: 11,761,612 bytes; 35.00 seconds; H.264; 720x1280; 18 FPS; AAC mono 22050 Hz. ffprobe confirmed both streams and the exact duration/resolution/frame rate.
+- Automated QA report: PASSED. Required files, episode identity, render metadata, actual media streams, 10 caption cue time ranges, and caption render-path validation all passed. The render manifest confirms narration, music bed, and jump/reveal SFX were included in the mix. Audio signal scan measured mean volume -22.5 dB and peak -1.9 dBFS; these values do not establish pronunciation, naturalness, intelligibility, or voice/music balance. Full listening review is still required.
+- Contact-sheet visual inspection of the new render confirms the recognizable approved blue-shirted, dark-haired/capped block hero and the newly visible cyan-railed obstacle bridge with colored deck planks during the middle course. The finish-gate sequence and camera-facing hero pose remain visible. The broad lava field still reads as repeating bright molten patches/ripples rather than realistic flowing lava, and the sampled hero action/camera progression remains relatively simple. These are visual-review observations, not automated QA failures.
+- Next visual iteration: preserve the exact approved hero skin and visual baseline. Improve the lava material's readable flow and the variety/clarity of action shots as separate, reversible changes, each followed by a fresh full render and inspection. Do not claim the 97/100 aspirational style target is achieved without human scoring.
+- Creator has not yet approved full playback of this MP4. Keep `DRAFT_ONLY / NOT_PUBLISHED`; no public release. PR #1 remains open, draft, and unmerged; `main` remains untouched.
+
+
+## 41. Flowing-channel lava shader — full render verified; resolution balance baseline (2026-12-29)
+
+- Source branch: `feature/codespaces-dev-environment`; source commit: `b85aea15080464cb1738eb9fc0c308ca81b23716` — `feat: reshape lava into flowing molten channels`.
+- The procedural lava shader was revised from rounded/patchy wave patterns toward elongated, time-animated molten channels, with darker crust, deep red/orange hot regions, restrained emission, and vertex displacement following the same channel pattern. No intentional changes were made to the approved hero skin, bridge route, or episode timing.
+- Python Tests run `52490282898` passed; Godot Smoke Tests run `52490282910` passed, including `godot-headless` and `godot-viewport-capture-probe`; Episode End-to-End runs `52490282854` and `52490275335` completed successfully. Both render/pipeline paths passed.
+- Latest preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18131352370`, episode `E20261229_092320_a941`. It is a CI review artifact, not a permanent release asset.
+- Actual MP4 inspected with ffprobe: 12,318,111 bytes; 35.00 seconds; H.264; 720x1280; 18 FPS; AAC mono 22050 Hz. Narration, music bed, and jump/reveal SFX are listed in the render manifest. Captions are burned into the rendered frames; 10 cue ranges passed automated timing validation.
+- QA report status: PASSED. Required files, episode identity, manifest, actual media streams/dimensions/duration/size, caption cue timing, and caption render-path checks passed. QA explicitly does not cover full human playback, visual continuity/motion quality, narration pronunciation/mix quality, or creator approval.
+- Contact-sheet inspection confirms the approved blue-shirted, dark-haired/capped block hero, colored floating platforms, cyan-railed bridge, and cyan finish gate. Lava now reads as long, flowing, animated bands/channels rather than the previous rounded patch clusters. Remaining visual weakness: channels are still very broad and intensely bright, with limited dark crust separation; tune brightness/width/contrast in a separate reversible pass if needed. Sampled action still has repeated walking/standing poses; full playback is required to judge motion continuity.
+- Resolution/performance policy: retain 720x1280 at 18 FPS as the verified production baseline for the vertical short and Android-friendly review. Do not increase the default resolution or frame rate without a controlled comparison render. Any future resolution comparison must keep episode, camera, assets, duration, and quality settings constant, and record output dimensions, file size, render time, frame pacing, visual sharpness, and playback compatibility. Consider 1080x1920 only as a separate optional comparison; do not replace the stable baseline until measured benefit justifies the larger render and file.
+- Preserve the approved hero identity and current visual/audio baseline. The creator has not yet approved the complete MP4 through playback; visual contact-sheet inspection is not a substitute for full viewing/listening. Keep `DRAFT_ONLY / NOT_PUBLISHED`; do not release or publish. PR #1 remains open, draft, and unmerged; `main` remains untouched.
+
+
+## 42. Lava glow/crust balance pass — full render and media QA passed; visual refinement still open (2026-12-29)
+
+- Source branch: `feature/codespaces-dev-environment`; source commit: `f6c5bcd7893801c1449803fd2eb1ffa3c402f967` — `tune: balance lava glow and dark crust contrast`.
+- The shader pass narrowed the heat range, delayed the orange/hot-core transitions, reduced hot-core blending and emission, and increased the dark-crust blend. No intentional changes were made to the approved hero skin, bridge/course route, camera, or episode timing.
+- Python Tests run `52491270068` passed. Godot Smoke Tests run `52491269953` passed, including `godot-headless` job `162389753299` and `godot-viewport-capture-probe` job `162389754086`. Episode End-to-End run `52491269937` completed successfully: `episode-pipeline` job `162389753566` and `godot-render-e2e` job `162389753918` both passed.
+- New preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18131806983`, episode ID `E20261229_092851_a623`. This is a temporary CI review artifact, not a permanent release asset.
+- Downloaded and inspected the exact artifact. Actual MP4: 11,844,417 bytes; 35.00 seconds; H.264; 720x1280; 18 FPS; AAC mono 22050 Hz. ffprobe confirmed both audio/video streams and exact duration/dimensions/frame rate. Render manifest lists narration, music bed, and jump/reveal SFX mixed together; captions are burned into the rendered frames.
+- Automated QA report: PASSED. Required files, episode identity, render manifest, actual media streams/dimensions/duration/size, 10 caption cue ranges, and caption render-path checks all passed. Audio signal scan measured mean volume -22.5 dBFS and peak -1.9 dBFS; no silence segment longer than 0.7 seconds was detected at the -42 dB threshold. These measurements and the manifest do not establish narration pronunciation, naturalness, intelligibility, or voice/music balance; full listening review remains required.
+- Visual inspection of actual frames at 22s and 28s confirms the elongated flowing-channel lava pattern remains visible and the approved blue-shirted, dark-haired/capped block hero, cyan-railed bridge, and cyan finish gate remain intact. The orange glow is still visually intense and broad, and the surrounding crust reads as a large gray field with limited dark-crust separation in the sampled frames. The finish-gate sample shows a static upright hero pose; full playback is needed to judge continuity and motion variety. This is a visual-review finding, not an automated QA failure.
+- Next visual iteration should target lava material/lighting separation (darker, more legible crust and narrower controlled hot channels) as a single reversible change, then repeat the full render and frame inspection. Preserve the exact approved hero skin and current bridge/course identity. Do not change resolution/FPS baseline without a controlled comparison.
+- Automated success does not equal creator approval. Full playback/listening and creator approval are still outstanding; aspirational 97/100 quality target is not certified. Keep `DRAFT_ONLY / NOT_PUBLISHED`; do not release or publish. Keep PR #1 open, draft, and unmerged; do not touch `main`.
+
+
+## 43. Narrower lava-channel pass — full render and technical QA passed; creator review outstanding (2026-12-29)
+
+- Source branch: `feature/codespaces-dev-environment`; source commit: `e5a7e6d54b274456eda09fb9b9870fcdd78ed911` — `tune: narrow lava channels and deepen crust separation`.
+- The procedural shader now uses a narrower heat input, later orange/hot-core transitions, a stronger dark-crust blend, and lower emission. This is a single-material refinement. The approved hero skin, bridge/course route, camera, and 35-second episode timing were not intentionally changed.
+- Python Tests run `52491913031` passed across Python 3.10, 3.11, 3.12, 3.13, and 3.14. Godot Smoke Tests run `52491912919` passed, including headless and viewport-capture-probe jobs. Episode End-to-End run `52491912936` completed successfully: both `godot-render-e2e` job `162391920094` and `episode-pipeline` job `162391920563` passed.
+- New CI preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18132506367`, episode ID `E20261229_093252_8be8`. It is a temporary CI review artifact, not a permanent release asset.
+- Downloaded and inspected the exact artifact. MP4: 10,714,523 bytes; 35.00 seconds; H.264; 720x1280; 18 FPS; AAC mono 22050 Hz. ffprobe confirmed both audio/video streams, dimensions, frame rate, and duration. Render manifest lists narration, music bed, and jump/reveal SFX; captions are burned into rendered frames.
+- Automated QA report: PASSED. Required files, episode identity, render manifest, actual media streams/dimensions/duration/size, 10 caption cue ranges, and caption render-path checks passed. Audio signal scan measured mean volume -22.5 dBFS and peak -1.9 dBFS. These checks do not establish pronunciation, naturalness, intelligibility, or voice/music balance; full listening review remains required.
+- Contact-sheet inspection of the actual render confirms the approved blue-shirted, dark-haired/capped block hero, cyan/purple floating platforms, cyan-railed bridge, vertical framing, and cyan finish gate remain present. The lava channels appear somewhat more defined with gray/dark separation visible between portions of the glowing bands, but the coral-orange glow remains visually dominant and the surrounding crust still reads largely gray; the target of convincingly dark, textured crust with controlled molten channels is not yet fully achieved. Sampled frames show repeated walking/standing-like poses and the final sampled beat is a teaser (“Wait, there is more!”), so full playback is needed to judge movement continuity and whether the ending payoff matches the intended episode brief.
+- No full human playback/listening or creator approval is recorded by this CI inspection. Do not claim natural narration, cinematic motion quality, final episode acceptance, or the aspirational 97/100 score. Next review should watch and listen to the complete MP4, then decide whether the lava needs another material pass or whether motion/story progression should be prioritized.
+- Keep release state `DRAFT_ONLY / NOT_PUBLISHED`. PR #1 remains open, draft, and unmerged; `main` remains untouched.
+
+## 44. Original hero face, joints, and block hands — full render and automated QA passed; creator review outstanding (2026-12-29)
+
+- Source branch: `feature/codespaces-dev-environment`; source commit: `de1284ac74cc4c71b3762ba297e7c18ec40619bb` — `feat: refine original hero face joints and block hands`.
+- The approved face shape and eye spacing were retained. Added original eyebrow and smile-highlight details, compact shoulder/elbow joint spheres, and block-style palms with three short fingers and a thumb on each hand. The approved skin color and identity were not intentionally changed. This is a Roblox-inspired original design pass, not a copy of an official Roblox face asset.
+- Python Tests run `52494682762` passed across Python 3.10–3.14. Godot Smoke Tests run `52494682818` passed: both `godot-headless` and `godot-viewport-capture-probe` completed successfully. Episode End-to-End run `52494682795` passed: `episode-pipeline` and `godot-render-e2e` both completed successfully.
+- New CI preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18133017857`, episode ID `E20261229_094954_8c52`. It is a temporary test preview, not an approved release master.
+- Downloaded and inspected the exact artifact. Actual MP4: 9,484,434 bytes; 35.00 seconds; H.264; 720x1280; 18 FPS; AAC audio present. The render manifest lists narration, music bed, and jump/reveal SFX mixed together; captions are burned into rendered frames. ffprobe confirmed the video and audio streams, dimensions, and duration.
+- Automated QA report: PASSED. Required files, episode identity, render manifest, actual media streams/dimensions/duration/size, 10 caption cue ranges, and caption render-path checks all passed. The report explicitly leaves full human playback, motion continuity, narration pronunciation/mix quality, and creator approval outside automated scope.
+- Contact-sheet inspection of seven sampled frames (2s, 7s, 12s, 18s, 24s, 30s, 34s) confirms the recurring blue-shirted block hero, floating platforms, cyan-railed bridge, finish gate, and vertical composition remain present. Eyebrow/smile details are visible in sampled frames. The compact fingers and joint spheres are not individually clear at this small contact-sheet scale; inspect full-resolution playback to assess their appearance and whether they remain attached cleanly through movement. The lava still reads as a mostly dark field with bright red channel lines in these samples; evaluate the complete sequence before deciding on another material pass.
+- No full human playback/listening or creator approval is recorded. Do not claim natural narration, fully verified hand/joint deformation, final episode acceptance, or the aspirational 97/100 quality target. Next step: review the full MP4 at normal size and listen to the complete audio; then make only evidence-led refinements.
+- Keep `DRAFT_ONLY / NOT_PUBLISHED`. PR #1 remains open, draft, and unmerged; `main` remains untouched.
+
+
+
+## 45. Lava crust readability refinement — full render and technical QA passed; creator review outstanding (2026-12-29)
+
+- Source branch: `feature/codespaces-dev-environment`; source commit: `5bd2408feae6e61f9e23b433d4d8aa46c8e50f44` — `improve: lift lava crust readability in portrait render`.
+- Applied a narrow shader-only brightness refinement: crust base color changed from `vec3(0.055, 0.018, 0.026)` to `vec3(0.095, 0.032, 0.040)`; lava emission changed from `lava * (0.028 + heat * 0.050)` to `lava * (0.038 + heat * 0.060)`. No intentional changes were made to the approved hero identity/skin, rig, course route, camera, or episode timing.
+- Python Tests run `52497698917` passed across Python 3.10, 3.11, 3.12, 3.13, and 3.14. Godot Smoke Tests run `52497698828` passed: `godot-headless` and `godot-viewport-capture-probe` both completed successfully. Episode End-to-End run `52497698810` passed: `episode-pipeline` and `godot-render-e2e` both completed successfully.
+- New CI preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18135105960`, episode ID `E20261229_100823_c164`. This is a temporary CI review artifact, not a permanent release asset or creator-approved master.
+- Downloaded and inspected the exact artifact. MP4: 9,729,722 bytes; 35.00 seconds; H.264; 720x1280; 18 FPS; AAC mono 22050 Hz. ffprobe confirmed both video and audio streams, dimensions, frame rate, and duration. Render manifest lists narration, music bed, and jump/reveal SFX in the mix; captions are burned into rendered frames.
+- Automated QA report: PASSED. Required files, episode identity, render manifest, actual media streams/dimensions/duration/size, 10 caption cue ranges, and caption render-path checks all passed. The report explicitly excludes full human playback, visual continuity/motion quality, narration pronunciation/mix quality, and creator approval.
+- Contact-sheet inspection of seven sampled frames (1s, 5s, 10s, 16s, 22s, 28s, 33s) confirms the approved blue-shirted, dark-haired/capped block hero, floating platforms, cyan-railed obstacle bridge, and cyan finish gate remain visible in the vertical composition. The sampled environment remains very dark overall; the lava is mainly represented by bright red channels against dark terrain, and the sampled ending includes a teaser caption about a larger challenge beyond the gate. The shader brightness lift is technically rendered, but the sampled images do not yet establish the desired clear, readable lava-sea/crust separation. Treat this as a visual refinement item, not an automated QA failure.
+- Audio stream presence and manifest entries do not certify narration naturalness, pronunciation, intelligibility, or voice/music balance. Full playback/listening remains required.
+- Next step: keep the approved hero identity fixed; evaluate the complete video and audio at normal playback, then make one evidence-led visual or motion/story refinement at a time and rerun all checks. Do not claim the aspirational 97/100 target is achieved without human scoring.
+- Keep release state `DRAFT_ONLY / NOT_PUBLISHED`. PR #1 remains a review-only draft; do not merge or touch `main` without explicit approval. The user has approved the hero design only, not this complete MP4 or public release.
+
+
+## 46. Lava crust contrast pass — full render and technical QA passed; visual review still open (2026-12-29)
+
+- Source branch: `feature/codespaces-dev-environment`; source commit: `124ba1cc83e7853577eea7643c84c5947935fc2d` — `tune: deepen lava crust separation`.
+- Applied a shader-only adjustment: dark crust color changed from `vec3(0.28, 0.085, 0.045)` to `vec3(0.14, 0.038, 0.024)`; crust blend increased from `0.84` to `0.93`; emission reduced from `lava * (0.060 + heat * 0.110)` to `lava * (0.045 + heat * 0.095)`. No intentional changes were made to the approved hero skin/identity, rig, bridge/course route, camera, or 35-second episode timing.
+- Python Tests run `52499745145` passed across Python 3.10–3.14. Godot Smoke Tests run `52499745004` passed, including `godot-headless` and `godot-viewport-capture-probe`. Episode End-to-End run `52499745376` passed; both `godot-render-e2e` job `162418315087` and `episode-pipeline` job `162418315440` completed successfully.
+- New CI preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18136121159`, episode ID `E20261229_102044_e701`. Downloaded and inspected the exact artifact; extracted MP4 size 9,730,713 bytes, duration 35.00 seconds, H.264, 720x1280, 18 FPS, AAC mono 22050 Hz. ffprobe confirmed both audio/video streams and exact dimensions/duration/frame rate.
+- Automated QA report: PASSED. Required files, episode identity, render manifest, actual media streams/dimensions/duration/size, 10 caption cue ranges, and caption render-path checks passed. QA explicitly excludes full human playback, visual continuity/motion quality, narration pronunciation/mix quality, and creator approval.
+- Contact-sheet inspection confirms the approved blue-shirted, dark-haired block hero, floating platforms, cyan-railed bridge, vertical framing, and finish-gate/teaser sequence remain present. The lava surface is darker with red flowing channel lines visible against the crust; however, sampled frames do not yet show clearly separated molten-orange channels with convincing textured crust. Treat the shader change as technically rendered but not a fully achieved visual target. Hero movement/shot progression also appears repetitive in sampled frames; full playback is required to assess it.
+- Audio stream is present, but neither ffprobe nor automated QA verifies narration pronunciation, intelligibility, naturalness, or voice/music balance. Full listening review remains required.
+- Next step: creator must play the complete MP4 and listen to the narration on their device. Preserve the approved hero design. Any further shader or motion changes must be evidence-led and separately rendered/inspected.
+- Keep release state `DRAFT_ONLY / NOT_PUBLISHED`. PR #1 remains open, draft, and unmerged; `main` remains untouched. This artifact is a test preview, not an approved release master.
+
+
+## 47. Creator feedback and remaining Episode 1 polish queue (2026-12-29)
+
+- Creator feedback after the latest preview: the overall improvement is substantial, and the voice-over timing is now considered good/acceptable by the creator. Preserve the current narration timing and scene-to-voice alignment as the approved baseline; do not retime narration or change its pacing unless a later explicit review identifies a specific issue.
+- This feedback is not full final approval of the MP4, voice performance, audio mix, or public release. Naturalness, pronunciation, intelligibility, and voice/music/SFX balance still require a complete listen-through; only timing has been positively confirmed.
+- Remaining visual priorities, in order:
+  1. **Lava readability:** make the molten surface clearly read as a glowing orange/red flowing channel or river, with visible dark, textured crust islands/banks separating it. Avoid a uniformly dark floor, thin red-only lines, or excessive bloom. Inspect at phone scale and preserve clear contrast.
+  2. **Hero action variety:** reduce repeated walk/stand-like poses across consecutive beats. Use purposeful, distinct readable actions that match the scene (anticipation, takeoff, airborne tuck/reach, landing recovery, near-miss/stumble, run-up, and a clear victory gesture). Keep motion grounded and avoid abrupt pose snapping.
+  3. **Story and payoff clarity:** ensure the sequence visibly communicates floating-platform jump → obstacle bridge → lava challenge → finish-line victory. Review the ending so the victory/payoff is clear and the final teaser does not replace or weaken the promised finish.
+  4. **Camera and continuity:** keep the hero readable in 9:16 at phone scale; make shot transitions support the action, avoid repetitive framing, and verify no clipping, sudden camera jumps, or obstructed course landmarks.
+  5. **Caption/audio alignment check:** retain the currently accepted voice-over timing; verify captions match the spoken words and scene beat boundaries, and check that music/SFX never mask the narration. Do not make timing changes without evidence.
+- Preserve the creator-approved hero skin, face, hair/cap/accessories, colors, proportions, and silhouette. No redesign of the hero is authorized by this feedback.
+- Work method: address one evidence-led visual priority at a time, beginning with lava readability and then action/story variety; rerender the complete episode and rerun Python, Godot headless/viewport, and end-to-end QA after each meaningful change. Inspect the exact new artifact before deciding the next edit. Avoid speculative changes to narration timing.
+- Status remains preview-only: `DRAFT_ONLY / NOT_PUBLISHED`. PR #1 remains open, draft, and unmerged; do not merge or change `main` without explicit approval. The creator has not yet granted final episode or publishing approval.
+
+## 48. Creator-approved face refinement — 2026-12-29
+
+The creator approved a face-only refinement for the existing Episode 1 hero. The goal is a more welcoming, expressive, original block-game-avatar face while preserving the already approved hero identity.
+
+Implemented on `feature/codespaces-dev-environment`:
+- Replaced the hard-edged square head mesh with a subtly rounded sphere-based head using the same configured head dimensions and placement.
+- Preserved the existing skin material, hair cap, side hair, approved colors, accessories, proportions, and overall hero identity.
+- Replaced flat rectangular eyes with small rounded eyes and restrained highlights.
+- Added gently angled brows and a small three-point curved smile for a friendlier expression.
+- Kept the design original and procedural; no Roblox-owned character or face assets were copied.
+
+Change commit: `61eaf44e9cf9c0b6c5c1f72775ab94eef3035fdf` (`feat: soften original hero face with rounded expressive details`).
+
+Validation and approval status:
+- Code update is committed to the existing feature branch only.
+- A new render, Godot parse/runtime check, viewport inspection, and full episode QA have **not yet been confirmed** for this face change.
+- The creator must inspect the updated face in a fresh preview before the change is considered visually approved.
+- This approval applies only to implementing the face refinement; it does not approve the full MP4, audio, release, or publishing.
+- Keep PR #1 open and draft, do not merge to `main`, and keep all publishing states at `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## 49. Creator-requested baseball cap and lively round eyes — implementation committed; preview validation pending (2026-12-29)
+
+Following the creator's clarification that “cup” meant a cap on the hero's head, the existing original hero received a procedural navy baseball cap and more expressive round eyes on the existing feature branch.
+
+Implemented in `godot/hero_factory_prototype/hero_factory.gd`:
+- Added an original navy cap crown, forward brim, and cyan front badge. The existing dark hair and side hair remain in place.
+- Replaced the small dark eye dots with larger round warm-white eyes, dark pupils, and bright catchlights so the expression reads more lively at phone scale.
+- Kept the existing rounded head, brows, smile, skin material/color, shirt, pants, body proportions, rig, and course route unchanged.
+- No Roblox-owned character or accessory assets were copied; the cap and facial details are procedural original geometry.
+
+Implementation commit: `66962b27bee0d95e327c9fb9bcbdc95275eda6a5` — `feat: add original hero cap and lively round eyes`.
+
+Validation status:
+- The code and this Master Plan entry are committed to `feature/codespaces-dev-environment` only.
+- The cap/eyes have not yet been confirmed by a fresh Godot render or visual inspection. Run Python tests, Godot headless/viewport checks, and full Episode End-to-End render; inspect the exact new preview before deciding whether the design matches the creator's reference.
+- Preserve the existing voice-over timing and all previously approved hero colors, skin, and body design.
+- This is not approval of the complete MP4, audio, release, or public publishing. Keep `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 stays open, draft, and unmerged; do not change `main` without explicit approval.
+
+
+## 50. Creator-requested open smile, visible teeth, and nose — implementation committed; preview validation pending (2026-12-29)
+
+The creator requested a visibly open-mouth smile with visible teeth and a nose. Updated the original procedural hero face on the existing feature branch:
+- Added a small rounded nose using the existing approved skin material.
+- Replaced the closed three-point smile with a dark, rounded open-mouth shape.
+- Added a clearly visible light upper-teeth strip inside the mouth.
+- Preserved the baseball cap, larger round eyes and catchlights, brows, rounded head, approved colors, hair, clothing, body proportions, and rig.
+
+Implementation commit: `8d2325a2018d39dd49dc6659014bfd10b53e939b` — `feat: add open smile teeth and rounded nose to hero`.
+
+Validation status:
+- Code is committed to `feature/codespaces-dev-environment` only.
+- A fresh Godot render, headless/viewport checks, and full episode QA remain pending. Inspect the exact preview at phone scale to confirm the nose and teeth are readable and the expression looks friendly rather than exaggerated.
+- Keep `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 remains open, draft, and unmerged. No merge or changes to `main` are authorized.
+
+
+## 51. Creator-requested success reaction at the finish line — implementation committed; visual validation pending (2026-12-29)
+
+The creator requested a clearly joyful success reaction that can make the finish-line moment more engaging to viewers. Added a victory-only facial animation to the existing original hero:
+- During the finish-line victory pose, the open smile gently widens and grows taller in a subtle repeating pulse.
+- The visible upper-teeth strip widens with the smile so the happy expression remains readable.
+- Both brows lift slightly in sync with the smile pulse; the existing eyes, cap, nose, skin, hair, clothing, proportions, and hero identity remain unchanged.
+- The reaction is attached to the existing `victory` animation state; no change to the course, route timing, narration, or publishing behavior.
+
+Implementation commit: `b7a7a1cb7263e409caba7d51fbd1ac40ba97bf2f` — `feat: animate hero success smile at finish line`.
+
+Validation status:
+- Python tests and Godot Smoke Tests passed on the preceding face commit `1aa01d4f9a62d3c3a28f94e6aeda553ffb77e540`; those results do not validate this new success-reaction commit.
+- The new commit requires its own Python tests, Godot headless/viewport checks, and Episode End-to-End render. Inspect the finish-line preview at phone scale to confirm the animated grin and teeth remain clean and friendly.
+- Keep `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 remains open, draft, and unmerged. No merge or changes to `main` are authorized.
+
+## Section 52 — Branded athletic outfit update (2026-12-29)
+
+User-requested outfit update for the approved original hero:
+- Preserve the approved head, face, cap, hair, skin tone, body proportions, and existing animation rig.
+- Replace the full-length dark trouser appearance with matching navy athletic shorts.
+- Show skin-tone lower legs below the shorts.
+- Add matching navy sneakers with cyan accent soles.
+- Keep the existing blue shirt and cyan shoulder accents.
+- Add a compact, high-contrast "RCPH" channel mark on the chest badge, representing ROBLOX CHALLENGE PH.
+- Implementation: `godot/hero_factory_prototype/hero_factory.gd`; approved outfit profile recorded in `godot/hero_factory_prototype/hero_profile.json`.
+- Code commit: `793b278a940d4dd6cb569038760ff896b7b73d41`.
+- Profile commit: `bef79c2f4f746a9539c90bec750901a01737e040`.
+- Validation state: CI validation and a fresh visual-review preview are pending. Do not claim visual approval until the new preview is inspected at phone scale.
+- Release state remains `DRAFT_ONLY / NOT_PUBLISHED`; do not merge PR #1 or modify `main` without explicit approval.
+
+## Section 53 — Full channel name on hero shirt (2026-12-29)
+
+- User clarified that the shirt should show the channel name, not only the abbreviation.
+- Expanded the cyan chest badge and changed its stacked label to the full channel name: "ROBLOX / CHALLENGE PH".
+- Kept the existing hero skin, shorts, sneakers, face, cap, proportions, and animation unchanged.
+- Code commit: `7b09003ff25857168df56cedc262f8be901a91ee`.
+- Fresh CI and visual preview are required; text legibility at phone scale must be checked before approval.
+- Release remains `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 stays unmerged.
+
+
+## Section 54 — Episode 1 preview acceptance and end-to-end render verification (2026-12-29)
+
+The creator reviewed the generated 35-second Episode 1 MP4 preview and responded: “Go maganda hehehe ayus na ganda.” Record this as explicit creator acceptance of the reviewed Episode 1 video preview.
+
+Verified GitHub Actions run for feature-branch commit `bb178fd396c84a90890d170f49591fdf4d553e6f`:
+- Python test matrix: Python 3.10, 3.11, 3.12, 3.13, and 3.14 passed.
+- Godot 4.8 headless smoke test and reusable hero motion-state tests passed.
+- Real Godot viewport capture probe passed.
+- Full Godot Episode End-to-End render passed, including scene-frame rendering, MP4/audio/caption/QA/release-safeguard verification, and visual-review artifact upload.
+- Test preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18137229211`, 11,164,910 bytes. The artifact is a review/test output and is not a public release.
+- Creator-facing reviewed MP4 was materialized as `/mnt/data/ROBLOX_CHALLENGE_PH_Episode1_review.mp4` for playback review.
+
+Episode 1 acceptance:
+- Creator accepted the reviewed preview as looking good.
+- Preserve the approved original hero identity and latest branded outfit: navy shorts, matching navy sneakers with cyan soles, blue shirt, and readable stacked `ROBLOX / CHALLENGE PH` chest branding.
+- Preserve the corrected camera-side logo orientation and head/torso alignment from the validated feature-branch render.
+- Treat Episode 1's reviewed preview as creator-approved. Do not misrepresent the CI artifact as a separately published or platform-uploaded video.
+
+Repository and release safeguards:
+- PR #1 remains open and draft, targeting `main`; it is not merged.
+- All work remains on `feature/codespaces-dev-environment`; do not merge or modify `main` without separate explicit authorization.
+- No social upload, scheduling, or public publishing was performed. Release state remains `DRAFT_ONLY / NOT_PUBLISHED`.
+- This approval covers the reviewed Episode 1 video preview only. It does not authorize public publishing, account connection, platform metadata changes, or merging PR #1.
+
+## Section 55 — Documentation commit CI verification and handoff checkpoint (2026-12-29)
+
+The documentation-only commit `2990f1b3b97c0a84193e95692390ad724ae01534` was checked through GitHub Actions after the Section 54 acceptance record was added.
+
+Results for the documentation commit (push event):
+- Tests workflow run `52505987611`: completed successfully.
+- Godot Smoke Tests workflow run `52505987637`: completed successfully.
+- Episode End-to-End workflow run `52505987612`: completed successfully. The Godot render/verification job completed, the software-render episode pipeline completed, and the release-safeguard checks passed.
+- These results verify that the documentation commit did not break the repository's automated validation. They do not replace Android-device playback/performance checks or authorize a public release.
+
+Handoff references:
+- The automated workstation blueprint is maintained in this same Master Plan, beginning at Section 10; the repository README and `CODESPACES_SETUP.md` provide the operational command and browser-workspace instructions.
+- The Android Termux Quick Start describes the separate lightweight Python CLI path. Its silent text-card fallback and optional eSpeak instructions must not be confused with the approved Godot-rendered Episode 1 preview or the neural-voice Codespaces pipeline.
+- Codespaces usage/billing depends on the GitHub account. Do not start a paid machine or enable paid usage without checking and approving the cost first.
+- Keep the approved Episode 1 preview preserved. Temporary render/test artifacts are not release masters and should not replace the approved review MP4.
+- PR #1 remains open, draft, and unmerged on `feature/codespaces-dev-environment`; `main` is unchanged. Release state remains `DRAFT_ONLY / NOT_PUBLISHED`. No upload, scheduling, account connection, or publishing is authorized by this checkpoint.
+
+Completion gate:
+- Episode 1 preview acceptance is recorded.
+- Repository CI for the documentation commit is green.
+- Before declaring the complete workstation 100%, still verify the handoff/rebuild procedure from a clean workspace and confirm any remaining Android-specific operational requirements. Do not equate green CI with a fully rebuilt Android workstation.
+
+
+## Section 56 — Roblox-inspired bright game-world environment pass (2026-12-29)
+
+The creator requested a surrounding world that feels recognizably like a colorful block-game/obby experience while keeping the approved original hero as the visual focus. Implemented a lightweight scenery pass in `godot/hero_factory_prototype/hero_factory.gd`:
+
+- Shifted the procedural sky from a dark twilight palette to a brighter blue sky with a soft cyan horizon.
+- Changed distant floating-island tops to green and their undersides to warm earth tones.
+- Added a small number of simple low-poly tree props to alternating distant islands.
+- Brightened the cloud material and ambient sky lighting.
+- Kept the islands and clouds outside the playable jump route; did not change platform positions, hero movement, camera rules, episode timing, narration, or captions.
+- Preserved the creator-approved hero skin, face, cap, outfit, proportions, and chest branding. No official Roblox models, maps, or proprietary assets were copied.
+
+Implementation commit: `ad6e5affd4fbf8f77faf488bf3aef7ac71aa115b` — `Brighten obby world with green floating islands and stylized trees`.
+
+Validation status:
+- The source update is committed to `feature/codespaces-dev-environment` only.
+- A fresh Godot 4.8 parse/runtime run, viewport render, Android performance check, and full Episode 1 render/visual inspection are still required. Do not describe the new environment as visually verified until those checks complete.
+- Keep PR #1 open, draft, and unmerged; do not modify `main`.
+- Episode 1's previously accepted preview remains approved, but this environment refinement is a new visual change and requires its own preview review. No upload, scheduling, or public publishing is authorized; release remains `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## Section 57 — 97% original hero fidelity and final-workstation non-regression requirement (2026-12-29)
+
+The creator clarified that the final workstation must use the earlier original ROBLOX CHALLENGE PH hero they described as approximately 97% matching the intended design. This is a major project-wide quality requirement, not a request for a new character design.
+
+Permanent implementation requirements:
+- The earlier high-match original hero is the visual source of truth. Recover and reuse that exact source/scene/reference wherever available; do not recreate it from memory or substitute a generic low-detail block avatar.
+- Preserve its face, cap/hair silhouette, skin tone, proportions, clothing, accessories, chest logo, material response, lighting quality, and recognizable overall appearance. The current profile `godot/hero_factory_prototype/hero_profile.json` is an identity lock and implementation reference; it does not authorize simplifying the original high-quality model.
+- Preserve and improve the existing polished 3D presentation: natural rig articulation, readable hands/feet, believable jump arcs, grounded landings, facial/victory animation, consistent camera framing, shadows, materials, and cinematic lighting. No regression to basic geometry, flat placeholder materials, static text-card visuals, or low-quality fallback.
+- The same hero and quality baseline must be used by the final workstation, Episode 1 corrections, all future episodes, previews, and reusable factory scenes. Story-specific poses, animation, camera timing, and environments may vary without changing hero identity.
+- Separate test coverage from final deliverables. A technical CI pass is not proof of visual fidelity; any CI preview that visibly differs from the earlier 97% hero remains unapproved.
+- If the high-quality hero source/renderer is unavailable, mark the final visual render as blocked and report the missing dependency. Never silently downgrade and label the result final.
+- Required acceptance sequence: identify the earlier 97% hero reference/source; render through the intended full-quality Godot 3D path; compare face, silhouette, colors, outfit/logo, materials, lighting, and motion; inspect full playback on Android; obtain explicit creator approval. Do not mark the workstation 100% complete before this gate passes.
+
+Current evidence and open item:
+- The branch contains a profile-backed procedural Godot hero and a separate Godot end-to-end render job. The workflow also has a separate stable software-render pipeline for technical end-to-end coverage. The uploaded CI visual-review artifact is produced by the Godot render job; therefore the hero mismatch must not be attributed to the software renderer without inspecting the exact artifact and source frames.
+- The creator reported that the CI hero looks different from the earlier approximately 97% hero. This is an open visual fidelity defect, not an accepted redesign.
+- The exact earlier high-match reference/source has not yet been positively identified in this repository review. Obtain or locate that reference before making appearance changes; do not guess which features to alter.
+- PR #1 remains open/draft/unmerged on `feature/codespaces-dev-environment`. No change to `main`, no merge, and no public publishing is authorized by this quality requirement.
+
+## 58. Fail-closed approved-hero production gate — 2026-12-29
+
+The production pipeline now has an explicit final-quality gate so it cannot silently substitute the lower-fidelity software renderer when the approved Godot hero is required.
+
+Implemented on `feature/codespaces-dev-environment`:
+- Asset packaging requires `godot/hero_factory_prototype/project.godot`, `hero_factory.gd`, and `hero_profile.json`; it validates the stable `roblox_challenge_ph_hero` profile ID, version, face/hair/outfit identity fields, and required identity colors before packaging.
+- The generated asset manifest records the hero profile ID and version so the episode output can be traced to the approved identity profile.
+- With `FACTORY_REQUIRE_APPROVED_HERO=1`, the render department requires `FACTORY_RENDER_ENGINE=godot` and rejects software/auto fallback. It also validates the packaged profile ID before starting capture.
+- The Godot scene exits with an error if the required hero profile is missing or fails its identity-field/color-field checks; it no longer proceeds using fallback identity values in that case.
+- The Episode End-to-End Godot job enables this strict mode and checks the packaged profile and asset manifest as part of its final artifact verification.
+
+Required CI invocation:
+
+```bash
+FACTORY_RENDER_ENGINE=godot FACTORY_REQUIRE_APPROVED_HERO=1 python -m factory run --max-tasks 12
+```
+
+The strict gate prevents a known low-quality renderer fallback from being labelled as the approved final-quality render. It does **not** prove the current procedural model is visually identical to the earlier creator-described ~97% hero reference. That reference image/source is still not positively identified in the repository, so visual fidelity remains blocked pending exact reference recovery and a fresh Android comparison. CI green status is not creator visual approval, final release approval, or permission to publish. Public publishing remains disabled until explicit creator approval.
+
+
+## 59. Confirmed dark-cap reference direction, victory smile, and environment color balance — 2026-12-29
+
+Creator instruction: use the dark-cap visual direction previously discussed as the reference style and preserve the original approved ROBLOX CHALLENGE PH hero. The reference is a style guide only; it is not a replacement for the missing exact ~97% original image and no third-party avatar is to be copied.
+
+Implementation/acceptance requirements:
+- Keep the approved original hero identity and profile: dark cap with side locks, approved minimalist face and skin tone, same proportions/silhouette, blue shirt with full two-line ROBLOX / CHALLENGE PH chest branding, navy shorts, exposed skin-tone lower legs, and navy shoes with cyan soles.
+- The dark-cap reference direction includes a dark backward cap, minimalist friendly face, blue shirt, dark lower outfit, blocky Roblox-inspired proportions, and a polished 3D character finish. It must be applied to the existing hero, not used to generate a different avatar.
+- Add/use a victory-only smile when the hero successfully clears an obstacle: widen the smile, subtly reveal upper teeth, raise brows slightly, and pair with a restrained victory bounce. Restore/retain the normal approved face outside victory.
+- Maintain scene-wide color balance: blue/cyan hero remains clearly readable against green floating islands, blue sky/clouds, cyan platform accents, purple rim lighting, and warm lava/finish highlights. Preserve natural skin color, navy depth, restrained emissive bloom, material response, and grounded shadows; avoid over-saturation, washed-out highlights, or pasted-on character compositing.
+- Keep polished 3D geometry/materials, natural joint motion, believable jump/landing, camera readability, and chest-logo legibility at portrait phone scale.
+- Verify through a fresh strict Godot render and frame/full-playback inspection on Android. Automated CI success alone is not visual acceptance.
+
+Status: visual direction and victory-expression requirements documented. Exact earlier ~97% hero image/source remains unrecovered; no claim of exact match. Do not mark final workstation complete until source recovery, render comparison, and creator Android approval. PR #1 remains draft/unmerged; no main-branch changes and no public publishing.
+
+
+### 60. Clean workstation rebuild and Godot visual-review candidate — 2026-12-29
+
+**Verified CI evidence (feature branch only):**
+- Trigger commit: `abceac12e33c14541e0266a4762db50e250a200a`.
+- Clean Codespaces verification workflow run `52531608803`: completed successfully; Python tests reported **37 passed in 1.34s**, syntax check passed, and the clean devcontainer verification passed.
+- Godot Smoke Tests run `52531608882`: completed successfully.
+- Tests run `52531608844`: completed successfully.
+- Episode End-to-End run `52531608851`: both `episode-pipeline` and `godot-render-e2e` jobs completed successfully.
+- The Godot render produced episode `E20261229_133351_cad2` (“Can You Beat This Obby”) and uploaded artifact `18149811308` named `CI TEST PREVIEW - NOT RELEASE`.
+
+**Candidate media facts verified from the downloaded artifact:**
+- MP4 path inside artifact: `E20261229_133351_cad2_can_you_beat_this_obby/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4`.
+- Duration 35.00 seconds; portrait resolution 720×1280; 18 fps; H.264 video; AAC audio; file size 13,660,918 bytes.
+- Render manifest identifies the visual source as the original Godot 4 3D hero and obby scene captured from the rendered viewport.
+- Audio mix manifest lists narration, music bed, and jump/reveal SFX. Captions are burned into rendered frames; the caption manifest/QA report confirms 10 timed cues.
+- Automated QA status: `PASSED` for required files, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, caption timing, and caption render path.
+- Automated QA explicitly does not judge full human playback, visual continuity/motion quality, narration pronunciation/mix quality, or creator approval.
+
+**Release and approval boundary:**
+- Candidate is for creator review only. Release package remains `DRAFT_ONLY`; publishing state remains `NOT_PUBLISHED`.
+- Do not merge PR #1, modify `main`, publish, or schedule from this CI success.
+- The exact earlier ~97%-match reference asset remains unrecovered. CI profile checks do not establish pixel/visual identity with that reference.
+- Final workstation completion still requires creator playback review and explicit approval; do not mark final release approved based only on CI.
+
+**Reproduction commands executed by the CI workflows:**
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e .
+python -m pytest -q
+python -m compileall -q factory roblox_content_factory
+python -m factory create --episode "Can You Beat This Obby" --duration 35 --platforms youtube
+FACTORY_RENDER_ENGINE=godot FACTORY_REQUIRE_APPROVED_HERO=1 python -m factory run --max-tasks 12
+```
+The Godot E2E workflow additionally verifies manifest/task completion, QA status, approved hero profile markers, voice engine/voice, 35-second duration, 18 fps, audio stems, caption cue count, exact 720×1280/630-frame output, and draft-only/not-published release safeguards.
+
+**Documentation:** the workstation architecture/department blueprint is also maintained as `docs/ROBLOX_CHALLENGE_PH_WORKSTATION_BLUEPRINT.md` on this feature branch.
+
+
+## 61. Boss-only CI execution guard and remaining repository protection — 2026-12-29
+
+The creator authorized tightening the workstation so automated validation is initiated only by the repository owner and all release decisions remain creator-controlled.
+
+Implemented on `feature/codespaces-dev-environment`:
+- Added a GitHub Actions job-level actor gate to both jobs in `.github/workflows/episode-e2e.yml`: jobs run only when `github.actor == 'trycledriverphrico-star'`.
+- Added the same actor gate to `.github/workflows/clean-codespaces-verification.yml`.
+- Existing workflow permissions remain read-only (`contents: read`). The Episode E2E workflow continues to assert `DRAFT_ONLY` and `NOT_PUBLISHED`; no publishing credentials or publishing job were added.
+- This is an execution gate, not a substitute for GitHub branch protection: a contributor who can modify workflow files could alter the gate. The branch protection/ruleset write endpoint is not available through the connected GitHub actions in this session, so required reviews/status checks and restricting direct pushes still need to be configured in GitHub repository Settings by the owner.
+
+Verified boundary:
+- These changes do not merge PR #1, modify `main`, approve any episode video, or publish/schedule content.
+- The repository owner remains the only allowed workflow actor under the current workflow definitions. The creator remains the final approver for video acceptance, merge, and public release as separate decisions.
+- A green CI run proves automated checks passed; it does not prove exact hero-reference fidelity, human playback quality, or zero defects. Failed or skipped jobs must never be reported as successful.
+
+Manual owner-only GitHub Settings still required:
+1. Protect `main` and `feature/codespaces-dev-environment` with a ruleset/branch protection policy.
+2. Require pull requests and the relevant CI checks before merge; block force pushes and deletion.
+3. Restrict who may push/merge and keep public release credentials unavailable to CI.
+

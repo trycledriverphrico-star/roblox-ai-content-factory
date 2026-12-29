@@ -64,7 +64,7 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     folder = ROOT / f"{episode_id}_{_slug(title)}"
     folder.mkdir(parents=True, exist_ok=False)
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
-                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "logs"):
+                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         (folder / name).mkdir(parents=True, exist_ok=True)
     tasks = [{"id": key, "name": name, "depends_on": deps,
               "status": "pending", "attempts": 0, "outputs": [], "error": None}
@@ -74,7 +74,7 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
         "created_at": _now(), "updated_at": _now(), "status": "IN_PROGRESS",
         "brief": {"duration_seconds": duration, "language": language,
                   "platforms": platforms, "aspect_ratio": "9:16",
-                  "resolution": "720x1280", "frame_rate": 18},
+                  "resolution": "720x1280", "frame_rate": 30},
         "release": {"state": "NOT_PUBLISHED", "approval_required": True,
                     "approved": False, "platforms": {p: {"status": "NOT_STARTED"} for p in platforms}},
         "tasks": tasks,
@@ -123,7 +123,7 @@ def validate(folder: Path) -> list[str]:
     if not m.get("release", {}).get("approval_required", False):
         errors.append("Publishing approval gate must remain enabled.")
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
-                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "logs"):
+                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         if not (folder / name).is_dir(): errors.append(f"Missing workspace folder: {name}")
     return errors
 
@@ -201,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
             if result["blocked"]:
                 for task_id, deps in result["blocked"].items():
                     print(f"Waiting: {task_id} <- {', '.join(deps)}")
-            print("Publishing is not registered and cannot run automatically; creator approval remains required.")
+            print("Public upload/scheduling are not registered; release drafts remain NOT_PUBLISHED until creator review and explicit approval.")
             return 1 if result["failed"] else 0
         problems = validate(folder)
         if problems:

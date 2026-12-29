@@ -28,3 +28,8 @@ This is an isolated Godot 4.x prototype. It does **not** overwrite `godot/hero_w
 This is a scripted animation prototype, not yet a physics-driven game controller. It has no audio, captions, or MP4 export yet. Those are later stages after the hero and camera pass on-device.
 
 The scene uses procedural meshes and built-in materials; no paid assets are required.
+
+
+## Automated smoke test
+
+GitHub Actions runs Godot 4.8 headlessly to import/parse this prototype and start it for a short smoke run. This catches many GDScript and scene startup errors before Android testing. A green CI run is not a substitute for the Android checklist above: verify the full jump route, camera framing, lava visibility, and sustained playback on the target phone.

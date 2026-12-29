@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import traceback
 from typing import Any
 
 from .command_center import _now, _read_json, _write_json
@@ -72,18 +73,30 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
         except Exception as exc:
             manifest = _read_json(manifest_path)
             task = next(item for item in manifest["tasks"] if item.get("id") == task_id)
+            detail = "".join(traceback.format_exception(exc))[-6000:]
             task["status"] = "failed"
             task["error"] = f"{type(exc).__name__}: {exc}"
+            task["diagnostic_traceback"] = detail
             task["failed_at"] = _now()
             manifest["updated_at"] = _now()
             _write_json(manifest_path, manifest)
-            _append_log(folder, f"FAIL {task_id} error={task['error']}")
+            _append_log(folder, f"FAIL {task_id} error={task['error']}\\n{detail}")
+            print(f"DEPARTMENT FAILURE [{task_id}]\\n{detail}")
             failures.append(task_id)
             break
 
     manifest = _read_json(folder / "episode.json")
     plan = build_plan(manifest)
     unimplemented = [item for item in plan.ready if item not in HANDLERS]
+    task_states = [item.get("status") for item in manifest.get("tasks", [])]
+    if task_states and all(state == "passed" for state in task_states):
+        manifest["status"] = "AWAITING_CREATOR_REVIEW"
+    elif any(state == "failed" for state in task_states):
+        manifest["status"] = "BLOCKED"
+    else:
+        manifest["status"] = "IN_PROGRESS"
+    manifest["updated_at"] = _now()
+    _write_json(folder / "episode.json", manifest)
     return {
         "completed": completed,
         "failed": failures,
