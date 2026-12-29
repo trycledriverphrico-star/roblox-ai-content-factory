@@ -47,14 +47,30 @@ func _capture_sequence() -> void:
 		push_error("Episode HUD title label is missing or hidden")
 		quit(1)
 		return
-	var expected_captions: Array[String] = []
 	var raw_scenes = scene.get("episode_scenes")
-	if raw_scenes is Array:
-		for scene_data in raw_scenes:
-			if scene_data is Dictionary:
-				var expected_text := str(scene_data.get("caption", "")).strip_edges()
-				if not expected_text.is_empty():
-					expected_captions.append(expected_text)
+	# The standalone smoke workflow has no production episode payload. Inject
+	# a deterministic three-beat fixture so this probe verifies timed HUD
+	# captions instead of silently passing with an empty script.
+	if not (raw_scenes is Array) or raw_scenes.is_empty():
+		raw_scenes = [
+			{"start_seconds": 0.0, "end_seconds": 1.0, "caption": "CAPTURE PROBE: JUMP"},
+			{"start_seconds": 1.0, "end_seconds": 2.0, "caption": "CAPTURE PROBE: DODGE"},
+			{"start_seconds": 2.0, "end_seconds": 3.0, "caption": "CAPTURE PROBE: FINISH"}
+		]
+		scene.set("episode_title", "CAPTURE PROBE")
+		scene.set("episode_scenes", raw_scenes)
+	var expected_captions: Array[String] = []
+	var caption_midpoints: Array[float] = []
+	for scene_data in raw_scenes:
+		if scene_data is Dictionary:
+			var expected_text := str(scene_data.get("caption", "")).strip_edges()
+			if not expected_text.is_empty():
+				expected_captions.append(expected_text)
+				caption_midpoints.append((float(scene_data.get("start_seconds", 0.0)) + float(scene_data.get("end_seconds", 0.0))) * 0.5)
+	if expected_captions.is_empty():
+		push_error("Capture probe requires at least one non-empty timed HUD caption")
+		quit(1)
+		return
 	var seen_captions: Dictionary = {}
 
 	var output_dir := OS.get_environment("GODOT_CAPTURE_OUTPUT")
@@ -69,6 +85,13 @@ func _capture_sequence() -> void:
 	var previous_data := PackedByteArray()
 	var changed_frames := 0
 	for frame_index in range(frame_count):
+		# Visit every caption beat during the short smoke capture; real-time
+		# waiting through a full-length episode is unnecessary for HUD QA.
+		var caption_index := mini(int(floor(float(frame_index) * float(expected_captions.size()) / float(frame_count))), expected_captions.size() - 1)
+		scene.set("elapsed", caption_midpoints[caption_index])
+		scene.call("_update_hero", 1.0 / float(capture_fps))
+		scene.call("_update_camera", 1.0 / float(capture_fps))
+		scene.call("_update_hud")
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var captured := window.get_texture().get_image()
