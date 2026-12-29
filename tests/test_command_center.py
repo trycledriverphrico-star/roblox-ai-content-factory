@@ -54,14 +54,19 @@ class CommandCenterTests(unittest.TestCase):
         self.assertIsNone(manifest["tasks"][1]["error"])
 
     def test_run_executes_registered_departments_once(self):
-        def fake_espeak(command, **kwargs):
-            output_path = Path(command[command.index("-w") + 1])
+        def fake_neural_tts(command, **kwargs):
+            output_path = Path(command[-1])
             output_path.parent.mkdir(parents=True, exist_ok=True)
-            with wave.open(str(output_path), "wb") as wav_file:
-                wav_file.setnchannels(1)
-                wav_file.setsampwidth(2)
-                wav_file.setframerate(22050)
-                wav_file.writeframes(b"\x00\x00" * 22050)
+            if command[0] == "/fake/edge-tts":
+                output_path.write_bytes(b"mock-mp3")
+            elif command[0] == "/fake/ffmpeg":
+                with wave.open(str(output_path), "wb") as wav_file:
+                    wav_file.setnchannels(1)
+                    wav_file.setsampwidth(2)
+                    wav_file.setframerate(22050)
+                    wav_file.writeframes(b"\\x00\\x00" * 22050)
+            else:
+                raise AssertionError(command)
             return None
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -69,7 +74,13 @@ class CommandCenterTests(unittest.TestCase):
             try:
                 import factory.runtime as runtime
                 handlers_without_render = {key: value for key, value in runtime.HANDLERS.items() if key != "render"}
-                with patch("factory.runtime.HANDLERS", handlers_without_render), patch("shutil.which", return_value="/fake/espeak-ng"), patch("subprocess.run", side_effect=fake_espeak):
+                with patch("factory.runtime.HANDLERS", handlers_without_render), patch(
+                    "shutil.which",
+                    side_effect=lambda name: {
+                        "edge-tts": "/fake/edge-tts",
+                        "ffmpeg": "/fake/ffmpeg",
+                    }.get(name),
+                ), patch("subprocess.run", side_effect=fake_neural_tts):
                     result = run_available_tasks(folder)
                     # Keep render excluded on the idempotency pass too. Otherwise the
                     # second call executes the real 35-second FFmpeg render in a unit test.
