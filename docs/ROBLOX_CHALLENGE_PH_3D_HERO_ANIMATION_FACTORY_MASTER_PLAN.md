@@ -903,3 +903,12 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 - CI preview episode: `E20261229_084901_2df1`; 35.00 seconds; H.264 720x1280 at 18 FPS; AAC audio stream present; 10 timed caption cues; automated QA status `PASSED`.
 - The preview is a test artifact, not a release. Automated QA does not certify visual continuity, animation appeal, narration pronunciation/mix quality, full human playback, or creator approval. Human review remains required.
 - Release remains `NOT_PUBLISHED`; PR #1 remains open, draft, and unmerged; `main` remains untouched.
+
+## 37. Frame-rate-independent victory camera turn (2026-12-29)
+
+- Updated the victory camera-facing turn to use exponential smoothing based on the frame delta rather than a fixed per-frame interpolation amount.
+- The hero now receives the current frame delta from the main animation update. This keeps the finish-pose turn consistent across different rendering frame rates without changing the approved skin, face, colors, proportions, accessories, or camera placement.
+- Extended the Godot motion smoke test to compare the same one-second turn at 30 FPS and 60 FPS, in addition to verifying that the hero turns toward the established camera.
+- This is a narrowly scoped animation-stability improvement, not a claim that the model geometry, facial rig, or full cinematic animation has reached the 97/100 aspirational target.
+- Validation is pending on the commit containing this change. Require the Python test matrix, Godot smoke test, and full episode end-to-end workflow to pass; then inspect a newly generated preview before considering any further visual changes.
+- Keep PR #1 open, draft, and unmerged. Do not touch `main`. Keep release state `DRAFT_ONLY / NOT_PUBLISHED`; final video/audio playback and creator approval remain separate gates.
