@@ -86,3 +86,22 @@ Permanent requirements:
 - Before declaring the workstation complete, compare a fresh full-quality render against the earlier approximately 97% reference, inspect it on Android, and obtain the creator's explicit approval. Do not claim a visual match without that comparison.
 
 Implementation note: the repository contains a Godot procedural hero prototype and a profile-backed identity lock. These are useful reusable components, but they are not automatically proof that the exact earlier 97% reference has been recovered. The source/reference comparison remains an open verification task until the earlier hero is identified and a matching final-workstation render is reviewed.
+
+## 11. Fail-closed production enforcement — 2026-12-29
+
+The workstation must not silently deliver a lower-fidelity software-rendered avatar as the final hero video.
+
+- Asset packaging now requires the shared `hero_profile.json` alongside the Godot project and hero script, and validates the approved profile ID, version, identity fields, and core color fields.
+- The episode asset manifest records the exact hero profile ID/version.
+- Strict final-quality mode is enabled with `FACTORY_REQUIRE_APPROVED_HERO=1`. In this mode, only `FACTORY_RENDER_ENGINE=godot` is accepted; software and auto fallback are rejected.
+- The Godot scene stops with a non-zero exit when the approved profile is missing or invalid, rather than silently using default identity values.
+- The Episode End-to-End workflow enables strict mode and checks that the packaged profile is the approved `roblox_challenge_ph_hero`.
+- The old standalone Episode 1 renderer workflow is blocked from generating or uploading a misleading final artifact. It is not an approved final-production path.
+
+Strict production command:
+
+```bash
+FACTORY_RENDER_ENGINE=godot FACTORY_REQUIRE_APPROVED_HERO=1 python -m factory run --max-tasks 12
+```
+
+This is a technical non-regression safeguard, not proof that the current procedural hero is identical to the earlier approximately 97% reference. That exact image/source has not yet been recovered and matched. Keep the visual-fidelity gate open until the reference is identified, a fresh full render is compared against it, and the creator approves Android playback. CI success does not authorize release, merge, or public publishing.
