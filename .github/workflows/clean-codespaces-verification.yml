@@ -33,12 +33,11 @@ jobs:
             echo "=== CLEAN DEVCONTAINER VERIFIED ==="
             python --version
             ffmpeg -version | head -n 1
-            edge-tts --version
-
             echo "=== CREATE FRESH PROJECT ENVIRONMENT ==="
             python -m venv .venv
             .venv/bin/python -m pip install --upgrade pip
             .venv/bin/python -m pip install -e .
+            .venv/bin/edge-tts --version
             .venv/bin/python -m pip install pytest
 
             echo "=== PYTHON TESTS ==="
