@@ -40,6 +40,14 @@ func _run_motion_checks() -> void:
 		elif state == "run":
 			assert(is_equal_approx(scene.animation_phase, fposmod(scene.elapsed * 2.8, 1.0)), "Run gait phase must advance continuously.")
 
-	print("PASS: all reusable hero motion states and episode timeline cues executed")
+	# The finish pose should turn the hero toward the existing camera so the
+	# approved face is visible at the story payoff, without changing the skin.
+	scene.hero.rotation.y = 0.0
+	scene._play_victory(1.0)
+	var expected_camera_yaw := atan2(-scene.CAMERA_OFFSET.x, -scene.CAMERA_OFFSET.z)
+	assert(absf(wrapf(scene.hero.rotation.y - expected_camera_yaw, -PI, PI)) < 0.001,
+		"Victory pose must face the established camera.")
+
+	print("PASS: all reusable hero motion states, timeline cues, and camera-facing victory pose executed")
 	scene.queue_free()
 	quit(0)
