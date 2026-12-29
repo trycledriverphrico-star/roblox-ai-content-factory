@@ -32,18 +32,20 @@ class QualityGateTests(unittest.TestCase):
             probe = {"format": {"duration": "35.0", "size": "120000"},
                      "streams": [{"codec_type": "video", "width": 720, "height": 1280},
                                  {"codec_type": "audio"}]}
-            with patch("shutil.which", return_value="/usr/bin/ffprobe"), patch(
+            with patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}"), patch(
                 "subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(probe))
             ):
-                outputs = run_qa(folder, {
-                    "episode_id": episode_id, "brief": {"duration_seconds": 35}
-                })
-            self.assertEqual(outputs, ["qa/qa_report.json", "qa/qa_report.md"])
-            report = json.loads((folder / outputs[0]).read_text(encoding="utf-8"))
-            self.assertEqual(report["status"], "BLOCKED_FOR_CREATOR_REVIEW")
-            self.assertEqual(report["technical_status"], "PASSED")
+                with self.assertRaises(RuntimeError):
+                    run_qa(folder, {
+                        "episode_id": episode_id, "brief": {"duration_seconds": 35}
+                    })
+            report = json.loads((folder / "qa/qa_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["status"], "FAILED")
+            self.assertEqual(report["technical_status"], "FAILED")
             self.assertTrue(report["release_blocked"])
-            self.assertTrue(all(item["passed"] for item in report["checks"]))
+            visual_check = next(item for item in report["checks"]
+                                if item["name"] == "visual_pixel_comparison")
+            self.assertFalse(visual_check["passed"])
             self.assertTrue(report["human_review_required"])
             self.assertEqual(report["publishing_state"], "NOT_PUBLISHED")
 
