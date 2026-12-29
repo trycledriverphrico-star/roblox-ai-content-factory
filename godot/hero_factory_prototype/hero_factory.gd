@@ -544,11 +544,13 @@ func _scenic_sphere(label: String, position: Vector3, scale_value: Vector3, mate
 
 func _build_scenic_environment() -> void:
 	# Lightweight distant scenery adds depth without changing the playable route.
-	var island_top := _mat(Color(0.10, 0.24, 0.34))
-	var island_rock := _mat(Color(0.045, 0.065, 0.13))
-	var island_glow := _mat(Color(0.06, 0.72, 0.95), true)
+	var island_top := _mat(Color(0.16, 0.72, 0.30))
+	var island_rock := _mat(Color(0.34, 0.20, 0.15))
+	var island_glow := _mat(Color(0.06, 0.82, 1.0), true)
+	var tree_trunk := _mat(Color(0.34, 0.18, 0.10))
+	var tree_leaf := _mat(Color(0.08, 0.58, 0.22))
 	var cloud_material := StandardMaterial3D.new()
-	cloud_material.albedo_color = Color(0.72, 0.84, 1.0, 0.48)
+	cloud_material.albedo_color = Color(0.94, 0.98, 1.0, 0.78)
 	cloud_material.roughness = 1.0
 	cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -566,6 +568,11 @@ func _build_scenic_environment() -> void:
 		_scenic_sphere("DistantIslandRock_%02d" % index, point + Vector3(0.0, -0.55, 0.0), Vector3(3.1, 1.15, 2.5), island_rock)
 		_scenic_sphere("DistantIslandTop_%02d" % index, point, Vector3(3.0, 0.48, 2.4), island_top)
 		_box(self, "IslandBeacon_%02d" % index, Vector3(0.12, 1.25, 0.12), point + Vector3(0.0, 0.85, 0.0), island_glow)
+		# Simple low-poly trees make the distant islands read as playful game terrain.
+		if index % 2 == 0:
+			var tree_base := point + Vector3(-0.92, 0.82, 0.12)
+			_box(self, "IslandTreeTrunk_%02d" % index, Vector3(0.22, 0.82, 0.22), tree_base, tree_trunk)
+			_scenic_sphere("IslandTreeCanopy_%02d" % index, tree_base + Vector3(0.0, 0.72, 0.0), Vector3(0.72, 0.78, 0.72), tree_leaf)
 
 	# Soft, stylized cloud clusters break up the sky and give the course scale.
 	var cloud_centers := [
@@ -769,17 +776,17 @@ func _build_lighting_and_camera() -> void:
 	# twilight horizon while keeping the project fully offline and asset-free.
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.025, 0.045, 0.13)
-	sky_material.sky_horizon_color = Color(0.18, 0.25, 0.48)
-	sky_material.ground_bottom_color = Color(0.025, 0.035, 0.085)
-	sky_material.ground_horizon_color = Color(0.12, 0.16, 0.30)
+	sky_material.sky_top_color = Color(0.12, 0.52, 0.94)
+	sky_material.sky_horizon_color = Color(0.48, 0.80, 0.98)
+	sky_material.ground_bottom_color = Color(0.20, 0.46, 0.70)
+	sky_material.ground_horizon_color = Color(0.38, 0.68, 0.88)
 	sky_material.sun_angle_max = 18.0
 	sky_material.sun_curve = 0.18
 	sky.sky_material = sky_material
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_color = Color(0.55, 0.63, 0.78)
+	environment.ambient_light_color = Color(0.72, 0.82, 0.96)
 	environment.ambient_light_energy = 0.72
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
