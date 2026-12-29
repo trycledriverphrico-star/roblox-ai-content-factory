@@ -372,12 +372,12 @@ func _camera_offset_for_scene() -> Vector3:
 	var scene := _scene_at_time(elapsed)
 	if str(world_profile.get("theme", "")) == "sky_fortress":
 		match str(scene.get("beat_id", "challenge")):
-			"hook": return Vector3(8.8, 5.8, -11.0)
-			"challenge": return Vector3(7.8, 5.0, -9.0)
-			"near_miss": return Vector3(8.6, 4.8, -9.4)
-			"finish": return Vector3(6.8, 4.4, -8.6)
-			"twist": return Vector3(10.8, 6.6, -13.5)
-		return Vector3(8.0, 5.0, -9.5)
+			"hook": return Vector3(9.5, 6.2, -12.0)
+			"challenge": return Vector3(9.5, 5.6, -10.5)
+			"near_miss": return Vector3(11.0, 5.8, -11.5)
+			"finish": return Vector3(11.5, 6.2, -12.0)
+			"twist": return Vector3(13.0, 7.8, -16.0)
+		return Vector3(10.0, 5.8, -11.5)
 	if str(world_profile.get("theme", "")) == "underwater_temple":
 		match str(scene.get("beat_id", "challenge")):
 			"hook": return Vector3(8.8, 5.8, -10.5)
@@ -626,16 +626,16 @@ func _build_sky_fortress_course() -> void:
 	for gate_index in range(3):
 		var gate_point: Vector3 = route[gate_index + 2].lerp(route[gate_index + 3], 0.5)
 		var gate_mat := cyan if gate_index % 2 == 0 else gold
-		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.26, 3.0, 0.30), gate_point + Vector3(0.0, 1.05, -1.55), stone)
-		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.26, 3.0, 0.30), gate_point + Vector3(0.0, 1.05, 1.55), stone)
+		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.22, 2.8, 0.28), gate_point + Vector3(0.0, 0.95, -1.55), stone)
+		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.22, 2.8, 0.28), gate_point + Vector3(0.0, 0.95, 1.55), stone)
 		var rotor := Node3D.new()
 		rotor.name = "AnimatedWindGateRotor_%02d" % gate_index
-		rotor.position = gate_point + Vector3(0.0, 1.45, 0.0)
+		rotor.position = gate_point + Vector3(0.0, 1.25, 0.0)
 		rotor.add_to_group("wind_gate_rotors")
 		add_child(rotor)
 		_box(rotor, "RotorHub_%02d" % gate_index, Vector3(0.34, 0.34, 0.34), Vector3.ZERO, gold)
-		var blade_a := _box(rotor, "RotorBladeA_%02d" % gate_index, Vector3(1.95, 0.14, 0.18), Vector3.ZERO, gate_mat)
-		var blade_b := _box(rotor, "RotorBladeB_%02d" % gate_index, Vector3(0.14, 1.95, 0.18), Vector3.ZERO, gate_mat)
+		var blade_a := _box(rotor, "RotorBladeA_%02d" % gate_index, Vector3(1.65, 0.14, 0.18), Vector3.ZERO, gate_mat)
+		var blade_b := _box(rotor, "RotorBladeB_%02d" % gate_index, Vector3(0.14, 1.65, 0.18), Vector3.ZERO, gate_mat)
 		blade_a.position = Vector3.ZERO
 		blade_b.position = Vector3.ZERO
 	# Floating fortress towers, turbine silhouettes and wind-streaming banners.
