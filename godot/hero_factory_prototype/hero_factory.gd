@@ -614,13 +614,16 @@ func _build_character() -> void:
 	channel_logo.outline_size = 5
 	channel_logo.outline_modulate = Color(0.96, 0.99, 1.0)
 	channel_logo.position = Vector3(0.0, 0.12, -0.251)
+	# Label3D's default text-facing direction is reversed for this chest surface.
+	# Rotate the label so the channel name reads correctly from the camera side.
+	channel_logo.rotation.y = PI
 	channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	torso.add_child(channel_logo)
 	_box(torso, "LeftShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(-0.48, 0.34, 0.0), trim)
 	_box(torso, "RightShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(0.48, 0.34, 0.0), trim)
 
-	head = _pivot(torso, "HeadPivot", Vector3(0.0, 0.58, 0.0))
+	head = _pivot(torso, "HeadPivot", Vector3(0.0, 0.46, 0.0))
 	# Slightly rounded original game-avatar head: keeps the same head scale and
 	# silhouette, but softens the hard square corners without copying Roblox assets.
 	var rounded_head := MeshInstance3D.new()
