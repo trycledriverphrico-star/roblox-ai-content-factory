@@ -1,0 +1,53 @@
+# ROBLOX CHALLENGE PH — Permanent Original Hero Character Standard
+
+Status: **USER-APPROVED PROJECT-WIDE CHARACTER DIRECTION — 2026-12-29**
+
+This standard applies to every final ROBLOX CHALLENGE PH project output: Episode 1, all later episodes, trailers, Shorts, teasers, thumbnails that depict the hero, and any reusable 3D scenes or promotional renders. It is not a one-episode experiment.
+
+## 1. Approved character direction
+
+Use one consistent, original Roblox-inspired block-style hero. The design should be immediately recognizable as a friendly block-avatar character, while remaining original and not copying Roblox's official avatar, proprietary assets, or any specific game character.
+
+Preserve across every project:
+- The same block-style head, torso, arms, hands, legs, feet, and overall proportions.
+- The same face design and facial placement.
+- The same hair/head silhouette, clothing design, and accessories.
+- The same approved material palette, color values, and surface finish.
+- The same rig hierarchy, joint pivots, and animation proportions.
+- The same scale relative to platforms, obstacles, props, and camera framing.
+
+Do not randomly redesign, recolor, resize, or replace the hero between episodes. A deliberate character redesign requires a new creator approval and a documented version change.
+
+## 2. Animation and performance identity
+
+Reuse the same character rig and animation library for idle, walk, run, jump takeoff, airborne/fall, landing/recovery, stumble, and victory. Animation must communicate anticipation, clear airtime, grounded landing, and purposeful follow-through. Blend transitions; avoid pose snapping, broken joints, floating feet, sliding, and clipping.
+
+The character must be clearly visible and performing the story action. Do not substitute static title cards, text-only scenes, or a distant/unreadable avatar for the actual 3D hero.
+
+## 3. Shared cinematic world and presentation
+
+Use the project-wide `cinematic_obby_v1` target from the Master Plan:
+- Deep navy/purple world, cyan highlights, white readable text, and orange/red/yellow lava glow.
+- Floating platforms with depth and perspective above a wide, continuous animated lava sea.
+- A readable finish gate/portal and uncluttered background.
+- Clear key/fill/rim lighting that separates the hero from the world.
+- Smooth tracking/three-quarter camera views that keep the hero and next landing area visible.
+- Phone-safe 9:16 composition, readable captions, and no debug/beat labels or watermarks.
+
+Default master: 9:16, 720x1280, 18 FPS, 35 seconds unless an episode brief explicitly approves a different format.
+
+## 4. Audio identity
+
+Keep the approved female English neural narrator default, `en-US-AriaNeural`, using the current relaxed rate. Use concise natural narration, synced phrase captions, and a balanced original/cleared music and SFX mix. If neural TTS is unavailable, fail clearly; do not silently switch to robotic speech.
+
+## 5. Reuse rule
+
+Every episode and final project must inherit the same versioned hero identity and presentation profile. Only story, obstacles, level layout, camera shot timing, and episode-specific props may vary. Any approved one-off visual override must be recorded in that episode's manifest and must not silently change the permanent hero.
+
+## 6. Release and verification boundary
+
+This document records the creator's approval of the character direction. It does **not** claim that every cinematic feature is already implemented or that any unreviewed render is final. A project is final only after its own full render passes technical QA, visual and full-audio review, Android playback, and explicit creator approval. Keep public publishing disabled until the actual final video and destination details are approved.
+
+## 7. Implementation follow-through
+
+The current Godot prototype already contains an original procedural block-style hero and a reusable motion-state foundation. The next implementation work is to centralize the approved hero dimensions/materials/identity into a reusable versioned profile and have every scene/episode consume that same profile, then improve rigged animation, camera, lighting, and cinematic world presentation. CI tests must assert that episode configurations inherit the same profile and stable hero identity. Human visual review remains required for appearance and motion quality.
