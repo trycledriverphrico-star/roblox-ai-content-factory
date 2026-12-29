@@ -27,54 +27,48 @@ def _write_text(path: Path, content: str) -> None:
 def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
     title = str(manifest.get("title") or "Untitled Obby Challenge").strip()
     duration = int(manifest.get("brief", {}).get("duration_seconds", 35))
+    # The Episode 2 production title is explicitly routed to a new underwater
+    # temple world; the Godot renderer consumes this theme profile, not just text.
+    underwater = "can you beat this obby" in title.lower() or "episode 2" in title.lower()
+    if underwater:
+        return {
+            "title": "THE SUNKEN TEMPLE OBBY",
+            "format": "3D Underwater Temple Obby Story",
+            "world_theme": "underwater_temple",
+            "logline": "A cheerful deep-sea explorer navigates ancient ruins, twisting kelp and pearl-powered trials.",
+            "premise": "Far below the ocean surface, the hero enters a forgotten temple. Stepped stone ruins, kelp corridors and pearl gates form a route unlike the previous lava obby.",
+            "characters": [
+                {"name": "Hero", "role": "An original deep-sea explorer with a golden diving helmet and teal expedition suit"},
+                {"name": "Pearl Gate", "role": "An ancient temple finish portal powered by a glowing pearl"},
+            ],
+            "ending": "The pearl gate awakens as the explorer reaches the temple chamber and celebrates a successful expedition.",
+            "duration_seconds": duration,
+            "scene_beats": [
+                {"id": "hook", "purpose": "Reveal a mysterious new world", "visual": "A wide underwater reveal shows the explorer before ancient stepped temple ruins and a glowing pearl gate.", "action": "The explorer surveys the submerged route and prepares to dive into the ruins."},
+                {"id": "challenge", "purpose": "Navigate the temple entrance", "visual": "The hero crosses staggered stone steps beneath carved arches as bubbles rise through shafts of blue light.", "action": "The explorer hops between uneven stone landings and passes beneath the first ancient arch."},
+                {"id": "near_miss", "purpose": "Overcome a living obstacle maze", "visual": "Tall kelp fronds and branching coral form a twisting corridor around the temple pillars.", "action": "The explorer weaves through the kelp maze and clears a coral-lined gap."},
+                {"id": "finish", "purpose": "Reach the pearl chamber", "visual": "A sequence of pearl-lit stepping stones leads to a monumental double-door chamber guarded by a giant pearl.", "action": "The explorer makes the final leap and touches down before the pearl gate."},
+                {"id": "twist", "purpose": "Celebrate the completed expedition", "visual": "The temple pearl glows, the ancient doors illuminate, and the explorer celebrates in the underwater victory chamber.", "action": "The explorer raises both arms as bubbles and cyan-purple light fill the temple entrance."},
+            ],
+        }
     return {
         "title": title,
         "format": "3D Obby Story",
+        "world_theme": "lava_obby",
         "logline": "A determined hero crosses a dangerous lava course and celebrates a clear, earned finish-line victory.",
-        "premise": (
-            "The hero reaches a floating obby above a vast moving lava sea and faces a shifting route. "
-            "The hero overcomes the obstacles and reaches the glowing finish gate."
-        ),
+        "premise": "The hero reaches a floating obby above a vast moving lava sea and faces a shifting route. The hero overcomes the obstacles and reaches the glowing finish gate.",
         "characters": [
             {"name": "Hero", "role": "A brave original block-style adventurer"},
             {"name": "The Gate", "role": "A glowing finish marker that confirms the completed challenge"},
         ],
-        "ending": (
-            "The hero crosses the finish line, the gate lights up, and the hero celebrates a completed challenge. "
-            "A distant new course appears only as a brief background teaser; the victory remains the final story beat."
-        ),
+        "ending": "The hero crosses the finish line, the gate lights up, and the hero celebrates a completed challenge.",
         "duration_seconds": duration,
         "scene_beats": [
-            {
-                "id": "hook",
-                "purpose": "Immediate danger and curiosity",
-                "visual": "A wide view reveals the tiny hero standing before a narrow path above a huge animated lava sea.",
-                "action": "The hero looks from the first platform to the distant finish gate.",
-            },
-            {
-                "id": "challenge",
-                "purpose": "Establish the impossible route",
-                "visual": "Several floating platforms glow in sequence while the lava moves beneath them.",
-                "action": "The hero starts carefully, then speeds up as the first platform begins to fade.",
-            },
-            {
-                "id": "near_miss",
-                "purpose": "Build suspense",
-                "visual": "A platform drops away behind the hero as the next gap appears wider than expected.",
-                "action": "The hero makes a clear jump, hangs briefly in the air, and lands on the next platform.",
-            },
-            {
-                "id": "finish",
-                "purpose": "Deliver a clear finish-line victory",
-                "visual": "The hero crosses the finish line and the finish gate lights up brightly.",
-                "action": "The hero steps beyond the gate and holds a confident victory pose as the camera pushes in.",
-            },
-            {
-                "id": "twist",
-                "purpose": "Celebrate the completed challenge and lightly tease the next episode",
-                "visual": "The hero stands clearly beyond the glowing finish gate as cyan and purple victory lights flare and confetti falls; a distant new course is only a subtle background teaser.",
-                "action": "The hero raises both arms in a confident victory pose, holds the celebration, and faces the camera; end on the illuminated finish gate and completed-course victory.",
-            },
+            {"id": "hook", "purpose": "Immediate danger and curiosity", "visual": "A wide view reveals the tiny hero standing before a narrow path above a huge animated lava sea.", "action": "The hero looks from the first platform to the distant finish gate."},
+            {"id": "challenge", "purpose": "Establish the impossible route", "visual": "Several floating platforms glow in sequence while the lava moves beneath them.", "action": "The hero starts carefully, then speeds up as the first platform begins to fade."},
+            {"id": "near_miss", "purpose": "Build suspense", "visual": "A platform drops away behind the hero as the next gap appears wider than expected.", "action": "The hero makes a clear jump, hangs briefly in the air, and lands on the next platform."},
+            {"id": "finish", "purpose": "Deliver a clear finish-line victory", "visual": "The hero crosses the finish line and the finish gate lights up brightly.", "action": "The hero steps beyond the gate and holds a confident victory pose as the camera pushes in."},
+            {"id": "twist", "purpose": "Celebrate the completed challenge", "visual": "The hero stands beyond the glowing finish gate as cyan and purple victory lights flare and confetti falls.", "action": "The hero raises both arms in a confident victory pose and faces the camera."},
         ],
     }
 
@@ -113,13 +107,22 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
     # Keep each line concise enough for its evenly assigned scene window.
     # Short, conversational phrases reduce rushed delivery and prevent overlap.
-    narration = [
-        "This obby looks impossible. Can our hero make it?",
-        "Platforms shift above the lava. Find a safe way across!",
-        "The path disappears! Jump now and stick the landing!",
-        "One final leap. The finish gate is right ahead!",
-        "We did it! Challenge complete! See you at the next obby!",
-    ]
+    underwater = story.get("world_theme") == "underwater_temple"
+    narration = (
+        [
+            "A sunken temple! Can our explorer reach the pearl gate?",
+            "Dive through the ruins and cross the ancient stone steps!",
+            "Weave through the kelp maze. Watch those coral turns!",
+            "The pearl chamber is ahead. Make the final leap!",
+            "The temple awakens! Expedition complete!",
+        ] if underwater else [
+            "This obby looks impossible. Can our hero make it?",
+            "Platforms shift above the lava. Find a safe way across!",
+            "The path disappears! Jump now and stick the landing!",
+            "One final leap. The finish gate is right ahead!",
+            "We did it! Challenge complete! See you at the next obby!",
+        ]
+    )
     # Split the requested runtime evenly, assigning any remainder to the final beat.
     count = len(beats)
     base = duration // count
@@ -195,6 +198,8 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
         ("comet_jumper", "swept_back", "goggles", "padded_vest", [0.18, 0.28, 0.52], [0.08, 0.055, 0.12]),
     ]
     archetype = archetypes[digest[0] % len(archetypes)]
+    if "can you beat this obby" in title.lower() or "episode 2" in title.lower():
+        archetype = ("deep_sea_explorer", "curly_top", "diving_helmet", "utility_vest", [0.035, 0.36, 0.42], [0.16, 0.075, 0.025])
     name, hair_style, headwear, outfit, shirt, hair_color = archetype
     result = json.loads(json.dumps(base_profile))
     result["profile_id"] = f"episode_hero_{episode_id}"
@@ -260,10 +265,21 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     script = json.loads(script_path.read_text(encoding="utf-8"))
     _write_json(target / "episode_script.json", script)
 
-    # Each episode receives a distinct profile plus a fresh procedural scene.
-    # The positive smile, success aura, and channel accent colors remain consistent.
+    # Each episode receives a distinct hero profile and a renderer-consumed world profile.
+    # The positive smile, success aura, and channel identity remain consistent.
     import hashlib
+    world_theme = str(story.get("world_theme", "lava_obby"))
+    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby"}
+    world_profile = {
+        "profile_id": f"episode_world_{episode_id}",
+        "episode_id": episode_id,
+        "theme": world_theme,
+        "world_name": world_names.get(world_theme, "Original Obby World"),
+        "layout": "stepped_ruins_kelp_maze_pearl_chamber" if world_theme == "underwater_temple" else "floating_lava_platforms",
+        "reuse_previous_course": False,
+    }
     _write_json(target / "episode_hero_profile.json", hero_profile)
+    _write_json(target / "episode_world_profile.json", world_profile)
     instance_token = hashlib.sha256(episode_id.encode("utf-8")).hexdigest()[:12]
     hero_instance = {
         "schema_version": 1,
@@ -303,10 +319,14 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "paid_assets_required": False,
         },
         "environment": {
-            "type": "floating_obby_over_animated_lava_sea",
+            "type": world_profile["theme"],
+            "world_name": world_profile["world_name"],
+            "world_profile": "episode_world_profile.json",
+            "layout": world_profile["layout"],
             "course_beats": [beat["id"] for beat in story["scene_beats"]],
             "finish_gate": True,
-            "animated_lava_shader": True,
+            "animated_lava_shader": world_theme == "lava_obby",
+            "reuse_previous_course": False,
         },
         "limitations": [
             "A fresh procedural hero instance and episode-specific animation timeline are generated for every episode.",
@@ -343,6 +363,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "assets/godot_project/hero_factory.gd",
         "assets/godot_project/hero_instance.json",
         "assets/godot_project/episode_hero_profile.json",
+        "assets/godot_project/episode_world_profile.json",
         "scenes/scene_plan.json",
     ]
 
