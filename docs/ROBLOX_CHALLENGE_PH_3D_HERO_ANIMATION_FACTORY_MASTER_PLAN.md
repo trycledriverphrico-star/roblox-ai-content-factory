@@ -1100,3 +1100,19 @@ Validation status:
 - The cap/eyes have not yet been confirmed by a fresh Godot render or visual inspection. Run Python tests, Godot headless/viewport checks, and full Episode End-to-End render; inspect the exact new preview before deciding whether the design matches the creator's reference.
 - Preserve the existing voice-over timing and all previously approved hero colors, skin, and body design.
 - This is not approval of the complete MP4, audio, release, or public publishing. Keep `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 stays open, draft, and unmerged; do not change `main` without explicit approval.
+
+
+## 50. Creator-requested open smile, visible teeth, and nose — implementation committed; preview validation pending (2026-12-29)
+
+The creator requested a visibly open-mouth smile with visible teeth and a nose. Updated the original procedural hero face on the existing feature branch:
+- Added a small rounded nose using the existing approved skin material.
+- Replaced the closed three-point smile with a dark, rounded open-mouth shape.
+- Added a clearly visible light upper-teeth strip inside the mouth.
+- Preserved the baseball cap, larger round eyes and catchlights, brows, rounded head, approved colors, hair, clothing, body proportions, and rig.
+
+Implementation commit: `8d2325a2018d39dd49dc6659014bfd10b53e939b` — `feat: add open smile teeth and rounded nose to hero`.
+
+Validation status:
+- Code is committed to `feature/codespaces-dev-environment` only.
+- A fresh Godot render, headless/viewport checks, and full episode QA remain pending. Inspect the exact preview at phone scale to confirm the nose and teeth are readable and the expression looks friendly rather than exaggerated.
+- Keep `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 remains open, draft, and unmerged. No merge or changes to `main` are authorized.
