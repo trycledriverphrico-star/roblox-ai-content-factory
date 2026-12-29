@@ -47,10 +47,11 @@ func _capture_sequence() -> void:
 		push_error("Episode HUD title label is missing or hidden")
 		quit(1)
 		return
-	var raw_scenes = scene.get("episode_scenes")
-	# Use a deterministic smoke fixture only when the loaded scene has no
-	# usable timed caption entries. A non-empty but captionless array must not
-	# silently disable caption verification.
+	var raw_scenes = scene.get("episode_caption_cues")
+	# Prefer the exact caption timeline supplied by the caption department.
+	# Keep a legacy scene-caption fallback for standalone prototype smoke tests.
+	if not (raw_scenes is Array) or raw_scenes.is_empty():
+		raw_scenes = scene.get("episode_scenes")
 	var has_timed_caption := false
 	if raw_scenes is Array:
 		for scene_data in raw_scenes:
@@ -65,6 +66,7 @@ func _capture_sequence() -> void:
 		]
 		scene.set("episode_title", "CAPTURE PROBE")
 		scene.set("episode_scenes", raw_scenes)
+		scene.set("episode_caption_cues", raw_scenes)
 	var expected_captions: Array[String] = []
 	var caption_midpoints: Array[float] = []
 	for scene_data in raw_scenes:
