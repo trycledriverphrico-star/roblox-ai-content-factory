@@ -498,11 +498,11 @@ func _build_course() -> void:
 	var lava_sea := MeshInstance3D.new()
 	lava_sea.name = "LavaSea"
 	var lava_mesh := PlaneMesh.new()
-	lava_mesh.size = Vector2(100.0, 80.0)
+	lava_mesh.size = Vector2(30.0, 14.0)
 	lava_mesh.subdivide_width = 96
 	lava_mesh.subdivide_depth = 96
 	lava_sea.mesh = lava_mesh
-	lava_sea.position = Vector3(7.0, -1.55, 0.0)
+	lava_sea.position = Vector3(10.0, -1.55, 0.0)
 	lava_sea.material_override = lava_mat
 	add_child(lava_sea)
 
@@ -547,54 +547,58 @@ func _scenic_sphere(label: String, position: Vector3, scale_value: Vector3, mate
 
 
 func _build_scenic_environment() -> void:
-	# Lightweight distant scenery adds depth without changing the playable route.
-	var island_top := _mat(Color(0.16, 0.72, 0.30))
-	var island_rock := _mat(Color(0.34, 0.20, 0.15))
+	# Bright, playful block-world obby scenery: green grass islands, chunky
+	# trees, floating clouds and colorful landmark blocks. All geometry is original.
+	var island_top := _mat(Color(0.22, 0.78, 0.24))
+	var island_rock := _mat(Color(0.34, 0.24, 0.17))
 	var island_glow := _mat(Color(0.06, 0.82, 1.0), true)
-	var tree_trunk := _mat(Color(0.34, 0.18, 0.10))
-	var tree_leaf := _mat(Color(0.08, 0.58, 0.22))
+	var tree_trunk := _mat(Color(0.48, 0.27, 0.12))
+	var tree_leaf := _mat(Color(0.12, 0.66, 0.20))
+	var accent_mats: Array[Material] = [
+		_mat(Color(1.0, 0.25, 0.22)), _mat(Color(1.0, 0.78, 0.12)),
+		_mat(Color(0.12, 0.55, 1.0)), _mat(Color(0.66, 0.30, 0.95))
+	]
 	var cloud_material := StandardMaterial3D.new()
-	cloud_material.albedo_color = Color(0.94, 0.98, 1.0, 0.78)
+	cloud_material.albedo_color = Color(0.98, 0.99, 1.0, 0.92)
 	cloud_material.roughness = 1.0
 	cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 
-	# Floating islands sit well outside the jump path as a distant horizon layer.
+	# Larger grassy floating platforms frame the route like a colorful obby map.
 	var island_positions := [
-		Vector3(-4.5, 3.6, -12.0),
-		Vector3(3.0, 4.8, 13.5),
-		Vector3(10.5, 3.9, -14.0),
-		Vector3(17.0, 5.0, 13.0),
-		Vector3(24.0, 3.8, -12.5)
+		Vector3(-5.0, 2.4, -8.0), Vector3(1.5, 3.0, 9.0),
+		Vector3(8.0, 2.7, -9.0), Vector3(14.5, 3.2, 9.5),
+		Vector3(22.0, 2.5, -8.0), Vector3(26.0, 3.1, 10.0)
 	]
 	for index in range(island_positions.size()):
 		var point: Vector3 = island_positions[index]
-		_scenic_sphere("DistantIslandRock_%02d" % index, point + Vector3(0.0, -0.55, 0.0), Vector3(3.1, 1.15, 2.5), island_rock)
-		_scenic_sphere("DistantIslandTop_%02d" % index, point, Vector3(3.0, 0.48, 2.4), island_top)
-		_box(self, "IslandBeacon_%02d" % index, Vector3(0.12, 1.25, 0.12), point + Vector3(0.0, 0.85, 0.0), island_glow)
-		# Simple low-poly trees make the distant islands read as playful game terrain.
+		_scenic_sphere("FloatingIslandRock_%02d" % index, point + Vector3(0.0, -0.55, 0.0), Vector3(3.8, 1.25, 3.0), island_rock)
+		_scenic_sphere("FloatingIslandGrass_%02d" % index, point, Vector3(3.9, 0.52, 3.1), island_top)
 		if index % 2 == 0:
-			var tree_base := point + Vector3(-0.92, 0.82, 0.12)
-			_box(self, "IslandTreeTrunk_%02d" % index, Vector3(0.22, 0.82, 0.22), tree_base, tree_trunk)
-			_scenic_sphere("IslandTreeCanopy_%02d" % index, tree_base + Vector3(0.0, 0.72, 0.0), Vector3(0.72, 0.78, 0.72), tree_leaf)
+			var trunk_base := point + Vector3(-1.0, 0.95, 0.0)
+			_box(self, "BlockTreeTrunk_%02d" % index, Vector3(0.42, 1.25, 0.42), trunk_base, tree_trunk)
+			_box(self, "BlockTreeLeaves_%02d" % index, Vector3(1.35, 1.25, 1.25), trunk_base + Vector3(0.0, 1.0, 0.0), tree_leaf)
+		# Floating colored blocks act as distant game-map landmarks.
+		_box(self, "FloatingColorBlock_%02d" % index, Vector3(0.8, 0.8, 0.8), point + Vector3(1.7, 1.0, 0.7), accent_mats[index % accent_mats.size()])
 
-	# Soft, stylized cloud clusters break up the sky and give the course scale.
+	# Puffy white cloud clusters against a clear blue daytime sky.
 	var cloud_centers := [
-		Vector3(-2.0, 8.0, -9.0),
-		Vector3(7.0, 9.0, 10.0),
-		Vector3(15.0, 8.4, -10.0),
-		Vector3(23.0, 9.2, 9.5)
+		Vector3(-3.0, 7.0, -6.0), Vector3(5.0, 8.0, 8.0),
+		Vector3(13.0, 7.5, -7.0), Vector3(21.0, 8.5, 8.0),
+		Vector3(28.0, 7.0, -5.0)
 	]
 	for index in range(cloud_centers.size()):
 		var center: Vector3 = cloud_centers[index]
-		_scenic_sphere("Cloud_%02d_A" % index, center, Vector3(2.0, 0.62, 0.95), cloud_material)
-		_scenic_sphere("Cloud_%02d_B" % index, center + Vector3(1.25, 0.12, 0.05), Vector3(1.45, 0.72, 0.88), cloud_material)
-		_scenic_sphere("Cloud_%02d_C" % index, center + Vector3(-1.15, -0.08, 0.12), Vector3(1.25, 0.52, 0.78), cloud_material)
+		_scenic_sphere("Cloud_%02d_A" % index, center, Vector3(2.3, 0.72, 1.1), cloud_material)
+		_scenic_sphere("Cloud_%02d_B" % index, center + Vector3(1.35, 0.12, 0.0), Vector3(1.55, 0.82, 0.95), cloud_material)
+		_scenic_sphere("Cloud_%02d_C" % index, center + Vector3(-1.25, -0.08, 0.1), Vector3(1.35, 0.62, 0.85), cloud_material)
 
-	# Small cyan route beacons create a consistent visual rhythm along the course.
+	# Bright checkpoint pylons and floating studs make the course read as a game.
 	for index in range(1, route.size() - 1):
 		var point: Vector3 = route[index]
-		_box(self, "RouteBeacon_%02d" % index, Vector3(0.09, 0.62, 0.09), point + Vector3(0.0, 0.62, 1.28), island_glow)
+		var accent: Material = accent_mats[index % accent_mats.size()]
+		_box(self, "CheckpointPylon_%02d" % index, Vector3(0.16, 0.9, 0.16), point + Vector3(0.0, 0.72, 1.28), accent)
+		_box(self, "PlatformStud_%02d" % index, Vector3(0.28, 0.10, 0.28), point + Vector3(0.0, 0.03, 0.0), accent)
 
 
 func _build_obstacle_bridge(platform_mats: Array[Material]) -> void:
@@ -786,10 +790,10 @@ func _build_lighting_and_camera() -> void:
 	# twilight horizon while keeping the project fully offline and asset-free.
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.12, 0.52, 0.94)
-	sky_material.sky_horizon_color = Color(0.48, 0.80, 0.98)
-	sky_material.ground_bottom_color = Color(0.20, 0.46, 0.70)
-	sky_material.ground_horizon_color = Color(0.38, 0.68, 0.88)
+	sky_material.sky_top_color = Color(0.10, 0.48, 0.96)
+	sky_material.sky_horizon_color = Color(0.58, 0.84, 1.0)
+	sky_material.ground_bottom_color = Color(0.34, 0.66, 0.88)
+	sky_material.ground_horizon_color = Color(0.52, 0.78, 0.94)
 	sky_material.sun_angle_max = 18.0
 	sky_material.sun_curve = 0.18
 	sky.sky_material = sky_material
@@ -797,18 +801,18 @@ func _build_lighting_and_camera() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = Color(0.72, 0.82, 0.96)
-	environment.ambient_light_energy = 0.72
+	environment.ambient_light_energy = 0.88
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.45
+	environment.glow_intensity = 0.28
 	environment.glow_bloom = 0.12
 	environment.glow_hdr_threshold = 1.15
 	environment.adjustment_enabled = true
 	environment.adjustment_brightness = 1.04
 	environment.adjustment_contrast = 1.08
-	environment.adjustment_saturation = 1.10
+	environment.adjustment_saturation = 1.16
 	environment_node.environment = environment
 	add_child(environment_node)
 
