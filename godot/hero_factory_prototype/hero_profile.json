@@ -100,5 +100,36 @@
     "allow_identity_recolor": false,
     "allow_proportion_changes": false,
     "allow_episode_specific_animation_and_pose": true
+  },
+  "visual_reference_direction": {
+    "cap": "dark backward cap with existing side-lock silhouette",
+    "face": "approved minimalist friendly face; identity unchanged",
+    "style": "polished stylized 3D block-avatar proportions",
+    "outfit": "blue branded shirt and dark navy lower outfit",
+    "source_policy": "style inspiration only; do not copy third-party avatars or replace the original approved hero"
+  },
+  "victory_expression": {
+    "trigger": "successful obstacle/block completion",
+    "smile": "widen existing smile with subtly visible upper teeth",
+    "brows": "slightly raised",
+    "motion": "restrained victory bounce",
+    "identity_rule": "victory-only expression; preserve approved neutral face and identity outside victory"
+  },
+  "scene_color_harmony": {
+    "hero_environment": "keep hero clearly readable and naturally integrated",
+    "environment_palette": [
+      "green floating islands and terrain",
+      "blue sky and clouds",
+      "cyan platform accents",
+      "purple rim lighting",
+      "warm lava and finish highlights"
+    ],
+    "constraints": [
+      "preserve natural skin tone",
+      "avoid washed-out highlights",
+      "avoid oversaturated cyan",
+      "retain navy depth and grounded shadows",
+      "avoid pasted-on compositing"
+    ]
   }
 }
