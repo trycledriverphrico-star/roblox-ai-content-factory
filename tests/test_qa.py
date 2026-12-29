@@ -68,6 +68,18 @@ class QualityGateTests(unittest.TestCase):
                     {"start_seconds": 5, "end_seconds": 35, "text": "Finish"}
                 ]
             }), encoding="utf-8")
+            (folder / "voice").mkdir()
+            (folder / "voice/voice_manifest.json").write_text(json.dumps({
+                "segments": [{"scene": 1, "start_seconds": 0, "audio_duration_seconds": 35}]
+            }), encoding="utf-8")
+            (folder / "captions/caption_manifest.json").write_text(json.dumps({
+                "episode_id": "E_REVIEW",
+                "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+                "cues": [
+                    {"scene": 1, "start_seconds": 0, "end_seconds": 5, "text": "Opening"},
+                    {"scene": 1, "start_seconds": 5, "end_seconds": 35, "text": "Finish"}
+                ]
+            }), encoding="utf-8")
             probe = {"format": {"duration": "35.0", "size": "120000"},
                      "streams": [{"codec_type": "video", "width": 720, "height": 1280},
                                  {"codec_type": "audio"}]}
