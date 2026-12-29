@@ -1032,7 +1032,7 @@ func _build_character() -> void:
 		_box(torso, "DiveHarnessLeft", Vector3(0.12, 0.82, 0.48), Vector3(-0.34, 0.02, 0.02), trim)
 		_box(torso, "DiveHarnessRight", Vector3(0.12, 0.82, 0.48), Vector3(0.34, 0.02, 0.02), trim)
 		_box(torso, "DiveChestBuckle", Vector3(0.22, 0.18, 0.08), Vector3(0.0, -0.24, -0.27), tank_mat)
-		_scenic_sphere("DivePressureGauge", Vector3(0.30, 0.22, -0.30), Vector3(0.16, 0.16, 0.06), pearl if false else cyan)
+		_joint_sphere(torso, "DivePressureGauge", Vector3(0.30, 0.22, -0.30), 0.12, cyan)
 		_box(torso, "DiveRegulatorHose", Vector3(0.07, 0.58, 0.07), Vector3(-0.42, 0.22, -0.24), hose_mat)
 		_box(torso, "DiveWaistUtilityBelt", Vector3(0.86, 0.12, 0.48), Vector3(0.0, -0.42, 0.0), tank_mat)
 
