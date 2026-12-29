@@ -208,7 +208,8 @@ func _update_hud() -> void:
 		return
 	# Keep internal production beat IDs out of the viewer-facing HUD.
 	# The brand banner already identifies the channel; show only the episode title here.
-	hud_title.text = episode_title
+	# Show the episode title only during the opening hook; keep the brand banner throughout.
+	hud_title.text = episode_title if elapsed < 2.5 else ""
 	for scene in episode_scenes:
 		if not scene is Dictionary:
 			continue
@@ -443,8 +444,8 @@ void fragment() {
 	float heat = smoothstep(0.43, 0.88, stream * 0.64 + cross_flow * 0.045);
 	float crack_pattern = sin((p.x + bend * 0.7) * TAU * 3.2 - p.y * 2.4 + TIME * 0.45);
 	float crust = smoothstep(0.18, 0.68, crack_pattern);
-	# Lift the crust out of near-black while preserving clear separation
-	# from the molten channels; this is a material-only readability pass.
+	// Lift the crust out of near-black while preserving clear separation
+	// from the molten channels; this is a material-only readability pass.
 	vec3 crust_dark = vec3(0.055, 0.018, 0.026);
 	vec3 deep_red = vec3(0.30, 0.018, 0.012);
 	vec3 molten_red = vec3(0.72, 0.045, 0.012);
