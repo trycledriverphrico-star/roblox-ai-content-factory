@@ -1132,3 +1132,18 @@ Validation status:
 - Python tests and Godot Smoke Tests passed on the preceding face commit `1aa01d4f9a62d3c3a28f94e6aeda553ffb77e540`; those results do not validate this new success-reaction commit.
 - The new commit requires its own Python tests, Godot headless/viewport checks, and Episode End-to-End render. Inspect the finish-line preview at phone scale to confirm the animated grin and teeth remain clean and friendly.
 - Keep `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 remains open, draft, and unmerged. No merge or changes to `main` are authorized.
+
+## Section 52 — Branded athletic outfit update (2026-12-29)
+
+User-requested outfit update for the approved original hero:
+- Preserve the approved head, face, cap, hair, skin tone, body proportions, and existing animation rig.
+- Replace the full-length dark trouser appearance with matching navy athletic shorts.
+- Show skin-tone lower legs below the shorts.
+- Add matching navy sneakers with cyan accent soles.
+- Keep the existing blue shirt and cyan shoulder accents.
+- Add a compact, high-contrast "RCPH" channel mark on the chest badge, representing ROBLOX CHALLENGE PH.
+- Implementation: `godot/hero_factory_prototype/hero_factory.gd`; approved outfit profile recorded in `godot/hero_factory_prototype/hero_profile.json`.
+- Code commit: `793b278a940d4dd6cb569038760ff896b7b73d41`.
+- Profile commit: `bef79c2f4f746a9539c90bec750901a01737e040`.
+- Validation state: CI validation and a fresh visual-review preview are pending. Do not claim visual approval until the new preview is inspected at phone scale.
+- Release state remains `DRAFT_ONLY / NOT_PUBLISHED`; do not merge PR #1 or modify `main` without explicit approval.
