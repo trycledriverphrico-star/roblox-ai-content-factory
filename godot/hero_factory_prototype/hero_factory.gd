@@ -604,12 +604,12 @@ func _build_character() -> void:
 	# at phone size while keeping the block-avatar silhouette original.
 	var cyan := _mat(_hero_color("cyan_accent", Color(0.08, 0.92, 1.0)), true)
 	var trim := _mat(_hero_color("shoulder_trim", Color(0.16, 0.72, 1.0)))
-	_box(torso, "ChestBadge", Vector3(0.44, 0.30, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
+	_box(torso, "ChestBadge", Vector3(0.62, 0.34, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
 	var channel_logo := Label3D.new()
 	channel_logo.name = "ChannelLogo_RCPH"
-	channel_logo.text = "RCPH"
-	channel_logo.font_size = 42
-	channel_logo.pixel_size = 0.0027
+	channel_logo.text = "ROBLOX\nCHALLENGE PH"
+	channel_logo.font_size = 30
+	channel_logo.pixel_size = 0.0018
 	channel_logo.modulate = Color(0.025, 0.055, 0.15)
 	channel_logo.outline_size = 5
 	channel_logo.outline_modulate = Color(0.96, 0.99, 1.0)
