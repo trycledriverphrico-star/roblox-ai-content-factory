@@ -1,0 +1,118 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from factory.departments import _build_godot_caption_timeline, run_captions
+
+
+class CaptionTimingTests(unittest.TestCase):
+    def test_caption_cues_follow_measured_voice_segment_duration(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "script").mkdir()
+            (folder / "voice").mkdir()
+            (folder / "captions").mkdir()
+            script = {
+                "duration_seconds": 20,
+                "language": "English",
+                "scenes": [
+                    {
+                        "scene": 1,
+                        "start_seconds": 0,
+                        "end_seconds": 10,
+                        "caption": "A floating fortress! Can our sky runner reach the beacon?",
+                        "narration": "A floating fortress! Can our sky runner reach the beacon?",
+                    },
+                    {
+                        "scene": 2,
+                        "start_seconds": 10,
+                        "end_seconds": 20,
+                        "caption": "Leap across the rising platforms above the clouds!",
+                        "narration": "Leap across the rising platforms above the clouds!",
+                    },
+                ],
+            }
+            voice = {
+                "episode_id": "E_CAPTION_TEST",
+                "segments": [
+                    {"scene": 1, "audio_duration_seconds": 3.0},
+                    {"scene": 2, "audio_duration_seconds": 4.0},
+                ],
+            }
+            (folder / "script" / "script.json").write_text(json.dumps(script))
+            (folder / "voice" / "voice_manifest.json").write_text(json.dumps(voice))
+
+            run_captions(folder, {"episode_id": "E_CAPTION_TEST"})
+            manifest = json.loads((folder / "captions" / "caption_manifest.json").read_text())
+            cues = manifest["cues"]
+            scene_one = [cue for cue in cues if cue["scene"] == 1]
+            scene_two = [cue for cue in cues if cue["scene"] == 2]
+
+            self.assertGreaterEqual(len(scene_one), 1)
+            self.assertGreaterEqual(len(scene_two), 1)
+            self.assertLessEqual(scene_one[-1]["end_seconds"], 3.251)
+            self.assertLessEqual(scene_two[-1]["end_seconds"], 14.251)
+            self.assertEqual(
+                manifest["timing_basis"],
+                "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+            )
+
+    def test_godot_hud_timeline_uses_each_caption_cue_and_scene_motion(self):
+        script = {
+            "duration_seconds": 12,
+            "scenes": [
+                {
+                    "scene": 1,
+                    "start_seconds": 0,
+                    "end_seconds": 6,
+                    "beat_id": "hook",
+                    "motion_state": "idle",
+                    "narration": "A floating fortress!",
+                },
+                {
+                    "scene": 2,
+                    "start_seconds": 6,
+                    "end_seconds": 12,
+                    "beat_id": "near_miss",
+                    "motion_state": "jump",
+                    "narration": "Time the wind gates!",
+                },
+            ],
+        }
+        caption_manifest = {
+            "cues": [
+                {"index": 1, "scene": 1, "start_seconds": 0.0, "end_seconds": 2.2, "text": "A floating fortress!"},
+                {"index": 2, "scene": 1, "start_seconds": 2.2, "end_seconds": 3.4, "text": "Reach the beacon!"},
+                {"index": 3, "scene": 2, "start_seconds": 6.0, "end_seconds": 9.0, "text": "Time the wind gates!"},
+            ]
+        }
+
+        timeline = _build_godot_caption_timeline(script, caption_manifest)
+
+        self.assertEqual(len(timeline), 3)
+        self.assertEqual([item["caption"] for item in timeline], [
+            "A floating fortress!", "Reach the beacon!", "Time the wind gates!"
+        ])
+        self.assertEqual(timeline[0]["beat_id"], "hook")
+        self.assertEqual(timeline[2]["motion_state"], "jump")
+        self.assertEqual(timeline[1]["start_seconds"], 2.2)
+        self.assertEqual(timeline[1]["end_seconds"], 3.4)
+
+    def test_godot_hud_timeline_rejects_overlapping_caption_cues(self):
+        script = {
+            "duration_seconds": 8,
+            "scenes": [{"scene": 1, "start_seconds": 0, "end_seconds": 8, "beat_id": "hook"}],
+        }
+        captions = {
+            "cues": [
+                {"scene": 1, "start_seconds": 0, "end_seconds": 3, "text": "First cue"},
+                {"scene": 1, "start_seconds": 2.5, "end_seconds": 4, "text": "Overlapping cue"},
+            ]
+        }
+        with self.assertRaisesRegex(ValueError, "overlapping cue windows"):
+            _build_godot_caption_timeline(script, captions)
+
+
+if __name__ == "__main__":
+    unittest.main()
