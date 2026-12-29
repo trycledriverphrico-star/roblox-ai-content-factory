@@ -892,3 +892,14 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 - The 97/100 target is aspirational and must never be presented as already achieved without an actual scored review.
 - A passing score does not replace technical QA, complete video/audio playback, Android device review, or creator approval of the final MP4.
 - Keep PR #1 open, draft, and unmerged; do not touch `main`. Keep release state `DRAFT_ONLY / NOT_PUBLISHED` until separate explicit release approval.
+
+
+## 36. Camera-facing victory payoff and verified CI preview (2026-12-29)
+
+- The reusable hero's finish-line victory state now eases the hero's yaw toward the established camera so the approved face is visible during the payoff. This is an animation-only change; it does not alter the approved skin, colors, face design, proportions, accessories, or silhouette.
+- The motion smoke test checks that the victory state turns toward the camera. The workflow's expected PASS marker was updated to match the expanded smoke-test message.
+- Verified commit: `79cd579486485eadd9b1c28809899e8bdaf24cc5`.
+- CI results for that commit: Python Tests passed across Python 3.10–3.14; Godot Smoke Tests passed; Episode End-to-End passed, including Godot viewport render, MP4/audio/caption/QA verification, and preview artifact upload.
+- CI preview episode: `E20261229_084901_2df1`; 35.00 seconds; H.264 720x1280 at 18 FPS; AAC audio stream present; 10 timed caption cues; automated QA status `PASSED`.
+- The preview is a test artifact, not a release. Automated QA does not certify visual continuity, animation appeal, narration pronunciation/mix quality, full human playback, or creator approval. Human review remains required.
+- Release remains `NOT_PUBLISHED`; PR #1 remains open, draft, and unmerged; `main` remains untouched.
