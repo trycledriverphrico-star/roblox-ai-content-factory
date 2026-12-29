@@ -887,10 +887,29 @@ func _build_character() -> void:
 	head.add_child(cap_brim)
 	# Episode-scoped headwear and hair silhouettes; never rely on recolor alone.
 	var headwear := str(design.get("headwear", "none"))
-	if headwear == "none" or headwear == "headband":
+	if headwear == "none" or headwear == "headband" or headwear == "diving_helmet":
 		cap_crown.visible = false
 		cap_brim.visible = false
-	if headwear == "headband":
+	if headwear == "diving_helmet":
+		var glass := StandardMaterial3D.new()
+		glass.albedo_color = Color(0.28, 0.88, 0.96, 0.20)
+		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var helmet := MeshInstance3D.new()
+		helmet.name = "OriginalDivingHelmetGlass"
+		var helmet_mesh := SphereMesh.new()
+		helmet_mesh.radius = 0.5
+		helmet_mesh.height = 1.0
+		helmet.mesh = helmet_mesh
+		helmet.scale = Vector3(0.88, 0.88, 0.82)
+		helmet.position = Vector3(0.0, 0.36, 0.0)
+		helmet.material_override = glass
+		head.add_child(helmet)
+		var gold := _mat(Color(1.0, 0.62, 0.12), true)
+		_box(head, "HelmetGoldLowerRim", Vector3(0.86, 0.09, 0.82), Vector3(0.0, 0.02, 0.0), gold)
+		_box(head, "HelmetSideFittingLeft", Vector3(0.18, 0.30, 0.22), Vector3(-0.48, 0.28, 0.0), gold)
+		_box(head, "HelmetSideFittingRight", Vector3(0.18, 0.30, 0.22), Vector3(0.48, 0.28, 0.0), gold)
+	elif headwear == "headband":
 		_box(head, "EpisodeHeadband", Vector3(0.72, 0.075, 0.62), Vector3(0.0, 0.57, 0.0), cyan)
 	elif headwear == "visor":
 		cap_crown.visible = false
@@ -928,6 +947,12 @@ func _build_character() -> void:
 		_box(torso, "HoodSilhouette", Vector3(0.62, 0.26, 0.22), Vector3(0.0, 0.46, 0.20), hair)
 	elif outfit_shape == "padded_vest":
 		_box(torso, "VestFrontPanel", Vector3(0.56, 0.56, 0.06), Vector3(0.0, 0.02, -0.25), cyan)
+	elif outfit_shape == "utility_vest":
+		var expedition_orange := _mat(Color(1.0, 0.38, 0.08))
+		_box(torso, "ExplorerVestFront", Vector3(0.60, 0.62, 0.08), Vector3(0.0, 0.0, -0.26), expedition_orange)
+		_box(torso, "ExplorerHarnessLeft", Vector3(0.12, 0.72, 0.48), Vector3(-0.30, 0.0, 0.0), expedition_orange)
+		_box(torso, "ExplorerHarnessRight", Vector3(0.12, 0.72, 0.48), Vector3(0.30, 0.0, 0.0), expedition_orange)
+		_box(torso, "OxygenPack", Vector3(0.58, 0.62, 0.22), Vector3(0.0, 0.0, 0.30), trim)
 	# Minimalist friendly face: two small dark eyes, without oversized white sclera
 	# or bright catchlights that change the approved simple face identity.
 	_joint_sphere(head, "EyeLeft", Vector3(-0.145, 0.355, -0.302), 0.038, eye)
