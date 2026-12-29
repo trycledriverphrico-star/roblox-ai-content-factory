@@ -627,10 +627,16 @@ func _build_character() -> void:
 	brow_left.rotation.z = deg_to_rad(-7.0)
 	var brow_right := _box(head, "BrowRight", Vector3(0.095, 0.022, 0.018), Vector3(0.145, 0.425, -0.267), hair)
 	brow_right.rotation.z = deg_to_rad(7.0)
-	var smile_mat := _mat(Color(0.20, 0.075, 0.065))
-	_joint_sphere(head, "SmileLeft", Vector3(-0.055, 0.185, -0.275), 0.014, smile_mat)
-	_joint_sphere(head, "SmileCenter", Vector3(0.0, 0.175, -0.282), 0.015, smile_mat)
-	_joint_sphere(head, "SmileRight", Vector3(0.055, 0.185, -0.275), 0.014, smile_mat)
+	# Open cheerful mouth with visible upper teeth and a small rounded nose.
+	var nose_mat := skin
+	var nose := _joint_sphere(head, "Nose", Vector3(0.0, 0.275, -0.315), 0.030, nose_mat)
+	nose.scale = Vector3(1.18, 0.82, 0.82)
+	var mouth_mat := _mat(Color(0.16, 0.035, 0.045))
+	var mouth := _joint_sphere(head, "OpenSmileMouth", Vector3(0.0, 0.175, -0.292), 0.072, mouth_mat)
+	mouth.scale = Vector3(1.18, 0.72, 0.22)
+	var teeth_mat := _mat(Color(1.0, 0.985, 0.90), true)
+	var teeth := _box(head, "VisibleUpperTeeth", Vector3(0.105, 0.026, 0.014), Vector3(0.0, 0.198, -0.323), teeth_mat)
+	teeth.rotation.z = 0.0
 
 	left_shoulder = _pivot(torso, "LeftShoulder", Vector3(-0.51, 0.30, 0.0))
 	_box(left_shoulder, "LeftUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
