@@ -1118,12 +1118,27 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     # Automated metadata checks are not a creative or human playback approval.
     # Fail closed until a separate, explicit reviewer record is supplied.
     human_review = manifest.get("human_review", {})
+    required_review_items = (
+        "semantic_hero_originality",
+        "semantic_world_and_course_originality",
+        "full_video_playback_and_motion",
+        "narration_music_and_sfx_quality",
+        "caption_readability_and_sync",
+        "platform_metadata_and_hashtags",
+        "watermark_and_branding_check",
+    )
+    review_items = human_review.get("checks", {}) if isinstance(human_review, dict) else {}
+    missing_review_items = [
+        item for item in required_review_items
+        if not isinstance(review_items, dict) or review_items.get(item) is not True
+    ]
     reviewer_approved = (
         isinstance(human_review, dict)
         and human_review.get("status") == "APPROVED"
         and bool(str(human_review.get("reviewer", "")).strip())
         and bool(str(human_review.get("reviewed_at", "")).strip())
         and human_review.get("episode_id") == manifest.get("episode_id")
+        and not missing_review_items
     )
     status = (
         "FAILED" if not technical_passed
@@ -1138,6 +1153,8 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "automated_scope": "File presence, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, and caption cue timing only.",
         "not_automated": ["Semantic originality of hero, course, obstacles, and world (pixel comparison cannot prove this)", "Full human playback review", "Visual continuity and motion quality", "Narration pronunciation and mix quality", "Caption readability and synchronization", "Creator approval"],
         "human_review_required": not reviewer_approved,
+        "required_human_review_checks": list(required_review_items),
+        "missing_human_review_checks": missing_review_items,
         "reviewer_approval": human_review if reviewer_approved else None,
         "publishing_state": "NOT_PUBLISHED",
         "release_blocked": status != "PASSED",
@@ -1147,7 +1164,8 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
              f"Episode: {report['episode_id']}", "",
              *[f"- [{'x' if item['passed'] else ' '}] **{item['name']}** — {item['detail']}" for item in checks],
              "", "**Human playback and creator approval are still required.**",
-             "**Publishing state: NOT_PUBLISHED.**"]
+             "**Publishing state: NOT_PUBLISHED.**",
+             "**Missing human-review checks:** " + (", ".join(missing_review_items) if missing_review_items else "None")]
     _write_text(folder / "qa" / "qa_report.md", "\n".join(lines))
     if status != "PASSED":
         raise RuntimeError(f"QA release gate is {status}; inspect qa/qa_report.json. No creator-review package was released.")
