@@ -20,7 +20,7 @@ class VisualIdentityComparisonTests(unittest.TestCase):
             image = Image.new("L", (64, 64), 0)
             for y in range(64):
                 for x in range(64):
-                    if ((x + y + index * 3) % 16) < 8:
+                    if ((x // 8 + y // 8 + index) % 2) == 0:
                         image.putpixel((x, y), 255)
             image.save(refs / f"approved_{index}.png")
         return refs
