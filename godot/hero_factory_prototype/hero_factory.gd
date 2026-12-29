@@ -601,13 +601,13 @@ func _build_scenic_environment() -> void:
 	for island_index in range(6):
 		var island_x := float(island_index) * 4.2
 		for side in [-1.0, 1.0]:
-			var island_z := side * 5.1
+			var island_z: float = side * 5.1
 			var island_center := Vector3(island_x, -0.78, island_z)
 			_box(self, "SideIslandSoil_%02d_%s" % [island_index, str(side)], Vector3(4.5, 0.72, 3.45), island_center + Vector3(0.0, -0.45, 0.0), side_soil)
 			_box(self, "SideIslandGrass_%02d_%s" % [island_index, str(side)], Vector3(4.65, 0.24, 3.6), island_center, side_grass)
 			_box(self, "SideIslandStone_%02d_%s" % [island_index, str(side)], Vector3(3.9, 0.22, 3.0), island_center + Vector3(0.0, -0.84, 0.0), side_stone)
 			if island_index % 2 == 0:
-				var tree_x := island_x + (0.85 if side > 0.0 else -0.85)
+				var tree_x: float = island_x + (0.85 if side > 0.0 else -0.85)
 				var tree_z := island_z
 				_box(self, "SideBlockTreeTrunk_%02d_%s" % [island_index, str(side)], Vector3(0.38, 1.25, 0.38), Vector3(tree_x, 0.05, tree_z), tree_trunk)
 				_box(self, "SideBlockTreeCanopy_%02d_%s" % [island_index, str(side)], Vector3(1.35, 1.2, 1.25), Vector3(tree_x, 0.95, tree_z), tree_leaf)
