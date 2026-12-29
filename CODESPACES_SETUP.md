@@ -1,6 +1,6 @@
 # Browser Coding Environment (GitHub Codespaces)
 
-This repository includes a reproducible development container for the complete project folder. It provides a VS Code-style editor, terminal, Python 3.12, FFmpeg, eSpeak NG, and the project's Python dependencies.
+This repository includes a reproducible development container for the complete project folder. It provides a VS Code-style editor, terminal, Python 3.12, FFmpeg, Edge neural TTS, and the project's Python dependencies.
 
 ## Start it from Android or desktop
 
@@ -19,7 +19,7 @@ Run these commands in the Codespaces terminal:
 ```bash
 python --version
 ffmpeg -version
-espeak-ng --version
+edge-tts --version
 python -m pip show roblox-content-factory
 python -m unittest discover -s tests -v
 python -m py_compile factory/*.py roblox_content_factory/*.py scripts/*.py
