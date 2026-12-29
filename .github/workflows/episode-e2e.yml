@@ -93,7 +93,7 @@ jobs:
       - name: Import reusable Godot prototype
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Create a full-length test episode
-        run: python -m factory create --episode "Godot Render End-to-End" --duration 35 --platforms youtube
+        run: python -m factory create --episode "Can You Beat This Obby" --duration 35 --platforms youtube
       - name: Render all departments using captured Godot viewport frames
         env:
           FACTORY_RENDER_ENGINE: godot
@@ -105,7 +105,7 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          episodes = sorted(Path("episodes").glob("E*_godot_render_end_to_end"))
+          episodes = sorted(Path("episodes").glob("E*_can_you_beat_this_obby"))
           assert episodes, "Godot render episode workspace was not created"
           folder = episodes[-1]
           manifest = json.loads((folder / "episode.json").read_text())
@@ -147,8 +147,8 @@ jobs:
         with:
           name: CI TEST PREVIEW - NOT RELEASE
           path: |
-            episodes/E*_godot_render_end_to_end/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
-            episodes/E*_godot_render_end_to_end/renders/render_manifest.json
-            episodes/E*_godot_render_end_to_end/qa/qa_report.json
+            episodes/E*_can_you_beat_this_obby/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
+            episodes/E*_can_you_beat_this_obby/renders/render_manifest.json
+            episodes/E*_can_you_beat_this_obby/qa/qa_report.json
           if-no-files-found: error
           retention-days: 7
