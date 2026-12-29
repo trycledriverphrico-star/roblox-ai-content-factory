@@ -111,12 +111,14 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     if not isinstance(beats, list) or len(beats) < 3:
         raise ValueError("Story must contain at least three scene beats.")
 
+    # Keep each line concise enough for its evenly assigned scene window.
+    # Short, conversational phrases reduce rushed delivery and prevent overlap.
     narration = [
-        "This obby looks impossible. One wrong move, and the hero is out.",
-        "The platforms are shifting above a sea of moving lava. There is no easy way across.",
-        "The path disappears! The hero has to jump now... and barely makes the landing.",
-        "One final leap. The finish gate is finally within reach.",
-        "Wait... that is not the end. A bigger obby is rising behind the gate. The real challenge starts now!",
+        "This obby looks impossible. Can our hero make it?",
+        "Platforms shift above the lava. Find a safe way across!",
+        "The path disappears! Jump now and stick the landing!",
+        "One final leap. The finish gate is right ahead!",
+        "Wait, there is more! A bigger challenge rises behind the gate!",
     ]
     # Split the requested runtime evenly, assigning any remainder to the final beat.
     count = len(beats)
