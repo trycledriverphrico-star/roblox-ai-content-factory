@@ -1046,3 +1046,18 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 - Audio stream is present, but neither ffprobe nor automated QA verifies narration pronunciation, intelligibility, naturalness, or voice/music balance. Full listening review remains required.
 - Next step: creator must play the complete MP4 and listen to the narration on their device. Preserve the approved hero design. Any further shader or motion changes must be evidence-led and separately rendered/inspected.
 - Keep release state `DRAFT_ONLY / NOT_PUBLISHED`. PR #1 remains open, draft, and unmerged; `main` remains untouched. This artifact is a test preview, not an approved release master.
+
+
+## 47. Creator feedback and remaining Episode 1 polish queue (2026-12-29)
+
+- Creator feedback after the latest preview: the overall improvement is substantial, and the voice-over timing is now considered good/acceptable by the creator. Preserve the current narration timing and scene-to-voice alignment as the approved baseline; do not retime narration or change its pacing unless a later explicit review identifies a specific issue.
+- This feedback is not full final approval of the MP4, voice performance, audio mix, or public release. Naturalness, pronunciation, intelligibility, and voice/music/SFX balance still require a complete listen-through; only timing has been positively confirmed.
+- Remaining visual priorities, in order:
+  1. **Lava readability:** make the molten surface clearly read as a glowing orange/red flowing channel or river, with visible dark, textured crust islands/banks separating it. Avoid a uniformly dark floor, thin red-only lines, or excessive bloom. Inspect at phone scale and preserve clear contrast.
+  2. **Hero action variety:** reduce repeated walk/stand-like poses across consecutive beats. Use purposeful, distinct readable actions that match the scene (anticipation, takeoff, airborne tuck/reach, landing recovery, near-miss/stumble, run-up, and a clear victory gesture). Keep motion grounded and avoid abrupt pose snapping.
+  3. **Story and payoff clarity:** ensure the sequence visibly communicates floating-platform jump → obstacle bridge → lava challenge → finish-line victory. Review the ending so the victory/payoff is clear and the final teaser does not replace or weaken the promised finish.
+  4. **Camera and continuity:** keep the hero readable in 9:16 at phone scale; make shot transitions support the action, avoid repetitive framing, and verify no clipping, sudden camera jumps, or obstructed course landmarks.
+  5. **Caption/audio alignment check:** retain the currently accepted voice-over timing; verify captions match the spoken words and scene beat boundaries, and check that music/SFX never mask the narration. Do not make timing changes without evidence.
+- Preserve the creator-approved hero skin, face, hair/cap/accessories, colors, proportions, and silhouette. No redesign of the hero is authorized by this feedback.
+- Work method: address one evidence-led visual priority at a time, beginning with lava readability and then action/story variety; rerender the complete episode and rerun Python, Godot headless/viewport, and end-to-end QA after each meaningful change. Inspect the exact new artifact before deciding the next edit. Avoid speculative changes to narration timing.
+- Status remains preview-only: `DRAFT_ONLY / NOT_PUBLISHED`. PR #1 remains open, draft, and unmerged; do not merge or change `main` without explicit approval. The creator has not yet granted final episode or publishing approval.
