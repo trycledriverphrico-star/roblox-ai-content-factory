@@ -46,6 +46,9 @@ jobs:
             echo "=== PYTHON SYNTAX ==="
             .venv/bin/python -m compileall -q factory roblox_content_factory scripts
 
+            echo "=== CREATE CLEAN VERIFICATION EPISODE ==="
+            .venv/bin/python -m factory create --episode "CLEAN CODESPACES VERIFICATION"
+
             echo "=== FACTORY STATUS ==="
             .venv/bin/python -m factory status
 
