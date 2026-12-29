@@ -591,18 +591,37 @@ func _build_character() -> void:
 	_box(torso, "RightShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(0.48, 0.34, 0.0), trim)
 
 	head = _pivot(torso, "HeadPivot", Vector3(0.0, 0.58, 0.0))
-	_box(head, "Head", _hero_size("head", Vector3(0.64, 0.62, 0.58)), Vector3(0.0, 0.32, 0.0), skin)
+	# Slightly rounded original game-avatar head: keeps the same head scale and
+	# silhouette, but softens the hard square corners without copying Roblox assets.
+	var rounded_head := MeshInstance3D.new()
+	rounded_head.name = "Head"
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.5
+	head_mesh.height = 1.0
+	head_mesh.radial_segments = 24
+	head_mesh.rings = 16
+	rounded_head.mesh = head_mesh
+	rounded_head.scale = _hero_size("head", Vector3(0.64, 0.62, 0.58))
+	rounded_head.position = Vector3(0.0, 0.32, 0.0)
+	rounded_head.material_override = skin
+	head.add_child(rounded_head)
 	_box(head, "HairCap", Vector3(0.67, 0.16, 0.61), Vector3(0.0, 0.64, 0.0), hair)
 	_box(head, "HairSideLeft", Vector3(0.12, 0.30, 0.60), Vector3(-0.29, 0.48, 0.0), hair)
 	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
-	_box(head, "EyeLeft", Vector3(0.055, 0.065, 0.025), Vector3(-0.145, 0.34, -0.298), eye)
-	_box(head, "EyeRight", Vector3(0.055, 0.065, 0.025), Vector3(0.145, 0.34, -0.298), eye)
-	# Original expressive brows and a subtle cheek/smile detail; keep the
-	# approved eye spacing, face shape, and recognizable friendly expression.
-	_box(head, "BrowLeft", Vector3(0.085, 0.025, 0.025), Vector3(-0.145, 0.425, -0.30), hair)
-	_box(head, "BrowRight", Vector3(0.085, 0.025, 0.025), Vector3(0.145, 0.425, -0.30), hair)
-	_box(head, "Smile", Vector3(0.16, 0.025, 0.025), Vector3(0.0, 0.18, -0.30), eye)
-	_box(head, "SmileHighlight", Vector3(0.10, 0.012, 0.012), Vector3(0.0, 0.205, -0.314), _mat(Color(0.98, 0.82, 0.68)))
+	# Rounded eyes, small highlights, lifted brows and a friendly curved smile.
+	_joint_sphere(head, "EyeLeft", Vector3(-0.145, 0.355, -0.270), 0.035, eye)
+	_joint_sphere(head, "EyeRight", Vector3(0.145, 0.355, -0.270), 0.035, eye)
+	var eye_glint := _mat(Color(1.0, 0.96, 0.86), true)
+	_joint_sphere(head, "EyeGlintLeft", Vector3(-0.155, 0.368, -0.300), 0.010, eye_glint)
+	_joint_sphere(head, "EyeGlintRight", Vector3(0.135, 0.368, -0.300), 0.010, eye_glint)
+	var brow_left := _box(head, "BrowLeft", Vector3(0.095, 0.022, 0.018), Vector3(-0.145, 0.425, -0.267), hair)
+	brow_left.rotation.z = deg_to_rad(-7.0)
+	var brow_right := _box(head, "BrowRight", Vector3(0.095, 0.022, 0.018), Vector3(0.145, 0.425, -0.267), hair)
+	brow_right.rotation.z = deg_to_rad(7.0)
+	var smile_mat := _mat(Color(0.20, 0.075, 0.065))
+	_joint_sphere(head, "SmileLeft", Vector3(-0.055, 0.185, -0.275), 0.014, smile_mat)
+	_joint_sphere(head, "SmileCenter", Vector3(0.0, 0.175, -0.282), 0.015, smile_mat)
+	_joint_sphere(head, "SmileRight", Vector3(0.055, 0.185, -0.275), 0.014, smile_mat)
 
 	left_shoulder = _pivot(torso, "LeftShoulder", Vector3(-0.51, 0.30, 0.0))
 	_box(left_shoulder, "LeftUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
