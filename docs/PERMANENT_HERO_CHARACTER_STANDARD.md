@@ -62,3 +62,10 @@ The creator explicitly approved the hero skin shown in the Episode 1 CI visual-r
 - New animation poses, camera angles, lighting, and environment changes are allowed only when they do not alter the hero's underlying identity/skin.
 - If an implementation change is needed for technical reasons, match the approved preview skin as closely as possible and compare a fresh render against the approved preview before asking the creator to approve any visible redesign.
 - This approval is limited to the hero skin/design. It is not approval of the complete episode video, narration/audio mix, final release master, or public publishing.
+
+
+## 9. Shared profile implementation — 2026-12-29
+
+The Godot prototype now reads the creator-approved hero identity from `godot/hero_factory_prototype/hero_profile.json` before building the character. The profile is versioned (`profile_id=roblox_challenge_ph_hero`, `version=1`) and records the approved skin colors, key head/torso dimensions, face/hair/outfit identity, rig root/pivot names, supported animation states, and no-unapproved-variant constraints.
+
+The character builder consumes the shared profile for its shirt, skin, pants, hair, face-detail, cyan-accent, shoulder-trim colors and the head/torso dimensions. Episode-specific scenes should reference this same profile; they must not define replacement hero colors or proportions. This is the first profile-backed implementation step, not proof that every future scene has already been migrated or that visual fidelity has passed human review.
