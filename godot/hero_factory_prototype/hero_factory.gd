@@ -565,19 +565,17 @@ func _build_sky_fortress_course() -> void:
 	var gold := _mat(Color(1.0, 0.72, 0.26), true)
 	var violet := _mat(Color(0.40, 0.22, 0.78))
 	var cloud := _mat(Color(0.78, 0.90, 1.0))
-	# Suspended cloud deck and layered cloud banks establish the high-altitude setting.
-	var cloud_deck := MeshInstance3D.new()
-	cloud_deck.name = "SkyFortressCloudLayer"
-	var cloud_mesh := PlaneMesh.new()
-	cloud_mesh.size = Vector2(58.0, 42.0)
-	cloud_deck.mesh = cloud_mesh
-	cloud_deck.position = Vector3(10.0, -5.0, 0.0)
-	cloud_deck.material_override = cloud
-	add_child(cloud_deck)
-	for cloud_index in range(24):
-		var cx := -8.0 + float(cloud_index % 12) * 5.0
-		var cz := -18.0 if cloud_index < 12 else 18.0
-		_scenic_sphere("SkyCloudBank_%02d" % cloud_index, Vector3(cx, -2.7 + float(cloud_index % 3) * 0.35, cz), Vector3(3.0, 1.0, 2.0), cloud)
+	# Layered volumetric cloud banks replace the flat cloud-floor plane.
+	# The open sky remains visible beneath the course, while soft cloud clusters
+		# sit at several depths to create altitude and parallax.
+	for cloud_index in range(30):
+		var cx := -9.0 + float(cloud_index % 10) * 3.6
+		var cz := -15.0 if cloud_index < 10 else (15.0 if cloud_index < 20 else ( -7.0 if cloud_index % 2 == 0 else 7.0))
+		var cy := -3.0 + float(cloud_index % 4) * 0.42
+		var cloud_center := Vector3(cx, cy, cz)
+		_scenic_sphere("SkyCloudBank_%02d" % cloud_index, cloud_center, Vector3(2.7, 0.82, 1.8), cloud)
+		_scenic_sphere("SkyCloudPuffA_%02d" % cloud_index, cloud_center + Vector3(-1.25, 0.18, 0.2), Vector3(1.55, 0.72, 1.35), cloud)
+		_scenic_sphere("SkyCloudPuffB_%02d" % cloud_index, cloud_center + Vector3(1.15, 0.12, -0.15), Vector3(1.45, 0.68, 1.2), cloud)
 	# The route zig-zags across changing elevations and lateral offsets.
 	route = [
 		Vector3(0.0, 0.0, 0.0),
@@ -625,6 +623,11 @@ func _build_sky_fortress_course() -> void:
 		var height := 5.2 + float(tower_index % 3) * 1.4
 		_box(self, "DistantFloatingFortressTower_%02d" % tower_index, Vector3(2.0, height, 2.0), Vector3(tx, height * 0.5 - 0.6, tz), stone)
 		_box(self, "TowerCrown_%02d" % tower_index, Vector3(2.8, 0.42, 2.8), Vector3(tx, height + 0.15, tz), stone_light)
+		# Small crenellations and a gold roofline give each distant tower a fortress silhouette.
+		for merlon_index in range(4):
+			var merlon_angle := float(merlon_index) * PI * 0.5
+			var merlon_pos := Vector3(tx + cos(merlon_angle) * 1.05, height + 0.58, tz + sin(merlon_angle) * 1.05)
+			_box(self, "TowerMerlon_%02d_%02d" % [tower_index, merlon_index], Vector3(0.42, 0.55, 0.42), merlon_pos, stone_light)
 		_box(self, "TowerBeacon_%02d" % tower_index, Vector3(0.18, 1.8, 0.18), Vector3(tx, height + 1.2, tz), cyan)
 		var banner := _box(self, "SuspendedWindBanner_%02d" % tower_index, Vector3(0.12, 2.4, 1.1), Vector3(tx + 1.35, height - 0.2, tz), gold if tower_index % 2 == 0 else violet)
 		banner.rotation.z = deg_to_rad(-8.0 if tower_index % 2 == 0 else 8.0)
