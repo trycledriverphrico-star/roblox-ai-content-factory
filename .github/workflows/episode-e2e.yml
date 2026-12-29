@@ -124,14 +124,23 @@ jobs:
           assert qa["status"] == "PASSED", qa
           assert "Godot 4 original 3D hero" in render["visual_source"], render["visual_source"]
           asset_manifest = json.loads((folder / "assets/asset_manifest.json").read_text())
-          hero_profile = json.loads((folder / "assets/godot_project/hero_profile.json").read_text())
+          hero_profile = json.loads((folder / "assets/godot_project/episode_hero_profile.json").read_text())
+          hero_instance = json.loads((folder / "assets/godot_project/hero_instance.json").read_text())
           hero_source = (folder / "assets/godot_project/hero_factory.gd").read_text()
-          assert "BackwardCapBrim" in hero_source, "Approved backward cap brim is missing"
-          assert "BaseballCapBrim" not in hero_source, "Legacy forward cap must not return"
-          assert "EyeWhiteLeft" not in hero_source and "EyeWhiteRight" not in hero_source, "Minimalist face regression"
-          assert asset_manifest["hero"]["profile_id"] == "roblox_challenge_ph_hero"
-          assert hero_profile["profile_id"] == "roblox_challenge_ph_hero"
-          assert hero_profile["identity"]["outfit"].find("navy athletic shorts") >= 0
+          assert "episode_hero_profile.json" in hero_source, "Godot must load the episode-specific hero profile"
+          assert asset_manifest["hero"]["profile_id"] == hero_profile["profile_id"]
+          assert hero_profile["profile_id"] == f"episode_hero_{manifest['episode_id']}"
+          assert hero_profile["approval"]["scope"] == "episode_specific_original_design"
+          assert hero_profile["approval"]["channel_identity"] == "positive_confident_smile_success_aura"
+          assert hero_profile["constraints"]["episode_specific_design"] is True
+          assert hero_profile["constraints"]["palette_only_variation_forbidden"] is True
+          assert hero_instance["profile_id"] == hero_profile["profile_id"]
+          assert hero_instance["generation"] == "fresh_episode_specific_procedural_3d_design"
+          assert hero_instance["reuse_previous_render"] is False
+          assert asset_manifest["hero"]["design_profile"] == "episode_hero_profile.json"
+          assert hero_profile["design"]["hair_style"] != ""
+          assert hero_profile["design"]["headwear"] != ""
+          assert hero_profile["design"]["outfit_silhouette"] != ""
           assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
