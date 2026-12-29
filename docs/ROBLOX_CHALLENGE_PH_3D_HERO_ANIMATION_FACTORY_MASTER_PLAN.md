@@ -689,3 +689,11 @@ The Godot capture probe now verifies that the HUD caption Label exists and is vi
 - New validation runs for this commit: Episode End-to-End https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52459508500; Godot Smoke https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52459508475; Python Tests https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52459508449. These were queued at the time of this entry; no pass is claimed.
 - The earlier Godot headless and viewport smoke tests passed on the preceding commit, but the full episode E2E failed at voice timing. The latest shortened script must pass both the software and Godot render pipelines before the neural narration repair can be considered technically verified.
 - Keep the strict per-scene duration check. Do not force-fit audio by cutting words, speeding speech excessively, or allowing overlap. Public release remains blocked until the new MP4 is played and the narration is heard and approved.
+
+## 29. Legacy voice-mock test migration (2026-12-29)
+
+- The first shortened-narration CI cycle exposed one additional stale unit test: `tests/test_command_center.py` still mocked the removed eSpeak `-w` command and therefore failed after the production engine changed to Edge neural TTS.
+- Updated the orchestration test's fake subprocess to model the two actual neural pipeline stages: Edge TTS writes a mock MP3, then FFmpeg writes a valid mono 22.05 kHz WAV. The test continues to verify the department order, artifacts, and idempotent task execution without network calls.
+- Corrective commit: `cc4a4b3558b0b6411c609d8710f63b499b114170`.
+- This is a test-fixture correction only; production narration remains real Edge neural TTS and the explicit no-eSpeak-fallback rule is unchanged.
+- New commit CI must pass the full Python matrix, Godot smoke suite, and both full episode render paths before any repaired MP4 is offered for review.
