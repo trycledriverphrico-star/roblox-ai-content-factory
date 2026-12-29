@@ -771,11 +771,27 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
         start, end = float(scene["start_seconds"]), float(scene["end_seconds"])
         if end <= start:
             raise ValueError("Invalid caption scene time range.")
+        scene_number = int(scene["scene"])
+        voice_segment = next(
+            (item for item in voice.get("segments", []) if int(item.get("scene", -1)) == scene_number),
+            None,
+        )
+        if voice_segment is None:
+            speech_end = end
+        else:
+            speech_duration = float(voice_segment.get("audio_duration_seconds", 0.0))
+            if speech_duration <= 0:
+                raise ValueError(f"Voice segment {scene_number} has no valid measured audio duration.")
+            # Keep captions on screen for a brief readability hold after the spoken line.
+            speech_end = min(end, start + speech_duration + 0.25)
+        if speech_end <= start:
+            raise ValueError(f"Caption speech window is empty for scene {scene_number}.")
         weights = [len(chunk.split()) for chunk in chunks]
         total, cursor = sum(weights), start
+        speech_window = speech_end - start
         for i, (chunk, weight) in enumerate(zip(chunks, weights)):
-            finish = end if i == len(chunks)-1 else cursor + (end-start)*weight/total
-            cues.append({"index": len(cues)+1, "scene": scene["scene"],
+            finish = speech_end if i == len(chunks)-1 else cursor + speech_window*weight/total
+            cues.append({"index": len(cues)+1, "scene": scene_number,
                          "start_seconds": round(cursor,3), "end_seconds": round(finish,3),
                          "text": chunk})
             cursor = finish
@@ -795,9 +811,42 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "episode_id": manifest.get("episode_id"), "language": script.get("language", "English"),
         "duration_seconds": script.get("duration_seconds"), "cue_count": len(cues),
         "max_line_characters": 42, "cues": cues, "review_required": True,
-        "timing_note": "Scene-aligned estimate; check against actual narration before release."
+        "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+        "timing_note": "Caption cue windows follow measured narration segment duration; verify word-level synchronization before release."
     })
     return ["captions/captions.srt", "captions/captions.vtt", "captions/caption_manifest.json"]
+
+
+def _build_godot_caption_timeline(script: dict[str, Any], caption_manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    """Build the exact timed HUD timeline from the caption cues and scene motion metadata."""
+    scenes_by_number = {int(item["scene"]): item for item in script.get("scenes", [])}
+    duration = float(script.get("duration_seconds", 0.0))
+    timeline: list[dict[str, Any]] = []
+    for cue in caption_manifest.get("cues", []):
+        scene_number = int(cue["scene"])
+        scene = scenes_by_number.get(scene_number)
+        if scene is None:
+            raise ValueError(f"Caption cue references unknown scene {scene_number}.")
+        start = float(cue["start_seconds"])
+        end = float(cue["end_seconds"])
+        caption = " ".join(str(cue.get("text", "")).split())
+        if not caption or start < 0 or end <= start or end > duration:
+            raise ValueError(f"Caption cue {cue.get('index')} has invalid text or timing.")
+        timeline.append({
+            "start_seconds": start,
+            "end_seconds": end,
+            "beat_id": str(scene.get("beat_id", "challenge")),
+            "motion_state": str(scene.get("motion_state", "idle")),
+            "caption": caption,
+            "narration": str(scene.get("narration", caption)),
+        })
+    timeline.sort(key=lambda item: (item["start_seconds"], item["end_seconds"]))
+    if not timeline:
+        raise ValueError("Godot rendering requires at least one validated caption cue.")
+    for previous, current in zip(timeline, timeline[1:]):
+        if current["start_seconds"] < previous["end_seconds"] - 0.001:
+            raise ValueError("Godot caption timeline contains overlapping cue windows.")
+    return timeline
 
 
 def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
@@ -876,23 +925,8 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             # Feed the actual episode timeline into the Godot scene. Without this
             # file, the prototype would render its generic fallback HUD rather than
             # the current episode's title, motion cues, and timed captions.
-            godot_scenes = []
-            for scene in scenes:
-                caption = str(scene.get("caption") or scene.get("narration") or "").strip()
-                if not caption:
-                    raise ValueError(
-                        f"Godot scene {scene.get('scene')} is missing a visible caption."
-                    )
-                godot_scenes.append({
-                    "start_seconds": float(scene["start_seconds"]),
-                    "end_seconds": float(scene["end_seconds"]),
-                    "beat_id": str(scene.get("beat_id", "challenge")),
-                    "motion_state": str(scene.get("motion_state", "idle")),
-                    "caption": caption,
-                    "narration": str(scene.get("narration", caption)),
-                })
-            if not godot_scenes:
-                raise ValueError("Godot rendering requires at least one timed episode scene.")
+            caption_manifest = json.loads(caption_path.read_text(encoding="utf-8"))
+            godot_scenes = _build_godot_caption_timeline(script, caption_manifest)
             _write_json(godot_episode_script_path, {
                 "title": str(script.get("title", manifest.get("title", "ROBLOX CHALLENGE PH"))),
                 "scenes": godot_scenes,
