@@ -359,30 +359,38 @@ func _pivot(parent: Node3D, label: String, position: Vector3) -> Node3D:
 	return pivot
 
 func _make_animated_lava_material() -> ShaderMaterial:
-	# Lightweight procedural lava: animated flowing bands and glowing hot patches.
+	# A subdivided sea surface gives the flowing lava visible wave relief as well
+	# as animated color bands. Keep the shader procedural and lightweight.
 	var shader := Shader.new()
 	shader.code = """
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
+void vertex() {
+	float wave_a = sin(UV.x * TAU * 8.0 + UV.y * TAU * 3.0 + TIME * 1.2);
+	float wave_b = sin(UV.x * TAU * 5.0 - UV.y * TAU * 7.0 - TIME * 0.8);
+	float wave_c = sin(UV.x * TAU * 13.0 + sin(UV.y * TAU * 6.0 + TIME) * 0.7 + TIME * 1.5);
+	VERTEX.y += wave_a * 0.10 + wave_b * 0.06 + wave_c * 0.025;
+}
+
 void fragment() {
-	vec2 uv = UV * vec2(5.0, 2.4);
-	float flow_a = sin(uv.x * 2.8 + uv.y * 1.7 + TIME * 1.15);
-	float flow_b = sin(uv.x * 4.1 - uv.y * 2.3 - TIME * 0.82);
-	float ripple = sin(uv.x * 7.0 + sin(uv.y * 4.0 + TIME) * 1.4 + TIME * 1.7);
-	float heat = smoothstep(-0.25, 0.82, flow_a * 0.48 + flow_b * 0.34 + ripple * 0.22);
-	float crust = smoothstep(0.48, 0.88, sin(uv.x * 3.2 - uv.y * 2.1 + TIME * 0.55));
-	vec3 deep = vec3(0.16, 0.012, 0.004);
-	vec3 red = vec3(0.72, 0.035, 0.006);
-	vec3 orange = vec3(1.0, 0.19, 0.012);
-	vec3 yellow = vec3(1.0, 0.62, 0.055);
-	vec3 lava = mix(deep, red, heat);
+	float flow_a = sin(UV.x * TAU * 8.0 + UV.y * TAU * 3.0 + TIME * 1.2);
+	float flow_b = sin(UV.x * TAU * 5.0 - UV.y * TAU * 7.0 - TIME * 0.8);
+	float ripple = sin(UV.x * TAU * 13.0 + UV.y * TAU * 6.0 + TIME * 1.5);
+	float flow = flow_a * 0.52 + flow_b * 0.30 + ripple * 0.18;
+	float heat = smoothstep(-0.28, 0.62, flow);
+	float crust = smoothstep(0.62, 0.92, sin(UV.x * TAU * 4.0 - UV.y * TAU * 5.0 + TIME * 0.42));
+	vec3 deep = vec3(0.055, 0.006, 0.002);
+	vec3 red = vec3(0.62, 0.018, 0.003);
+	vec3 orange = vec3(1.0, 0.16, 0.006);
+	vec3 yellow = vec3(1.0, 0.58, 0.035);
+	vec3 lava = mix(deep, red, smoothstep(0.02, 0.58, heat));
 	lava = mix(lava, orange, smoothstep(0.38, 0.78, heat));
-	lava = mix(lava, yellow, smoothstep(0.82, 0.98, heat) * 0.72);
-	lava = mix(lava, deep * 0.55, crust * 0.28);
+	lava = mix(lava, yellow, smoothstep(0.78, 0.98, heat) * 0.82);
+	lava = mix(lava, deep * 0.42, crust * 0.48);
 	ALBEDO = lava;
-	EMISSION = lava * (0.65 + heat * 1.1);
-	ROUGHNESS = 0.34;
+	EMISSION = lava * (0.24 + heat * 0.34);
+	ROUGHNESS = 0.62;
 }
 """
 	var material := ShaderMaterial.new()
@@ -398,7 +406,16 @@ func _build_course() -> void:
 		_mat(Color(0.05, 0.78, 0.52)),
 		_mat(Color(0.08, 0.62, 0.95))
 	]
-	_box(self, "LavaSea", Vector3(100.0, 0.25, 80.0), Vector3(7.0, -1.55, 0.0), lava_mat)
+	var lava_sea := MeshInstance3D.new()
+	lava_sea.name = "LavaSea"
+	var lava_mesh := PlaneMesh.new()
+	lava_mesh.size = Vector2(100.0, 80.0)
+	lava_mesh.subdivide_width = 96
+	lava_mesh.subdivide_depth = 96
+	lava_sea.mesh = lava_mesh
+	lava_sea.position = Vector3(7.0, -1.55, 0.0)
+	lava_sea.material_override = lava_mat
+	add_child(lava_sea)
 
 	route = [
 		Vector3(0.0, 0.0, 0.0),
