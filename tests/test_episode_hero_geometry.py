@@ -64,15 +64,18 @@ def test_episode_hero_identity_is_not_the_reusable_episode_one_skin():
     assert profile["approval"]["channel_identity"] == "positive_confident_smile_success_aura"
 
 
-def test_generic_obby_title_does_not_force_episode_two_hero_or_world():
-    profile = _episode_hero_profile(BASE_PROFILE, "EPISODE_3", "Can You Beat This Obby?")
+def test_generic_episode_three_selects_the_new_sky_fortress_world():
+    profile = _episode_hero_profile(BASE_PROFILE, "EPISODE_3", "Sky Fortress: Wind Citadel")
     assert profile["design"]["archetype"] != "deep_sea_explorer"
-    with unittest.TestCase().assertRaisesRegex(ValueError, "genuinely new third world/course renderer"):
-        _story_data({
-            "episode_id": "EPISODE_3",
-            "title": "Can You Beat This Obby?",
-            "brief": {"duration_seconds": 35},
-        })
+    story = _story_data({
+        "episode_id": "EPISODE_3",
+        "episode_number": 3,
+        "title": "Can You Beat This Obby?",
+        "brief": {"duration_seconds": 35},
+    })
+    assert story["world_theme"] == "sky_fortress"
+    assert story["title"] == "SKY FORTRESS: WIND CITADEL"
+    assert "rotating wind gates" in story["premise"]
 
 
 def test_generated_timestamp_id_is_not_mistaken_for_episode_number():
@@ -102,3 +105,51 @@ def test_underwater_world_requires_explicit_theme_or_specific_title():
         "brief": {"duration_seconds": 35},
     })
     assert story["world_theme"] == "underwater_temple"
+
+def test_sky_fortress_world_profile_and_renderer_dispatch_are_present():
+    story = _story_data({
+        "episode_id": "EPISODE_3",
+        "episode_number": 3,
+        "title": "Sky Fortress",
+        "brief": {"duration_seconds": 35},
+    })
+    assert story["world_theme"] == "sky_fortress"
+    for marker in (
+        'if theme == "sky_fortress":',
+        "_build_sky_fortress_course()",
+        '"SuspendedCitadelPlatform_%02d"',
+        '"AnimatedWindGateRotor_%02d"',
+        '"DistantFloatingFortressTower_%02d"',
+        '"SkyBridgeSpan_%02d"',
+        '"WindCitadelVictoryDeck"',
+        'var sky_fortress := str(world_profile.get("theme", "")) == "sky_fortress"',
+        '"sky_fortress"]',
+    ):
+        assert marker in GODOT_SOURCE, f"Sky Fortress renderer is missing: {marker}"
+
+
+def test_episode_one_and_two_world_selection_remains_unchanged():
+    lava = _story_data({
+        "episode_id": "EPISODE_1",
+        "episode_number": 1,
+        "title": "Lava Obby",
+        "brief": {"duration_seconds": 35},
+    })
+    underwater = _story_data({
+        "episode_id": "EPISODE_2",
+        "episode_number": 2,
+        "title": "The Sunken Temple",
+        "brief": {"duration_seconds": 35},
+    })
+    assert lava["world_theme"] == "lava_obby"
+    assert underwater["world_theme"] == "underwater_temple"
+
+
+def test_episode_four_remains_blocked_until_another_world_renderer_exists():
+    with unittest.TestCase().assertRaisesRegex(ValueError, "Episode 4 and later"):
+        _story_data({
+            "episode_id": "EPISODE_4",
+            "episode_number": 4,
+            "title": "A New Challenge",
+            "brief": {"duration_seconds": 35},
+        })
