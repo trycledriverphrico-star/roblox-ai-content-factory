@@ -782,3 +782,50 @@ A render only passes this art-direction gate when a reviewer can clearly see the
 - The current Godot script still uses a simple prototype route and motion cycle; existing unit/headless tests prove code paths and state execution, not polished cinematic geometry, realistic foot contact, smooth animation blending, advanced lighting, or finished camera coverage.
 - The renderer and episode pipeline have CI-level full-length 3D capture proof on earlier commits, but the latest corrected source must pass its own CI again. The latest preview must be visually inspected and listened to; a manifest saying `en-US-AriaNeural` does not prove the voice sounds natural.
 - Treat `cinematic_obby_v1` as the required target specification until each feature is implemented and verified. Do not label every future video cinematic-quality merely because this section exists. Track each implementation and test result in the progress log; keep creator review and Android playback as mandatory gates.
+
+
+## 33. User-approved hero identity preservation and latest cinematic quality baseline (2026-12-29)
+
+The creator has explicitly requested that the improving 3D hero quality and the lively narration/timing standard be preserved across future updates. This section is a production continuity rule, not a claim that every subjective quality dimension has passed final review.
+
+### A. Immutable approved hero identity
+- Preserve the creator-approved hero skin and recognizable Roblox-inspired appearance in every future episode.
+- Do not alter the approved body/clothing color palette, face design and expression, eyes, hair/cap/accessories, proportions, or overall silhouette without the creator's explicit approval.
+- Reuse the shared hero profile and existing model/material configuration. Do not regenerate or substitute a different hero merely to make a scene easier to render.
+- Any required technical improvement must be additive and must retain the approved identity. Before accepting a change to the hero model/materials, compare it against the approved reference and reject unintended changes.
+
+### B. Preserve the improving 3D animation and visual treatment
+- Retain the current 3D presentation direction: visible expressive hero action, vivid but controlled colors, clear material separation, lively environment, readable obby route, and cinematic camera/lighting treatment.
+- Preserve the latest lighting/post-processing baseline in `godot/hero_factory_prototype/hero_factory.gd` unless a tested improvement is demonstrably better and does not change the approved hero identity:
+  - ambient light energy: 0.72;
+  - filmic tonemapping;
+  - glow enabled, intensity 0.45, bloom 0.12, HDR threshold 1.15;
+  - color adjustment brightness 1.04, contrast 1.08, saturation 1.10;
+  - portrait camera baseline: offset (4.8, 3.5, -6.0), FOV 50, target height 1.15.
+- Keep the channel palette coherent: deep navy/purple, cyan highlights, white readable captions, and vivid orange/red/yellow lava. Do not overexpose or wash out the hero, face, clothing, or captions.
+- Preserve readable anticipation, jump arc, airborne pose, landing/recovery, and victory action. Do not regress animation continuity, camera framing, or route readability.
+- Treat these values as a known-good baseline to preserve, not as proof that all motion has achieved final cinematic polish. Continue visual review on each fresh render.
+
+### C. Preserve female voice-over quality and timing
+- Keep the female English neural narrator standard: Microsoft Edge neural TTS `en-US-AriaNeural`, current relaxed speech rate, with clear, lively, natural delivery.
+- Keep narration lines concise enough to fit their scene windows naturally. Preserve pauses, emphasis, energy, and synchronization with the hero's actions and captions.
+- Do not truncate words, force excessive speed, overlap scene lines, or silently substitute a robotic voice. If neural TTS fails, stop and report the failure.
+- Keep narration clearly audible above music and SFX; effects should reinforce jumps, landings, transitions, and payoff without masking speech.
+- Technical presence of an audio stream or a voice manifest is not proof of natural voice quality. Full playback/listening and creator review remain mandatory before release.
+
+### D. Latest verified CI baseline — commit `23d43355b25e79e53fa2dfc7efbc0f2d8917bb5d`
+- Godot smoke tests: PASS, including Godot 4.8 headless import/startup, reusable hero motion-state exercise, and real viewport capture probe. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52481646662
+- Python test matrix: PASS on Python 3.10, 3.11, 3.12, 3.13, and 3.14. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52481646667
+- Episode pipeline: PASS. Run: https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52481646727
+- Godot render E2E: PASS. The full 35-second Godot-rendered test episode completed rendering and its automated MP4/audio/caption/QA/release-safeguard checks.
+- CI preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18127578495`, created 2026-12-29 and expires 2027-01-05. This is a test preview, not a public release master.
+- Render target verified by workflow: 9:16 portrait, 720×1280, 18 FPS, 35 seconds (630 frames), with an MP4 and audio stream. Automated checks do not establish subjective image quality, natural narration, pronunciation, or perfect perceived synchronization.
+- Creator feedback: the creator reports that the hero's quality is improving and explicitly requests that the current 3D animation, color treatment, lively voice-over, and timing be preserved. Treat this as a continuity instruction for subsequent work.
+- Remaining review: creator must play the newest preview and assess the complete hero appearance/action and listen to the full narration/music/SFX mix. Do not claim final approval until this review is complete.
+
+### E. Change-control and release safeguards
+- Before any visual, hero, animation, voice, timing, or render-profile change, inspect the current approved baseline and identify exactly what will change.
+- Prefer small, isolated, reversible changes. Do not overwrite the approved hero profile or replace the current quality baseline with an unreviewed experiment.
+- After changes, rerun the relevant Python, Godot smoke, and full episode E2E workflows; inspect the newest artifact rather than reusing an older preview.
+- Keep PR #1 open, draft, and unmerged; do not touch `main`.
+- Keep the video `DRAFT_ONLY / NOT_PUBLISHED` until the creator watches and approves the actual final MP4. Skin approval, visual-quality preference, preview feedback, and final-release approval are separate decisions.
