@@ -197,3 +197,13 @@ The workstation's intended finish line includes distribution—not just renderin
 - Release package remains draft-only / NOT_PUBLISHED. No public upload or scheduling was performed.
 - Work remains on `feature/codespaces-dev-environment`; `main` was not changed and PR #1 remains unmerged.
 - The exact earlier ~97%-match hero reference has not been recovered; this candidate must not be described as an exact match or as finally approved until creator playback review.
+
+
+## Owner-only workstation execution and approval boundary — 2026-12-29
+
+- The Episode End-to-End workflow's software-render and Godot-render jobs are gated to run only when the triggering GitHub actor is `trycledriverphrico-star`.
+- The clean Codespaces verification job has the same owner-actor gate.
+- Workflows retain read-only repository permissions. Episode CI continues to produce review-only artifacts and assert `DRAFT_ONLY / NOT_PUBLISHED`.
+- Green CI is technical evidence only; it is not human visual approval, exact ~97% hero-reference verification, merge approval, or publishing authorization.
+- The connected GitHub tools available during this update do not expose a branch-protection/ruleset write operation. The owner must still configure repository Settings to require PR review and status checks, block force pushes/deletion, and restrict direct pushes. Workflow-file actor checks alone are not tamper-proof if another contributor can change the workflow.
+- PR #1 remains open/unmerged; `main` is not changed. No video was approved or published by this configuration update.
