@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the original blocky obby Episode 2: The Impossible Lava Run."""
+"""Render the original underwater temple obby Episode 2 with a new explorer hero."""
 from PIL import Image, ImageDraw, ImageFont
 import math, os, shutil, subprocess, tempfile, wave, struct, textwrap, sys
 from pathlib import Path
