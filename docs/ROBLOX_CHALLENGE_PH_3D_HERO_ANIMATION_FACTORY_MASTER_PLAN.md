@@ -1156,3 +1156,28 @@ User-requested outfit update for the approved original hero:
 - Code commit: `7b09003ff25857168df56cedc262f8be901a91ee`.
 - Fresh CI and visual preview are required; text legibility at phone scale must be checked before approval.
 - Release remains `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 stays unmerged.
+
+
+## Section 54 — Episode 1 preview acceptance and end-to-end render verification (2026-12-29)
+
+The creator reviewed the generated 35-second Episode 1 MP4 preview and responded: “Go maganda hehehe ayus na ganda.” Record this as explicit creator acceptance of the reviewed Episode 1 video preview.
+
+Verified GitHub Actions run for feature-branch commit `bb178fd396c84a90890d170f49591fdf4d553e6f`:
+- Python test matrix: Python 3.10, 3.11, 3.12, 3.13, and 3.14 passed.
+- Godot 4.8 headless smoke test and reusable hero motion-state tests passed.
+- Real Godot viewport capture probe passed.
+- Full Godot Episode End-to-End render passed, including scene-frame rendering, MP4/audio/caption/QA/release-safeguard verification, and visual-review artifact upload.
+- Test preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18137229211`, 11,164,910 bytes. The artifact is a review/test output and is not a public release.
+- Creator-facing reviewed MP4 was materialized as `/mnt/data/ROBLOX_CHALLENGE_PH_Episode1_review.mp4` for playback review.
+
+Episode 1 acceptance:
+- Creator accepted the reviewed preview as looking good.
+- Preserve the approved original hero identity and latest branded outfit: navy shorts, matching navy sneakers with cyan soles, blue shirt, and readable stacked `ROBLOX / CHALLENGE PH` chest branding.
+- Preserve the corrected camera-side logo orientation and head/torso alignment from the validated feature-branch render.
+- Treat Episode 1's reviewed preview as creator-approved. Do not misrepresent the CI artifact as a separately published or platform-uploaded video.
+
+Repository and release safeguards:
+- PR #1 remains open and draft, targeting `main`; it is not merged.
+- All work remains on `feature/codespaces-dev-environment`; do not merge or modify `main` without separate explicit authorization.
+- No social upload, scheduling, or public publishing was performed. Release state remains `DRAFT_ONLY / NOT_PUBLISHED`.
+- This approval covers the reviewed Episode 1 video preview only. It does not authorize public publishing, account connection, platform metadata changes, or merging PR #1.
