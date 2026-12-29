@@ -567,7 +567,7 @@ func _build_sky_fortress_course() -> void:
 	var cloud := _mat(Color(0.78, 0.90, 1.0))
 	# Layered volumetric cloud banks replace the flat cloud-floor plane.
 	# The open sky remains visible beneath the course, while soft cloud clusters
-		# sit at several depths to create altitude and parallax.
+	# sit at several depths to create altitude and parallax.
 	for cloud_index in range(30):
 		var cx := -9.0 + float(cloud_index % 10) * 3.6
 		var cz := -15.0 if cloud_index < 10 else (15.0 if cloud_index < 20 else ( -7.0 if cloud_index % 2 == 0 else 7.0))
