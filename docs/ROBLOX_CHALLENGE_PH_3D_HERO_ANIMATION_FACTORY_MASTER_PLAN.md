@@ -1116,3 +1116,19 @@ Validation status:
 - Code is committed to `feature/codespaces-dev-environment` only.
 - A fresh Godot render, headless/viewport checks, and full episode QA remain pending. Inspect the exact preview at phone scale to confirm the nose and teeth are readable and the expression looks friendly rather than exaggerated.
 - Keep `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 remains open, draft, and unmerged. No merge or changes to `main` are authorized.
+
+
+## 51. Creator-requested success reaction at the finish line — implementation committed; visual validation pending (2026-12-29)
+
+The creator requested a clearly joyful success reaction that can make the finish-line moment more engaging to viewers. Added a victory-only facial animation to the existing original hero:
+- During the finish-line victory pose, the open smile gently widens and grows taller in a subtle repeating pulse.
+- The visible upper-teeth strip widens with the smile so the happy expression remains readable.
+- Both brows lift slightly in sync with the smile pulse; the existing eyes, cap, nose, skin, hair, clothing, proportions, and hero identity remain unchanged.
+- The reaction is attached to the existing `victory` animation state; no change to the course, route timing, narration, or publishing behavior.
+
+Implementation commit: `b7a7a1cb7263e409caba7d51fbd1ac40ba97bf2f` — `feat: animate hero success smile at finish line`.
+
+Validation status:
+- Python tests and Godot Smoke Tests passed on the preceding face commit `1aa01d4f9a62d3c3a28f94e6aeda553ffb77e540`; those results do not validate this new success-reaction commit.
+- The new commit requires its own Python tests, Godot headless/viewport checks, and Episode End-to-End render. Inspect the finish-line preview at phone scale to confirm the animated grin and teeth remain clean and friendly.
+- Keep `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 remains open, draft, and unmerged. No merge or changes to `main` are authorized.
