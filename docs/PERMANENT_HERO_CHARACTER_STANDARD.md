@@ -51,3 +51,14 @@ This document records the creator's approval of the character direction. It does
 ## 7. Implementation follow-through
 
 The current Godot prototype already contains an original procedural block-style hero and a reusable motion-state foundation. The next implementation work is to centralize the approved hero dimensions/materials/identity into a reusable versioned profile and have every scene/episode consume that same profile, then improve rigged animation, camera, lighting, and cinematic world presentation. CI tests must assert that episode configurations inherit the same profile and stable hero identity. Human visual review remains required for appearance and motion quality.
+
+
+## 8. Creator-approved preview skin lock — 2026-12-29
+
+The creator explicitly approved the hero skin shown in the Episode 1 CI visual-review preview on 2026-12-29 and instructed that this same hero be used across the project. Treat that visible preview appearance as the approved baseline skin for ROBLOX CHALLENGE PH.
+
+- Preserve the preview hero's recognizable face, hair, block proportions, clothing, accessories, and color/material treatment.
+- Future episodes must reuse this same skin; do not invent a replacement avatar or apply an unapproved skin variation.
+- New animation poses, camera angles, lighting, and environment changes are allowed only when they do not alter the hero's underlying identity/skin.
+- If an implementation change is needed for technical reasons, match the approved preview skin as closely as possible and compare a fresh render against the approved preview before asking the creator to approve any visible redesign.
+- This approval is limited to the hero skin/design. It is not approval of the complete episode video, narration/audio mix, final release master, or public publishing.
