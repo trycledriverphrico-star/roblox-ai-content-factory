@@ -680,3 +680,12 @@ The Godot capture probe now verifies that the HUD caption Label exists and is vi
 - Episode CI now asserts that the generated voice manifest identifies `Microsoft Edge neural TTS (edge-tts)`, `en-US-AriaNeural`, and `offline=false` for both software and Godot render paths.
 - Verification status at documentation time: source and workflow changes committed on `feature/codespaces-dev-environment`; Python, Godot, and Episode E2E GitHub Actions runs have been queued. Do not mark the voice repair complete until the full Godot render E2E passes and the resulting MP4 is listened to for naturalness, pronunciation, timing, and mix balance.
 - Privacy/network note: neural narration sends the script text to the Edge TTS service over the network. No API key or paid TTS account is configured. Public release remains blocked pending creator playback approval.
+
+## 28. Neural narration timing correction (2026-12-29)
+
+- The first live Edge neural TTS E2E attempt exposed a real timing defect: Scene 2's narration exceeded its seven-second allocation in the 35-second, five-scene episode. Both software and Godot production runs correctly stopped at the voice department rather than truncating or overlapping the narration.
+- Shortened all five default narration lines to concise, conversational phrases that fit the evenly divided scene windows more comfortably. This also reduces rushed delivery and preserves the selected relaxed female neural voice.
+- Corrective commit: `a17fdc8871b97ee23a6eb9dc13072a5a32bc7c5b`.
+- New validation runs for this commit: Episode End-to-End https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52459508500; Godot Smoke https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52459508475; Python Tests https://github.com/trycledriverphrico-star/roblox-ai-content-factory/actions/runs/52459508449. These were queued at the time of this entry; no pass is claimed.
+- The earlier Godot headless and viewport smoke tests passed on the preceding commit, but the full episode E2E failed at voice timing. The latest shortened script must pass both the software and Godot render pipelines before the neural narration repair can be considered technically verified.
+- Keep the strict per-scene duration check. Do not force-fit audio by cutting words, speeding speech excessively, or allowing overlap. Public release remains blocked until the new MP4 is played and the narration is heard and approved.
