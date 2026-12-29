@@ -4,7 +4,8 @@ extends Node3D
 # Procedural rig + readable jump cycle. Prototype only; validate in Godot 4.8 Android.
 
 const PLATFORM_GAP := 3.35
-const JUMP_DURATION := 4.5
+# Six route jumps now span 45 seconds of a 48-second episode, leaving a short victory beat.
+const JUMP_DURATION := 7.5
 const JUMP_HEIGHT := 1.55
 const CAMERA_OFFSET := Vector3(4.8, 3.5, -6.0)
 
