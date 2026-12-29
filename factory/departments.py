@@ -1095,9 +1095,14 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     # extraction failures, or suspiciously similar frames must block the gate.
     from factory.visual_identity import compare_episode_frames
     reference_dir = manifest.get("approved_reference_frames_dir")
-    reference_path = Path(reference_dir) if reference_dir else None
-    if reference_path is not None and not reference_path.is_absolute():
-        reference_path = folder / reference_path
+    if reference_dir:
+        reference_path = Path(reference_dir)
+        if not reference_path.is_absolute():
+            reference_path = folder / reference_path
+    else:
+        # Checked-in, provenance-tracked hashes from the two creator-approved
+        # preview artifacts. Missing file still fails closed in the comparator.
+        reference_path = Path(__file__).resolve().parents[1] / "data" / "approved_episode_visual_references.json"
     comparison = compare_episode_frames(
         video_path=video,
         reference_frames_dir=reference_path,
