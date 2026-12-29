@@ -1,0 +1,94 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run_sky_fortress_checks")
+
+func _run_sky_fortress_checks() -> void:
+	# Supply a deterministic Episode 3 profile to exercise the actual scene builder.
+	var profile := {
+		"profile_id": "episode_world_ci_sky_fortress",
+		"episode_id": "EPISODE_3",
+		"theme": "sky_fortress",
+		"world_name": "Sky Fortress: Wind Citadel",
+		"layout": "elevated_zigzag_sky_bridge_rotating_wind_gates",
+		"reuse_previous_course": false
+	}
+	var profile_file := FileAccess.open("res://episode_world_profile.json", FileAccess.WRITE)
+	if profile_file == null:
+		push_error("Could not write Sky Fortress smoke-test world profile.")
+		quit(1)
+		return
+	profile_file.store_string(JSON.stringify(profile))
+	profile_file.close()
+
+	var packed := load("res://main.tscn") as PackedScene
+	if packed == null:
+		push_error("Could not load the hero factory scene.")
+		quit(1)
+		return
+	var scene := packed.instantiate()
+	root.add_child(scene)
+	await process_frame
+
+	var loaded_profile: Dictionary = scene.get("world_profile")
+	if str(loaded_profile.get("theme", "")) != "sky_fortress":
+		push_error("Godot did not load the Sky Fortress world profile.")
+		quit(1)
+		return
+
+	var route: Array = scene.get("route")
+	if route.size() != 7:
+		push_error("Sky Fortress route must contain seven distinct landing points.")
+		quit(1)
+		return
+	var lateral_changes := 0
+	var elevation_changes := 0
+	for index in range(1, route.size()):
+		var previous: Vector3 = route[index - 1]
+		var current: Vector3 = route[index]
+		if absf(current.z - previous.z) > 1.0:
+			lateral_changes += 1
+		if absf(current.y - previous.y) > 0.2:
+			elevation_changes += 1
+	if lateral_changes < 4 or elevation_changes < 4:
+		push_error("Sky Fortress route does not have the required zig-zag and elevation changes.")
+		quit(1)
+		return
+
+	for node_name in [
+		"SkyCloudBank_00",
+		"SuspendedCitadelPlatform_01",
+		"SkyBridgeSpan_1",
+		"WindGatePylonL_0",
+		"DistantFloatingFortressTower_00",
+		"SuspendedWindBanner_00",
+		"WindTurbineMast_00",
+		"WindCitadelVictoryDeck",
+		"CitadelVictoryBeacon"
+	]:
+		if scene.get_node_or_null(node_name) == null:
+			push_error("Sky Fortress scene is missing required landmark: " + node_name)
+			quit(1)
+			return
+
+	if scene.get_node_or_null("LavaSea") != null or scene.get_node_or_null("UnderwaterSeabed") != null:
+		push_error("Sky Fortress must not contain Episode 1 lava or Episode 2 underwater world geometry.")
+		quit(1)
+		return
+
+	var rotors := get_nodes_in_group("wind_gate_rotors")
+	if rotors.size() != 3:
+		push_error("Expected exactly three animated wind-gate rotors; found %d." % rotors.size())
+		quit(1)
+		return
+	var rotor_before: float = rotors[0].rotation.y
+	await create_timer(0.15).timeout
+	if rotors[0].rotation.y <= rotor_before:
+		push_error("Wind-gate rotor animation did not advance.")
+		quit(1)
+		return
+
+	print("PASS: Sky Fortress world profile, 7-point zig-zag route, 3 animated wind gates, unique scenery and victory deck verified in Godot.")
+	scene.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("res://episode_world_profile.json"))
+	quit(0)
