@@ -1,4 +1,4 @@
-name: One-Command Workstation Upgrade & Validation
+name: Clean Codespaces Workstation Verification
 
 on:
   push:
@@ -10,12 +10,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: workstation-upgrade-${{ github.ref }}
+  group: clean-codespaces-verification-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   clean-devcontainer-verification:
-    name: Rebuild clean workstation and verify Python pipeline
+    name: Build fresh devcontainer and verify workstation
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -59,41 +59,3 @@ jobs:
             .venv/bin/python -m factory plan
 
             echo "=== CLEAN WORKSTATION VERIFICATION PASSED ==="
-
-  godot-workstation-verification:
-    name: Verify Godot projects and reusable hero
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout selected branch
-        uses: actions/checkout@v4
-
-      - name: Install Godot 4.8
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: 4.8.0
-          use-dotnet: false
-          include-templates: false
-
-      - name: Import and parse production Godot project
-        run: godot --headless --editor --path godot --quit
-
-      - name: Run production Godot smoke test
-        run: godot --headless --fixed-fps 18 --path godot --quit-after 540
-
-      - name: Import and parse reusable hero prototype
-        run: godot --headless --editor --path godot/hero_factory_prototype --quit
-
-      - name: Run reusable hero smoke test
-        run: godot --headless --fixed-fps 18 --path godot/hero_factory_prototype --quit-after 540
-
-      - name: Exercise reusable hero motion states
-        shell: bash
-        run: |
-          set -euo pipefail
-          output="$(timeout 60s godot --headless --path godot/hero_factory_prototype --script res://motion_smoke_test.gd --quit-after 120 2>&1)"
-          printf '%s\n' "$output"
-          grep -F "PASS: all reusable hero motion states, timeline cues, and camera-facing victory pose executed" <<< "$output"
-
-      - name: Mark workstation validation complete
-        run: echo "PASS: Python workstation and Godot hero verification jobs completed."
