@@ -1,0 +1,52 @@
+{
+  "profile_id": "roblox_challenge_ph_hero",
+  "version": 1,
+  "approval": {
+    "scope": "hero_skin_only",
+    "approved_date": "2026-12-29",
+    "baseline": "Episode 1 CI visual-review preview",
+    "reuse_across_all_episodes": true
+  },
+  "identity": {
+    "display_name": "ROBLOX CHALLENGE PH Original Hero",
+    "style": "original_friendly_block_avatar",
+    "face": "two_dark_eyes_and_simple_smile",
+    "hair": "dark_block_cap_with_side_locks",
+    "outfit": "blue_shirt_dark_pants_cyan_accents"
+  },
+  "colors": {
+    "shirt": [0.055, 0.30, 0.92],
+    "skin": [0.94, 0.66, 0.43],
+    "pants": [0.075, 0.09, 0.15],
+    "hair": [0.035, 0.045, 0.075],
+    "face_details": [0.025, 0.03, 0.045],
+    "cyan_accent": [0.08, 0.92, 1.0],
+    "shoulder_trim": [0.16, 0.72, 1.0]
+  },
+  "dimensions": {
+    "torso": [0.82, 0.88, 0.42],
+    "head": [0.64, 0.62, 0.58]
+  },
+  "rig": {
+    "root": "RigRoot",
+    "torso_pivot": "TorsoPivot",
+    "head_pivot": "HeadPivot",
+    "animation_states": [
+      "idle",
+      "walk",
+      "run",
+      "jump",
+      "airborne",
+      "fall",
+      "landing",
+      "stumble",
+      "victory"
+    ]
+  },
+  "constraints": {
+    "allow_unapproved_skin_variants": false,
+    "allow_identity_recolor": false,
+    "allow_proportion_changes": false,
+    "allow_episode_specific_animation_and_pose": true
+  }
+}
