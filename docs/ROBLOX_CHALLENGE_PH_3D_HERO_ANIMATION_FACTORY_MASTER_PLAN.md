@@ -1061,3 +1061,23 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 - Preserve the creator-approved hero skin, face, hair/cap/accessories, colors, proportions, and silhouette. No redesign of the hero is authorized by this feedback.
 - Work method: address one evidence-led visual priority at a time, beginning with lava readability and then action/story variety; rerender the complete episode and rerun Python, Godot headless/viewport, and end-to-end QA after each meaningful change. Inspect the exact new artifact before deciding the next edit. Avoid speculative changes to narration timing.
 - Status remains preview-only: `DRAFT_ONLY / NOT_PUBLISHED`. PR #1 remains open, draft, and unmerged; do not merge or change `main` without explicit approval. The creator has not yet granted final episode or publishing approval.
+
+## 48. Creator-approved face refinement — 2026-12-29
+
+The creator approved a face-only refinement for the existing Episode 1 hero. The goal is a more welcoming, expressive, original block-game-avatar face while preserving the already approved hero identity.
+
+Implemented on `feature/codespaces-dev-environment`:
+- Replaced the hard-edged square head mesh with a subtly rounded sphere-based head using the same configured head dimensions and placement.
+- Preserved the existing skin material, hair cap, side hair, approved colors, accessories, proportions, and overall hero identity.
+- Replaced flat rectangular eyes with small rounded eyes and restrained highlights.
+- Added gently angled brows and a small three-point curved smile for a friendlier expression.
+- Kept the design original and procedural; no Roblox-owned character or face assets were copied.
+
+Change commit: `61eaf44e9cf9c0b6c5c1f72775ab94eef3035fdf` (`feat: soften original hero face with rounded expressive details`).
+
+Validation and approval status:
+- Code update is committed to the existing feature branch only.
+- A new render, Godot parse/runtime check, viewport inspection, and full episode QA have **not yet been confirmed** for this face change.
+- The creator must inspect the updated face in a fresh preview before the change is considered visually approved.
+- This approval applies only to implementing the face refinement; it does not approve the full MP4, audio, release, or publishing.
+- Keep PR #1 open and draft, do not merge to `main`, and keep all publishing states at `DRAFT_ONLY / NOT_PUBLISHED`.
