@@ -928,3 +928,15 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 - Next visual iteration: preserve the exact approved hero skin and the existing color/lighting baseline; investigate lava shader visibility under the CI viewport renderer and improve readable motion/shot progression without replacing the hero. Make one reversible change at a time and compare a fresh full render.
 - The complete MP4 has not yet received creator playback approval. Do not claim final cinematic quality or 97/100; do not release or publish. State remains `NOT_PUBLISHED`.
 - PR #1 remains open, draft, and unmerged; `main` remains untouched. A documentation update and subsequent CI rerun are separate from approval of the preview.
+
+
+## 39. Procedural lava surface relief and CI validation (2026-12-29)
+
+- Commit: `db9951171311ab743dccea7646f0652ff4b73d2a` — `feat: add visible wave relief to procedural lava sea`.
+- Replaced the single flat lava box with a subdivided PlaneMesh surface (96 subdivisions in each direction) while preserving the existing course footprint and placement.
+- Added procedural vertex displacement using multiple time-varying wave components and matching animated fragment patterns, with deep red, orange, and yellow hot regions. The shader remains procedural and does not add external assets or paid dependencies.
+- The approved hero skin, hero rig identity, camera placement, and established cyan/purple/orange palette were not intentionally changed by this patch.
+- CI for this commit: Python test matrix passed; Godot Smoke Tests passed, including headless project/prototype import, existing smoke checks, reusable hero motion-state exercise, and viewport-capture probe; episode-pipeline passed including creator-review and release-safeguard checks.
+- The separate Godot full-render job is still running. Do not claim the updated lava is visually verified in the new MP4 until the new artifact is uploaded and its frames are inspected.
+- Next: inspect the new rendered lava in the full 35-second preview, confirm MP4 streams, caption timing, QA report, and listen to narration/music. If the shader does not render with adequate contrast in the software renderer, adjust the material/mesh carefully and re-run CI.
+- Release remains `DRAFT_ONLY / NOT_PUBLISHED`; creator playback approval is still required. PR #1 remains open, draft, and unmerged; `main` is untouched.
