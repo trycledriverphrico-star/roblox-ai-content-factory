@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GODOT_SOURCE = (ROOT / "godot/hero_factory_prototype/hero_factory.gd").read_text(encoding="utf-8")
 CAPTURE_SOURCE = (ROOT / "godot/hero_factory_prototype/capture_probe.gd").read_text(encoding="utf-8")
 
-from factory.departments import _build_godot_caption_timeline, run_captions
+from factory.departments import _build_godot_caption_timeline, _caption_cues_align_to_voice_segments, run_captions
 
 
 class CaptionTimingTests(unittest.TestCase):
@@ -86,6 +86,30 @@ class CaptionTimingTests(unittest.TestCase):
             manifest = json.loads((folder / "captions" / "caption_manifest.json").read_text())
             self.assertEqual(manifest["timing_basis"], "scene_duration_fallback_missing_voice_segment")
             self.assertIn("block release for review", manifest["timing_note"])
+
+    def test_qa_accepts_caption_cues_within_measured_voice_segments(self):
+        captions = {
+            "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+            "cues": [
+                {"scene": 1, "start_seconds": 0.0, "end_seconds": 2.2, "text": "Hello"},
+                {"scene": 1, "start_seconds": 2.2, "end_seconds": 3.25, "text": "Runner!"},
+            ],
+        }
+        voice = {"segments": [{"scene": 1, "start_seconds": 0.0, "audio_duration_seconds": 3.0}]}
+        self.assertTrue(_caption_cues_align_to_voice_segments(captions, voice))
+
+    def test_qa_rejects_scene_timed_or_late_caption_cues(self):
+        voice = {"segments": [{"scene": 1, "start_seconds": 0.0, "audio_duration_seconds": 3.0}]}
+        scene_timed = {
+            "timing_basis": "scene_duration_fallback_missing_voice_segment",
+            "cues": [{"scene": 1, "start_seconds": 0.0, "end_seconds": 9.0, "text": "Late"}],
+        }
+        late = {
+            "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+            "cues": [{"scene": 1, "start_seconds": 0.0, "end_seconds": 4.0, "text": "Late"}],
+        }
+        self.assertFalse(_caption_cues_align_to_voice_segments(scene_timed, voice))
+        self.assertFalse(_caption_cues_align_to_voice_segments(late, voice))
 
     def test_godot_hud_timeline_uses_each_caption_cue_and_scene_motion(self):
         script = {
