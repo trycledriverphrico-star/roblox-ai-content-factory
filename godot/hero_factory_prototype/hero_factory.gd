@@ -428,10 +428,19 @@ func _build_character() -> void:
 
 	torso = _pivot(rig, "TorsoPivot", Vector3(0.0, 1.25, 0.0))
 	_box(torso, "Torso", Vector3(0.82, 0.88, 0.42), Vector3.ZERO, shirt)
+	# Signature cyan chest panel and shoulder piping make the hero recognizable
+	# at phone size while keeping the block-avatar silhouette original.
+	var cyan := _mat(Color(0.08, 0.92, 1.0), true)
+	var trim := _mat(Color(0.16, 0.72, 1.0))
+	_box(torso, "ChestBadge", Vector3(0.30, 0.25, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
+	_box(torso, "LeftShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(-0.48, 0.34, 0.0), trim)
+	_box(torso, "RightShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(0.48, 0.34, 0.0), trim)
 
 	head = _pivot(torso, "HeadPivot", Vector3(0.0, 0.58, 0.0))
 	_box(head, "Head", Vector3(0.64, 0.62, 0.58), Vector3(0.0, 0.32, 0.0), skin)
 	_box(head, "HairCap", Vector3(0.67, 0.16, 0.61), Vector3(0.0, 0.64, 0.0), hair)
+	_box(head, "HairSideLeft", Vector3(0.12, 0.30, 0.60), Vector3(-0.29, 0.48, 0.0), hair)
+	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
 	_box(head, "EyeLeft", Vector3(0.055, 0.065, 0.025), Vector3(-0.145, 0.34, -0.298), eye)
 	_box(head, "EyeRight", Vector3(0.055, 0.065, 0.025), Vector3(0.145, 0.34, -0.298), eye)
 	_box(head, "Smile", Vector3(0.16, 0.025, 0.025), Vector3(0.0, 0.18, -0.30), eye)
@@ -440,11 +449,13 @@ func _build_character() -> void:
 	_box(left_shoulder, "LeftUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
 	left_elbow = _pivot(left_shoulder, "LeftElbow", Vector3(0.0, -0.46, 0.0))
 	_box(left_elbow, "LeftLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
+	_box(left_elbow, "LeftWristBand", Vector3(0.27, 0.09, 0.30), Vector3(0.0, -0.39, 0.0), cyan)
 
 	right_shoulder = _pivot(torso, "RightShoulder", Vector3(0.51, 0.30, 0.0))
 	_box(right_shoulder, "RightUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
 	right_elbow = _pivot(right_shoulder, "RightElbow", Vector3(0.0, -0.46, 0.0))
 	_box(right_elbow, "RightLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
+	_box(right_elbow, "RightWristBand", Vector3(0.27, 0.09, 0.30), Vector3(0.0, -0.39, 0.0), cyan)
 
 	left_hip = _pivot(rig, "LeftHip", Vector3(-0.22, 0.84, 0.0))
 	_box(left_hip, "LeftUpperLeg", Vector3(0.32, 0.48, 0.34), Vector3(0.0, -0.24, 0.0), pants)
@@ -471,9 +482,25 @@ func _build_lighting_and_camera() -> void:
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key_light.light_energy = 1.25
+	key_light.light_energy = 1.35
 	key_light.shadow_enabled = true
+	key_light.directional_shadow_max_distance = 48.0
 	add_child(key_light)
+
+	# Soft cyan fill and purple rim separate the hero from the dark world.
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(0.0, 4.2, 3.0)
+	fill_light.light_color = Color(0.12, 0.72, 1.0)
+	fill_light.light_energy = 1.1
+	fill_light.omni_range = 10.0
+	add_child(fill_light)
+
+	var rim_light := OmniLight3D.new()
+	rim_light.position = Vector3(1.5, 3.6, -2.8)
+	rim_light.light_color = Color(0.58, 0.22, 1.0)
+	rim_light.light_energy = 1.35
+	rim_light.omni_range = 9.0
+	add_child(rim_light)
 
 	camera = Camera3D.new()
 	camera.name = "HeroFollowCamera"
