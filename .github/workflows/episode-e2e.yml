@@ -54,6 +54,9 @@ jobs:
           assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
+          assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
+          assert voice["voice"] == "en-US-AriaNeural", voice
+          assert voice["offline"] is False, voice
           assert "software-rendered" in render["visual_source"], render["visual_source"]
           assert (folder / "assets/godot_project/episode_script.json").is_file()
           assert video.is_file() and video.stat().st_size > 100_000
@@ -82,7 +85,7 @@ jobs:
       - name: Install virtual display and media tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libgl1-mesa-dri ffmpeg espeak-ng fonts-dejavu-core
+          sudo apt-get install -y xvfb libgl1-mesa-dri ffmpeg fonts-dejavu-core
       - name: Install project
         run: |
           python -m pip install --upgrade pip
@@ -108,6 +111,7 @@ jobs:
           manifest = json.loads((folder / "episode.json").read_text())
           qa = json.loads((folder / "qa/qa_report.json").read_text())
           render = json.loads((folder / "renders/render_manifest.json").read_text())
+          voice = json.loads((folder / "voice/voice_manifest.json").read_text())
           release = json.loads((folder / "release/release_package.json").read_text())
           captions = json.loads((folder / "captions/caption_manifest.json").read_text())
           video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
