@@ -22,11 +22,14 @@ Use `godot/hero_factory_prototype/hero_profile.json` as the machine-readable ide
 
 ## Required visual reference
 
-Use a clean reference still extracted from the exact creator-approved Episode 1 preview (the approved 2026-12-29 CI preview, not a generic branding collage). Store the verified still at:
+Use the clean reference still extracted and visually verified from the exact creator-approved Episode 1 preview:
+- GitHub Actions run: `52525943396`
+- Artifact ID: `18147140674`
+- Source MP4 inside artifact: `E20261229_130059_023e_can_you_beat_this_obby/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4`
+- Extracted still timestamp: `00:00:10.000`
+- Verified local reference file: `approved_hero_reference.png` (720x1280 PNG; extracted from the approved MP4, not a branding-kit collage)
 
-`docs/references/approved_episode1_hero_reference.png`
-
-The still must show the approved hero clearly, preferably full body or three-quarter view, with the cap, face, branded shirt, shorts, lower legs, and shoes visible. Record the source artifact/run and extraction timestamp in a small sidecar JSON.
+Repository destination required: `docs/references/approved_episode1_hero_reference.png` with sidecar `docs/references/approved_episode1_hero_reference.json`. The PNG has been extracted and visually checked in this work session; it is not yet committed into the repository because the available GitHub file-write connector only accepts UTF-8 text files. Do not mark the reference integration complete until the binary PNG is present at the repository destination and its SHA-256 is recorded. The task must stop as BLOCKED if that exact reference file cannot be materialized by the workstation.
 
 Important:
 - Do NOT use the old social branding kit avatars (headphones + black hoodie) as the character reference; they do not match the currently approved blue-shirt/dark-cap hero.
