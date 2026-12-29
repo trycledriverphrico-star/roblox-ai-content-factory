@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   clean-devcontainer-verification:
+    if: github.actor == 'trycledriverphrico-star'
     name: Build fresh devcontainer and verify workstation
     runs-on: ubuntu-latest
     timeout-minutes: 35
