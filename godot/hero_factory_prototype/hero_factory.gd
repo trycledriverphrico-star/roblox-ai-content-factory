@@ -746,11 +746,34 @@ func _build_character() -> void:
 	_box(head, "HairCap", Vector3(0.67, 0.16, 0.61), Vector3(0.0, 0.64, 0.0), hair)
 	_box(head, "HairSideLeft", Vector3(0.12, 0.30, 0.60), Vector3(-0.29, 0.48, 0.0), hair)
 	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
-	# Approved dark backward cap: keep the crown matte navy and place the brim
-	# behind the head (+Z), opposite the face/camera (-Z). No bright front badge.
+	# Approved dark backward cap, refined to a softer rounded baseball-cap shape.
+	# Keep the crown matte navy and the curved brim behind the head (+Z),
+	# opposite the face/camera (-Z); preserve the established cap placement.
 	var cap_mat := _mat(Color(0.018, 0.025, 0.055))
-	_box(head, "BackwardCapCrown", Vector3(0.70, 0.19, 0.64), Vector3(0.0, 0.755, 0.015), cap_mat)
-	_box(head, "BackwardCapBrim", Vector3(0.78, 0.055, 0.40), Vector3(0.0, 0.685, 0.285), cap_mat)
+	var cap_crown := MeshInstance3D.new()
+	cap_crown.name = "BackwardCapCrown"
+	var cap_crown_mesh := SphereMesh.new()
+	cap_crown_mesh.radius = 0.5
+	cap_crown_mesh.height = 1.0
+	cap_crown_mesh.radial_segments = 24
+	cap_crown_mesh.rings = 12
+	cap_crown.mesh = cap_crown_mesh
+	cap_crown.scale = Vector3(0.70, 0.205, 0.64)
+	cap_crown.position = Vector3(0.0, 0.755, 0.015)
+	cap_crown.material_override = cap_mat
+	head.add_child(cap_crown)
+	var cap_brim := MeshInstance3D.new()
+	cap_brim.name = "BackwardCapBrim"
+	var cap_brim_mesh := SphereMesh.new()
+	cap_brim_mesh.radius = 0.5
+	cap_brim_mesh.height = 1.0
+	cap_brim_mesh.radial_segments = 24
+	cap_brim_mesh.rings = 12
+	cap_brim.mesh = cap_brim_mesh
+	cap_brim.scale = Vector3(0.78, 0.055, 0.34)
+	cap_brim.position = Vector3(0.0, 0.685, 0.285)
+	cap_brim.material_override = cap_mat
+	head.add_child(cap_brim)
 	# Minimalist friendly face: two small dark eyes, without oversized white sclera
 	# or bright catchlights that change the approved simple face identity.
 	_joint_sphere(head, "EyeLeft", Vector3(-0.145, 0.355, -0.302), 0.038, eye)
