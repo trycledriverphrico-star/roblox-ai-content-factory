@@ -65,19 +65,33 @@ def compare_episode_frames(
 
     if not video_path.is_file():
         return finish("BLOCKED_CANDIDATE_VIDEO_MISSING", "Candidate MP4 is missing.")
-    if not reference_frames_dir or not reference_frames_dir.is_dir():
+    if not reference_frames_dir or not reference_frames_dir.exists():
         return finish(
             "BLOCKED_MISSING_REFERENCE_FRAMES",
-            "Approved episode reference-frame directory is not configured or unavailable.",
+            "Approved episode reference manifest or frame directory is unavailable.",
         )
-    reference_paths = sorted(
-        path for path in reference_frames_dir.rglob("*")
-        if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
-    )
-    if len(reference_paths) < 5:
+    reference_hashes: list[tuple[str, int]] = []
+    if reference_frames_dir.is_file() and reference_frames_dir.suffix.lower() == ".json":
+        try:
+            reference_data = json.loads(reference_frames_dir.read_text(encoding="utf-8"))
+            entries = reference_data.get("approved_references", [])
+            for entry in entries:
+                reference_hashes.append((
+                    f"{entry.get('episode', 'unknown')}:{entry.get('frame_file', 'frame')}",
+                    int(entry["average_hash_hex"], 16),
+                ))
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            return finish("BLOCKED_INVALID_REFERENCE_MANIFEST", f"Could not read approved reference hashes: {exc}")
+    elif reference_frames_dir.is_dir():
+        reference_paths = sorted(
+            path for path in reference_frames_dir.rglob("*")
+            if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
+        )
+        reference_hashes = [(path.name, average_hash(path)) for path in reference_paths]
+    if len(reference_hashes) < 5:
         return finish(
             "BLOCKED_INSUFFICIENT_REFERENCE_FRAMES",
-            f"Need at least 5 approved reference frames; found {len(reference_paths)}.",
+            f"Need at least 5 approved reference frames; found {len(reference_hashes)}.",
         )
     if not ffmpeg_path:
         return finish("BLOCKED_FFMPEG_UNAVAILABLE", "FFmpeg is unavailable for candidate frame extraction.")
@@ -92,7 +106,6 @@ def compare_episode_frames(
         duration = float(probe.stdout.strip())
         if duration <= 0:
             raise ValueError("Video duration is not positive.")
-        reference_hashes = [(path.name, average_hash(path)) for path in reference_paths]
         with tempfile.TemporaryDirectory(prefix="episode-visual-qa-") as tmp:
             samples = []
             for index, fraction in enumerate(SAMPLE_FRACTIONS):
