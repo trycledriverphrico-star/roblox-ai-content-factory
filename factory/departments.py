@@ -1089,15 +1089,33 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         render_info.get("caption_capture_validation") == expected_caption_validation,
         "Render manifest must identify the caption compositing path used for this renderer.",
     )
-    passed = all(item["passed"] for item in checks)
+    technical_passed = all(item["passed"] for item in checks)
+    # Automated metadata checks are not a creative or human playback approval.
+    # Fail closed until a separate, explicit reviewer record is supplied.
+    human_review = manifest.get("human_review", {})
+    reviewer_approved = (
+        isinstance(human_review, dict)
+        and human_review.get("status") == "APPROVED"
+        and bool(str(human_review.get("reviewer", "")).strip())
+        and bool(str(human_review.get("reviewed_at", "")).strip())
+        and human_review.get("episode_id") == manifest.get("episode_id")
+    )
+    status = (
+        "FAILED" if not technical_passed
+        else "PASSED" if reviewer_approved
+        else "BLOCKED_FOR_CREATOR_REVIEW"
+    )
     report = {
         "episode_id": manifest.get("episode_id"),
-        "status": "PASSED" if passed else "FAILED",
+        "status": status,
+        "technical_status": "PASSED" if technical_passed else "FAILED",
         "checks": checks,
-        "automated_scope": "File presence, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, and caption cue timing.",
-        "not_automated": ["Full human playback review", "Visual continuity and motion quality", "Narration pronunciation and mix quality", "Creator approval"],
-        "human_review_required": True,
+        "automated_scope": "File presence, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, and caption cue timing only.",
+        "not_automated": ["Actual visual originality against approved episodes", "Full human playback review", "Visual continuity and motion quality", "Narration pronunciation and mix quality", "Caption readability and synchronization", "Creator approval"],
+        "human_review_required": not reviewer_approved,
+        "reviewer_approval": human_review if reviewer_approved else None,
         "publishing_state": "NOT_PUBLISHED",
+        "release_blocked": status != "PASSED",
     }
     _write_json(folder / "qa" / "qa_report.json", report)
     lines = [f"# QA Report — {report['status']}", "",
@@ -1106,8 +1124,8 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
              "", "**Human playback and creator approval are still required.**",
              "**Publishing state: NOT_PUBLISHED.**"]
     _write_text(folder / "qa" / "qa_report.md", "\n".join(lines))
-    if not passed:
-        raise RuntimeError("QA failed; inspect qa/qa_report.json for failed checks.")
+    if status != "PASSED":
+        raise RuntimeError(f"QA release gate is {status}; inspect qa/qa_report.json. No creator-review package was released.")
     return ["qa/qa_report.json", "qa/qa_report.md"]
 
 
