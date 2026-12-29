@@ -356,6 +356,14 @@ func _play_victory(time_value: float, delta: float = 1.0 / 60.0) -> void:
 
 func _camera_offset_for_scene() -> Vector3:
 	var scene := _scene_at_time(elapsed)
+	if str(world_profile.get("theme", "")) == "sky_fortress":
+		match str(scene.get("beat_id", "challenge")):
+			"hook": return Vector3(8.8, 5.8, -11.0)
+			"challenge": return Vector3(7.8, 5.0, -9.0)
+			"near_miss": return Vector3(8.6, 4.8, -9.4)
+			"finish": return Vector3(6.8, 4.4, -8.6)
+			"twist": return Vector3(10.8, 6.6, -13.5)
+		return Vector3(8.0, 5.0, -9.5)
 	if str(world_profile.get("theme", "")) == "underwater_temple":
 		match str(scene.get("beat_id", "challenge")):
 			"hook": return Vector3(8.8, 5.8, -10.5)
@@ -568,14 +576,14 @@ func _build_sky_fortress_course() -> void:
 	# Layered volumetric cloud banks replace the flat cloud-floor plane.
 	# The open sky remains visible beneath the course, while soft cloud clusters
 	# sit at several depths to create altitude and parallax.
-	for cloud_index in range(30):
-		var cx := -9.0 + float(cloud_index % 10) * 3.6
-		var cz := -15.0 if cloud_index < 10 else (15.0 if cloud_index < 20 else ( -7.0 if cloud_index % 2 == 0 else 7.0))
-		var cy := -3.0 + float(cloud_index % 4) * 0.42
+	for cloud_index in range(20):
+		var cx := -8.0 + float(cloud_index % 10) * 3.2
+		var cz := -20.0 if cloud_index < 10 else 20.0
+		var cy := -3.8 + float(cloud_index % 4) * 0.32
 		var cloud_center := Vector3(cx, cy, cz)
-		_scenic_sphere("SkyCloudBank_%02d" % cloud_index, cloud_center, Vector3(2.7, 0.82, 1.8), cloud)
-		_scenic_sphere("SkyCloudPuffA_%02d" % cloud_index, cloud_center + Vector3(-1.25, 0.18, 0.2), Vector3(1.55, 0.72, 1.35), cloud)
-		_scenic_sphere("SkyCloudPuffB_%02d" % cloud_index, cloud_center + Vector3(1.15, 0.12, -0.15), Vector3(1.45, 0.68, 1.2), cloud)
+		_scenic_sphere("SkyCloudBank_%02d" % cloud_index, cloud_center, Vector3(2.1, 0.62, 1.45), cloud)
+		_scenic_sphere("SkyCloudPuffA_%02d" % cloud_index, cloud_center + Vector3(-0.92, 0.12, 0.15), Vector3(1.18, 0.50, 1.0), cloud)
+		_scenic_sphere("SkyCloudPuffB_%02d" % cloud_index, cloud_center + Vector3(0.88, 0.10, -0.12), Vector3(1.10, 0.46, 0.92), cloud)
 	# The route zig-zags across changing elevations and lateral offsets.
 	route = [
 		Vector3(0.0, 0.0, 0.0),
@@ -604,16 +612,16 @@ func _build_sky_fortress_course() -> void:
 	for gate_index in range(3):
 		var gate_point: Vector3 = route[gate_index + 2].lerp(route[gate_index + 3], 0.5)
 		var gate_mat := cyan if gate_index % 2 == 0 else gold
-		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.30, 3.4, 0.34), gate_point + Vector3(0.0, 1.25, -1.55), stone)
-		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.30, 3.4, 0.34), gate_point + Vector3(0.0, 1.25, 1.55), stone)
+		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.26, 3.0, 0.30), gate_point + Vector3(0.0, 1.05, -1.55), stone)
+		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.26, 3.0, 0.30), gate_point + Vector3(0.0, 1.05, 1.55), stone)
 		var rotor := Node3D.new()
 		rotor.name = "AnimatedWindGateRotor_%02d" % gate_index
-		rotor.position = gate_point + Vector3(0.0, 1.65, 0.0)
+		rotor.position = gate_point + Vector3(0.0, 1.45, 0.0)
 		rotor.add_to_group("wind_gate_rotors")
 		add_child(rotor)
-		_box(rotor, "RotorHub_%02d" % gate_index, Vector3(0.42, 0.42, 0.42), Vector3.ZERO, gold)
-		var blade_a := _box(rotor, "RotorBladeA_%02d" % gate_index, Vector3(2.55, 0.16, 0.22), Vector3.ZERO, gate_mat)
-		var blade_b := _box(rotor, "RotorBladeB_%02d" % gate_index, Vector3(0.16, 2.55, 0.22), Vector3.ZERO, gate_mat)
+		_box(rotor, "RotorHub_%02d" % gate_index, Vector3(0.34, 0.34, 0.34), Vector3.ZERO, gold)
+		var blade_a := _box(rotor, "RotorBladeA_%02d" % gate_index, Vector3(1.95, 0.14, 0.18), Vector3.ZERO, gate_mat)
+		var blade_b := _box(rotor, "RotorBladeB_%02d" % gate_index, Vector3(0.14, 1.95, 0.18), Vector3.ZERO, gate_mat)
 		blade_a.position = Vector3.ZERO
 		blade_b.position = Vector3.ZERO
 	# Floating fortress towers, turbine silhouettes and wind-streaming banners.
@@ -628,6 +636,12 @@ func _build_sky_fortress_course() -> void:
 			var merlon_angle := float(merlon_index) * PI * 0.5
 			var merlon_pos := Vector3(tx + cos(merlon_angle) * 1.05, height + 0.58, tz + sin(merlon_angle) * 1.05)
 			_box(self, "TowerMerlon_%02d_%02d" % [tower_index, merlon_index], Vector3(0.42, 0.55, 0.42), merlon_pos, stone_light)
+		# Narrow dark window slits and cyan corner trim make the towers read as architecture.
+		for window_index in range(2):
+			var window_x := tx + (-0.52 if window_index == 0 else 0.52)
+			_box(self, "TowerWindow_%02d_%02d" % [tower_index, window_index], Vector3(0.20, 0.88, 0.08), Vector3(window_x, height * 0.56, tz - 1.03), navy)
+		_box(self, "TowerTrimL_%02d" % tower_index, Vector3(0.10, height - 0.6, 0.10), Vector3(tx - 0.88, height * 0.5 - 0.25, tz - 1.04), cyan)
+		_box(self, "TowerTrimR_%02d" % tower_index, Vector3(0.10, height - 0.6, 0.10), Vector3(tx + 0.88, height * 0.5 - 0.25, tz - 1.04), cyan)
 		_box(self, "TowerBeacon_%02d" % tower_index, Vector3(0.18, 1.8, 0.18), Vector3(tx, height + 1.2, tz), cyan)
 		var banner := _box(self, "SuspendedWindBanner_%02d" % tower_index, Vector3(0.12, 2.4, 1.1), Vector3(tx + 1.35, height - 0.2, tz), gold if tower_index % 2 == 0 else violet)
 		banner.rotation.z = deg_to_rad(-8.0 if tower_index % 2 == 0 else 8.0)
