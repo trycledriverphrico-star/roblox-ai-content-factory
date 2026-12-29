@@ -591,7 +591,10 @@ func _build_character() -> void:
 
 	var shirt := _mat(_hero_color("shirt", Color(0.055, 0.30, 0.92)))
 	var skin := _skin_material(_hero_color("skin", Color(0.94, 0.66, 0.43)))
-	var pants := _mat(_hero_color("pants", Color(0.075, 0.09, 0.15)))
+	var shorts := _mat(_hero_color("pants", Color(0.075, 0.09, 0.15)))
+	var leg_skin := _skin_material(_hero_color("skin", Color(0.94, 0.66, 0.43)))
+	var shoe_upper := _mat(Color(0.035, 0.075, 0.19))
+	var shoe_sole := _mat(_hero_color("cyan_accent", Color(0.08, 0.92, 1.0)), true)
 	var hair := _mat(_hero_color("hair", Color(0.035, 0.045, 0.075)))
 	var eye := _mat(_hero_color("face_details", Color(0.025, 0.03, 0.045)))
 
@@ -601,7 +604,19 @@ func _build_character() -> void:
 	# at phone size while keeping the block-avatar silhouette original.
 	var cyan := _mat(_hero_color("cyan_accent", Color(0.08, 0.92, 1.0)), true)
 	var trim := _mat(_hero_color("shoulder_trim", Color(0.16, 0.72, 1.0)))
-	_box(torso, "ChestBadge", Vector3(0.30, 0.25, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
+	_box(torso, "ChestBadge", Vector3(0.44, 0.30, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
+	var channel_logo := Label3D.new()
+	channel_logo.name = "ChannelLogo_RCPH"
+	channel_logo.text = "RCPH"
+	channel_logo.font_size = 42
+	channel_logo.pixel_size = 0.0027
+	channel_logo.modulate = Color(0.025, 0.055, 0.15)
+	channel_logo.outline_size = 5
+	channel_logo.outline_modulate = Color(0.96, 0.99, 1.0)
+	channel_logo.position = Vector3(0.0, 0.12, -0.251)
+	channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	torso.add_child(channel_logo)
 	_box(torso, "LeftShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(-0.48, 0.34, 0.0), trim)
 	_box(torso, "RightShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(0.48, 0.34, 0.0), trim)
 
@@ -672,16 +687,18 @@ func _build_character() -> void:
 	_build_block_hand(right_elbow, "RightHand", skin, 1.0)
 
 	left_hip = _pivot(rig, "LeftHip", Vector3(-0.22, 0.84, 0.0))
-	_box(left_hip, "LeftUpperLeg", Vector3(0.32, 0.48, 0.34), Vector3(0.0, -0.24, 0.0), pants)
+	_box(left_hip, "LeftShortsLeg", Vector3(0.34, 0.34, 0.36), Vector3(0.0, -0.16, 0.0), shorts)
 	left_knee = _pivot(left_hip, "LeftKnee", Vector3(0.0, -0.46, 0.0))
-	_box(left_knee, "LeftLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), pants)
-	_box(left_knee, "LeftShoe", Vector3(0.33, 0.15, 0.44), Vector3(0.0, -0.46, -0.055), hair)
+	_box(left_knee, "LeftLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), leg_skin)
+	_box(left_knee, "LeftSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
+	_box(left_knee, "LeftSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
 
 	right_hip = _pivot(rig, "RightHip", Vector3(0.22, 0.84, 0.0))
-	_box(right_hip, "RightUpperLeg", Vector3(0.32, 0.48, 0.34), Vector3(0.0, -0.24, 0.0), pants)
+	_box(right_hip, "RightShortsLeg", Vector3(0.34, 0.34, 0.36), Vector3(0.0, -0.16, 0.0), shorts)
 	right_knee = _pivot(right_hip, "RightKnee", Vector3(0.0, -0.46, 0.0))
-	_box(right_knee, "RightLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), pants)
-	_box(right_knee, "RightShoe", Vector3(0.33, 0.15, 0.44), Vector3(0.0, -0.46, -0.055), hair)
+	_box(right_knee, "RightLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), leg_skin)
+	_box(right_knee, "RightSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
+	_box(right_knee, "RightSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
 
 func _build_lighting_and_camera() -> void:
 	var environment_node := WorldEnvironment.new()
