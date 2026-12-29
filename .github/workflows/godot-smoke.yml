@@ -2,9 +2,9 @@ name: Godot Smoke Tests
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "qa/**"]
   pull_request:
-    branches: [main]
+    branches: [main, "feature/**", "qa/**"]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,8 @@ jobs:
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Run reusable hero prototype smoke test
         run: godot --headless --fixed-fps 18 --path godot/hero_factory_prototype --quit-after 540
+      - name: Exercise the Episode 3 Sky Fortress course in Godot
+        run: godot --headless --path godot/hero_factory_prototype --script res://sky_fortress_smoke_test.gd
       - name: Exercise every reusable hero motion state
         shell: bash
         run: |
