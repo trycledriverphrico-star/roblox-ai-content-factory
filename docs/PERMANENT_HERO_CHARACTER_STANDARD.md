@@ -69,3 +69,20 @@ The creator explicitly approved the hero skin shown in the Episode 1 CI visual-r
 The Godot prototype now reads the creator-approved hero identity from `godot/hero_factory_prototype/hero_profile.json` before building the character. The profile is versioned (`profile_id=roblox_challenge_ph_hero`, `version=1`) and records the approved skin colors, key head/torso dimensions, face/hair/outfit identity, rig root/pivot names, supported animation states, and no-unapproved-variant constraints.
 
 The character builder consumes the shared profile for its shirt, skin, pants, hair, face-detail, cyan-accent, shoulder-trim colors and the head/torso dimensions. Episode-specific scenes should reference this same profile; they must not define replacement hero colors or proportions. This is the first profile-backed implementation step, not proof that every future scene has already been migrated or that visual fidelity has passed human review.
+
+
+## 10. 97% original-hero quality lock and final-workstation gate — 2026-12-29
+
+The creator has clarified that the target for the final workstation is the earlier original ROBLOX CHALLENGE PH hero they described as approximately **97% matching the intended design**. This earlier high-quality hero is the visual reference to preserve; do not treat a later lower-quality or visibly different procedural approximation as an acceptable replacement.
+
+Permanent requirements:
+- Recover and use the exact earlier approved/high-match hero source or scene as the source of truth wherever it is available. Do not redesign the character from memory or substitute a generic block avatar.
+- Preserve the approved face, cap/hair silhouette, skin tone, head/body proportions, outfit, chest branding, material finish, and overall recognizable appearance. The shared profile remains the identity lock, not permission to simplify the model.
+- Keep the existing high-quality 3D modeling, lighting, materials, camera presentation, animation timing, and polished motion. Improvements may refine quality; they must not reduce fidelity or regress to a basic/low-detail model.
+- Keep the approved blue branded shirt, cyan accents, navy athletic shorts, skin-tone lower legs, navy sneakers with cyan soles, and readable two-line ROBLOX / CHALLENGE PH chest logo.
+- Reuse the same hero across the final workstation, every episode, previews, and future factory outputs. Episode-specific poses and motion may change; character identity and visual quality may not.
+- A low-quality fallback, placeholder, software-only avatar, or visibly different hero must never be labelled or delivered as the final visual output. If the required high-quality hero renderer or source asset is unavailable, fail/mark the final render as blocked rather than silently falling back.
+- Keep automated technical tests separate from the creator-facing final render. A green CI result does not override a visible mismatch or creator review.
+- Before declaring the workstation complete, compare a fresh full-quality render against the earlier approximately 97% reference, inspect it on Android, and obtain the creator's explicit approval. Do not claim a visual match without that comparison.
+
+Implementation note: the repository contains a Godot procedural hero prototype and a profile-backed identity lock. These are useful reusable components, but they are not automatically proof that the exact earlier 97% reference has been recovered. The source/reference comparison remains an open verification task until the earlier hero is identified and a matching final-workstation render is reviewed.
