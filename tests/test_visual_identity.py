@@ -87,6 +87,36 @@ class VisualIdentityComparisonTests(unittest.TestCase):
             self.assertTrue(any(sample["possible_near_duplicate"] for sample in report["samples"]))
             self.assertEqual(calls, 6)
 
+
+    def test_committed_approved_reference_manifest_is_loaded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "candidate.mp4"
+            video.write_bytes(b"placeholder")
+            manifest = root / "approved.json"
+            manifest.write_text(json.dumps({
+                "schema_version": 1,
+                "approved_references": [
+                    {"episode": "episode_1", "frame_file": f"f{i}.jpg",
+                     "average_hash_hex": "0000000000000000"}
+                    for i in range(5)
+                ],
+            }), encoding="utf-8")
+
+            def fake_run(args, **kwargs):
+                if "ffprobe" in args[0]:
+                    return SimpleNamespace(stdout="20.0")
+                output = Path(args[-1])
+                Image.new("RGB", (64, 64), "black").save(output)
+                return SimpleNamespace(stdout="")
+
+            with patch("factory.visual_identity.subprocess.run", side_effect=fake_run), patch(
+                "factory.visual_identity.average_hash", return_value=0
+            ):
+                report = compare_episode_frames(video, manifest, "/usr/bin/ffmpeg", root / "qa/report.json")
+            self.assertEqual(report["status"], "BLOCKED_POSSIBLE_VISUAL_REUSE")
+            self.assertEqual(report["reference_frame_count"], 5)
+
     def test_pixel_distinct_is_not_semantic_approval(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
