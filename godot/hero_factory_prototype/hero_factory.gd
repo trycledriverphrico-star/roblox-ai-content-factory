@@ -525,6 +525,65 @@ func _build_course() -> void:
 	_box(self, "FinishPostL", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(-1.0, 1.35, 0.0), gate_mat)
 	_box(self, "FinishPostR", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(1.0, 1.35, 0.0), gate_mat)
 	_box(self, "FinishHeader", Vector3(2.15, 0.18, 0.18), finish_point + Vector3(0.0, 2.72, 0.0), gate_mat)
+	_build_scenic_environment()
+
+
+func _scenic_sphere(label: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = label
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 14
+	mesh.rings = 7
+	instance.mesh = mesh
+	instance.position = position
+	instance.scale = scale_value
+	instance.material_override = material
+	add_child(instance)
+	return instance
+
+
+func _build_scenic_environment() -> void:
+	# Lightweight distant scenery adds depth without changing the playable route.
+	var island_top := _mat(Color(0.10, 0.24, 0.34))
+	var island_rock := _mat(Color(0.045, 0.065, 0.13))
+	var island_glow := _mat(Color(0.06, 0.72, 0.95), true)
+	var cloud_material := StandardMaterial3D.new()
+	cloud_material.albedo_color = Color(0.72, 0.84, 1.0, 0.48)
+	cloud_material.roughness = 1.0
+	cloud_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cloud_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+	# Floating islands sit well outside the jump path as a distant horizon layer.
+	var island_positions := [
+		Vector3(-4.5, 3.6, -12.0),
+		Vector3(3.0, 4.8, 13.5),
+		Vector3(10.5, 3.9, -14.0),
+		Vector3(17.0, 5.0, 13.0),
+		Vector3(24.0, 3.8, -12.5)
+	]
+	for index in range(island_positions.size()):
+		var point: Vector3 = island_positions[index]
+		_scenic_sphere("DistantIslandRock_%02d" % index, point + Vector3(0.0, -0.55, 0.0), Vector3(3.1, 1.15, 2.5), island_rock)
+		_scenic_sphere("DistantIslandTop_%02d" % index, point, Vector3(3.0, 0.48, 2.4), island_top)
+		_box(self, "IslandBeacon_%02d" % index, Vector3(0.12, 1.25, 0.12), point + Vector3(0.0, 0.85, 0.0), island_glow)
+
+	# Soft, stylized cloud clusters break up the sky and give the course scale.
+	var cloud_centers := [
+		Vector3(-2.0, 8.0, -9.0),
+		Vector3(7.0, 9.0, 10.0),
+		Vector3(15.0, 8.4, -10.0),
+		Vector3(23.0, 9.2, 9.5)
+	]
+	for index in range(cloud_centers.size()):
+		var center: Vector3 = cloud_centers[index]
+		_scenic_sphere("Cloud_%02d_A" % index, center, Vector3(2.0, 0.62, 0.95), cloud_material)
+		_scenic_sphere("Cloud_%02d_B" % index, center + Vector3(1.25, 0.12, 0.05), Vector3(1.45, 0.72, 0.88), cloud_material)
+		_scenic_sphere("Cloud_%02d_C" % index, center + Vector3(-1.15, -0.08, 0.12), Vector3(1.25, 0.52, 0.78), cloud_material)
+
+	# Small cyan route beacons create a consistent visual rhythm along the course.
+	for index in range(1, route.size() - 1):
+		var point: Vector3 = route[index]
+		_box(self, "RouteBeacon_%02d" % index, Vector3(0.09, 0.62, 0.09), point + Vector3(0.0, 0.62, 1.28), island_glow)
 
 
 func _build_obstacle_bridge(platform_mats: Array[Material]) -> void:
@@ -706,9 +765,20 @@ func _build_character() -> void:
 func _build_lighting_and_camera() -> void:
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.075, 0.11, 0.19)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	# Procedural gradient sky replaces the flat background color with a richer
+	# twilight horizon while keeping the project fully offline and asset-free.
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.025, 0.045, 0.13)
+	sky_material.sky_horizon_color = Color(0.18, 0.25, 0.48)
+	sky_material.ground_bottom_color = Color(0.025, 0.035, 0.085)
+	sky_material.ground_horizon_color = Color(0.12, 0.16, 0.30)
+	sky_material.sun_angle_max = 18.0
+	sky_material.sun_curve = 0.18
+	sky.sky_material = sky_material
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = Color(0.55, 0.63, 0.78)
 	environment.ambient_light_energy = 0.72
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
