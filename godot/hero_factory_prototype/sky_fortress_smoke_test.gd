@@ -58,7 +58,7 @@ func _run_sky_fortress_checks() -> void:
 	for node_name in [
 		"SkyCloudBank_00",
 		"SuspendedCitadelPlatform_01",
-		"SkyBridgeSpan_1",
+		"SkyBridgeSpan_01",
 		"WindGatePylonL_0",
 		"DistantFloatingFortressTower_00",
 		"SuspendedWindBanner_00",
