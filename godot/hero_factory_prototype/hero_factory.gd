@@ -203,19 +203,19 @@ func _update_hud() -> void:
 		hud_title.text = episode_title
 		hud_caption.text = "Run, jump, and reach the finish gate!"
 		return
+	# Keep internal production beat IDs out of the viewer-facing HUD.
+	# The brand banner already identifies the channel; show only the episode title here.
+	hud_title.text = episode_title
 	for scene in episode_scenes:
 		if not scene is Dictionary:
 			continue
 		var start_time := float(scene.get("start_seconds", 0.0))
 		var end_time := float(scene.get("end_seconds", 0.0))
 		if elapsed >= start_time and elapsed < end_time:
-			var beat := str(scene.get("beat_id", episode_title))
-			hud_title.text = beat.replace("_", " ").to_upper()
 			hud_caption.text = str(scene.get("caption", scene.get("narration", "")))
 			return
 	var last_scene = episode_scenes[episode_scenes.size() - 1]
 	if last_scene is Dictionary:
-		hud_title.text = str(last_scene.get("beat_id", episode_title)).replace("_", " ").to_upper()
 		hud_caption.text = str(last_scene.get("caption", last_scene.get("narration", "")))
 
 
