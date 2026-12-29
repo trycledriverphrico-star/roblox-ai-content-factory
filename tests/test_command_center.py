@@ -140,6 +140,43 @@ class CommandCenterTests(unittest.TestCase):
             finally:
                 cc.ROOT = old_root
 
+    def test_assets_generate_unique_fresh_hero_instance_per_episode(self):
+        from factory.departments import run_assets
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            instances = []
+            for episode_id in ("EPISODE_A", "EPISODE_B"):
+                folder = root / episode_id
+                (folder / "story").mkdir(parents=True)
+                (folder / "script").mkdir(parents=True)
+                (folder / "story" / "story.json").write_text(json.dumps({
+                    "scene_beats": [{"id": "hook"}, {"id": "finish"}]
+                }), encoding="utf-8")
+                (folder / "script" / "script.json").write_text(json.dumps({
+                    "title": episode_id,
+                    "duration_seconds": 15,
+                    "scenes": [{
+                        "scene": 1, "beat_id": "hook", "start_seconds": 0,
+                        "end_seconds": 15, "visual_direction": "New episode scene",
+                        "action": "New episode action", "motion_state": "jump"
+                    }]
+                }), encoding="utf-8")
+                manifest = {
+                    "episode_id": episode_id,
+                    "title": episode_id,
+                    "brief": {"aspect_ratio": "9:16", "resolution": "720x1280"}
+                }
+                outputs = run_assets(folder, manifest)
+                instance_path = folder / "assets" / "godot_project" / "hero_instance.json"
+                self.assertIn("assets/godot_project/hero_instance.json", outputs)
+                instance = json.loads(instance_path.read_text(encoding="utf-8"))
+                self.assertEqual(instance["episode_id"], episode_id)
+                self.assertEqual(instance["generation"], "fresh_procedural_3d_instance_per_episode")
+                self.assertFalse(instance["reuse_previous_render"])
+                self.assertTrue((folder / "assets" / "godot_project" / "episode_script.json").is_file())
+                instances.append(instance["instance_id"])
+            self.assertNotEqual(instances[0], instances[1])
+
     def test_render_requires_real_episode_audio_and_script(self):
         from factory.departments import run_render
         with tempfile.TemporaryDirectory() as tmp:
