@@ -1243,3 +1243,22 @@ Current evidence and open item:
 - The creator reported that the CI hero looks different from the earlier approximately 97% hero. This is an open visual fidelity defect, not an accepted redesign.
 - The exact earlier high-match reference/source has not yet been positively identified in this repository review. Obtain or locate that reference before making appearance changes; do not guess which features to alter.
 - PR #1 remains open/draft/unmerged on `feature/codespaces-dev-environment`. No change to `main`, no merge, and no public publishing is authorized by this quality requirement.
+
+## 58. Fail-closed approved-hero production gate — 2026-12-29
+
+The production pipeline now has an explicit final-quality gate so it cannot silently substitute the lower-fidelity software renderer when the approved Godot hero is required.
+
+Implemented on `feature/codespaces-dev-environment`:
+- Asset packaging requires `godot/hero_factory_prototype/project.godot`, `hero_factory.gd`, and `hero_profile.json`; it validates the stable `roblox_challenge_ph_hero` profile ID, version, face/hair/outfit identity fields, and required identity colors before packaging.
+- The generated asset manifest records the hero profile ID and version so the episode output can be traced to the approved identity profile.
+- With `FACTORY_REQUIRE_APPROVED_HERO=1`, the render department requires `FACTORY_RENDER_ENGINE=godot` and rejects software/auto fallback. It also validates the packaged profile ID before starting capture.
+- The Godot scene exits with an error if the required hero profile is missing or fails its identity-field/color-field checks; it no longer proceeds using fallback identity values in that case.
+- The Episode End-to-End Godot job enables this strict mode and checks the packaged profile and asset manifest as part of its final artifact verification.
+
+Required CI invocation:
+
+```bash
+FACTORY_RENDER_ENGINE=godot FACTORY_REQUIRE_APPROVED_HERO=1 python -m factory run --max-tasks 12
+```
+
+The strict gate prevents a known low-quality renderer fallback from being labelled as the approved final-quality render. It does **not** prove the current procedural model is visually identical to the earlier creator-described ~97% hero reference. That reference image/source is still not positively identified in the repository, so visual fidelity remains blocked pending exact reference recovery and a fresh Android comparison. CI green status is not creator visual approval, final release approval, or permission to publish. Public publishing remains disabled until explicit creator approval.
