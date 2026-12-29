@@ -105,3 +105,15 @@ FACTORY_RENDER_ENGINE=godot FACTORY_REQUIRE_APPROVED_HERO=1 python -m factory ru
 ```
 
 This is a technical non-regression safeguard, not proof that the current procedural hero is identical to the earlier approximately 97% reference. That exact image/source has not yet been recovered and matched. Keep the visual-fidelity gate open until the reference is identified, a fresh full render is compared against it, and the creator approves Android playback. CI success does not authorize release, merge, or public publishing.
+
+
+## 12. Dark-cap hero visual direction, victory expression, and color harmony — 2026-12-29
+
+The creator confirmed the dark-cap visual direction and requested a successful, smiling victory expression after completing an obstacle/block. Apply these as refinements to the already-approved original hero, not as a replacement character.
+
+- Visual reference direction: dark backward cap; minimalist friendly face; blue shirt; dark lower outfit; blocky Roblox-inspired proportions; polished stylized 3D finish. Website/player-avatar imagery is inspiration only and must not be copied or treated as the creator's original hero source.
+- Preserve the existing identity lock: approved face and skin tone, dark cap with side locks, original proportions/silhouette, blue branded shirt with the full two-line ROBLOX / CHALLENGE PH chest mark, navy shorts, exposed skin-tone lower legs, and navy sneakers with cyan soles.
+- Victory-only expression after successfully completing an obstacle: broaden the existing smile, show a subtle upper-teeth strip, lift brows slightly, and pair with the existing restrained victory bounce. Do not permanently alter the neutral face or change identity.
+- Color harmony is a scene-wide requirement: maintain readable separation between the blue/cyan hero and the environment while balancing green floating islands/terrain, blue sky/clouds, cyan platform accents, purple rim light, and warm lava/finish highlights. Avoid clipped highlights, washed-out skin, oversaturated cyan, muddy navy, or a hero that looks pasted onto the background.
+- Keep the cinematic 3D material response, soft key/fill/rim lighting, grounded shadows, natural rig articulation, and readable face/logo at phone size. Review the full frame and hero/environment balance, not only the avatar close-up.
+- Acceptance remains blocked until a fresh full-quality Godot render is compared against the exact earlier high-match hero source and the creator approves playback on Android. The exact earlier ~97% source image is still not recovered; these web-style reference traits do not prove exact recovery or authorize a redesign.
