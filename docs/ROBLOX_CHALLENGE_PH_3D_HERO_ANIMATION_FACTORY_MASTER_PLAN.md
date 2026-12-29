@@ -707,3 +707,30 @@ Implemented on `feature/codespaces-dev-environment`:
 - `godot/hero_factory_prototype/capture_probe.gd`: added a regression assertion on every captured frame that the visible HUD title equals the episode title. This prevents internal beat IDs from leaking into the rendered preview while preserving the timed caption checks.
 - Re-run the full Godot Episode E2E workflow after this change. The previous CI artifact remains a historical test preview and must not be treated as the corrected output.
 - Release remains blocked pending a fresh preview, visual/audio review, Android playback, and explicit creator approval. PR #1 remains open, draft, and unmerged; no public publishing is authorized by this code change.
+
+
+## 31. Standard 3D episode quality gate and creator review workflow (2026-12-29)
+
+Apply this checklist to **every future ROBLOX CHALLENGE PH 3D episode**, not only Episode 1. A green CI run is necessary but is not the same as a visually approved video.
+
+### Required progress reporting
+- Keep the Master Plan current whenever a render, test, defect, fix, or review changes the project's verified status.
+- Report the exact GitHub Actions run link and distinguish **PASS**, **FAIL**, and **IN PROGRESS**. Do not describe an installation or running job as a completed render.
+- Tell the creator plainly what is ready to inspect, where the preview/artifact can be found, and what remains blocked.
+- Never claim an MP4 exists until the workflow artifact is present and its download has been verified. Never reuse an old preview as if it were the latest corrected render.
+
+### Per-episode 3D visual and audio review
+1. **Render integrity:** confirm the complete expected duration, 9:16 portrait frame, 720×1280 target, expected frame rate/frame count, playable MP4, and working audio stream. Check the beginning, middle, and ending; reject black frames, frozen/duplicate sections, missing scenes, abrupt cuts, or corrupt playback.
+2. **Hero and animation:** confirm the same original hero design throughout; clear readable idle/walk/run/jump/fall/landing/stumble/victory actions where the script calls for them; believable jump arc; grounded foot contact; no floating, sliding, clipping, broken joints, or pose snapping. Check camera follow and ensure the next platform/landing area remains visible.
+3. **World and lighting:** confirm the obby route is understandable, platforms and hazards are visible, the wide animated lava sea remains visible around the course as intended, and lighting/materials preserve clear separation between hero, platforms, and background.
+4. **Viewer-facing text:** show the episode title rather than internal beat IDs such as HOOK/TWIST. Captions must be readable, correctly spelled, synchronized to speech, and inside vertical safe margins. Check that no production/debug labels appear.
+5. **Female narration and sound:** verify the manifest identifies the intended female English neural voice (`en-US-AriaNeural`); listen to the entire narration for natural delivery, complete words, pronunciation, scene fit, and consistent volume. Confirm music and SFX are audible but do not overpower speech, and all audio starts/ends cleanly. A manifest or TTS engine name alone is not proof of audible quality.
+6. **Packaging:** review the thumbnail as an actual exported image (not only an SVG concept), title, description, captions, and platform-specific text. Confirm no watermark or unapproved/copyright-restricted media.
+7. **Device playback:** provide the newest preview for the creator to play on the target Android phone. Check portrait playback, sound, and any device-specific stutter or rendering problems. CI playback checks do not replace this device review.
+8. **Approval and release:** record review findings and fixes. If anything fails, return only the affected stage to production and render a fresh preview. Set `AWAITING_CREATOR_REVIEW` until the creator explicitly approves the corrected full video. Keep release `DRAFT_ONLY / NOT_PUBLISHED`; no upload, scheduling, or public release without explicit approval of the actual final video and the destination details.
+
+### Completion rule
+A future 3D episode may be called **FINAL / APPROVED** only after the full production render passes technical QA, the newest video passes visual and full-audio review, Android playback is checked, the creator explicitly approves it, and the release state is independently verified. Until then, label it **PREVIEW**, **CI TEST ARTIFACT**, or **AWAITING_CREATOR_REVIEW** as appropriate. Do not mark the workstation 100% complete while any of these gates remain open.
+
+### Current Episode 1 status at the time of this entry
+The Python software-render pipeline and Python test matrix have passed on the latest verified CI cycle; Godot headless/motion checks also passed on the reported cycle. The latest full Godot viewport capture/render was still in progress while media tools were being installed, so no new final MP4 or creator-approved release is claimed here. The next step is to finish the exact-commit Godot render, inspect its actual artifact, listen to the female narration, and present the verified preview for Android playback and creator review. PR #1 remains open, draft, and unmerged; main remains unchanged.
