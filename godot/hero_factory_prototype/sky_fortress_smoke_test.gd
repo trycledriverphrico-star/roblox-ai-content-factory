@@ -57,6 +57,8 @@ func _run_sky_fortress_checks() -> void:
 
 	for node_name in [
 		"SkyCloudBank_00",
+		"SkyCloudPuffA_00",
+		"SkyCloudPuffB_00",
 		"SuspendedCitadelPlatform_01",
 		"SkyBridgeSpan_01",
 		"WindGatePylonL_00",
@@ -71,6 +73,10 @@ func _run_sky_fortress_checks() -> void:
 			quit(1)
 			return
 
+	if scene.get_node_or_null("SkyFortressCloudLayer") != null:
+		push_error("Sky Fortress must use volumetric cloud clusters, not a flat cloud-floor plane.")
+		quit(1)
+		return
 	if scene.get_node_or_null("LavaSea") != null or scene.get_node_or_null("UnderwaterSeabed") != null:
 		push_error("Sky Fortress must not contain Episode 1 lava or Episode 2 underwater world geometry.")
 		quit(1)
