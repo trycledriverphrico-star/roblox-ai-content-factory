@@ -369,7 +369,7 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Generate timed offline English narration with eSpeak NG."""
+    """Generate timed, natural-sounding female neural narration with Edge TTS."""
     import shutil
     import subprocess
     import wave
@@ -377,16 +377,21 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
     script_path = folder / "script" / "script.json"
     if not script_path.is_file():
         raise FileNotFoundError("Production script is required before voice generation.")
-    # Termux packages eSpeak NG under the package/binary name "espeak".
-    # Other environments may expose the executable as "espeak-ng".
-    engine = shutil.which("espeak-ng") or shutil.which("espeak")
-    if not engine:
-        raise RuntimeError("eSpeak is not installed. In Termux run: pkg install espeak")
+    edge_tts = shutil.which("edge-tts")
+    ffmpeg = shutil.which("ffmpeg")
+    if not edge_tts:
+        raise RuntimeError(
+            "Natural female neural narration requires edge-tts. "
+            "Install project dependencies with: python -m pip install -e ."
+        )
+    if not ffmpeg:
+        raise RuntimeError("FFmpeg is required to convert neural narration to WAV.")
     script = json.loads(script_path.read_text(encoding="utf-8"))
     scenes = script.get("scenes", [])
     if not scenes:
         raise ValueError("Script contains no narration scenes.")
 
+    voice_name = "en-US-AriaNeural"
     voice_dir = folder / "voice"
     voice_dir.mkdir(parents=True, exist_ok=True)
     sample_rate = 22050
@@ -398,18 +403,29 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
         text = str(item.get("narration", "")).strip()
         if not text:
             raise ValueError(f"Scene {item.get('scene')} has no narration.")
-        segment_path = voice_dir / f"scene_{int(item['scene']):02d}.wav"
-        command = [
-            engine, "-v", "en-us+f3", "-s", "185", "-a", "165",
-            "-w", str(segment_path), text,
-        ]
-        subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        segment_number = int(item["scene"])
+        mp3_path = voice_dir / f"scene_{segment_number:02d}.mp3"
+        segment_path = voice_dir / f"scene_{segment_number:02d}.wav"
+        subprocess.run(
+            [
+                edge_tts, "--voice", voice_name, "--rate=-6%",
+                "--text", text, "--write-media", str(mp3_path),
+            ],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
+        subprocess.run(
+            [
+                ffmpeg, "-y", "-i", str(mp3_path), "-ac", "1",
+                "-ar", str(sample_rate), "-c:a", "pcm_s16le", str(segment_path),
+            ],
+            check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        )
         with wave.open(str(segment_path), "rb") as wav_file:
             params = wav_file.getparams()
             frames = wav_file.readframes(wav_file.getnframes())
         if params.nchannels != 1 or params.sampwidth != 2 or params.framerate != sample_rate:
             raise ValueError(
-                f"Unexpected eSpeak WAV format for scene {item['scene']}: "
+                f"Unexpected neural TTS WAV format for scene {segment_number}: "
                 f"{params.nchannels}ch/{params.sampwidth * 8}bit/{params.framerate}Hz"
             )
         start_frame = int(float(item["start_seconds"]) * sample_rate)
@@ -417,14 +433,14 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
         segment_frames = len(frames) // 2
         if start_frame + segment_frames > end_frame or end_frame > total_frames:
             raise ValueError(
-                f"Scene {item['scene']} narration does not fit its assigned time window. "
+                f"Scene {segment_number} neural narration does not fit its assigned time window. "
                 "Shorten the line or adjust the script timing before retrying."
             )
         byte_start = start_frame * 2
         byte_end = byte_start + len(frames)
         mixed_frames[byte_start:byte_end] = frames
         segment_info.append({
-            "scene": item["scene"],
+            "scene": segment_number,
             "file": segment_path.name,
             "start_seconds": item["start_seconds"],
             "end_seconds": item["end_seconds"],
@@ -440,22 +456,24 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
     voice_manifest = {
         "episode_id": manifest.get("episode_id"),
-        "engine": "eSpeak NG",
-        "voice": "en-us+f3 (female English voice variant)",
+        "engine": "Microsoft Edge neural TTS (edge-tts)",
+        "voice": voice_name,
+        "voice_style": "Natural female English neural voice",
         "sample_rate_hz": sample_rate,
         "duration_seconds": script["duration_seconds"],
         "narration_file": "narration.wav",
         "segments": segment_info,
-        "offline": True,
-        "limitation": "Synthetic offline TTS; listen and review pronunciation before release.",
+        "offline": False,
+        "network_required": True,
+        "limitation": "Neural speech requires internet access; listen for pronunciation and timing before release.",
     }
     _write_json(voice_dir / "voice_manifest.json", voice_manifest)
     return [
         "voice/narration.wav",
         "voice/voice_manifest.json",
         *[f"voice/{item['file']}" for item in segment_info],
+        *[f"voice/scene_{int(item['scene']):02d}.mp3" for item in scenes],
     ]
-
 
 def run_audio(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Create original procedural music and jump cues as separate WAV tracks."""
