@@ -313,6 +313,10 @@ func _pose_victory(phase: float) -> void:
 
 func _play_victory(time_value: float) -> void:
 	hero.position = route[route.size() - 1]
+	# Turn the approved hero toward the established camera for a clear,
+	# memorable finish pose. This changes animation only, never the skin.
+	var camera_facing_yaw := atan2(-CAMERA_OFFSET.x, -CAMERA_OFFSET.z)
+	hero.rotation.y = lerp_angle(hero.rotation.y, camera_facing_yaw, 0.08)
 	animation_state = "victory"
 	animation_phase = time_value
 	_pose_victory(time_value)
