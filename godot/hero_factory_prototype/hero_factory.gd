@@ -631,7 +631,8 @@ func _build_underwater_temple_scenery(stone: Material, stone_light: Material, ke
 	for side in [-1.0, 1.0]:
 		_box(self, "DistantSanctumTower_%s" % str(side), Vector3(2.0, 8.0, 2.0), Vector3(22.5, 2.0, side * 13.5), stone)
 		_box(self, "DistantSanctumCrown_%s" % str(side), Vector3(3.0, 0.8, 3.0), Vector3(22.5, 6.4, side * 13.5), stone_light)
-	_box(self, "DistantSanctumBridge", Vector3(2.0, 0.65, 21.0), Vector3(22.5, 5.7, 0.0), glow)
+	# Keep the sanctum towers as distant landmarks. A cross-route glowing bridge
+	# previously crossed the finish camera and obscured the hero for the final beats.
 
 
 func _scenic_sphere(label: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
