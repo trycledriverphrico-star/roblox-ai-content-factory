@@ -363,6 +363,17 @@ func _mat(color: Color, emission := false) -> StandardMaterial3D:
 		material.emission_energy_multiplier = 1.25
 	return material
 
+
+func _skin_material(color: Color) -> StandardMaterial3D:
+	# Dedicated skin response: retain the approved skin color while adding
+	# softer highlights and a more natural, less plastic surface finish.
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.64
+	material.metallic = 0.0
+	material.specular = 0.42
+	return material
+
 func _box(parent: Node3D, label: String, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.name = label
@@ -534,7 +545,7 @@ func _build_character() -> void:
 	rig = _pivot(hero, "RigRoot", Vector3.ZERO)
 
 	var shirt := _mat(_hero_color("shirt", Color(0.055, 0.30, 0.92)))
-	var skin := _mat(_hero_color("skin", Color(0.94, 0.66, 0.43)))
+	var skin := _skin_material(_hero_color("skin", Color(0.94, 0.66, 0.43)))
 	var pants := _mat(_hero_color("pants", Color(0.075, 0.09, 0.15)))
 	var hair := _mat(_hero_color("hair", Color(0.035, 0.045, 0.075)))
 	var eye := _mat(_hero_color("face_details", Color(0.025, 0.03, 0.045)))
