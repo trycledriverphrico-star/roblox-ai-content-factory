@@ -3,6 +3,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+GODOT_SOURCE = (ROOT / "godot/hero_factory_prototype/hero_factory.gd").read_text(encoding="utf-8")
+CAPTURE_SOURCE = (ROOT / "godot/hero_factory_prototype/capture_probe.gd").read_text(encoding="utf-8")
+
 from factory.departments import _build_godot_caption_timeline, run_captions
 
 
@@ -98,6 +102,14 @@ class CaptionTimingTests(unittest.TestCase):
         self.assertEqual(timeline[2]["motion_state"], "jump")
         self.assertEqual(timeline[1]["start_seconds"], 2.2)
         self.assertEqual(timeline[1]["end_seconds"], 3.4)
+
+
+    def test_godot_hud_and_capture_probe_consume_the_caption_cue_timeline(self):
+        self.assertIn("var episode_caption_cues: Array = []", GODOT_SOURCE)
+        self.assertIn('parsed.get("caption_cues", [])', GODOT_SOURCE)
+        self.assertIn("if not episode_caption_cues.is_empty():", GODOT_SOURCE)
+        self.assertIn('scene.get("episode_caption_cues")', CAPTURE_SOURCE)
+        self.assertIn('scene.set("episode_caption_cues", raw_scenes)', CAPTURE_SOURCE)
 
     def test_godot_hud_timeline_rejects_overlapping_caption_cues(self):
         script = {
