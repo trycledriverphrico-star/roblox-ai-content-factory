@@ -29,7 +29,16 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
     duration = int(manifest.get("brief", {}).get("duration_seconds", 35))
     # The Episode 2 production title is explicitly routed to a new underwater
     # temple world; the Godot renderer consumes this theme profile, not just text.
-    underwater = "can you beat this obby" in title.lower() or "episode 2" in title.lower()
+    # World selection must be explicit or semantically named; generic challenge
+    # titles must never silently replay the approved Episode 2 underwater world.
+    requested_theme = str(manifest.get("world_theme") or manifest.get("brief", {}).get("world_theme") or "").strip().lower()
+    title_key = title.lower()
+    underwater = (
+        requested_theme == "underwater_temple"
+        or "underwater" in title_key
+        or "sunken temple" in title_key
+        or "tidal pearl" in title_key
+    )
     if underwater:
         return {
             "title": "THE SUNKEN TEMPLE OBBY",
@@ -198,8 +207,6 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
         ("comet_jumper", "swept_back", "goggles", "padded_vest", [0.18, 0.28, 0.52], [0.08, 0.055, 0.12]),
     ]
     archetype = archetypes[digest[0] % len(archetypes)]
-    if "can you beat this obby" in title.lower() or "episode 2" in title.lower():
-        archetype = ("deep_sea_explorer", "curly_top", "diving_helmet", "utility_vest", [0.035, 0.36, 0.42], [0.16, 0.075, 0.025])
     name, hair_style, headwear, outfit, shirt, hair_color = archetype
     result = json.loads(json.dumps(base_profile))
     result["profile_id"] = f"episode_hero_{episode_id}"
