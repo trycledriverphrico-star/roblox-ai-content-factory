@@ -41,6 +41,10 @@ var success_brow_right: MeshInstance3D
 
 func _ready() -> void:
 	_load_hero_profile()
+	if hero_profile.is_empty():
+		push_error("Final hero render blocked: approved hero profile is missing or invalid.")
+		get_tree().quit(1)
+		return
 	_build_course()
 	_build_character()
 	_build_lighting_and_camera()
@@ -629,6 +633,18 @@ func _load_hero_profile() -> void:
 		return
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(profile_path))
 	if parsed is Dictionary and str(parsed.get("profile_id", "")) == "roblox_challenge_ph_hero":
+		var identity: Dictionary = parsed.get("identity", {})
+		var colors: Dictionary = parsed.get("colors", {})
+		var required_identity := ["face", "hair", "outfit"]
+		var required_colors := ["shirt", "skin", "pants", "hair", "face_details", "cyan_accent"]
+		for key in required_identity:
+			if not identity.has(key):
+				push_error("Approved hero profile is missing identity field: " + key)
+				return
+		for key in required_colors:
+			if not colors.has(key):
+				push_error("Approved hero profile is missing color field: " + key)
+				return
 		hero_profile = parsed
 	else:
 		push_error("Hero profile is invalid or has an unexpected profile_id.")
