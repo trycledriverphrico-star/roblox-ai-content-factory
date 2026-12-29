@@ -60,7 +60,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	for rotor in get_tree().get_nodes_in_group("wind_gate_rotors"):
-		rotor.rotation.y += delta * 1.25
+		# Blades are built in the vertical XY plane, so rotate around their Z axis.
+		rotor.rotation.z += delta * 1.25
 	_update_hero(delta)
 	_update_camera(delta)
 	_update_hud()
