@@ -829,3 +829,33 @@ The creator has explicitly requested that the improving 3D hero quality and the 
 - After changes, rerun the relevant Python, Godot smoke, and full episode E2E workflows; inspect the newest artifact rather than reusing an older preview.
 - Keep PR #1 open, draft, and unmerged; do not touch `main`.
 - Keep the video `DRAFT_ONLY / NOT_PUBLISHED` until the creator watches and approves the actual final MP4. Skin approval, visual-quality preference, preview feedback, and final-release approval are separate decisions.
+
+
+## 34. Audience-stopping storytelling and memorable character standard (2026-12-29)
+
+The creator's direction is to build original Roblox-inspired short-form episodes that earn attention quickly, make the hero recognizable, and leave a memorable story moment. Apply this standard to every new episode while preserving the approved hero identity and the visual/audio baseline in Section 33.
+
+### A. First seconds and retention
+- Open with a clear visual question, surprising obstacle, unusual movement, or immediate story stakes. The first frame should communicate what is happening even with sound off.
+- Show the approved hero and the challenge early; avoid long logo intros, empty establishing shots, or title cards that delay the action.
+- Build a simple escalation: readable first attempt, harder obstacle, near-miss or unexpected change, then a satisfying payoff.
+- Every shot must add action, information, suspense, humor, or character. Remove repeated shots and dead time.
+- Use concise spoken lines and short synchronized captions. Do not let text cover the hero's face, body action, or landing area.
+- End with a clear payoff and a natural reason to remember or anticipate the next challenge; avoid misleading hooks that the episode does not fulfill.
+
+### B. Memorable recurring hero
+- The approved hero is the channel's recurring visual anchor. Preserve the same colors, face, silhouette, proportions, hair/cap, and accessories.
+- Build recognition through consistent animation personality: readable anticipation before a jump, confident movement, expressive reactions to surprises, and a distinct victory pose.
+- Give the hero a consistent, family-friendly personality through actions and narration rather than changing the skin or relying on random costume swaps.
+- Keep the hero large and clearly lit enough to recognize on a phone screen. Prioritize face readability and silhouette over decorative effects.
+- Introduce new supporting characters only when they serve the story; keep them visually distinct and do not replace or obscure the approved hero.
+
+### C. Quality and improvement loop
+- Maintain vivid, controlled 3D color, lighting, camera movement, animation readability, and lively female English narration with precise scene timing as defined in Section 33.
+- Improve one identifiable weakness at a time. Preserve the approved baseline, record the change, run tests, and compare the newest preview against the prior approved reference.
+- Use available audience retention, replay, comments, and engagement data after publication to form hypotheses for future hooks and pacing. Do not promise virality or treat views as guaranteed.
+- Automated tests may verify duration, streams, captions, and render integrity; they cannot certify that a hook is compelling, a character is memorable, or narration sounds natural. Human review remains required.
+
+### D. Release boundary
+- These creative standards are production direction, not approval to publish. Keep each episode in creator review until the actual full MP4 has been watched and heard and explicitly approved.
+- Keep PR #1 draft and unmerged; do not touch `main`. Keep release state `DRAFT_ONLY / NOT_PUBLISHED` until separate release approval is given.
