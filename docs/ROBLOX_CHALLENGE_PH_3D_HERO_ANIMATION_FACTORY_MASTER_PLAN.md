@@ -914,3 +914,17 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 - Verified commit: `71310de62cdc5d9b6abf179ec62253c42b49b268`. Python Tests passed and Godot Smoke Tests passed, including the 30-vs-60-FPS victory-turn comparison and the viewport capture probe.
 - Episode End-to-End is still running for this commit. The independent episode-pipeline job has passed, but the full Godot render, MP4/audio/caption/QA verification, and preview artifact upload are not yet complete. Do not reuse an older preview as evidence for this commit.
 - Keep PR #1 open, draft, and unmerged. Do not touch `main`. Keep release state `DRAFT_ONLY / NOT_PUBLISHED`; final video/audio playback and creator approval remain separate gates.
+
+
+## 38. Latest 35-second Godot preview — automated QA and visual review (2026-12-29)
+
+- Source code commit tested: `71310de62cdc5d9b6abf179ec62253c42b49b268`.
+- Episode End-to-End run: `52487097595`, completed successfully. Both the Godot viewport render and episode-pipeline jobs passed.
+- Preview artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18130022532`, episode ID `E20261229_090313_e287`. The artifact is temporary and expires 2027-01-05; it is not a permanent release asset.
+- Downloaded and inspected the exact artifact. MP4: 9,010,581 bytes, 35.000 seconds, H.264, 720×1280, 18 FPS; AAC mono audio at 22,050 Hz. FFprobe confirmed both video and audio streams.
+- Automated QA report: PASSED. Required files, episode identity, render manifest, actual stream/duration/dimension checks, and 10 caption cue time ranges all passed. Caption capture validation reports the timed captions reached the visible HUD label.
+- Audio signal scan: mean level -22.5 dBFS and peak -1.9 dBFS; no silence segment longer than 0.7 seconds was detected at the -42 dB threshold. These measurements do not establish narration pronunciation, naturalness, intelligibility, or voice/music balance; listening review is still required.
+- Visual contact-sheet inspection: the same recognizable blue-shirted, dark-haired/capped block hero is present through the obby and finish gate, with the cyan/purple/orange platform palette. The finish gate and camera-facing hero pose are visible. However, the lava/background reads as a broad flat pink-orange surface in these sampled frames rather than clearly readable flowing lava waves, and the sampled poses/action progression still look comparatively simple. This is a visual-review observation, not an automated QA failure.
+- Next visual iteration: preserve the exact approved hero skin and the existing color/lighting baseline; investigate lava shader visibility under the CI viewport renderer and improve readable motion/shot progression without replacing the hero. Make one reversible change at a time and compare a fresh full render.
+- The complete MP4 has not yet received creator playback approval. Do not claim final cinematic quality or 97/100; do not release or publish. State remains `NOT_PUBLISHED`.
+- PR #1 remains open, draft, and unmerged; `main` remains untouched. A documentation update and subsequent CI rerun are separate from approval of the preview.
