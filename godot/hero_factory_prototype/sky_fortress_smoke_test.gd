@@ -59,7 +59,7 @@ func _run_sky_fortress_checks() -> void:
 		"SkyCloudBank_00",
 		"SuspendedCitadelPlatform_01",
 		"SkyBridgeSpan_01",
-		"WindGatePylonL_0",
+		"WindGatePylonL_00",
 		"DistantFloatingFortressTower_00",
 		"SuspendedWindBanner_00",
 		"WindTurbineMast_00",
