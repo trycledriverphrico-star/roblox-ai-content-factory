@@ -358,7 +358,7 @@ func _camera_offset_for_scene() -> Vector3:
 			"near_miss": return Vector3(7.2, 3.0, -7.2)
 			"finish": return Vector3(5.0, 3.4, -7.0)
 			"twist": return Vector3(11.0, 6.4, -13.0)
-		return Vector3(6.4, 4.0, -8.0)
+		return Vector3(7.0, 5.2, -9.2)
 	match str(scene.get("beat_id", "challenge")):
 		"hook":
 			return Vector3(6.2, 4.2, -7.8) # establish the lava field and route
@@ -575,7 +575,7 @@ func _build_underwater_temple_course() -> void:
 	for i in range(4):
 		var x := 3.5 + float(i) * 4.2
 		for side in [-1.0, 1.0]:
-			_box(self, "TemplePillar_%d_%s" % [i, str(side)], Vector3(0.48, 3.1, 0.48), Vector3(x, 0.55, side * 4.1), stone)
+			_box(self, "TemplePillar_%d_%s" % [i, str(side)], Vector3(0.34, 2.5, 0.34), Vector3(x, 0.25, side * 7.2), stone)
 	for i in range(5):
 		var x := 7.0 + float(i) * 1.45
 		var z := -5.0 if i % 2 == 0 else 3.8
@@ -600,14 +600,14 @@ func _build_underwater_temple_scenery(stone: Material, stone_light: Material, ke
 	# These are deliberately separate from the Episode 1 floating-island set.
 	for arch_index in range(3):
 		var x := 2.0 + float(arch_index) * 7.2
-		var z := -7.2 if arch_index % 2 == 0 else 7.0
+		var z := -10.5 if arch_index % 2 == 0 else 10.5
 		_box(self, "TempleArchLeft_%02d" % arch_index, Vector3(0.62, 4.4, 0.72), Vector3(x, 1.35, z - 2.0), stone)
 		_box(self, "TempleArchRight_%02d" % arch_index, Vector3(0.62, 4.4, 0.72), Vector3(x, 1.35, z + 2.0), stone)
 		_box(self, "TempleArchTop_%02d" % arch_index, Vector3(0.62, 0.62, 4.7), Vector3(x, 3.65, z), stone_light)
 		_box(self, "TempleArchRune_%02d" % arch_index, Vector3(0.16, 1.25, 0.16), Vector3(x - 0.36, 2.0, z), glow)
 	for plant_index in range(12):
 		var px := -4.0 + float(plant_index) * 2.25
-		var pz := 8.2 if plant_index % 2 == 0 else -8.2
+		var pz := 10.8 if plant_index % 2 == 0 else -10.8
 		var base := Vector3(px, -0.25, pz)
 		_box(self, "KelpTrunk_%02d" % plant_index, Vector3(0.20, 2.7, 0.20), base + Vector3(0.0, 1.1, 0.0), kelp)
 		for leaf_index in range(3):
@@ -616,7 +616,7 @@ func _build_underwater_temple_scenery(stone: Material, stone_light: Material, ke
 			frond.rotation.z = side * deg_to_rad(22.0)
 	for coral_index in range(16):
 		var cx := -3.5 + float(coral_index) * 1.55
-		var cz := 9.4 if coral_index % 2 == 0 else -9.4
+		var cz := 12.0 if coral_index % 2 == 0 else -12.0
 		var origin := Vector3(cx, -0.25, cz)
 		_scenic_sphere("ReefBase_%02d" % coral_index, origin, Vector3(0.72, 0.38, 0.68), stone)
 		for branch in range(3):
@@ -625,12 +625,12 @@ func _build_underwater_temple_scenery(stone: Material, stone_light: Material, ke
 			bloom.rotation.z = deg_to_rad(float(branch - 1) * 18.0)
 	for bubble_index in range(18):
 		var bx := -2.0 + float(bubble_index) * 1.35
-		var bz := -6.0 if bubble_index % 2 == 0 else 6.0
+		var bz := -9.0 if bubble_index % 2 == 0 else 9.0
 		_scenic_sphere("PearlBubble_%02d" % bubble_index, Vector3(bx, 2.2 + float(bubble_index % 4) * 0.62, bz), Vector3(0.16, 0.16, 0.16), pearl)
 	# A large, unmistakable temple silhouette anchors the far background.
 	for side in [-1.0, 1.0]:
-		_box(self, "DistantSanctumTower_%s" % str(side), Vector3(2.0, 8.0, 2.0), Vector3(22.5, 2.0, side * 10.5), stone)
-		_box(self, "DistantSanctumCrown_%s" % str(side), Vector3(3.0, 0.8, 3.0), Vector3(22.5, 6.4, side * 10.5), stone_light)
+		_box(self, "DistantSanctumTower_%s" % str(side), Vector3(2.0, 8.0, 2.0), Vector3(22.5, 2.0, side * 13.5), stone)
+		_box(self, "DistantSanctumCrown_%s" % str(side), Vector3(3.0, 0.8, 3.0), Vector3(22.5, 6.4, side * 13.5), stone_light)
 	_box(self, "DistantSanctumBridge", Vector3(2.0, 0.65, 21.0), Vector3(22.5, 5.7, 0.0), glow)
 
 
@@ -1080,7 +1080,7 @@ func _build_lighting_and_camera() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else Color(0.72, 0.82, 0.96)
-	environment.ambient_light_energy = 0.88
+	environment.ambient_light_energy = 1.25 if underwater else 0.88
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -1089,7 +1089,7 @@ func _build_lighting_and_camera() -> void:
 	environment.glow_bloom = 0.12
 	environment.glow_hdr_threshold = 1.15
 	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 1.04
+	environment.adjustment_brightness = 1.18 if underwater else 1.04
 	environment.adjustment_contrast = 1.08
 	environment.adjustment_saturation = 1.16
 	environment_node.environment = environment
@@ -1097,7 +1097,7 @@ func _build_lighting_and_camera() -> void:
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key_light.light_energy = 1.35
+	key_light.light_energy = 1.75 if underwater else 1.35
 	key_light.shadow_enabled = true
 	key_light.directional_shadow_max_distance = 48.0
 	add_child(key_light)
@@ -1106,14 +1106,14 @@ func _build_lighting_and_camera() -> void:
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(0.0, 4.2, 3.0)
 	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else Color(0.12, 0.72, 1.0)
-	fill_light.light_energy = 1.1
-	fill_light.omni_range = 10.0
+	fill_light.light_energy = 1.65 if underwater else 1.1
+	fill_light.omni_range = 15.0 if underwater else 10.0
 	add_child(fill_light)
 
 	var rim_light := OmniLight3D.new()
 	rim_light.position = Vector3(1.5, 3.6, -2.8)
 	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else Color(0.58, 0.22, 1.0)
-	rim_light.light_energy = 1.35
+	rim_light.light_energy = 1.65 if underwater else 1.35
 	rim_light.omni_range = 9.0
 	add_child(rim_light)
 
