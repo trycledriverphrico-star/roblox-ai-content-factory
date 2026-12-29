@@ -1223,3 +1223,23 @@ Validation status:
 - A fresh Godot 4.8 parse/runtime run, viewport render, Android performance check, and full Episode 1 render/visual inspection are still required. Do not describe the new environment as visually verified until those checks complete.
 - Keep PR #1 open, draft, and unmerged; do not modify `main`.
 - Episode 1's previously accepted preview remains approved, but this environment refinement is a new visual change and requires its own preview review. No upload, scheduling, or public publishing is authorized; release remains `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## Section 57 — 97% original hero fidelity and final-workstation non-regression requirement (2026-12-29)
+
+The creator clarified that the final workstation must use the earlier original ROBLOX CHALLENGE PH hero they described as approximately 97% matching the intended design. This is a major project-wide quality requirement, not a request for a new character design.
+
+Permanent implementation requirements:
+- The earlier high-match original hero is the visual source of truth. Recover and reuse that exact source/scene/reference wherever available; do not recreate it from memory or substitute a generic low-detail block avatar.
+- Preserve its face, cap/hair silhouette, skin tone, proportions, clothing, accessories, chest logo, material response, lighting quality, and recognizable overall appearance. The current profile `godot/hero_factory_prototype/hero_profile.json` is an identity lock and implementation reference; it does not authorize simplifying the original high-quality model.
+- Preserve and improve the existing polished 3D presentation: natural rig articulation, readable hands/feet, believable jump arcs, grounded landings, facial/victory animation, consistent camera framing, shadows, materials, and cinematic lighting. No regression to basic geometry, flat placeholder materials, static text-card visuals, or low-quality fallback.
+- The same hero and quality baseline must be used by the final workstation, Episode 1 corrections, all future episodes, previews, and reusable factory scenes. Story-specific poses, animation, camera timing, and environments may vary without changing hero identity.
+- Separate test coverage from final deliverables. A technical CI pass is not proof of visual fidelity; any CI preview that visibly differs from the earlier 97% hero remains unapproved.
+- If the high-quality hero source/renderer is unavailable, mark the final visual render as blocked and report the missing dependency. Never silently downgrade and label the result final.
+- Required acceptance sequence: identify the earlier 97% hero reference/source; render through the intended full-quality Godot 3D path; compare face, silhouette, colors, outfit/logo, materials, lighting, and motion; inspect full playback on Android; obtain explicit creator approval. Do not mark the workstation 100% complete before this gate passes.
+
+Current evidence and open item:
+- The branch contains a profile-backed procedural Godot hero and a separate Godot end-to-end render job. The workflow also has a separate stable software-render pipeline for technical end-to-end coverage. The uploaded CI visual-review artifact is produced by the Godot render job; therefore the hero mismatch must not be attributed to the software renderer without inspecting the exact artifact and source frames.
+- The creator reported that the CI hero looks different from the earlier approximately 97% hero. This is an open visual fidelity defect, not an accepted redesign.
+- The exact earlier high-match reference/source has not yet been positively identified in this repository review. Obtain or locate that reference before making appearance changes; do not guess which features to alter.
+- PR #1 remains open/draft/unmerged on `feature/codespaces-dev-environment`. No change to `main`, no merge, and no public publishing is authorized by this quality requirement.
