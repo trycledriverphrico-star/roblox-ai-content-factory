@@ -1,0 +1,56 @@
+name: Clean Codespaces Workstation Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clean-codespaces-verification-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  clean-devcontainer-verification:
+    name: Build fresh devcontainer and verify workstation
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+
+      - name: Build clean Codespaces devcontainer and run verification
+        uses: devcontainers/ci@v0.3
+        with:
+          imageName: ghcr.io/${{ github.repository }}/codespaces-verification
+          cacheFrom: ghcr.io/${{ github.repository }}/codespaces-verification
+          push: never
+          runCmd: |
+            set -euo pipefail
+            echo "=== CLEAN DEVCONTAINER VERIFIED ==="
+            python --version
+            ffmpeg -version | head -n 1
+            edge-tts --version
+
+            echo "=== CREATE FRESH PROJECT ENVIRONMENT ==="
+            python -m venv .venv
+            .venv/bin/python -m pip install --upgrade pip
+            .venv/bin/python -m pip install -e .
+            .venv/bin/python -m pip install pytest
+
+            echo "=== PYTHON TESTS ==="
+            .venv/bin/python -m pytest -q
+
+            echo "=== PYTHON SYNTAX ==="
+            .venv/bin/python -m compileall -q factory roblox_content_factory scripts
+
+            echo "=== FACTORY STATUS ==="
+            .venv/bin/python -m factory status
+
+            echo "=== FACTORY VALIDATION ==="
+            .venv/bin/python -m factory validate
+
+            echo "=== FACTORY PLAN ==="
+            .venv/bin/python -m factory plan
+
+            echo "=== CLEAN WORKSTATION VERIFICATION PASSED ==="
