@@ -1081,3 +1081,22 @@ Validation and approval status:
 - The creator must inspect the updated face in a fresh preview before the change is considered visually approved.
 - This approval applies only to implementing the face refinement; it does not approve the full MP4, audio, release, or publishing.
 - Keep PR #1 open and draft, do not merge to `main`, and keep all publishing states at `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## 49. Creator-requested baseball cap and lively round eyes — implementation committed; preview validation pending (2026-12-29)
+
+Following the creator's clarification that “cup” meant a cap on the hero's head, the existing original hero received a procedural navy baseball cap and more expressive round eyes on the existing feature branch.
+
+Implemented in `godot/hero_factory_prototype/hero_factory.gd`:
+- Added an original navy cap crown, forward brim, and cyan front badge. The existing dark hair and side hair remain in place.
+- Replaced the small dark eye dots with larger round warm-white eyes, dark pupils, and bright catchlights so the expression reads more lively at phone scale.
+- Kept the existing rounded head, brows, smile, skin material/color, shirt, pants, body proportions, rig, and course route unchanged.
+- No Roblox-owned character or accessory assets were copied; the cap and facial details are procedural original geometry.
+
+Implementation commit: `66962b27bee0d95e327c9fb9bcbdc95275eda6a5` — `feat: add original hero cap and lively round eyes`.
+
+Validation status:
+- The code and this Master Plan entry are committed to `feature/codespaces-dev-environment` only.
+- The cap/eyes have not yet been confirmed by a fresh Godot render or visual inspection. Run Python tests, Godot headless/viewport checks, and full Episode End-to-End render; inspect the exact new preview before deciding whether the design matches the creator's reference.
+- Preserve the existing voice-over timing and all previously approved hero colors, skin, and body design.
+- This is not approval of the complete MP4, audio, release, or public publishing. Keep `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 stays open, draft, and unmerged; do not change `main` without explicit approval.
