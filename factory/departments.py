@@ -271,7 +271,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "episode_id": episode_id,
         "profile_id": hero_profile["profile_id"],
         "profile_version": hero_profile["version"],
-        "generation": "fresh_procedural_3d_instance_per_episode",
+        "generation": "fresh_episode_specific_procedural_3d_design",
         "animation_timeline": "episode_script.json",
         "animation_seed": int(instance_token, 16),
         "identity_policy": "new_episode_design_preserve_channel_smile_success_aura_and_branding",
