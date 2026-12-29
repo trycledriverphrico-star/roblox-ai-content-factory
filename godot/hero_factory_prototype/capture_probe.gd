@@ -48,10 +48,16 @@ func _capture_sequence() -> void:
 		quit(1)
 		return
 	var raw_scenes = scene.get("episode_scenes")
-	# The standalone smoke workflow has no production episode payload. Inject
-	# a deterministic three-beat fixture so this probe verifies timed HUD
-	# captions instead of silently passing with an empty script.
-	if not (raw_scenes is Array) or raw_scenes.is_empty():
+	# Use a deterministic smoke fixture only when the loaded scene has no
+	# usable timed caption entries. A non-empty but captionless array must not
+	# silently disable caption verification.
+	var has_timed_caption := false
+	if raw_scenes is Array:
+		for scene_data in raw_scenes:
+			if scene_data is Dictionary and not str(scene_data.get("caption", "")).strip_edges().is_empty():
+				has_timed_caption = true
+				break
+	if not has_timed_caption:
 		raw_scenes = [
 			{"start_seconds": 0.0, "end_seconds": 1.0, "caption": "CAPTURE PROBE: JUMP"},
 			{"start_seconds": 1.0, "end_seconds": 2.0, "caption": "CAPTURE PROBE: DODGE"},
