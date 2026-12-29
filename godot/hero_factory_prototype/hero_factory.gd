@@ -587,11 +587,14 @@ func _build_underwater_temple_course() -> void:
 		_scenic_sphere("CoralBloom_%02d" % i, cp, Vector3(0.9, 0.75, 0.9), coral)
 		_scenic_sphere("PearlMarker_%02d" % i, cp + Vector3(0.0, 1.0, 0.0), Vector3(0.3, 0.3, 0.3), pearl)
 	var finish: Vector3 = route[route.size() - 1]
-	_box(self, "PearlGateLeft", Vector3(0.55, 3.8, 0.65), finish + Vector3(-1.55, 1.75, 0.0), stone_light)
-	_box(self, "PearlGateRight", Vector3(0.55, 3.8, 0.65), finish + Vector3(1.55, 1.75, 0.0), stone_light)
-	_box(self, "PearlGateLintel", Vector3(3.6, 0.55, 0.65), finish + Vector3(0.0, 3.65, 0.0), glow)
-	_scenic_sphere("TidalTemplePearl", finish + Vector3(0.0, 2.05, -0.55), Vector3(0.82, 0.82, 0.82), pearl)
-	_box(self, "PearlGateThreshold", Vector3(3.6, 0.22, 2.4), finish + Vector3(0.0, -0.02, 0.0), glow)
+	# Keep the finish landmark beyond the final landing so the camera never
+	# passes through a large foreground lintel or hides the hero.
+	var gate_center := finish + Vector3(4.5, 0.0, 0.0)
+	_box(self, "PearlGateLeft", Vector3(0.32, 2.25, 0.38), gate_center + Vector3(-1.25, 1.05, 0.0), stone_light)
+	_box(self, "PearlGateRight", Vector3(0.32, 2.25, 0.38), gate_center + Vector3(1.25, 1.05, 0.0), stone_light)
+	_box(self, "PearlGateLintel", Vector3(2.8, 0.22, 0.28), gate_center + Vector3(0.0, 2.25, 0.0), glow)
+	_scenic_sphere("TidalTemplePearl", gate_center + Vector3(0.0, 1.65, -0.45), Vector3(0.58, 0.58, 0.58), pearl)
+	_box(self, "PearlGateThreshold", Vector3(2.8, 0.12, 1.8), gate_center + Vector3(0.0, -0.02, 0.0), glow)
 	_build_underwater_temple_scenery(stone, stone_light, kelp, coral, pearl, glow)
 
 
