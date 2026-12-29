@@ -30,6 +30,12 @@ func _run_sky_fortress_checks() -> void:
 	root.add_child(scene)
 	await process_frame
 
+	var title_panel = scene.get("hud_title_panel") as ColorRect
+	if title_panel == null or title_panel.color.a < 0.7 or not title_panel.visible:
+		push_error("Episode title must have a visible high-contrast backing panel.")
+		quit(1)
+		return
+
 	var loaded_profile: Dictionary = scene.get("world_profile")
 	if str(loaded_profile.get("theme", "")) != "sky_fortress":
 		push_error("Godot did not load the Sky Fortress world profile.")
