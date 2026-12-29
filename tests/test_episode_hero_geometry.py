@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
 
-import pytest\n\nfrom factory.departments import _episode_hero_profile, _story_data
+import pytest
+
+from factory.departments import _episode_hero_profile, _story_data
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_PROFILE = json.loads(
