@@ -446,7 +446,9 @@ void fragment() {
 	float crust = smoothstep(0.18, 0.68, crack_pattern);
 	// Lift the crust out of near-black while preserving clear separation
 	// from the molten channels; this is a material-only readability pass.
-	vec3 crust_dark = vec3(0.095, 0.032, 0.040);
+	// Keep crust visibly warm and textured at portrait scale; avoid near-black
+	// terrain while preserving a clear value gap from the molten channels.
+	vec3 crust_dark = vec3(0.145, 0.048, 0.038);
 	vec3 deep_red = vec3(0.30, 0.018, 0.012);
 	vec3 molten_red = vec3(0.72, 0.045, 0.012);
 	vec3 orange = vec3(1.0, 0.20, 0.018);
@@ -455,9 +457,9 @@ void fragment() {
 	lava = mix(lava, molten_red, smoothstep(0.42, 0.76, heat));
 	lava = mix(lava, orange, smoothstep(0.92, 0.99, heat));
 	lava = mix(lava, hot_core, smoothstep(0.97, 0.999, heat) * 0.20);
-	lava = mix(lava, crust_dark, crust * 0.985);
+	lava = mix(lava, crust_dark, crust * 0.93);
 	ALBEDO = lava;
-	EMISSION = lava * (0.038 + heat * 0.060);
+	EMISSION = lava * (0.045 + heat * 0.075);
 	ROUGHNESS = 0.78;
 }
 """
