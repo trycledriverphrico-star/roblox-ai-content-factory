@@ -32,6 +32,7 @@ var route: Array[Vector3] = []
 var episode_scenes: Array = []
 var episode_title := "ROBLOX CHALLENGE PH"
 var hero_profile: Dictionary = {}
+var hero_instance: Dictionary = {}
 var hud_title: Label
 var hud_caption: Label
 var success_mouth: MeshInstance3D
@@ -669,6 +670,24 @@ func _load_hero_profile() -> void:
 				push_error("Approved hero profile is missing color field: " + key)
 				return
 		hero_profile = parsed
+		var instance_path := "res://hero_instance.json"
+		if not FileAccess.file_exists(instance_path):
+			push_error("Episode-specific hero instance missing: " + instance_path)
+			return
+		var instance_data = JSON.parse_string(FileAccess.get_file_as_string(instance_path))
+		if not (instance_data is Dictionary):
+			push_error("Episode-specific hero instance is invalid JSON.")
+			return
+		if str(instance_data.get("profile_id", "")) != "roblox_challenge_ph_hero":
+			push_error("Episode-specific hero instance does not use the approved identity.")
+			return
+		if str(instance_data.get("generation", "")) != "fresh_procedural_3d_instance_per_episode":
+			push_error("Hero instance generation policy is invalid.")
+			return
+		if bool(instance_data.get("reuse_previous_render", true)):
+			push_error("Previous rendered hero reuse is forbidden.")
+			return
+		hero_instance = instance_data
 	else:
 		push_error("Hero profile is invalid or has an unexpected profile_id.")
 
@@ -690,7 +709,9 @@ func _hero_size(key: String, fallback: Vector3) -> Vector3:
 
 func _build_character() -> void:
 	hero = Node3D.new()
-	hero.name = "OriginalBlockyHero"
+	hero.name = "OriginalBlockyHero_" + str(hero_instance.get("instance_id", "missing_instance"))
+	hero.set_meta("episode_id", str(hero_instance.get("episode_id", "")))
+	hero.set_meta("hero_instance_id", str(hero_instance.get("instance_id", "")))
 	add_child(hero)
 	rig = _pivot(hero, "RigRoot", Vector3.ZERO)
 
