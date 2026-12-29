@@ -433,11 +433,41 @@ func _build_course() -> void:
 		var deck_material: Material = platform_mats[(index - 1) % platform_mats.size()]
 		_box(self, "LandingPlatform_%02d" % index, Vector3(2.15, 0.42, 2.15), point + Vector3(0.0, -0.23, 0.0), deck_material)
 
+	_build_obstacle_bridge(platform_mats)
+
 	var finish_point: Vector3 = route[route.size() - 1]
 	var gate_mat := _mat(Color(0.05, 0.95, 0.82), true)
 	_box(self, "FinishPostL", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(-1.0, 1.35, 0.0), gate_mat)
 	_box(self, "FinishPostR", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(1.0, 1.35, 0.0), gate_mat)
 	_box(self, "FinishHeader", Vector3(2.15, 0.18, 0.18), finish_point + Vector3(0.0, 2.72, 0.0), gate_mat)
+
+
+func _build_obstacle_bridge(platform_mats: Array[Material]) -> void:
+	# A distinct, readable bridge section connects the middle obby platforms.
+	# Keep it below the hero route so it enriches the environment without
+	# changing the approved character, route timing, or jump trajectory.
+	var bridge_start: Vector3 = route[3]
+	var bridge_end: Vector3 = route[5]
+	var span := bridge_end.x - bridge_start.x
+	var plank_count := 14
+	var bridge_top := 0.04
+	for index in range(plank_count):
+		var t := float(index) / float(plank_count - 1)
+		var plank_x := lerpf(bridge_start.x + 0.65, bridge_end.x - 0.65, t)
+		var plank_z := lerpf(bridge_start.z, bridge_end.z, t)
+		var plank_mat: Material = platform_mats[index % platform_mats.size()]
+		_box(self, "BridgeDeckPlank_%02d" % index, Vector3(span / float(plank_count) * 0.88, 0.16, 2.25), Vector3(plank_x, bridge_top, plank_z), plank_mat)
+	var rail_mat := _mat(Color(0.08, 0.78, 1.0), true)
+	var rail_center_x := (bridge_start.x + bridge_end.x) * 0.5
+	var rail_center_z := (bridge_start.z + bridge_end.z) * 0.5
+	var rail_length := span + 0.25
+	for side in [-1.0, 1.0]:
+		var rail := _box(self, "BridgeSideRail_%s" % str(side), Vector3(rail_length, 0.13, 0.13), Vector3(rail_center_x, 0.62, rail_center_z + side * 1.12), rail_mat)
+		var support_count := 5
+		for support_index in range(support_count):
+			var support_t := float(support_index) / float(support_count - 1)
+			var support_x := lerpf(bridge_start.x, bridge_end.x, support_t)
+			_box(self, "BridgeRailSupport_%s_%02d" % [str(side), support_index], Vector3(0.12, 0.60, 0.12), Vector3(support_x, 0.31, rail_center_z + side * 1.12), rail_mat)
 
 
 func _load_hero_profile() -> void:
