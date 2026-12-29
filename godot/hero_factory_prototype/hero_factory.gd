@@ -507,7 +507,18 @@ func _build_lighting_and_camera() -> void:
 	environment.background_color = Color(0.075, 0.11, 0.19)
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.55, 0.63, 0.78)
-	environment.ambient_light_energy = 0.8
+	environment.ambient_light_energy = 0.72
+	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
+	# and the finish gate a more cinematic highlight without washing out skin.
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.45
+	environment.glow_bloom = 0.12
+	environment.glow_hdr_threshold = 1.15
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.04
+	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = 1.10
 	environment_node.environment = environment
 	add_child(environment_node)
 
