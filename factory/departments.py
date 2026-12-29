@@ -41,20 +41,42 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
         import re
         episode_match = re.fullmatch(r"(?:episode|ep)[_-]?(\d+)", str(manifest.get("episode_id", "")).lower())
         episode_number = int(episode_match.group(1)) if episode_match else None
+    sky_fortress = requested_theme == "sky_fortress" or "sky fortress" in title_key or "wind citadel" in title_key
     underwater = (
         requested_theme == "underwater_temple"
         or "underwater" in title_key
         or "sunken temple" in title_key
         or "tidal pearl" in title_key
     )
-    if episode_number is not None and episode_number >= 3:
-        raise ValueError(
-            "New episode blocked: the renderer currently supports only the already-used "
-            "Episode 1 lava and Episode 2 underwater worlds. Build and validate a genuinely "
-            "new third world/course renderer before generating Episode 3 or later."
-        )
-    if requested_theme and requested_theme not in {"lava_obby", "underwater_temple"}:
+    if episode_number is not None and episode_number >= 4:
+        raise ValueError("New episode blocked: a new, separately validated world/course renderer is required for Episode 4 and later.")
+    if episode_number == 3 and not sky_fortress:
+        sky_fortress = True
+    if episode_number == 3 and underwater:
+        raise ValueError("Episode 3 cannot reuse the approved underwater temple world.")
+    if requested_theme and requested_theme not in {"lava_obby", "underwater_temple", "sky_fortress"}:
         raise ValueError(f"Unsupported world theme: {requested_theme}")
+    if sky_fortress:
+        return {
+            "title": "SKY FORTRESS: WIND CITADEL",
+            "format": "3D Sky Fortress Wind-Gate Obby Story",
+            "world_theme": "sky_fortress",
+            "logline": "A bold sky runner crosses a chain of floating fortress platforms and rotating wind gates above the clouds.",
+            "premise": "High above the clouds, a new wind citadel hangs between distant towers. The hero follows an elevated zig-zag sky-bridge route, times rotating wind gates, and reaches a beacon-lit fortress finish.",
+            "characters": [
+                {"name": "Hero", "role": "An original cheerful sky runner with a distinct episode-specific face, hair silhouette and flight-ready outfit"},
+                {"name": "Wind Beacon", "role": "A cyan-gold fortress beacon marking the victory platform"},
+            ],
+            "ending": "The wind beacon ignites as the hero reaches the sky bridge and celebrates above the clouds.",
+            "duration_seconds": duration,
+            "scene_beats": [
+                {"id": "hook", "purpose": "Reveal the floating citadel", "visual": "A wide aerial reveal shows suspended fortress towers, layered clouds and a narrow zig-zag route high above the horizon.", "action": "The hero steps onto the first suspended stone platform and looks toward the distant wind beacon."},
+                {"id": "challenge", "purpose": "Cross the elevated route", "visual": "The hero jumps across offset cyan-inlaid stone platforms that rise and turn between floating towers.", "action": "The hero makes successive jumps across the elevated zig-zag platforms."},
+                {"id": "near_miss", "purpose": "Time the rotating wind gates", "visual": "Large cyan rotor blades turn between fortress pylons while suspended banners stream in the high-altitude wind.", "action": "The hero times a jump through the open space between the rotating wind-gate blades."},
+                {"id": "finish", "purpose": "Reach the sky-bridge finish", "visual": "A suspended bridge climbs toward a broad fortress deck framed by twin beacon pylons and a glowing wind crest.", "action": "The hero clears the final gap and runs onto the fortress victory deck."},
+                {"id": "twist", "purpose": "Celebrate above the clouds", "visual": "The wind beacon flares cyan and gold as distant floating towers emerge through the clouds behind the hero.", "action": "The hero raises both arms in a confident victory pose on the citadel platform."},
+            ],
+        }
     if underwater:
         return {
             "title": "THE SUNKEN TEMPLE OBBY",
@@ -132,9 +154,17 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
     # Keep each line concise enough for its evenly assigned scene window.
     # Short, conversational phrases reduce rushed delivery and prevent overlap.
-    underwater = story.get("world_theme") == "underwater_temple"
+    world_theme = story.get("world_theme", "lava_obby")
+    underwater = world_theme == "underwater_temple"
+    sky_fortress = world_theme == "sky_fortress"
     narration = (
         [
+            "A floating fortress! Can our sky runner reach the beacon?",
+            "Leap across the rising platforms above the clouds!",
+            "Time the spinning wind gates. Find the clear opening!",
+            "The sky bridge is ahead. Make the final jump!",
+            "The beacon is lit! Citadel conquered!",
+        ] if sky_fortress else [
             "A sunken temple! Can our explorer reach the pearl gate?",
             "Dive through the ruins and cross the ancient stone steps!",
             "Weave through the kelp maze. Watch those coral turns!",
@@ -292,13 +322,20 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     # The positive smile, success aura, and channel identity remain consistent.
     import hashlib
     world_theme = str(story.get("world_theme", "lava_obby"))
-    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby"}
+    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby", "sky_fortress": "Sky Fortress: Wind Citadel"}
+    layouts = {
+        "underwater_temple": "stepped_ruins_kelp_maze_pearl_chamber",
+        "lava_obby": "floating_lava_platforms",
+        "sky_fortress": "elevated_zigzag_sky_bridge_rotating_wind_gates",
+    }
+    if world_theme not in layouts:
+        raise ValueError(f"No validated world profile layout exists for theme: {world_theme}")
     world_profile = {
         "profile_id": f"episode_world_{episode_id}",
         "episode_id": episode_id,
         "theme": world_theme,
-        "world_name": world_names.get(world_theme, "Original Obby World"),
-        "layout": "stepped_ruins_kelp_maze_pearl_chamber" if world_theme == "underwater_temple" else "floating_lava_platforms",
+        "world_name": world_names[world_theme],
+        "layout": layouts[world_theme],
         "reuse_previous_course": False,
     }
     _write_json(target / "episode_hero_profile.json", hero_profile)
