@@ -1,6 +1,9 @@
 name: Clean Codespaces Workstation Verification
 
 on:
+  push:
+    branches:
+      - feature/codespaces-dev-environment
   workflow_dispatch:
 
 permissions:
