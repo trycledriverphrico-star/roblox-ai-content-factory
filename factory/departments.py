@@ -182,6 +182,43 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 
+
+def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: str) -> dict[str, Any]:
+    """Create a deterministic, episode-scoped original hero design (not a recolor)."""
+    import hashlib
+    digest = hashlib.sha256(f"{episode_id}:{title}".encode("utf-8")).digest()
+    archetypes = [
+        ("sky_sprinter", "short_spiky", "visor", "sport_jacket", [0.10, 0.24, 0.62], [0.08, 0.08, 0.16]),
+        ("neon_explorer", "side_swept", "headband", "utility_vest", [0.28, 0.12, 0.58], [0.045, 0.07, 0.14]),
+        ("cloud_runner", "curly_top", "none", "hoodie", [0.06, 0.34, 0.48], [0.12, 0.065, 0.12]),
+        ("prism_champion", "tall_quiff", "crown_band", "track_top", [0.42, 0.16, 0.38], [0.06, 0.07, 0.16]),
+        ("comet_jumper", "swept_back", "goggles", "padded_vest", [0.18, 0.28, 0.52], [0.08, 0.055, 0.12]),
+    ]
+    archetype = archetypes[digest[0] % len(archetypes)]
+    name, hair_style, headwear, outfit, shirt, hair_color = archetype
+    result = json.loads(json.dumps(base_profile))
+    result["profile_id"] = f"episode_hero_{episode_id}"
+    result["version"] = 2
+    result["approval"] = {"scope": "episode_specific_original_design", "reuse_across_all_episodes": False,
+                          "channel_identity": "positive_confident_smile_success_aura", "status": "draft_generated"}
+    result["identity"] = {"display_name": name.replace("_", " ").title(), "style": "original_friendly_block_avatar",
+                          "face": "distinct_rounded_face_with_confident_open_smile_and_raised_brows",
+                          "hair": hair_style, "outfit": outfit}
+    result["design"] = {"archetype": name, "hair_style": hair_style, "headwear": headwear,
+                        "outfit_silhouette": outfit, "face_shape": [0.68 + (digest[1] % 4) * 0.035, 0.62, 0.56 + (digest[2] % 3) * 0.035],
+                        "geometry_variant": int(digest[3] % 5), "success_expression": "confident_open_smile"}
+    result["colors"]["shirt"] = shirt
+    result["colors"]["hair"] = hair_color
+    result["colors"]["pants"] = [0.035, 0.055, 0.13]
+    result["colors"]["shoe_upper"] = [0.045, 0.075, 0.18]
+    result["colors"]["cyan_accent"] = [0.08, 0.92, 1.0]
+    result["dimensions"]["head"] = result["design"]["face_shape"]
+    result["dimensions"]["torso"] = [0.82 + (digest[4] % 3) * 0.06, 0.88, 0.42]
+    result["constraints"] = {"episode_specific_design": True, "palette_only_variation_forbidden": True,
+                             "preserve_positive_smile_and_channel_branding": True}
+    return result
+
+
 def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Package the reusable, original Godot hero/world prototype for this episode."""
     import shutil
@@ -194,8 +231,10 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         raise FileNotFoundError(
             "Approved Godot hero package is incomplete; missing: " + ", ".join(missing_hero_files)
         )
-    hero_profile = json.loads((source / "hero_profile.json").read_text(encoding="utf-8"))
-    if hero_profile.get("profile_id") != "roblox_challenge_ph_hero" or int(hero_profile.get("version", 0)) < 1:
+    base_hero_profile = json.loads((source / "hero_profile.json").read_text(encoding="utf-8"))
+    episode_id = str(manifest.get("episode_id") or folder.name)
+    hero_profile = _episode_hero_profile(base_hero_profile, episode_id, str(manifest.get("title") or "Obby Challenge"))
+    if not str(hero_profile.get("profile_id", "")).startswith("episode_hero_") or int(hero_profile.get("version", 0)) < 2:
         raise RuntimeError("Approved ROBLOX CHALLENGE PH hero profile is invalid or has an unsupported identity.")
     required_identity = hero_profile.get("identity", {})
     required_colors = hero_profile.get("colors", {})
@@ -221,12 +260,10 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     script = json.loads(script_path.read_text(encoding="utf-8"))
     _write_json(target / "episode_script.json", script)
 
-    # Every episode receives its own newly generated hero instance record and
-    # a fresh procedural Godot scene instance. The approved visual identity is
-    # deliberately shared; only the instance identity and episode animation
-    # timeline are new. No previous MP4 or rendered character is reused.
+    # Each episode receives a distinct profile plus a fresh procedural scene.
+    # The positive smile, success aura, and channel accent colors remain consistent.
     import hashlib
-    episode_id = str(manifest.get("episode_id") or folder.name)
+    _write_json(target / "episode_hero_profile.json", hero_profile)
     instance_token = hashlib.sha256(episode_id.encode("utf-8")).hexdigest()[:12]
     hero_instance = {
         "schema_version": 1,
@@ -237,7 +274,9 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "generation": "fresh_procedural_3d_instance_per_episode",
         "animation_timeline": "episode_script.json",
         "animation_seed": int(instance_token, 16),
-        "identity_policy": "preserve_creator_approved_skin_and_branding",
+        "identity_policy": "new_episode_design_preserve_channel_smile_success_aura_and_branding",
+        "design_archetype": hero_profile["design"]["archetype"],
+        "geometry_variant": hero_profile["design"]["geometry_variant"],
         "reuse_previous_render": False,
         "created_for_episode": True,
     }
@@ -253,7 +292,10 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "profile_version": hero_profile["version"],
             "instance_id": hero_instance["instance_id"],
             "instance_file": "hero_instance.json",
-            "generation": "fresh_procedural_3d_instance_per_episode",
+            "generation": "fresh_episode_specific_procedural_3d_design",
+            "design_profile": "episode_hero_profile.json",
+            "design_archetype": hero_profile["design"]["archetype"],
+            "geometry_variant": hero_profile["design"]["geometry_variant"],
             "reuse_previous_render": False,
             "type": "original_blocky_3d_character",
             "rig": ["torso", "head", "shoulders", "elbows", "hips", "knees"],
@@ -268,7 +310,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         },
         "limitations": [
             "A fresh procedural hero instance and episode-specific animation timeline are generated for every episode.",
-            "The creator-approved hero identity remains consistent across episodes.",
+            "Each episode gets a distinct generated face/hair/headwear/outfit silhouette while preserving the channel smile, success aura, and accent identity.",
             "On-device Godot import, visual quality, and performance still require creator verification.",
         ],
     }
@@ -300,6 +342,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "assets/godot_project/main.tscn",
         "assets/godot_project/hero_factory.gd",
         "assets/godot_project/hero_instance.json",
+        "assets/godot_project/episode_hero_profile.json",
         "scenes/scene_plan.json",
     ]
 
