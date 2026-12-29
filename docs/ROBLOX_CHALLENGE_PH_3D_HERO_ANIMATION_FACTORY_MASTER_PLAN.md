@@ -1262,3 +1262,18 @@ FACTORY_RENDER_ENGINE=godot FACTORY_REQUIRE_APPROVED_HERO=1 python -m factory ru
 ```
 
 The strict gate prevents a known low-quality renderer fallback from being labelled as the approved final-quality render. It does **not** prove the current procedural model is visually identical to the earlier creator-described ~97% hero reference. That reference image/source is still not positively identified in the repository, so visual fidelity remains blocked pending exact reference recovery and a fresh Android comparison. CI green status is not creator visual approval, final release approval, or permission to publish. Public publishing remains disabled until explicit creator approval.
+
+
+## 59. Confirmed dark-cap reference direction, victory smile, and environment color balance — 2026-12-29
+
+Creator instruction: use the dark-cap visual direction previously discussed as the reference style and preserve the original approved ROBLOX CHALLENGE PH hero. The reference is a style guide only; it is not a replacement for the missing exact ~97% original image and no third-party avatar is to be copied.
+
+Implementation/acceptance requirements:
+- Keep the approved original hero identity and profile: dark cap with side locks, approved minimalist face and skin tone, same proportions/silhouette, blue shirt with full two-line ROBLOX / CHALLENGE PH chest branding, navy shorts, exposed skin-tone lower legs, and navy shoes with cyan soles.
+- The dark-cap reference direction includes a dark backward cap, minimalist friendly face, blue shirt, dark lower outfit, blocky Roblox-inspired proportions, and a polished 3D character finish. It must be applied to the existing hero, not used to generate a different avatar.
+- Add/use a victory-only smile when the hero successfully clears an obstacle: widen the smile, subtly reveal upper teeth, raise brows slightly, and pair with a restrained victory bounce. Restore/retain the normal approved face outside victory.
+- Maintain scene-wide color balance: blue/cyan hero remains clearly readable against green floating islands, blue sky/clouds, cyan platform accents, purple rim lighting, and warm lava/finish highlights. Preserve natural skin color, navy depth, restrained emissive bloom, material response, and grounded shadows; avoid over-saturation, washed-out highlights, or pasted-on character compositing.
+- Keep polished 3D geometry/materials, natural joint motion, believable jump/landing, camera readability, and chest-logo legibility at portrait phone scale.
+- Verify through a fresh strict Godot render and frame/full-playback inspection on Android. Automated CI success alone is not visual acceptance.
+
+Status: visual direction and victory-expression requirements documented. Exact earlier ~97% hero image/source remains unrecovered; no claim of exact match. Do not mark final workstation complete until source recovery, render comparison, and creator Android approval. PR #1 remains draft/unmerged; no main-branch changes and no public publishing.
