@@ -83,7 +83,7 @@ func _run_sky_fortress_checks() -> void:
 		return
 	var rotor_before: float = rotors[0].rotation.z
 	await create_timer(0.15).timeout
-	if rotors[0].rotation.y <= rotor_before:
+	if rotors[0].rotation.z <= rotor_before:
 		push_error("Wind-gate rotor animation did not advance.")
 		quit(1)
 		return
