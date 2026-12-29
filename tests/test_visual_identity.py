@@ -2,6 +2,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -11,6 +13,14 @@ from factory.visual_identity import (
 
 
 class VisualIdentityComparisonTests(unittest.TestCase):
+    def _references(self, root: Path) -> Path:
+        refs = root / "references"
+        refs.mkdir()
+        for index in range(5):
+            image = Image.new("RGB", (64, 64), (20 + index * 20, 80, 180))
+            image.save(refs / f"approved_{index}.png")
+        return refs
+
     def test_missing_reference_frames_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -20,6 +30,7 @@ class VisualIdentityComparisonTests(unittest.TestCase):
             report = compare_episode_frames(video, None, "/usr/bin/ffmpeg", report_path)
             self.assertEqual(report["status"], "BLOCKED_MISSING_REFERENCE_FRAMES")
             self.assertTrue(report["human_semantic_review_required"])
+            self.assertFalse(report["semantic_originality_verified"])
             self.assertTrue(report_path.is_file())
 
     def test_identical_images_have_zero_hash_distance(self):
@@ -42,6 +53,50 @@ class VisualIdentityComparisonTests(unittest.TestCase):
             Image.new("RGB", (32, 32), "red").save(refs / "one.png")
             report = compare_episode_frames(video, refs, "/usr/bin/ffmpeg", root / "qa/report.json")
             self.assertEqual(report["status"], "BLOCKED_INSUFFICIENT_REFERENCE_FRAMES")
+
+    def test_near_duplicate_candidate_frame_blocks_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "candidate.mp4"
+            video.write_bytes(b"placeholder")
+            refs = self._references(root)
+            report_path = root / "qa/report.json"
+            calls = 0
+
+            def fake_run(args, **kwargs):
+                nonlocal calls
+                calls += 1
+                if "ffprobe" in args[0]:
+                    return SimpleNamespace(stdout="10.0")
+                output = Path(args[-1])
+                Image.new("RGB", (64, 64), (20, 80, 180)).save(output)
+                return SimpleNamespace(stdout="")
+
+            with patch("factory.visual_identity.subprocess.run", side_effect=fake_run):
+                report = compare_episode_frames(video, refs, "/usr/bin/ffmpeg", report_path)
+            self.assertEqual(report["status"], "BLOCKED_POSSIBLE_VISUAL_REUSE")
+            self.assertTrue(any(sample["possible_near_duplicate"] for sample in report["samples"]))
+            self.assertEqual(calls, 6)
+
+    def test_pixel_distinct_is_not_semantic_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "candidate.mp4"
+            video.write_bytes(b"placeholder")
+            refs = self._references(root)
+
+            def fake_run(args, **kwargs):
+                if "ffprobe" in args[0]:
+                    return SimpleNamespace(stdout="10.0")
+                output = Path(args[-1])
+                Image.new("RGB", (64, 64), "black").save(output)
+                return SimpleNamespace(stdout="")
+
+            with patch("factory.visual_identity.subprocess.run", side_effect=fake_run):
+                report = compare_episode_frames(video, refs, "/usr/bin/ffmpeg", root / "qa/report.json")
+            self.assertEqual(report["status"], "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW")
+            self.assertFalse(report["semantic_originality_verified"])
+            self.assertTrue(report["human_semantic_review_required"])
 
 
 if __name__ == "__main__":
