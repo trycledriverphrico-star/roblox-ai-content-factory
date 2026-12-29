@@ -37,6 +37,7 @@ var hero_profile: Dictionary = {}
 var hero_instance: Dictionary = {}
 var world_profile: Dictionary = {}
 var hud_title: Label
+var hud_title_panel: ColorRect
 var hud_caption: Label
 var success_mouth: MeshInstance3D
 var success_teeth: MeshInstance3D
@@ -167,6 +168,12 @@ func _build_hud() -> void:
 	brand.add_theme_font_size_override("font_size", 19)
 	root.add_child(brand)
 
+	hud_title_panel = ColorRect.new()
+	hud_title_panel.position = Vector2(48.0, 88.0)
+	hud_title_panel.size = Vector2(624.0, 66.0)
+	hud_title_panel.color = Color(0.025, 0.035, 0.09, 0.78)
+	root.add_child(hud_title_panel)
+
 	hud_title = Label.new()
 	hud_title.position = Vector2(20.0, 86.0)
 	hud_title.size = Vector2(680.0, 70.0)
@@ -222,13 +229,17 @@ func _update_hud() -> void:
 	if hud_title == null or hud_caption == null:
 		return
 	if episode_scenes.is_empty():
+		hud_title_panel.visible = true
 		hud_title.text = episode_title
 		hud_caption.text = "Run, jump, and reach the finish gate!"
 		return
 	# Keep internal production beat IDs out of the viewer-facing HUD.
 	# The brand banner already identifies the channel; show only the episode title here.
 	# Show the episode title only during the opening hook; keep the brand banner throughout.
-	hud_title.text = episode_title if elapsed < 2.5 else ""
+	var show_episode_title := elapsed < 2.5
+	hud_title_panel.visible = show_episode_title
+	hud_title.visible = show_episode_title
+	hud_title.text = episode_title if show_episode_title else ""
 	if not episode_caption_cues.is_empty():
 		for cue in episode_caption_cues:
 			if not cue is Dictionary:
