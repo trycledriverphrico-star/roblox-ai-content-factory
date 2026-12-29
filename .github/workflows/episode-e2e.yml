@@ -23,7 +23,7 @@ jobs:
       - name: Install media and narration tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
       - name: Install project and renderer dependency
         run: |
           python -m pip install --upgrade pip
@@ -46,6 +46,7 @@ jobs:
           manifest = json.loads((folder / "episode.json").read_text())
           qa = json.loads((folder / "qa/qa_report.json").read_text())
           render = json.loads((folder / "renders/render_manifest.json").read_text())
+          voice = json.loads((folder / "voice/voice_manifest.json").read_text())
           release = json.loads((folder / "release/release_package.json").read_text())
           analytics = json.loads((folder / "analytics/analytics_template.json").read_text())
           video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
@@ -115,6 +116,9 @@ jobs:
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
           assert "Godot 4 original 3D hero" in render["visual_source"], render["visual_source"]
+          assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
+          assert voice["voice"] == "en-US-AriaNeural", voice
+          assert voice["offline"] is False, voice
           assert render["duration_seconds"] == 35, render["duration_seconds"]
           assert render["frame_rate"] == 18, render["frame_rate"]
           assert render["audio_tracks_mixed"] == [
