@@ -5,27 +5,79 @@
     "scope": "hero_skin_only",
     "approved_date": "2026-12-29",
     "baseline": "Episode 1 CI visual-review preview",
-    "reuse_across_all_episodes": true
+    "reuse_across_all_episodes": true,
+    "outfit_update": "User requested matching shorts, shoes, and memorable ROBLOX CHALLENGE PH clothing logo on 2026-12-29"
   },
   "identity": {
     "display_name": "ROBLOX CHALLENGE PH Original Hero",
     "style": "original_friendly_block_avatar",
     "face": "two_dark_eyes_and_simple_smile",
     "hair": "dark_block_cap_with_side_locks",
-    "outfit": "blue_shirt_dark_pants_cyan_accents"
+    "outfit": "blue branded sports tee with RCPH channel chest logo, navy athletic shorts, exposed skin-tone lower legs, and navy sneakers with cyan soles"
   },
   "colors": {
-    "shirt": [0.055, 0.30, 0.92],
-    "skin": [0.94, 0.66, 0.43],
-    "pants": [0.075, 0.09, 0.15],
-    "hair": [0.035, 0.045, 0.075],
-    "face_details": [0.025, 0.03, 0.045],
-    "cyan_accent": [0.08, 0.92, 1.0],
-    "shoulder_trim": [0.16, 0.72, 1.0]
+    "shirt": [
+      0.055,
+      0.3,
+      0.92
+    ],
+    "skin": [
+      0.94,
+      0.66,
+      0.43
+    ],
+    "pants": [
+      0.075,
+      0.09,
+      0.15
+    ],
+    "hair": [
+      0.035,
+      0.045,
+      0.075
+    ],
+    "face_details": [
+      0.025,
+      0.03,
+      0.045
+    ],
+    "cyan_accent": [
+      0.08,
+      0.92,
+      1
+    ],
+    "shoulder_trim": [
+      0.16,
+      0.72,
+      1
+    ],
+    "shorts": [
+      0.075,
+      0.09,
+      0.15
+    ],
+    "shoe_upper": [
+      0.035,
+      0.075,
+      0.19
+    ],
+    "shoe_sole": [
+      0.08,
+      0.92,
+      1
+    ]
   },
   "dimensions": {
-    "torso": [0.82, 0.88, 0.42],
-    "head": [0.64, 0.62, 0.58]
+    "torso": [
+      0.82,
+      0.88,
+      0.42
+    ],
+    "head": [
+      0.64,
+      0.62,
+      0.58
+    ]
   },
   "rig": {
     "root": "RigRoot",
