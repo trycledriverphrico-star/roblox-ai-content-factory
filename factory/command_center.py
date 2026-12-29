@@ -74,7 +74,7 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
         "created_at": _now(), "updated_at": _now(), "status": "IN_PROGRESS",
         "brief": {"duration_seconds": duration, "language": language,
                   "platforms": platforms, "aspect_ratio": "9:16",
-                  "resolution": "720x1280", "frame_rate": 18},
+                  "resolution": "720x1280", "frame_rate": 30},
         "release": {"state": "NOT_PUBLISHED", "approval_required": True,
                     "approved": False, "platforms": {p: {"status": "NOT_STARTED"} for p in platforms}},
         "tasks": tasks,
