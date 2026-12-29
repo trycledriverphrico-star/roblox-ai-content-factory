@@ -40,6 +40,31 @@ func _run_motion_checks() -> void:
 		elif state == "run":
 			assert(is_equal_approx(scene.animation_phase, fposmod(scene.elapsed * 2.8, 1.0)), "Run gait phase must advance continuously.")
 
+	# Timeline accents must be visible before the final fraction of a jump cycle.
+	scene.elapsed = 4.0
+	scene.episode_scenes = [{
+		"start_seconds": 0.0,
+		"end_seconds": 10.0,
+		"beat_id": "challenge",
+		"motion_state": "walk"
+	}]
+	scene._update_hero(0.0)
+	assert(scene.animation_state == "walk",
+		"Scene motion accent should activate during the late landing window.")
+
+	# Cinematography should change framing across story beats without changing skin.
+	var hook_offset: Vector3 = scene._camera_offset_for_scene()
+	scene.elapsed = 15.0
+	scene.episode_scenes = [{
+		"start_seconds": 0.0,
+		"end_seconds": 20.0,
+		"beat_id": "near_miss",
+		"motion_state": "stumble"
+	}]
+	var action_offset: Vector3 = scene._camera_offset_for_scene()
+	assert(not hook_offset.is_equal_approx(action_offset),
+		"Hook and near-miss beats must use distinct camera framing.")
+
 	# The finish pose should turn the hero toward the existing camera so the
 	# approved face is visible at the story payoff, without changing the skin.
 	var expected_camera_yaw := atan2(-scene.CAMERA_OFFSET.x, -scene.CAMERA_OFFSET.z)
