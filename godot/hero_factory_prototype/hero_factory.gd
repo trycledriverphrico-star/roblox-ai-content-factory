@@ -6,7 +6,7 @@ extends Node3D
 const PLATFORM_GAP := 3.35
 const JUMP_DURATION := 4.5
 const JUMP_HEIGHT := 1.55
-const CAMERA_OFFSET := Vector3(5.2, 4.0, -6.5)
+const CAMERA_OFFSET := Vector3(4.8, 3.5, -6.0)
 
 var hero: Node3D
 var rig: Node3D
@@ -322,7 +322,7 @@ func _update_camera(delta: float) -> void:
 		return
 	var target := hero.global_position + CAMERA_OFFSET
 	camera.global_position = camera.global_position.lerp(target, minf(delta * 3.0, 1.0))
-	camera.look_at(hero.global_position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	camera.look_at(hero.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)
 
 func _mat(color: Color, emission := false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -537,9 +537,9 @@ func _build_lighting_and_camera() -> void:
 	camera.name = "HeroFollowCamera"
 	camera.current = true
 	# Tighter portrait framing keeps the approved hero large and readable on phones.
-	camera.fov = 58.0
+	camera.fov = 50.0
 	camera.near = 0.05
 	camera.far = 120.0
 	camera.position = CAMERA_OFFSET
 	add_child(camera)
-	camera.look_at(hero.global_position + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	camera.look_at(hero.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)
