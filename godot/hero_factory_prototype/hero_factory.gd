@@ -34,6 +34,10 @@ var episode_title := "ROBLOX CHALLENGE PH"
 var hero_profile: Dictionary = {}
 var hud_title: Label
 var hud_caption: Label
+var success_mouth: MeshInstance3D
+var success_teeth: MeshInstance3D
+var success_brow_left: MeshInstance3D
+var success_brow_right: MeshInstance3D
 
 func _ready() -> void:
 	_load_hero_profile()
@@ -312,6 +316,17 @@ func _pose_victory(phase: float) -> void:
 	_set_pose(-1.35 + wave, 0.12, 0.0, 0.0)
 	left_elbow.rotation.x = -0.28
 	right_elbow.rotation.x = -0.28
+	# Success reaction: broaden the open grin, reveal more upper teeth, and
+	# lift the brows in a cheerful expression during the finish-line celebration.
+	var smile_pulse := 0.5 + 0.5 * sin(phase * 5.0)
+	if success_mouth != null:
+		success_mouth.scale = Vector3(1.18 + smile_pulse * 0.24, 0.72 + smile_pulse * 0.20, 0.22)
+	if success_teeth != null:
+		success_teeth.scale = Vector3(1.0 + smile_pulse * 0.22, 1.0, 1.0)
+	if success_brow_left != null:
+		success_brow_left.rotation.z = deg_to_rad(-7.0 - smile_pulse * 5.0)
+	if success_brow_right != null:
+		success_brow_right.rotation.z = deg_to_rad(7.0 + smile_pulse * 5.0)
 
 func _play_victory(time_value: float, delta: float = 1.0 / 60.0) -> void:
 	hero.position = route[route.size() - 1]
@@ -623,20 +638,20 @@ func _build_character() -> void:
 	var eye_glint := _mat(Color(1.0, 1.0, 1.0), true)
 	_joint_sphere(head, "EyeGlintLeft", Vector3(-0.158, 0.374, -0.361), 0.013, eye_glint)
 	_joint_sphere(head, "EyeGlintRight", Vector3(0.132, 0.374, -0.361), 0.013, eye_glint)
-	var brow_left := _box(head, "BrowLeft", Vector3(0.095, 0.022, 0.018), Vector3(-0.145, 0.425, -0.267), hair)
-	brow_left.rotation.z = deg_to_rad(-7.0)
-	var brow_right := _box(head, "BrowRight", Vector3(0.095, 0.022, 0.018), Vector3(0.145, 0.425, -0.267), hair)
-	brow_right.rotation.z = deg_to_rad(7.0)
+	success_brow_left = _box(head, "BrowLeft", Vector3(0.095, 0.022, 0.018), Vector3(-0.145, 0.425, -0.267), hair)
+	success_brow_left.rotation.z = deg_to_rad(-7.0)
+	success_brow_right = _box(head, "BrowRight", Vector3(0.095, 0.022, 0.018), Vector3(0.145, 0.425, -0.267), hair)
+	success_brow_right.rotation.z = deg_to_rad(7.0)
 	# Open cheerful mouth with visible upper teeth and a small rounded nose.
 	var nose_mat := skin
 	var nose := _joint_sphere(head, "Nose", Vector3(0.0, 0.275, -0.315), 0.030, nose_mat)
 	nose.scale = Vector3(1.18, 0.82, 0.82)
 	var mouth_mat := _mat(Color(0.16, 0.035, 0.045))
-	var mouth := _joint_sphere(head, "OpenSmileMouth", Vector3(0.0, 0.175, -0.292), 0.072, mouth_mat)
-	mouth.scale = Vector3(1.18, 0.72, 0.22)
+	success_mouth = _joint_sphere(head, "OpenSmileMouth", Vector3(0.0, 0.175, -0.292), 0.072, mouth_mat)
+	success_mouth.scale = Vector3(1.18, 0.72, 0.22)
 	var teeth_mat := _mat(Color(1.0, 0.985, 0.90), true)
-	var teeth := _box(head, "VisibleUpperTeeth", Vector3(0.105, 0.026, 0.014), Vector3(0.0, 0.198, -0.323), teeth_mat)
-	teeth.rotation.z = 0.0
+	success_teeth = _box(head, "VisibleUpperTeeth", Vector3(0.105, 0.026, 0.014), Vector3(0.0, 0.198, -0.323), teeth_mat)
+	success_teeth.rotation.z = 0.0
 
 	left_shoulder = _pivot(torso, "LeftShoulder", Vector3(-0.51, 0.30, 0.0))
 	_box(left_shoulder, "LeftUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
