@@ -38,8 +38,13 @@ func _capture_sequence() -> void:
 	# Verify that the episode's timed captions reached the actual HUD label,
 	# not merely the separate caption manifest.
 	var hud_caption := scene.get("hud_caption") as Label
+	var hud_title := scene.get("hud_title") as Label
 	if hud_caption == null or not hud_caption.visible:
 		push_error("Episode HUD caption label is missing or hidden")
+		quit(1)
+		return
+	if hud_title == null or not hud_title.visible:
+		push_error("Episode HUD title label is missing or hidden")
 		quit(1)
 		return
 	var expected_captions: Array[String] = []
@@ -79,6 +84,10 @@ func _capture_sequence() -> void:
 		if not previous_data.is_empty() and current_data != previous_data:
 			changed_frames += 1
 		previous_data = current_data
+		if hud_title.text.strip_edges() != str(scene.get("episode_title", "")).strip_edges():
+			push_error("Internal scene beat ID leaked into the viewer-facing HUD title: %s" % hud_title.text)
+			quit(1)
+			return
 		if not hud_caption.text.strip_edges().is_empty():
 			seen_captions[hud_caption.text.strip_edges()] = true
 		var output_path := "%s/frame_%04d.png" % [output_dir, frame_index]
