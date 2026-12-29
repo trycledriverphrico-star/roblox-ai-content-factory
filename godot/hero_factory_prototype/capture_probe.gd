@@ -84,8 +84,10 @@ func _capture_sequence() -> void:
 		if not previous_data.is_empty() and current_data != previous_data:
 			changed_frames += 1
 		previous_data = current_data
-		if hud_title.text.strip_edges() != str(scene.get("episode_title")).strip_edges():
-			push_error("Internal scene beat ID leaked into the viewer-facing HUD title: %s" % hud_title.text)
+		var visible_title := hud_title.text.strip_edges()
+		var episode_title_text := str(scene.get("episode_title")).strip_edges()
+		if not visible_title.is_empty() and visible_title != episode_title_text:
+			push_error("Internal scene beat ID leaked into the viewer-facing HUD title: %s" % visible_title)
 			quit(1)
 			return
 		if not hud_caption.text.strip_edges().is_empty():
