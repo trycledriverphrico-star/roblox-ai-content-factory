@@ -105,6 +105,13 @@ jobs:
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
           assert captions["cue_count"] > 0
+          assert captions["timing_basis"] == "measured_neural_voice_segment_duration_plus_0.25s_readability_hold"
+          voice_by_scene = {int(segment["scene"]): segment for segment in voice["segments"]}
+          for scene_number in {int(cue["scene"]) for cue in captions["cues"]}:
+              scene_cues = [cue for cue in captions["cues"] if int(cue["scene"]) == scene_number]
+              measured = voice_by_scene[scene_number]
+              latest_caption_end = max(float(cue["end_seconds"]) for cue in scene_cues)
+              assert latest_caption_end <= float(measured["start_seconds"]) + float(measured["audio_duration_seconds"]) + 0.251
           assert video.is_file() and video.stat().st_size > 100_000
 
           probe = subprocess.run(
