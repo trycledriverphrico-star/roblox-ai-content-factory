@@ -754,6 +754,7 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
         sec, ms = divmod(ms, 1000)
         return f"{h:02d}:{m:02d}:{sec:02d}{sep}{ms:03d}"
     cues = []
+    used_scene_timing_fallback = False
     for scene in script.get("scenes", []):
         line = " ".join(str(scene.get("caption") or scene.get("narration") or "").split())
         if not line:
@@ -777,6 +778,7 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
             None,
         )
         if voice_segment is None:
+            used_scene_timing_fallback = True
             speech_end = end
         else:
             speech_duration = float(voice_segment.get("audio_duration_seconds", 0.0))
@@ -811,8 +813,15 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "episode_id": manifest.get("episode_id"), "language": script.get("language", "English"),
         "duration_seconds": script.get("duration_seconds"), "cue_count": len(cues),
         "max_line_characters": 42, "cues": cues, "review_required": True,
-        "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
-        "timing_note": "Caption cue windows follow measured narration segment duration; verify word-level synchronization before release."
+        "timing_basis": (
+            "scene_duration_fallback_missing_voice_segment" if used_scene_timing_fallback
+            else "measured_neural_voice_segment_duration_plus_0.25s_readability_hold"
+        ),
+        "timing_note": (
+            "At least one scene used scene-duration fallback because its measured voice segment was missing; block release for review."
+            if used_scene_timing_fallback else
+            "Caption cue windows follow measured narration segment duration; verify word-level synchronization before release."
+        )
     })
     return ["captions/captions.srt", "captions/captions.vtt", "captions/caption_manifest.json"]
 
