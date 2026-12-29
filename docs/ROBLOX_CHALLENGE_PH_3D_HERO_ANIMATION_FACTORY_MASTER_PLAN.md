@@ -1147,3 +1147,12 @@ User-requested outfit update for the approved original hero:
 - Profile commit: `bef79c2f4f746a9539c90bec750901a01737e040`.
 - Validation state: CI validation and a fresh visual-review preview are pending. Do not claim visual approval until the new preview is inspected at phone scale.
 - Release state remains `DRAFT_ONLY / NOT_PUBLISHED`; do not merge PR #1 or modify `main` without explicit approval.
+
+## Section 53 — Full channel name on hero shirt (2026-12-29)
+
+- User clarified that the shirt should show the channel name, not only the abbreviation.
+- Expanded the cyan chest badge and changed its stacked label to the full channel name: "ROBLOX / CHALLENGE PH".
+- Kept the existing hero skin, shorts, sneakers, face, cap, proportions, and animation unchanged.
+- Code commit: `7b09003ff25857168df56cedc262f8be901a91ee`.
+- Fresh CI and visual preview are required; text legibility at phone scale must be checked before approval.
+- Release remains `DRAFT_ONLY / NOT_PUBLISHED`; PR #1 stays unmerged.
