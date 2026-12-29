@@ -30,7 +30,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e .
       - name: Create a test episode
-        run: python -m factory create --episode "CI End-to-End Obby" --duration 35 --platforms youtube
+        run: python -m factory create --episode "CI End-to-End Obby" --duration 48 --platforms youtube
       - name: Run all registered production departments with stable software renderer
         env:
           FACTORY_RENDER_ENGINE: software
@@ -71,7 +71,7 @@ jobs:
   godot-render-e2e:
     if: github.actor == 'trycledriverphrico-star'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -95,7 +95,7 @@ jobs:
       - name: Import reusable Godot prototype
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Create a full-length test episode
-        run: python -m factory create --episode "Can You Beat This Obby" --duration 35 --platforms youtube
+        run: python -m factory create --episode "Can You Beat This Obby" --duration 48 --platforms youtube
       - name: Render all departments using captured Godot viewport frames
         env:
           FACTORY_RENDER_ENGINE: godot
@@ -144,7 +144,7 @@ jobs:
           assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
-          assert render["duration_seconds"] == 35, render["duration_seconds"]
+          assert render["duration_seconds"] == 48, render["duration_seconds"]
           assert render["frame_rate"] == 18, render["frame_rate"]
           assert render["audio_tracks_mixed"] == [
               "voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"
@@ -158,10 +158,10 @@ jobs:
               check=True, capture_output=True, text=True,
           )
           stream = json.loads(probe.stdout)["streams"][0]
-          assert (stream["width"], stream["height"], int(stream["nb_read_frames"])) == (720, 1280, 630), stream
+          assert (stream["width"], stream["height"], int(stream["nb_read_frames"])) == (720, 1280, 864), stream
           assert release["package_status"] == "DRAFT_ONLY"
           assert release["publish_state"] == "NOT_PUBLISHED"
-          print(f"PASS: {manifest['episode_id']} | Godot 35s | 630 frames | {video.stat().st_size} bytes | awaiting creator review")
+          print(f"PASS: {manifest['episode_id']} | Godot 48s | 864 frames | {video.stat().st_size} bytes | awaiting creator review")
           PY
       - name: Upload Godot visual-review preview (not a release)
         uses: actions/upload-artifact@v4
