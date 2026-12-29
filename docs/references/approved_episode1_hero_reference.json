@@ -1,0 +1,11 @@
+{
+  "status": "SOURCE_VERIFIED_BINARY_IMAGE_NOT_YET_COMMITTED",
+  "source_workflow_run_id": "52525943396",
+  "source_artifact_id": "18147140674",
+  "source_mp4": "E20261229_130059_023e_can_you_beat_this_obby/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
+  "extracted_at_video_timestamp_seconds": 10,
+  "expected_image_path": "docs/references/approved_episode1_hero_reference.png",
+  "image_dimensions": "720x1280",
+  "visual_review": "Verified in this work session. Shows the approved dark cap with side locks, face/skin tone, blue ROBLOX CHALLENGE PH shirt, navy shorts, exposed lower legs, and navy/cyan shoes.",
+  "instructions": "Do not substitute branding-kit avatars. The PNG must be materialized from the exact approved artifact and committed before reference integration is considered complete."
+}
