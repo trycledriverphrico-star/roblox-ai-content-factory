@@ -162,6 +162,16 @@ The `audio` handler creates two original, separate mono PCM WAV tracks with Pyth
 If eSpeak NG is missing, the voice task fails with an install hint; it is not marked passed. After installing it, run `python -m factory retry-failed --episode-dir episodes/E20261228_174917_9c56_the_impossible_lava_obby` and then rerun the workstation. These local handlers need no paid API or external asset.
 
 
+### One-command update and workstation run (Android Termux / Linux)
+
+From the repository root, on the `feature/codespaces-dev-environment` branch, run:
+
+```bash
+bash scripts/update-and-run.sh
+```
+
+This checks that the correct branch is active and the working tree is clean, fast-forwards from that branch, refreshes the local package, runs up to 12 ready tasks for the latest existing episode, and prints its status. It does not create a new episode, overwrite uncommitted work, merge to `main`, or upload/schedule/publish anything. If a task is not implemented or needs manual review, the command reports that rather than pretending it finished.
+
 ## Browser-based development environment
 
 To edit the complete repository and run real commands in a remote Linux workspace from Android or desktop, follow [CODESPACES_SETUP.md](CODESPACES_SETUP.md). The included `.devcontainer/` installs Python 3.12, FFmpeg, eSpeak NG, project dependencies, and editor tooling. Codespaces availability and billing depend on the GitHub account; review any machine or billing prompt before starting.
