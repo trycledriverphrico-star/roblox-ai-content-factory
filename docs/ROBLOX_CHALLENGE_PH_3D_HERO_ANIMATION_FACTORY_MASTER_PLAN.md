@@ -697,3 +697,13 @@ The Godot capture probe now verifies that the HUD caption Label exists and is vi
 - Corrective commit: `cc4a4b3558b0b6411c609d8710f63b499b114170`.
 - This is a test-fixture correction only; production narration remains real Edge neural TTS and the explicit no-eSpeak-fallback rule is unchanged.
 - New commit CI must pass the full Python matrix, Godot smoke suite, and both full episode render paths before any repaired MP4 is offered for review.
+
+## 30. Viewer-facing HUD cleanup — remove internal scene beat labels
+
+The first Godot 3D CI preview exposed internal production beat IDs in the upper HUD title (for example, HOOK and TWIST). These are production metadata, not viewer-facing copy.
+
+Implemented on `feature/codespaces-dev-environment`:
+- `godot/hero_factory_prototype/hero_factory.gd`: the upper HUD title now remains the episode title throughout playback; it no longer displays `beat_id`. Timed captions continue to update independently.
+- `godot/hero_factory_prototype/capture_probe.gd`: added a regression assertion on every captured frame that the visible HUD title equals the episode title. This prevents internal beat IDs from leaking into the rendered preview while preserving the timed caption checks.
+- Re-run the full Godot Episode E2E workflow after this change. The previous CI artifact remains a historical test preview and must not be treated as the corrected output.
+- Release remains blocked pending a fresh preview, visual/audio review, Android playback, and explicit creator approval. PR #1 remains open, draft, and unmerged; no public publishing is authorized by this code change.
