@@ -859,3 +859,36 @@ The creator's direction is to build original Roblox-inspired short-form episodes
 ### D. Release boundary
 - These creative standards are production direction, not approval to publish. Keep each episode in creator review until the actual full MP4 has been watched and heard and explicitly approved.
 - Keep PR #1 draft and unmerged; do not touch `main`. Keep release state `DRAFT_ONLY / NOT_PUBLISHED` until separate release approval is given.
+
+
+## 35. High-fidelity original Roblox-inspired hero target (2026-12-29)
+
+The creator wants the hero factory to approach the visual familiarity and polish of the broad Roblox avatar style, with an aspirational **97% style-and-quality target**. This is a creative benchmark, not a measured score, a guarantee, or permission to reproduce a specific official Roblox avatar.
+
+### A. Originality boundary
+- Build an original, recognizable block-style hero that evokes the broad visual language of user-customizable block avatars: readable geometric silhouette, clear head/torso/limb proportions, expressive simple face, articulated movement, and colorful wearable styling.
+- Do not trace, clone, or closely reproduce a specific official Roblox avatar, branded character, proprietary model, face texture, clothing item, accessory, animation, or other protected asset.
+- Do not use Roblox logos or imply that this original animation is official Roblox content.
+- Preserve the creator-approved hero skin exactly as the identity baseline: colors, face, body look, proportions, hair/cap/accessories, and silhouette. Any proposed identity change requires explicit creator approval.
+
+### B. Aspirational 97% style-and-quality scorecard
+Use the following dimensions as a human-review rubric for broad style resemblance and production polish, not as a claim of exact copying:
+- Block-avatar silhouette and proportion readability: 20 points.
+- Face readability and expressive personality while retaining the approved face design: 15 points.
+- Material, color, clothing, and accessory finish: 15 points.
+- Rig articulation and animation quality (idle, walk/run, jump, fall, landing, reactions, victory): 25 points.
+- Camera, lighting, shading, and visual clarity: 15 points.
+- Consistency and recognizability across scenes and episodes: 10 points.
+Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject to documented human review. Do not label a build 97% until reviewers score the actual rendered hero and motion against every dimension; automated tests alone cannot assign this score.
+
+### C. Implementation priorities
+- Improve geometry and bevel quality, joint placement, rig deformation, foot contact, facial readability, and material response without changing the approved skin.
+- Refine natural movement: anticipation, takeoff, airborne pose, landing compression/recovery, reactions, and a signature victory pose.
+- Use consistent camera scale, three-quarter views, stable lighting, and clean silhouette separation so the hero reads clearly on a phone.
+- Keep the hero lightweight and performant on the Android target; prefer efficient original meshes/materials over paid or copied asset packs.
+- Compare each fresh render with the approved hero reference. Record the exact improvements, test outcomes, reviewer scores, and any regressions. Reject changes that improve one score dimension by damaging the approved identity or another critical dimension.
+
+### D. Acceptance and release safeguards
+- The 97/100 target is aspirational and must never be presented as already achieved without an actual scored review.
+- A passing score does not replace technical QA, complete video/audio playback, Android device review, or creator approval of the final MP4.
+- Keep PR #1 open, draft, and unmerged; do not touch `main`. Keep release state `DRAFT_ONLY / NOT_PUBLISHED` until separate explicit release approval.
