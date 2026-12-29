@@ -406,7 +406,7 @@ def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "episode_id": manifest.get("episode_id"),
         "aspect_ratio": "9:16",
         "resolution": "720x1280",
-        "frame_rate": manifest.get("brief", {}).get("frame_rate", 18),
+        "frame_rate": manifest.get("brief", {}).get("frame_rate", 30),
         "camera_style": "smooth cinematic game-camera; readable action over aggressive movement",
         "continuity_rules": [
             "Keep screen direction consistent between adjacent shots.",
@@ -946,8 +946,8 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "-map", "0:v:0", "-map", "[aout]",
             "-t", str(duration),
             "-vf", "scale=720:1280:flags=lanczos,setsar=1",
-            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k",
             "-movflags", "+faststart", str(target),
         ]
         try:
