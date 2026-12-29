@@ -33,12 +33,24 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
     # titles must never silently replay the approved Episode 2 underwater world.
     requested_theme = str(manifest.get("world_theme") or manifest.get("brief", {}).get("world_theme") or "").strip().lower()
     title_key = title.lower()
+    episode_id = str(manifest.get("episode_id", "")).lower()
+    import re
+    episode_numbers = re.findall(r"\\d+", episode_id)
+    episode_number = int(episode_numbers[-1]) if episode_numbers else None
     underwater = (
         requested_theme == "underwater_temple"
         or "underwater" in title_key
         or "sunken temple" in title_key
         or "tidal pearl" in title_key
     )
+    if episode_number is not None and episode_number >= 3:
+        raise ValueError(
+            "New episode blocked: the renderer currently supports only the already-used "
+            "Episode 1 lava and Episode 2 underwater worlds. Build and validate a genuinely "
+            "new third world/course renderer before generating Episode 3 or later."
+        )
+    if requested_theme and requested_theme not in {"lava_obby", "underwater_temple"}:
+        raise ValueError(f"Unsupported world theme: {requested_theme}")
     if underwater:
         return {
             "title": "THE SUNKEN TEMPLE OBBY",
