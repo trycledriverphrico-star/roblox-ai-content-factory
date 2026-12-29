@@ -82,6 +82,17 @@ func _run_sky_fortress_checks() -> void:
 		quit(1)
 		return
 
+	# Episode 3 gets a wider, higher near-miss camera so the pylons do not hide the hero.
+	scene.set("episode_scenes", [
+		{"start_seconds": 0.0, "end_seconds": 48.0, "beat_id": "near_miss", "caption": "TIME THE WIND GATES!"}
+	])
+	scene.set("elapsed", 12.0)
+	var near_miss_offset: Vector3 = scene.call("_camera_offset_for_scene")
+	if near_miss_offset.y < 4.5 or near_miss_offset.z > -9.0:
+		push_error("Sky Fortress near-miss camera must pull back and rise above the wind-gate pylons.")
+		quit(1)
+		return
+
 	var rotors := get_nodes_in_group("wind_gate_rotors")
 	if rotors.size() != 3:
 		push_error("Expected exactly three animated wind-gate rotors; found %d." % rotors.size())
