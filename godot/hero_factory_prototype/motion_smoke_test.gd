@@ -54,11 +54,11 @@ func _run_motion_checks() -> void:
 	scene.hero.rotation.y = 0.0
 	for frame in range(30):
 		scene._play_victory(float(frame) / 30.0, 1.0 / 30.0)
-	var yaw_at_30_fps := scene.hero.rotation.y
+	var yaw_at_30_fps: float = scene.hero.rotation.y
 	scene.hero.rotation.y = 0.0
 	for frame in range(60):
 		scene._play_victory(float(frame) / 60.0, 1.0 / 60.0)
-	var yaw_at_60_fps := scene.hero.rotation.y
+	var yaw_at_60_fps: float = scene.hero.rotation.y
 	assert(absf(wrapf(yaw_at_30_fps - yaw_at_60_fps, -PI, PI)) < 0.001,
 		"Victory camera turn must be frame-rate independent.")
 
