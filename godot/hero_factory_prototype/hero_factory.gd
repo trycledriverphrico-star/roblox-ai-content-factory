@@ -59,6 +59,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
+	for rotor in get_tree().get_nodes_in_group("wind_gate_rotors"):
+		rotor.rotation.y += delta * 1.25
 	_update_hero(delta)
 	_update_camera(delta)
 	_update_hud()
@@ -500,7 +502,11 @@ void fragment() {
 	return material
 
 func _build_course() -> void:
-	if str(world_profile.get("theme", "lava_obby")) == "underwater_temple":
+	var theme := str(world_profile.get("theme", "lava_obby"))
+	if theme == "sky_fortress":
+		_build_sky_fortress_course()
+		return
+	if theme == "underwater_temple":
 		_build_underwater_temple_course()
 		return
 	var lava_mat := _make_animated_lava_material()
@@ -546,6 +552,97 @@ func _build_course() -> void:
 	_box(self, "FinishPostR", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(1.0, 1.35, 0.0), gate_mat)
 	_box(self, "FinishHeader", Vector3(2.15, 0.18, 0.18), finish_point + Vector3(0.0, 2.72, 0.0), gate_mat)
 	_build_scenic_environment()
+
+
+func _build_sky_fortress_course() -> void:
+	# Episode 3 is a genuinely separate elevated fortress course: no lava sea,
+	# seabed, kelp, coral, or underwater temple geometry is used here.
+	var stone := _mat(Color(0.34, 0.43, 0.62))
+	var stone_light := _mat(Color(0.66, 0.77, 0.90))
+	var navy := _mat(Color(0.035, 0.075, 0.19))
+	var cyan := _mat(Color(0.04, 0.88, 1.0), true)
+	var gold := _mat(Color(1.0, 0.72, 0.26), true)
+	var violet := _mat(Color(0.40, 0.22, 0.78))
+	var cloud := _mat(Color(0.78, 0.90, 1.0))
+	# Suspended cloud deck and layered cloud banks establish the high-altitude setting.
+	var cloud_deck := MeshInstance3D.new()
+	cloud_deck.name = "SkyFortressCloudLayer"
+	var cloud_mesh := PlaneMesh.new()
+	cloud_mesh.size = Vector2(58.0, 42.0)
+	cloud_deck.mesh = cloud_mesh
+	cloud_deck.position = Vector3(10.0, -5.0, 0.0)
+	cloud_deck.material_override = cloud
+	add_child(cloud_deck)
+	for cloud_index in range(24):
+		var cx := -8.0 + float(cloud_index % 12) * 5.0
+		var cz := -18.0 if cloud_index < 12 else 18.0
+		_scenic_sphere("SkyCloudBank_%02d" % cloud_index, Vector3(cx, -2.7 + float(cloud_index % 3) * 0.35, cz), Vector3(3.0, 1.0, 2.0), cloud)
+	# The route zig-zags across changing elevations and lateral offsets.
+	route = [
+		Vector3(0.0, 0.0, 0.0),
+		Vector3(3.3, 0.55, -2.0),
+		Vector3(6.5, 1.05, 2.1),
+		Vector3(9.8, 0.72, -2.3),
+		Vector3(13.1, 1.42, 2.4),
+		Vector3(16.5, 1.92, -1.8),
+		Vector3(20.0, 2.45, 0.0)
+	]
+	_box(self, "FortressEntryDeck", Vector3(3.8, 0.65, 3.8), Vector3(0.0, -0.32, 0.0), navy)
+	for index in range(1, route.size()):
+		var point: Vector3 = route[index]
+		var platform_size := Vector3(2.65, 0.48, 2.55) if index % 2 == 0 else Vector3(2.35, 0.42, 2.8)
+		var platform := _box(self, "SuspendedCitadelPlatform_%02d" % index, platform_size, point + Vector3(0.0, -0.24, 0.0), stone_light if index % 2 == 0 else stone)
+		platform.rotation.y = deg_to_rad(8.0 if index % 2 == 0 else -10.0)
+		_box(self, "PlatformCyanInlay_%02d" % index, Vector3(1.65, 0.045, 0.12), point + Vector3(0.0, 0.015, 0.0), cyan)
+	# Short suspended bridge spans connect selected platforms; gaps remain visible.
+	for bridge_index in [1, 3, 5]:
+		var a: Vector3 = route[bridge_index]
+		var b: Vector3 = route[bridge_index + 1]
+		var midpoint := a.lerp(b, 0.5)
+		var bridge := _box(self, "SkyBridgeSpan_%02d" % bridge_index, Vector3(3.0, 0.20, 1.05), midpoint + Vector3(0.0, -0.08, 0.0), violet)
+		bridge.rotation.y = atan2(-(b.z - a.z), b.x - a.x)
+	# Three rotating wind gates: paired pylons and animated cross-blade rotors.
+	for gate_index in range(3):
+		var gate_point: Vector3 = route[gate_index + 2].lerp(route[gate_index + 3], 0.5)
+		var gate_mat := cyan if gate_index % 2 == 0 else gold
+		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.30, 3.4, 0.34), gate_point + Vector3(0.0, 1.25, -1.55), stone)
+		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.30, 3.4, 0.34), gate_point + Vector3(0.0, 1.25, 1.55), stone)
+		var rotor := Node3D.new()
+		rotor.name = "AnimatedWindGateRotor_%02d" % gate_index
+		rotor.position = gate_point + Vector3(0.0, 1.65, 0.0)
+		rotor.add_to_group("wind_gate_rotors")
+		add_child(rotor)
+		_box(rotor, "RotorHub_%02d" % gate_index, Vector3(0.42, 0.42, 0.42), Vector3.ZERO, gold)
+		var blade_a := _box(rotor, "RotorBladeA_%02d" % gate_index, Vector3(2.55, 0.16, 0.22), Vector3.ZERO, gate_mat)
+		var blade_b := _box(rotor, "RotorBladeB_%02d" % gate_index, Vector3(0.16, 2.55, 0.22), Vector3.ZERO, gate_mat)
+		blade_a.position = Vector3.ZERO
+		blade_b.position = Vector3.ZERO
+	# Floating fortress towers, turbine silhouettes and wind-streaming banners.
+	for tower_index in range(6):
+		var tx := -2.0 + float(tower_index) * 5.2
+		var tz := -13.0 if tower_index % 2 == 0 else 13.0
+		var height := 5.2 + float(tower_index % 3) * 1.4
+		_box(self, "DistantFloatingFortressTower_%02d" % tower_index, Vector3(2.0, height, 2.0), Vector3(tx, height * 0.5 - 0.6, tz), stone)
+		_box(self, "TowerCrown_%02d" % tower_index, Vector3(2.8, 0.42, 2.8), Vector3(tx, height + 0.15, tz), stone_light)
+		_box(self, "TowerBeacon_%02d" % tower_index, Vector3(0.18, 1.8, 0.18), Vector3(tx, height + 1.2, tz), cyan)
+		var banner := _box(self, "SuspendedWindBanner_%02d" % tower_index, Vector3(0.12, 2.4, 1.1), Vector3(tx + 1.35, height - 0.2, tz), gold if tower_index % 2 == 0 else violet)
+		banner.rotation.z = deg_to_rad(-8.0 if tower_index % 2 == 0 else 8.0)
+	# Wind turbines sit on the outer towers as recognizable sky-world landmarks.
+	for turbine_index in range(3):
+		var turbine_pos := Vector3(4.0 + float(turbine_index) * 7.0, 5.5, -15.5)
+		_box(self, "WindTurbineMast_%02d" % turbine_index, Vector3(0.22, 4.0, 0.22), turbine_pos, stone_light)
+		var turbine_hub := _scenic_sphere("WindTurbineHub_%02d" % turbine_index, turbine_pos + Vector3(0.0, 2.1, 0.0), Vector3(0.42, 0.42, 0.42), gold)
+		for blade_index in range(3):
+			var blade := _box(self, "WindTurbineBlade_%02d_%02d" % [turbine_index, blade_index], Vector3(0.16, 2.1, 0.20), turbine_pos + Vector3(0.0, 2.1, 0.0), cyan)
+			blade.rotation.z = deg_to_rad(float(blade_index) * 120.0)
+	# Wide final deck and beacon arch form a new finish landmark.
+	var finish: Vector3 = route[route.size() - 1]
+	var victory_deck := _box(self, "WindCitadelVictoryDeck", Vector3(5.2, 0.62, 5.0), finish + Vector3(2.0, -0.30, 0.0), navy)
+	victory_deck.rotation.y = deg_to_rad(8.0)
+	_box(self, "WindBeaconPostL", Vector3(0.22, 3.5, 0.22), finish + Vector3(0.5, 1.55, -1.75), gold)
+	_box(self, "WindBeaconPostR", Vector3(0.22, 3.5, 0.22), finish + Vector3(0.5, 1.55, 1.75), gold)
+	_box(self, "WindBeaconCrest", Vector3(0.28, 0.24, 3.7), finish + Vector3(0.5, 3.2, 0.0), cyan)
+	_scenic_sphere("CitadelVictoryBeacon", finish + Vector3(0.5, 2.1, 0.0), Vector3(0.52, 0.52, 0.52), gold)
 
 
 func _build_underwater_temple_course() -> void:
@@ -787,7 +884,7 @@ func _load_world_profile() -> void:
 	if not str(parsed.get("profile_id", "")).begins_with("episode_world_") or bool(parsed.get("reuse_previous_course", true)):
 		push_error("Episode world identity invalid or course reuse forbidden.")
 		return
-	if str(parsed.get("theme", "")) not in ["underwater_temple", "lava_obby"]:
+	if str(parsed.get("theme", "")) not in ["underwater_temple", "lava_obby", "sky_fortress"]:
 		push_error("Unsupported world theme.")
 		return
 	world_profile = parsed
@@ -1121,24 +1218,25 @@ func _build_character() -> void:
 
 func _build_lighting_and_camera() -> void:
 	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
+	var sky_fortress := str(world_profile.get("theme", "")) == "sky_fortress"
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
 	# Procedural gradient sky replaces the flat background color with a richer
 	# twilight horizon while keeping the project fully offline and asset-free.
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.015, 0.075, 0.19) if underwater else Color(0.10, 0.48, 0.96)
-	sky_material.sky_horizon_color = Color(0.025, 0.34, 0.43) if underwater else Color(0.58, 0.84, 1.0)
-	sky_material.ground_bottom_color = Color(0.01, 0.09, 0.16) if underwater else Color(0.34, 0.66, 0.88)
-	sky_material.ground_horizon_color = Color(0.025, 0.22, 0.30) if underwater else Color(0.52, 0.78, 0.94)
+	sky_material.sky_top_color = Color(0.015, 0.075, 0.19) if underwater else (Color(0.035, 0.12, 0.34) if sky_fortress else Color(0.10, 0.48, 0.96))
+	sky_material.sky_horizon_color = Color(0.025, 0.34, 0.43) if underwater else (Color(0.72, 0.84, 1.0) if sky_fortress else Color(0.58, 0.84, 1.0))
+	sky_material.ground_bottom_color = Color(0.01, 0.09, 0.16) if underwater else (Color(0.18, 0.34, 0.62) if sky_fortress else Color(0.34, 0.66, 0.88))
+	sky_material.ground_horizon_color = Color(0.025, 0.22, 0.30) if underwater else (Color(0.58, 0.76, 0.96) if sky_fortress else Color(0.52, 0.78, 0.94))
 	sky_material.sun_angle_max = 18.0
 	sky_material.sun_curve = 0.18
 	sky.sky_material = sky_material
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else Color(0.72, 0.82, 0.96)
-	environment.ambient_light_energy = 1.55 if underwater else 0.88
+	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
+	environment.ambient_light_energy = 1.55 if underwater else (1.05 if sky_fortress else 0.88)
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -1147,7 +1245,7 @@ func _build_lighting_and_camera() -> void:
 	environment.glow_bloom = 0.12
 	environment.glow_hdr_threshold = 1.15
 	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 1.18 if underwater else 1.04
+	environment.adjustment_brightness = 1.18 if underwater else (1.10 if sky_fortress else 1.04)
 	environment.adjustment_contrast = 1.08
 	environment.adjustment_saturation = 1.16
 	environment_node.environment = environment
@@ -1155,7 +1253,7 @@ func _build_lighting_and_camera() -> void:
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key_light.light_energy = 1.75 if underwater else 1.35
+	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else 1.35)
 	key_light.shadow_enabled = not underwater
 	key_light.directional_shadow_max_distance = 48.0
 	add_child(key_light)
@@ -1163,14 +1261,14 @@ func _build_lighting_and_camera() -> void:
 	# Soft cyan fill and purple rim separate the hero from the dark world.
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(0.0, 4.2, 3.0)
-	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else Color(0.12, 0.72, 1.0)
+	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else (Color(0.22, 0.68, 1.0) if sky_fortress else Color(0.12, 0.72, 1.0))
 	fill_light.light_energy = 1.9 if underwater else 1.1
 	fill_light.omni_range = 15.0 if underwater else 10.0
 	add_child(fill_light)
 
 	var rim_light := OmniLight3D.new()
 	rim_light.position = Vector3(1.5, 3.6, -2.8)
-	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else Color(0.58, 0.22, 1.0)
+	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else (Color(1.0, 0.62, 0.22) if sky_fortress else Color(0.58, 0.22, 1.0))
 	rim_light.light_energy = 1.65 if underwater else 1.35
 	rim_light.omni_range = 9.0
 	add_child(rim_light)
