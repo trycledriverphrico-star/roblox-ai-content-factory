@@ -33,10 +33,14 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
     # titles must never silently replay the approved Episode 2 underwater world.
     requested_theme = str(manifest.get("world_theme") or manifest.get("brief", {}).get("world_theme") or "").strip().lower()
     title_key = title.lower()
-    episode_id = str(manifest.get("episode_id", "")).lower()
-    import re
-    episode_numbers = re.findall(r"\d+", episode_id)
-    episode_number = int(episode_numbers[-1]) if episode_numbers else None
+    episode_number_value = manifest.get("episode_number", manifest.get("brief", {}).get("episode_number"))
+    episode_number = int(episode_number_value) if episode_number_value is not None else None
+    # Legacy explicit IDs such as EPISODE_3 remain supported. Generated IDs
+    # like E20261230_123456_abcd are timestamps, not episode ordinals.
+    if episode_number is None:
+        import re
+        episode_match = re.fullmatch(r"(?:episode|ep)[_-]?(\\d+)", str(manifest.get("episode_id", "")).lower())
+        episode_number = int(episode_match.group(1)) if episode_match else None
     underwater = (
         requested_theme == "underwater_temple"
         or "underwater" in title_key
