@@ -810,7 +810,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     renderer.FR = renderer.OUT / "frames"
     renderer.FR.mkdir(parents=True, exist_ok=True)
     capture_dir = (renderer.OUT / "godot_capture_frames").resolve()
-    capture_pattern = str(capture_dir / "frame_%04d.png")
+    capture_pattern = str(capture_dir / "frame_%04d.jpg")
     try:
         if use_godot:
             # Feed the actual episode timeline into the Godot scene. Without this
@@ -878,9 +878,9 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 raise RuntimeError(
                     f"Godot viewport capture exceeded {timeout_seconds} seconds."
                 ) from exc
-            frames = sorted(capture_dir.glob("frame_*.png"))
-            first_frame = capture_dir / "frame_0000.png"
-            last_frame = capture_dir / f"frame_{frame_count - 1:04d}.png"
+            frames = sorted(capture_dir.glob("frame_*.jpg"))
+            first_frame = capture_dir / "frame_0000.jpg"
+            last_frame = capture_dir / f"frame_{frame_count - 1:04d}.jpg"
             if len(frames) != frame_count or not first_frame.is_file() or not last_frame.is_file():
                 raise RuntimeError(
                     "Godot viewport capture produced an incomplete PNG sequence: "

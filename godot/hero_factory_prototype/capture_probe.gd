@@ -92,8 +92,8 @@ func _capture_sequence() -> void:
 			return
 		if not hud_caption.text.strip_edges().is_empty():
 			seen_captions[hud_caption.text.strip_edges()] = true
-		var output_path := "%s/frame_%04d.png" % [output_dir, frame_index]
-		var save_error := captured.save_png(output_path)
+		var output_path := "%s/frame_%04d.jpg" % [output_dir, frame_index]
+		var save_error := captured.save_jpg(output_path, 0.88)
 		if save_error != OK:
 			push_error("Could not save viewport frame %d: %s" % [frame_index, save_error])
 			quit(1)
