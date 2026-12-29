@@ -367,30 +367,36 @@ shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 void vertex() {
-	float wave_a = sin(UV.x * TAU * 8.0 + UV.y * TAU * 3.0 + TIME * 1.2);
-	float wave_b = sin(UV.x * TAU * 5.0 - UV.y * TAU * 7.0 - TIME * 0.8);
-	float wave_c = sin(UV.x * TAU * 13.0 + sin(UV.y * TAU * 6.0 + TIME) * 0.7 + TIME * 1.5);
-	VERTEX.y += wave_a * 0.10 + wave_b * 0.06 + wave_c * 0.025;
+	vec2 p = UV * vec2(5.0, 2.8);
+	float bend = sin(p.y * 2.1 + TIME * 0.55) * 0.34
+		+ sin(p.y * 4.3 - TIME * 0.32) * 0.12;
+	float channel = sin((p.x + bend) * TAU * 1.65 + TIME * 1.25);
+	float ripple = sin(p.y * 8.0 + p.x * 2.0 - TIME * 1.8);
+	VERTEX.y += channel * 0.075 + ripple * 0.018;
 }
 
 void fragment() {
-	float flow_a = sin(UV.x * TAU * 8.0 + UV.y * TAU * 3.0 + TIME * 1.2);
-	float flow_b = sin(UV.x * TAU * 5.0 - UV.y * TAU * 7.0 - TIME * 0.8);
-	float ripple = sin(UV.x * TAU * 13.0 + UV.y * TAU * 6.0 + TIME * 1.5);
-	float flow = flow_a * 0.52 + flow_b * 0.30 + ripple * 0.18;
-	float heat = smoothstep(-0.28, 0.62, flow);
-	float crust = smoothstep(0.62, 0.92, sin(UV.x * TAU * 4.0 - UV.y * TAU * 5.0 + TIME * 0.42));
-	vec3 deep = vec3(0.055, 0.006, 0.002);
-	vec3 red = vec3(0.62, 0.018, 0.003);
-	vec3 orange = vec3(1.0, 0.16, 0.006);
-	vec3 yellow = vec3(1.0, 0.58, 0.035);
-	vec3 lava = mix(deep, red, smoothstep(0.02, 0.58, heat));
-	lava = mix(lava, orange, smoothstep(0.38, 0.78, heat));
-	lava = mix(lava, yellow, smoothstep(0.78, 0.98, heat) * 0.82);
-	lava = mix(lava, deep * 0.42, crust * 0.48);
+	vec2 p = UV * vec2(5.0, 2.8);
+	float bend = sin(p.y * 2.1 + TIME * 0.55) * 0.34
+		+ sin(p.y * 4.3 - TIME * 0.32) * 0.12;
+	float stream = sin((p.x + bend) * TAU * 1.65 + TIME * 1.25);
+	float cross_flow = sin(p.y * 5.0 - p.x * 1.4 + TIME * 0.7);
+	float heat = smoothstep(-0.48, 0.72, stream * 0.78 + cross_flow * 0.12);
+	float crack_pattern = sin((p.x + bend * 0.7) * TAU * 3.2 - p.y * 2.4 + TIME * 0.45);
+	float crust = smoothstep(0.48, 0.88, crack_pattern);
+	vec3 crust_dark = vec3(0.018, 0.006, 0.009);
+	vec3 deep_red = vec3(0.20, 0.009, 0.004);
+	vec3 molten_red = vec3(0.72, 0.035, 0.004);
+	vec3 orange = vec3(1.0, 0.19, 0.012);
+	vec3 hot_core = vec3(1.0, 0.39, 0.035);
+	vec3 lava = mix(crust_dark, deep_red, smoothstep(0.04, 0.34, heat));
+	lava = mix(lava, molten_red, smoothstep(0.28, 0.62, heat));
+	lava = mix(lava, orange, smoothstep(0.58, 0.86, heat));
+	lava = mix(lava, hot_core, smoothstep(0.86, 0.99, heat) * 0.55);
+	lava = mix(lava, crust_dark, crust * 0.58);
 	ALBEDO = lava;
-	EMISSION = lava * (0.24 + heat * 0.34);
-	ROUGHNESS = 0.62;
+	EMISSION = lava * (0.16 + heat * 0.24);
+	ROUGHNESS = 0.78;
 }
 """
 	var material := ShaderMaterial.new()
