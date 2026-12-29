@@ -61,7 +61,7 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     if not platforms or any(p not in allowed for p in platforms):
         raise ValueError("Platforms must be one or more of: youtube, facebook, tiktok.")
     episode_id = "E" + datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:4]
-    episode_number = len(_episode_folders()) + 1
+    episode_number = len(_episode_dirs()) + 1
     folder = ROOT / f"{episode_id}_{_slug(title)}"
     folder.mkdir(parents=True, exist_ok=False)
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
