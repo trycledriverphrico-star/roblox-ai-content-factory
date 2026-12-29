@@ -17,7 +17,11 @@ class VisualIdentityComparisonTests(unittest.TestCase):
         refs = root / "references"
         refs.mkdir()
         for index in range(5):
-            image = Image.new("RGB", (64, 64), (20 + index * 20, 80, 180))
+            image = Image.new("L", (64, 64), 0)
+            for y in range(64):
+                for x in range(64):
+                    if ((x + y + index * 3) % 16) < 8:
+                        image.putpixel((x, y), 255)
             image.save(refs / f"approved_{index}.png")
         return refs
 
@@ -69,7 +73,8 @@ class VisualIdentityComparisonTests(unittest.TestCase):
                 if "ffprobe" in args[0]:
                     return SimpleNamespace(stdout="10.0")
                 output = Path(args[-1])
-                Image.new("RGB", (64, 64), (20, 80, 180)).save(output)
+                with Image.open(refs / "approved_0.png") as reference:
+                    reference.save(output)
                 return SimpleNamespace(stdout="")
 
             with patch("factory.visual_identity.subprocess.run", side_effect=fake_run):
