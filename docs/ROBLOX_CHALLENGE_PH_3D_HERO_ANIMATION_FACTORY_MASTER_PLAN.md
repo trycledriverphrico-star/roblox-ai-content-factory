@@ -1315,3 +1315,25 @@ FACTORY_RENDER_ENGINE=godot FACTORY_REQUIRE_APPROVED_HERO=1 python -m factory ru
 The Godot E2E workflow additionally verifies manifest/task completion, QA status, approved hero profile markers, voice engine/voice, 35-second duration, 18 fps, audio stems, caption cue count, exact 720×1280/630-frame output, and draft-only/not-published release safeguards.
 
 **Documentation:** the workstation architecture/department blueprint is also maintained as `docs/ROBLOX_CHALLENGE_PH_WORKSTATION_BLUEPRINT.md` on this feature branch.
+
+
+## 61. Boss-only CI execution guard and remaining repository protection — 2026-12-29
+
+The creator authorized tightening the workstation so automated validation is initiated only by the repository owner and all release decisions remain creator-controlled.
+
+Implemented on `feature/codespaces-dev-environment`:
+- Added a GitHub Actions job-level actor gate to both jobs in `.github/workflows/episode-e2e.yml`: jobs run only when `github.actor == 'trycledriverphrico-star'`.
+- Added the same actor gate to `.github/workflows/clean-codespaces-verification.yml`.
+- Existing workflow permissions remain read-only (`contents: read`). The Episode E2E workflow continues to assert `DRAFT_ONLY` and `NOT_PUBLISHED`; no publishing credentials or publishing job were added.
+- This is an execution gate, not a substitute for GitHub branch protection: a contributor who can modify workflow files could alter the gate. The branch protection/ruleset write endpoint is not available through the connected GitHub actions in this session, so required reviews/status checks and restricting direct pushes still need to be configured in GitHub repository Settings by the owner.
+
+Verified boundary:
+- These changes do not merge PR #1, modify `main`, approve any episode video, or publish/schedule content.
+- The repository owner remains the only allowed workflow actor under the current workflow definitions. The creator remains the final approver for video acceptance, merge, and public release as separate decisions.
+- A green CI run proves automated checks passed; it does not prove exact hero-reference fidelity, human playback quality, or zero defects. Failed or skipped jobs must never be reported as successful.
+
+Manual owner-only GitHub Settings still required:
+1. Protect `main` and `feature/codespaces-dev-environment` with a ruleset/branch protection policy.
+2. Require pull requests and the relevant CI checks before merge; block force pushes and deletion.
+3. Restrict who may push/merge and keep public release credentials unavailable to CI.
+
