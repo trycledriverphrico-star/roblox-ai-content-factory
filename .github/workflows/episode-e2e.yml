@@ -145,7 +145,7 @@ jobs:
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
           assert render["duration_seconds"] == 48, render["duration_seconds"]
-          assert render["frame_rate"] == 18, render["frame_rate"]
+          assert render["frame_rate"] == 30, render["frame_rate"]
           assert render["audio_tracks_mixed"] == [
               "voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"
           ]
@@ -158,10 +158,10 @@ jobs:
               check=True, capture_output=True, text=True,
           )
           stream = json.loads(probe.stdout)["streams"][0]
-          assert (stream["width"], stream["height"], int(stream["nb_read_frames"])) == (720, 1280, 864), stream
+          assert (stream["width"], stream["height"], int(stream["nb_read_frames"])) == (720, 1280, 1440), stream
           assert release["package_status"] == "DRAFT_ONLY"
           assert release["publish_state"] == "NOT_PUBLISHED"
-          print(f"PASS: {manifest['episode_id']} | Godot 48s | 864 frames | {video.stat().st_size} bytes | awaiting creator review")
+          print(f"PASS: {manifest['episode_id']} | Godot 48s | 1440 frames | {video.stat().st_size} bytes | awaiting creator review")
           PY
       - name: Upload Godot visual-review preview (not a release)
         uses: actions/upload-artifact@v4
