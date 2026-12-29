@@ -381,7 +381,7 @@ void fragment() {
 		+ sin(p.y * 4.3 - TIME * 0.32) * 0.12;
 	float stream = sin((p.x + bend) * TAU * 1.65 + TIME * 1.25);
 	float cross_flow = sin(p.y * 5.0 - p.x * 1.4 + TIME * 0.7);
-	float heat = smoothstep(-0.18, 0.88, stream * 0.72 + cross_flow * 0.08);
+	float heat = smoothstep(0.04, 0.98, stream * 0.64 + cross_flow * 0.045);
 	float crack_pattern = sin((p.x + bend * 0.7) * TAU * 3.2 - p.y * 2.4 + TIME * 0.45);
 	float crust = smoothstep(0.48, 0.88, crack_pattern);
 	vec3 crust_dark = vec3(0.018, 0.006, 0.009);
@@ -391,11 +391,11 @@ void fragment() {
 	vec3 hot_core = vec3(1.0, 0.39, 0.035);
 	vec3 lava = mix(crust_dark, deep_red, smoothstep(0.04, 0.34, heat));
 	lava = mix(lava, molten_red, smoothstep(0.28, 0.62, heat));
-	lava = mix(lava, orange, smoothstep(0.70, 0.94, heat));
-	lava = mix(lava, hot_core, smoothstep(0.94, 0.995, heat) * 0.35);
-	lava = mix(lava, crust_dark, crust * 0.72);
+	lava = mix(lava, orange, smoothstep(0.80, 0.97, heat));
+	lava = mix(lava, hot_core, smoothstep(0.97, 0.999, heat) * 0.20);
+	lava = mix(lava, crust_dark, crust * 0.88);
 	ALBEDO = lava;
-	EMISSION = lava * (0.10 + heat * 0.17);
+	EMISSION = lava * (0.07 + heat * 0.12);
 	ROUGHNESS = 0.78;
 }
 """
