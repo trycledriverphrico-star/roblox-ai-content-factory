@@ -39,7 +39,7 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
     # like E20261230_123456_abcd are timestamps, not episode ordinals.
     if episode_number is None:
         import re
-        episode_match = re.fullmatch(r"(?:episode|ep)[_-]?(\\d+)", str(manifest.get("episode_id", "")).lower())
+        episode_match = re.fullmatch(r"(?:episode|ep)[_-]?(\d+)", str(manifest.get("episode_id", "")).lower())
         episode_number = int(episode_match.group(1)) if episode_match else None
     underwater = (
         requested_theme == "underwater_temple"
