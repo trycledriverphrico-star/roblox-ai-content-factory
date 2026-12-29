@@ -1036,6 +1036,27 @@ func _build_character() -> void:
 		_box(torso, "DiveRegulatorHose", Vector3(0.07, 0.58, 0.07), Vector3(-0.42, 0.22, -0.24), hose_mat)
 		_box(torso, "DiveWaistUtilityBelt", Vector3(0.86, 0.12, 0.48), Vector3(0.0, -0.42, 0.0), tank_mat)
 
+	# Permanent channel identity patch: place this AFTER every episode outfit layer
+	# so vests, harnesses, and diving gear cannot cover the ROBLOX CHALLENGE PH mark.
+	# The raised navy patch keeps the logo readable against every episode palette.
+	var channel_patch_mat := _mat(Color(0.025, 0.055, 0.15), true)
+	var channel_patch_trim := _mat(Color(0.08, 0.92, 1.0), true)
+	_box(torso, "PermanentChannelIdentityPatch", Vector3(0.62, 0.34, 0.035), Vector3(0.0, 0.055, -0.355), channel_patch_trim)
+	_box(torso, "PermanentChannelIdentityFace", Vector3(0.59, 0.31, 0.025), Vector3(0.0, 0.055, -0.379), channel_patch_mat)
+	var permanent_channel_logo := Label3D.new()
+	permanent_channel_logo.name = "PermanentROBLOX_CHALLENGE_PH_ChestLogo"
+	permanent_channel_logo.text = "ROBLOX\\nCHALLENGE PH"
+	permanent_channel_logo.font_size = 34
+	permanent_channel_logo.pixel_size = 0.0020
+	permanent_channel_logo.modulate = Color(0.98, 0.99, 1.0)
+	permanent_channel_logo.outline_size = 4
+	permanent_channel_logo.outline_modulate = Color(0.02, 0.08, 0.18)
+	permanent_channel_logo.position = Vector3(0.0, 0.055, -0.398)
+	permanent_channel_logo.rotation.y = PI
+	permanent_channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	permanent_channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	torso.add_child(permanent_channel_logo)
+
 	# Minimalist friendly face: two small dark eyes, without oversized white sclera
 	# or bright catchlights that change the approved simple face identity.
 	_joint_sphere(head, "EyeLeft", Vector3(-0.145, 0.355, -0.302), 0.038, eye)
