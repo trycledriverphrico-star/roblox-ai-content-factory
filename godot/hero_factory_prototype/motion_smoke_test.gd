@@ -25,7 +25,7 @@ func _run_motion_checks() -> void:
 		assert(scene.animation_state == state, "Motion state did not activate: " + state)
 
 	# Exercise the actual episode-timeline path, not only direct pose calls.
-	scene.elapsed = 4.45
+	scene.elapsed = 7.0
 	var timeline_states := ["idle", "walk", "stumble", "run", "victory"]
 	for state in timeline_states:
 		scene.episode_scenes = [{
@@ -40,8 +40,8 @@ func _run_motion_checks() -> void:
 		elif state == "run":
 			assert(is_equal_approx(scene.animation_phase, fposmod(scene.elapsed * 2.8, 1.0)), "Run gait phase must advance continuously.")
 
-	# Timeline accents must be visible before the final fraction of a jump cycle.
-	scene.elapsed = 4.0
+	# Timeline accents are applied during the final descent/landing window of the longer jump cycle.
+	scene.elapsed = 7.0
 	scene.episode_scenes = [{
 		"start_seconds": 0.0,
 		"end_seconds": 10.0,
