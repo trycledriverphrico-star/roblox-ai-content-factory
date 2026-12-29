@@ -33,6 +33,7 @@ var episode_scenes: Array = []
 var episode_title := "ROBLOX CHALLENGE PH"
 var hero_profile: Dictionary = {}
 var hero_instance: Dictionary = {}
+var world_profile: Dictionary = {}
 var hud_title: Label
 var hud_caption: Label
 var success_mouth: MeshInstance3D
@@ -42,7 +43,8 @@ var success_brow_right: MeshInstance3D
 
 func _ready() -> void:
 	_load_hero_profile()
-	if hero_profile.is_empty():
+	_load_world_profile()
+	if hero_profile.is_empty() or world_profile.is_empty():
 		push_error("Final hero render blocked: approved hero profile is missing or invalid.")
 		get_tree().quit(1)
 		return
@@ -490,6 +492,9 @@ void fragment() {
 	return material
 
 func _build_course() -> void:
+	if str(world_profile.get("theme", "lava_obby")) == "underwater_temple":
+		_build_underwater_temple_course()
+		return
 	var lava_mat := _make_animated_lava_material()
 	var platform_mats: Array[Material] = [
 		_mat(Color(0.08, 0.62, 0.95)),
@@ -533,6 +538,53 @@ func _build_course() -> void:
 	_box(self, "FinishPostR", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(1.0, 1.35, 0.0), gate_mat)
 	_box(self, "FinishHeader", Vector3(2.15, 0.18, 0.18), finish_point + Vector3(0.0, 2.72, 0.0), gate_mat)
 	_build_scenic_environment()
+
+
+func _build_underwater_temple_course() -> void:
+	var stone := _mat(Color(0.20, 0.39, 0.48))
+	var stone_light := _mat(Color(0.36, 0.62, 0.66))
+	var glow := _mat(Color(0.08, 0.88, 0.92), true)
+	var kelp := _mat(Color(0.04, 0.48, 0.30))
+	var coral := _mat(Color(1.0, 0.34, 0.28))
+	var pearl := _mat(Color(0.78, 0.96, 1.0), true)
+	var seabed := MeshInstance3D.new()
+	seabed.name = "AbyssalTempleFloor"
+	var seabed_mesh := PlaneMesh.new()
+	seabed_mesh.size = Vector2(42.0, 28.0)
+	seabed.mesh = seabed_mesh
+	seabed.position = Vector3(10.0, -2.1, 0.0)
+	seabed.material_override = _mat(Color(0.025, 0.12, 0.19))
+	add_child(seabed)
+	route = [
+		Vector3(0.0, 0.0, 0.0), Vector3(3.0, 0.28, -1.8),
+		Vector3(6.0, 0.72, -3.4), Vector3(9.1, 0.35, -0.6),
+		Vector3(12.2, 0.82, 2.4), Vector3(15.4, 1.05, 0.4),
+		Vector3(18.7, 1.35, -2.0)
+	]
+	_box(self, "TempleEntryLanding", Vector3(3.3, 0.62, 3.1), Vector3(-0.1, -0.30, 0.0), stone)
+	for i in range(1, route.size()):
+		var p: Vector3 = route[i]
+		_box(self, "AncientSteppedStone_%02d" % i, Vector3(2.35, 0.48, 2.2), p + Vector3(0.0, -0.24, 0.0), stone_light if i % 2 == 0 else stone)
+	for i in range(4):
+		var x := 3.5 + float(i) * 4.2
+		for side in [-1.0, 1.0]:
+			_box(self, "TemplePillar_%d_%s" % [i, str(side)], Vector3(0.48, 3.1, 0.48), Vector3(x, 0.55, side * 4.1), stone)
+	for i in range(5):
+		var x := 7.0 + float(i) * 1.45
+		var z := -5.0 if i % 2 == 0 else 3.8
+		_box(self, "KelpStem_%02d" % i, Vector3(0.22, 2.8, 0.22), Vector3(x, 0.75, z), kelp)
+		for frond in range(2):
+			_box(self, "KelpFrond_%02d_%02d" % [i, frond], Vector3(0.16, 1.2, 0.12), Vector3(x + (0.5 if frond == 0 else -0.5), 1.0, z), kelp)
+	for i in range(4):
+		var cp := Vector3(5.0 + float(i) * 3.4, 0.35, 5.0 if i % 2 == 0 else -5.2)
+		_scenic_sphere("CoralBloom_%02d" % i, cp, Vector3(0.9, 0.75, 0.9), coral)
+		_scenic_sphere("PearlMarker_%02d" % i, cp + Vector3(0.0, 1.0, 0.0), Vector3(0.3, 0.3, 0.3), pearl)
+	var finish: Vector3 = route[route.size() - 1]
+	_box(self, "PearlGateLeft", Vector3(0.55, 3.8, 0.65), finish + Vector3(-1.55, 1.75, 0.0), stone_light)
+	_box(self, "PearlGateRight", Vector3(0.55, 3.8, 0.65), finish + Vector3(1.55, 1.75, 0.0), stone_light)
+	_box(self, "PearlGateLintel", Vector3(3.6, 0.55, 0.65), finish + Vector3(0.0, 3.65, 0.0), glow)
+	_scenic_sphere("TidalTemplePearl", finish + Vector3(0.0, 2.05, -0.55), Vector3(0.82, 0.82, 0.82), pearl)
+	_box(self, "PearlGateThreshold", Vector3(3.6, 0.22, 2.4), finish + Vector3(0.0, -0.02, 0.0), glow)
 
 
 func _scenic_sphere(label: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
@@ -649,6 +701,27 @@ func _build_obstacle_bridge(platform_mats: Array[Material]) -> void:
 			var support_t := float(support_index) / float(support_count - 1)
 			var support_x := lerpf(bridge_start.x, bridge_end.x, support_t)
 			_box(self, "BridgeRailSupport_%s_%02d" % [str(side), support_index], Vector3(0.12, 0.60, 0.12), Vector3(support_x, 0.31, rail_center_z + side * 1.12), rail_mat)
+
+
+func _load_world_profile() -> void:
+	var path := "res://episode_world_profile.json"
+	if not FileAccess.file_exists(path):
+		if not FileAccess.file_exists("res://episode_hero_profile.json"):
+			world_profile = {"theme": "lava_obby", "profile_id": "standalone_smoke_test"}
+			return
+		push_error("Episode world profile missing: " + path)
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary):
+		push_error("Episode world profile is invalid.")
+		return
+	if not str(parsed.get("profile_id", "")).begins_with("episode_world_") or bool(parsed.get("reuse_previous_course", true)):
+		push_error("Episode world identity invalid or course reuse forbidden.")
+		return
+	if str(parsed.get("theme", "")) not in ["underwater_temple", "lava_obby"]:
+		push_error("Unsupported world theme.")
+		return
+	world_profile = parsed
 
 
 func _load_hero_profile() -> void:
@@ -907,23 +980,24 @@ func _build_character() -> void:
 	_box(right_knee, "RightSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
 
 func _build_lighting_and_camera() -> void:
+	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
 	# Procedural gradient sky replaces the flat background color with a richer
 	# twilight horizon while keeping the project fully offline and asset-free.
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.10, 0.48, 0.96)
-	sky_material.sky_horizon_color = Color(0.58, 0.84, 1.0)
-	sky_material.ground_bottom_color = Color(0.34, 0.66, 0.88)
-	sky_material.ground_horizon_color = Color(0.52, 0.78, 0.94)
+	sky_material.sky_top_color = Color(0.015, 0.075, 0.19) if underwater else Color(0.10, 0.48, 0.96)
+	sky_material.sky_horizon_color = Color(0.025, 0.34, 0.43) if underwater else Color(0.58, 0.84, 1.0)
+	sky_material.ground_bottom_color = Color(0.01, 0.09, 0.16) if underwater else Color(0.34, 0.66, 0.88)
+	sky_material.ground_horizon_color = Color(0.025, 0.22, 0.30) if underwater else Color(0.52, 0.78, 0.94)
 	sky_material.sun_angle_max = 18.0
 	sky_material.sun_curve = 0.18
 	sky.sky_material = sky_material
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_color = Color(0.72, 0.82, 0.96)
+	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else Color(0.72, 0.82, 0.96)
 	environment.ambient_light_energy = 0.88
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
@@ -949,14 +1023,14 @@ func _build_lighting_and_camera() -> void:
 	# Soft cyan fill and purple rim separate the hero from the dark world.
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(0.0, 4.2, 3.0)
-	fill_light.light_color = Color(0.12, 0.72, 1.0)
+	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else Color(0.12, 0.72, 1.0)
 	fill_light.light_energy = 1.1
 	fill_light.omni_range = 10.0
 	add_child(fill_light)
 
 	var rim_light := OmniLight3D.new()
 	rim_light.position = Vector3(1.5, 3.6, -2.8)
-	rim_light.light_color = Color(0.58, 0.22, 1.0)
+	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else Color(0.58, 0.22, 1.0)
 	rim_light.light_energy = 1.35
 	rim_light.omni_range = 9.0
 	add_child(rim_light)
