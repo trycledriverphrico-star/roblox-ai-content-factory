@@ -926,10 +926,24 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             # file, the prototype would render its generic fallback HUD rather than
             # the current episode's title, motion cues, and timed captions.
             caption_manifest = json.loads(caption_path.read_text(encoding="utf-8"))
-            godot_scenes = _build_godot_caption_timeline(script, caption_manifest)
+            godot_caption_cues = _build_godot_caption_timeline(script, caption_manifest)
+            godot_scenes = []
+            for scene in scenes:
+                scene_caption = str(scene.get("caption") or scene.get("narration") or "").strip()
+                if not scene_caption:
+                    raise ValueError(f"Godot scene {scene.get('scene')} is missing a fallback caption.")
+                godot_scenes.append({
+                    "start_seconds": float(scene["start_seconds"]),
+                    "end_seconds": float(scene["end_seconds"]),
+                    "beat_id": str(scene.get("beat_id", "challenge")),
+                    "motion_state": str(scene.get("motion_state", "idle")),
+                    "caption": scene_caption,
+                    "narration": str(scene.get("narration", scene_caption)),
+                })
             _write_json(godot_episode_script_path, {
                 "title": str(script.get("title", manifest.get("title", "ROBLOX CHALLENGE PH"))),
                 "scenes": godot_scenes,
+                "caption_cues": godot_caption_cues,
             })
             shutil.rmtree(capture_dir, ignore_errors=True)
             capture_dir.mkdir(parents=True, exist_ok=True)
