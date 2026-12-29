@@ -548,20 +548,29 @@ func _build_course() -> void:
 
 
 func _build_underwater_temple_course() -> void:
-	var stone := _mat(Color(0.20, 0.39, 0.48))
-	var stone_light := _mat(Color(0.36, 0.62, 0.66))
+	var stone := _mat(Color(0.20, 0.43, 0.54))
+	var stone_light := _mat(Color(0.48, 0.76, 0.79))
 	var glow := _mat(Color(0.08, 0.88, 0.92), true)
-	var kelp := _mat(Color(0.04, 0.48, 0.30))
-	var coral := _mat(Color(1.0, 0.34, 0.28))
-	var pearl := _mat(Color(0.78, 0.96, 1.0), true)
+	var kelp := _mat(Color(0.08, 0.68, 0.48))
+	var coral := _mat(Color(1.0, 0.42, 0.32))
+	var coral_gold := _mat(Color(1.0, 0.70, 0.28), true)
+	var coral_violet := _mat(Color(0.70, 0.42, 0.96))
+	var reef_sand := _mat(Color(0.22, 0.55, 0.62))
+	var pearl := _mat(Color(0.82, 0.98, 1.0), true)
 	var seabed := MeshInstance3D.new()
 	seabed.name = "AbyssalTempleFloor"
 	var seabed_mesh := PlaneMesh.new()
 	seabed_mesh.size = Vector2(42.0, 28.0)
 	seabed.mesh = seabed_mesh
 	seabed.position = Vector3(10.0, -2.1, 0.0)
-	seabed.material_override = _mat(Color(0.025, 0.12, 0.19))
+	seabed.material_override = _mat(Color(0.10, 0.34, 0.42))
 	add_child(seabed)
+	# Soft reef shelves fill the lower portrait frame without blocking the route.
+	for shelf_index in range(7):
+		var shelf_x := -2.0 + float(shelf_index) * 4.0
+		var shelf_z := 13.2 if shelf_index % 2 == 0 else -13.2
+		_scenic_sphere("SeabedReefShelf_%02d" % shelf_index, Vector3(shelf_x, -1.55, shelf_z), Vector3(3.1, 0.62, 2.0), reef_sand)
+		_scenic_sphere("SeabedSoftRidge_%02d" % shelf_index, Vector3(shelf_x + 0.4, -1.18, shelf_z - 0.35), Vector3(1.7, 0.30, 1.25), stone_light)
 	route = [
 		Vector3(0.0, 0.0, 0.0), Vector3(3.0, 0.28, -1.8),
 		Vector3(6.0, 0.72, -3.4), Vector3(9.1, 0.35, -0.6),
@@ -595,10 +604,10 @@ func _build_underwater_temple_course() -> void:
 	_box(self, "PearlGateLintel", Vector3(2.8, 0.22, 0.28), gate_center + Vector3(0.0, 2.25, 0.0), glow)
 	_scenic_sphere("TidalTemplePearl", gate_center + Vector3(0.0, 1.65, -0.45), Vector3(0.58, 0.58, 0.58), pearl)
 	_box(self, "PearlGateThreshold", Vector3(2.8, 0.12, 1.8), gate_center + Vector3(0.0, -0.02, 0.0), glow)
-	_build_underwater_temple_scenery(stone, stone_light, kelp, coral, pearl, glow)
+	_build_underwater_temple_scenery(stone, stone_light, kelp, coral, pearl, glow, coral_gold, coral_violet, reef_sand)
 
 
-func _build_underwater_temple_scenery(stone: Material, stone_light: Material, kelp: Material, coral: Material, pearl: Material, glow: Material) -> void:
+func _build_underwater_temple_scenery(stone: Material, stone_light: Material, kelp: Material, coral: Material, pearl: Material, glow: Material, coral_gold: Material, coral_violet: Material, reef_sand: Material) -> void:
 	# Dense, readable underwater landmarks surround the traversable route.
 	# These are deliberately separate from the Episode 1 floating-island set.
 	for arch_index in range(3):
@@ -608,32 +617,40 @@ func _build_underwater_temple_scenery(stone: Material, stone_light: Material, ke
 		_box(self, "TempleArchRight_%02d" % arch_index, Vector3(0.62, 4.4, 0.72), Vector3(x, 1.35, z + 2.0), stone)
 		_box(self, "TempleArchTop_%02d" % arch_index, Vector3(0.62, 0.62, 4.7), Vector3(x, 3.65, z), stone_light)
 		_box(self, "TempleArchRune_%02d" % arch_index, Vector3(0.16, 1.25, 0.16), Vector3(x - 0.36, 2.0, z), glow)
-	for plant_index in range(12):
-		var px := -4.0 + float(plant_index) * 2.25
-		var pz := 10.8 if plant_index % 2 == 0 else -10.8
+	for plant_index in range(16):
+		var px := -5.0 + float(plant_index) * 2.0
+		var pz := 10.4 if plant_index % 2 == 0 else -10.4
 		var base := Vector3(px, -0.25, pz)
-		_box(self, "KelpTrunk_%02d" % plant_index, Vector3(0.20, 2.7, 0.20), base + Vector3(0.0, 1.1, 0.0), kelp)
-		for leaf_index in range(3):
+		_box(self, "KelpTrunk_%02d" % plant_index, Vector3(0.24, 3.1, 0.24), base + Vector3(0.0, 1.25, 0.0), kelp)
+		for leaf_index in range(4):
 			var side := -1.0 if leaf_index % 2 == 0 else 1.0
-			var frond := _scenic_sphere("KelpLeaf_%02d_%02d" % [plant_index, leaf_index], base + Vector3(side * (0.35 + float(leaf_index) * 0.10), 1.0 + float(leaf_index) * 0.48, 0.0), Vector3(0.20, 0.82, 0.16), kelp)
-			frond.rotation.z = side * deg_to_rad(22.0)
-	for coral_index in range(16):
-		var cx := -3.5 + float(coral_index) * 1.55
-		var cz := 12.0 if coral_index % 2 == 0 else -12.0
-		var origin := Vector3(cx, -0.25, cz)
-		_scenic_sphere("ReefBase_%02d" % coral_index, origin, Vector3(0.72, 0.38, 0.68), stone)
-		for branch in range(3):
-			var branch_pos := origin + Vector3((float(branch) - 1.0) * 0.34, 0.55 + float(branch % 2) * 0.18, 0.0)
-			var bloom := _scenic_sphere("CoralBranch_%02d_%02d" % [coral_index, branch], branch_pos, Vector3(0.22, 0.62, 0.22), coral)
-			bloom.rotation.z = deg_to_rad(float(branch - 1) * 18.0)
+			var frond := _scenic_sphere("KelpLeaf_%02d_%02d" % [plant_index, leaf_index], base + Vector3(side * (0.42 + float(leaf_index) * 0.08), 0.85 + float(leaf_index) * 0.52, 0.0), Vector3(0.24, 0.92, 0.18), kelp)
+			frond.rotation.z = side * deg_to_rad(27.0)
+	for coral_index in range(20):
+		var cx := -5.0 + float(coral_index) * 1.55
+		var cz := 11.8 if coral_index % 2 == 0 else -11.8
+		var origin := Vector3(cx, -0.18, cz)
+		var base_material: Material = reef_sand if coral_index % 3 == 0 else stone
+		_scenic_sphere("ReefBase_%02d" % coral_index, origin, Vector3(0.82, 0.42, 0.78), base_material)
+		var branch_material: Material = coral if coral_index % 3 == 0 else (coral_gold if coral_index % 3 == 1 else coral_violet)
+		for branch in range(5):
+			var branch_pos := origin + Vector3((float(branch) - 2.0) * 0.26, 0.48 + float(branch % 3) * 0.19, 0.0)
+			var bloom := _scenic_sphere("CoralBranch_%02d_%02d" % [coral_index, branch], branch_pos, Vector3(0.19, 0.48 + float(branch % 2) * 0.18, 0.19), branch_material)
+			bloom.rotation.z = deg_to_rad(float(branch - 2) * 15.0)
+		for fan in range(2):
+			var fan_leaf := _scenic_sphere("CoralFan_%02d_%02d" % [coral_index, fan], origin + Vector3(-0.48 + float(fan) * 0.96, 0.36, 0.22), Vector3(0.32, 0.48, 0.12), branch_material)
+			fan_leaf.rotation.z = deg_to_rad(-24.0 if fan == 0 else 24.0)
 	for bubble_index in range(18):
 		var bx := -2.0 + float(bubble_index) * 1.35
 		var bz := -9.0 if bubble_index % 2 == 0 else 9.0
 		_scenic_sphere("PearlBubble_%02d" % bubble_index, Vector3(bx, 2.2 + float(bubble_index % 4) * 0.62, bz), Vector3(0.16, 0.16, 0.16), pearl)
-	# A large, unmistakable temple silhouette anchors the far background.
-	for side in [-1.0, 1.0]:
-		_box(self, "DistantSanctumTower_%s" % str(side), Vector3(2.0, 8.0, 2.0), Vector3(22.5, 2.0, side * 13.5), stone)
-		_box(self, "DistantSanctumCrown_%s" % str(side), Vector3(3.0, 0.8, 3.0), Vector3(22.5, 6.4, side * 13.5), stone_light)
+	# Layered temple skyline fills the upper distance behind the action plane.
+	for tower_index in range(5):
+		var tower_x := 8.0 + float(tower_index) * 4.4
+		var tower_z := -15.0 if tower_index % 2 == 0 else 15.0
+		_box(self, "DistantSanctumTower_%02d" % tower_index, Vector3(2.2, 7.0 + float(tower_index % 2) * 1.4, 2.2), Vector3(tower_x, 1.6, tower_z), stone_light)
+		_box(self, "DistantSanctumCrown_%02d" % tower_index, Vector3(3.0, 0.72, 3.0), Vector3(tower_x, 5.5 + float(tower_index % 2) * 0.7, tower_z), stone)
+		_box(self, "SanctumRune_%02d" % tower_index, Vector3(0.16, 2.0, 0.16), Vector3(tower_x, 2.0, tower_z - 1.16), glow)
 	# Keep the sanctum towers as distant landmarks. A cross-route glowing bridge
 	# previously crossed the finish camera and obscured the hero for the final beats.
 
@@ -1004,6 +1021,21 @@ func _build_character() -> void:
 		_box(torso, "ExplorerHarnessLeft", Vector3(0.12, 0.72, 0.48), Vector3(-0.30, 0.0, 0.0), expedition_orange)
 		_box(torso, "ExplorerHarnessRight", Vector3(0.12, 0.72, 0.48), Vector3(0.30, 0.0, 0.0), expedition_orange)
 		_box(torso, "OxygenPack", Vector3(0.58, 0.62, 0.22), Vector3(0.0, 0.0, 0.30), trim)
+	if headwear == "diving_helmet":
+		# Add a recognizable expedition harness, air tanks, regulator hose and gauge.
+		var tank_mat := _mat(Color(0.96, 0.48, 0.12), true)
+		var hose_mat := _mat(Color(0.08, 0.90, 0.92), true)
+		_box(torso, "DiveTankLeft", Vector3(0.22, 0.72, 0.24), Vector3(-0.22, 0.02, 0.34), tank_mat)
+		_box(torso, "DiveTankRight", Vector3(0.22, 0.72, 0.24), Vector3(0.22, 0.02, 0.34), tank_mat)
+		_box(torso, "DiveTankTopLeft", Vector3(0.25, 0.10, 0.26), Vector3(-0.22, 0.40, 0.34), cyan)
+		_box(torso, "DiveTankTopRight", Vector3(0.25, 0.10, 0.26), Vector3(0.22, 0.40, 0.34), cyan)
+		_box(torso, "DiveHarnessLeft", Vector3(0.12, 0.82, 0.48), Vector3(-0.34, 0.02, 0.02), trim)
+		_box(torso, "DiveHarnessRight", Vector3(0.12, 0.82, 0.48), Vector3(0.34, 0.02, 0.02), trim)
+		_box(torso, "DiveChestBuckle", Vector3(0.22, 0.18, 0.08), Vector3(0.0, -0.24, -0.27), tank_mat)
+		_scenic_sphere("DivePressureGauge", Vector3(0.30, 0.22, -0.30), Vector3(0.16, 0.16, 0.06), pearl if false else cyan)
+		_box(torso, "DiveRegulatorHose", Vector3(0.07, 0.58, 0.07), Vector3(-0.42, 0.22, -0.24), hose_mat)
+		_box(torso, "DiveWaistUtilityBelt", Vector3(0.86, 0.12, 0.48), Vector3(0.0, -0.42, 0.0), tank_mat)
+
 	# Minimalist friendly face: two small dark eyes, without oversized white sclera
 	# or bright catchlights that change the approved simple face identity.
 	_joint_sphere(head, "EyeLeft", Vector3(-0.145, 0.355, -0.302), 0.038, eye)
@@ -1084,7 +1116,7 @@ func _build_lighting_and_camera() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else Color(0.72, 0.82, 0.96)
-	environment.ambient_light_energy = 1.25 if underwater else 0.88
+	environment.ambient_light_energy = 1.55 if underwater else 0.88
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -1102,7 +1134,7 @@ func _build_lighting_and_camera() -> void:
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
 	key_light.light_energy = 1.75 if underwater else 1.35
-	key_light.shadow_enabled = true
+	key_light.shadow_enabled = not underwater
 	key_light.directional_shadow_max_distance = 48.0
 	add_child(key_light)
 
@@ -1110,7 +1142,7 @@ func _build_lighting_and_camera() -> void:
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(0.0, 4.2, 3.0)
 	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else Color(0.12, 0.72, 1.0)
-	fill_light.light_energy = 1.65 if underwater else 1.1
+	fill_light.light_energy = 1.9 if underwater else 1.1
 	fill_light.omni_range = 15.0 if underwater else 10.0
 	add_child(fill_light)
 
