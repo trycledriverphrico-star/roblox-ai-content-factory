@@ -392,6 +392,31 @@ func _pivot(parent: Node3D, label: String, position: Vector3) -> Node3D:
 	parent.add_child(pivot)
 	return pivot
 
+
+func _joint_sphere(parent: Node3D, label: String, position: Vector3, radius: float, material: Material) -> MeshInstance3D:
+	var joint := MeshInstance3D.new()
+	joint.name = label
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	joint.mesh = mesh
+	joint.position = position
+	joint.material_override = material
+	parent.add_child(joint)
+	return joint
+
+
+func _build_block_hand(parent: Node3D, side: String, skin_material: Material, side_sign: float) -> void:
+	# Three compact block fingers and a thumb keep the silhouette readable
+	# at phone scale while remaining compatible with the existing elbow pivot.
+	_box(parent, side + "Palm", Vector3(0.25, 0.20, 0.29), Vector3(0.0, -0.52, -0.015), skin_material)
+	for finger_index in range(3):
+		var finger_x := (float(finger_index) - 1.0) * 0.075
+		_box(parent, side + "Finger_%d" % finger_index, Vector3(0.065, 0.14, 0.085), Vector3(finger_x, -0.68, -0.045), skin_material)
+	_box(parent, side + "Thumb", Vector3(0.085, 0.13, 0.09), Vector3(side_sign * 0.16, -0.55, -0.04), skin_material)
+
 func _make_animated_lava_material() -> ShaderMaterial:
 	# A subdivided sea surface gives the flowing lava visible wave relief as well
 	# as animated color bands. Keep the shader procedural and lightweight.
@@ -567,19 +592,30 @@ func _build_character() -> void:
 	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
 	_box(head, "EyeLeft", Vector3(0.055, 0.065, 0.025), Vector3(-0.145, 0.34, -0.298), eye)
 	_box(head, "EyeRight", Vector3(0.055, 0.065, 0.025), Vector3(0.145, 0.34, -0.298), eye)
+	# Original expressive brows and a subtle cheek/smile detail; keep the
+	# approved eye spacing, face shape, and recognizable friendly expression.
+	_box(head, "BrowLeft", Vector3(0.085, 0.025, 0.025), Vector3(-0.145, 0.425, -0.30), hair)
+	_box(head, "BrowRight", Vector3(0.085, 0.025, 0.025), Vector3(0.145, 0.425, -0.30), hair)
 	_box(head, "Smile", Vector3(0.16, 0.025, 0.025), Vector3(0.0, 0.18, -0.30), eye)
+	_box(head, "SmileHighlight", Vector3(0.10, 0.012, 0.012), Vector3(0.0, 0.205, -0.314), _mat(Color(0.98, 0.82, 0.68)))
 
 	left_shoulder = _pivot(torso, "LeftShoulder", Vector3(-0.51, 0.30, 0.0))
 	_box(left_shoulder, "LeftUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
 	left_elbow = _pivot(left_shoulder, "LeftElbow", Vector3(0.0, -0.46, 0.0))
+	_joint_sphere(left_shoulder, "LeftShoulderJoint", Vector3.ZERO, 0.145, skin)
 	_box(left_elbow, "LeftLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
+	_joint_sphere(left_elbow, "LeftElbowJoint", Vector3.ZERO, 0.125, skin)
 	_box(left_elbow, "LeftWristBand", Vector3(0.27, 0.09, 0.30), Vector3(0.0, -0.39, 0.0), cyan)
+	_build_block_hand(left_elbow, "LeftHand", skin, -1.0)
 
 	right_shoulder = _pivot(torso, "RightShoulder", Vector3(0.51, 0.30, 0.0))
 	_box(right_shoulder, "RightUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
+	_joint_sphere(right_shoulder, "RightShoulderJoint", Vector3.ZERO, 0.145, skin)
 	right_elbow = _pivot(right_shoulder, "RightElbow", Vector3(0.0, -0.46, 0.0))
 	_box(right_elbow, "RightLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
+	_joint_sphere(right_elbow, "RightElbowJoint", Vector3.ZERO, 0.125, skin)
 	_box(right_elbow, "RightWristBand", Vector3(0.27, 0.09, 0.30), Vector3(0.0, -0.39, 0.0), cyan)
+	_build_block_hand(right_elbow, "RightHand", skin, 1.0)
 
 	left_hip = _pivot(rig, "LeftHip", Vector3(-0.22, 0.84, 0.0))
 	_box(left_hip, "LeftUpperLeg", Vector3(0.32, 0.48, 0.34), Vector3(0.0, -0.24, 0.0), pants)
