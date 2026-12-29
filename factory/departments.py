@@ -1125,6 +1125,33 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     ]
 
 
+def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_info: dict[str, Any]) -> bool:
+    """Require caption windows to track measured narration audio, not just scene durations."""
+    if caption_info.get("timing_basis") != "measured_neural_voice_segment_duration_plus_0.25s_readability_hold":
+        return False
+    cues = caption_info.get("cues", [])
+    voice_by_scene = {
+        int(item["scene"]): item
+        for item in voice_info.get("segments", [])
+        if isinstance(item, dict) and "scene" in item
+    }
+    if not cues:
+        return False
+    for cue in cues:
+        try:
+            scene_number = int(cue["scene"])
+            voice_segment = voice_by_scene[scene_number]
+            start = float(cue["start_seconds"])
+            end = float(cue["end_seconds"])
+            voice_start = float(voice_segment["start_seconds"])
+            voice_end = voice_start + float(voice_segment["audio_duration_seconds"]) + 0.251
+        except (KeyError, TypeError, ValueError):
+            return False
+        if start < voice_start - 0.001 or end > voice_end:
+            return False
+    return True
+
+
 def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Run a technical release-candidate gate; never approves or publishes content."""
     import shutil
@@ -1197,27 +1224,10 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
            f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
     voice_manifest_path = folder / "voice" / "voice_manifest.json"
     voice_info = json.loads(voice_manifest_path.read_text(encoding="utf-8")) if voice_manifest_path.is_file() else {}
-    voice_by_scene = {
-        int(item["scene"]): item
-        for item in voice_info.get("segments", [])
-        if isinstance(item, dict) and "scene" in item
-    }
-    measured_timing = caption_info.get("timing_basis") == (
-        "measured_neural_voice_segment_duration_plus_0.25s_readability_hold"
-    )
-    aligned_cues = bool(cues) and all(
-        int(cue.get("scene", -1)) in voice_by_scene
-        and float(cue["start_seconds"]) >= float(voice_by_scene[int(cue["scene"])].get("start_seconds", 0.0)) - 0.001
-        and float(cue["end_seconds"]) <= (
-            float(voice_by_scene[int(cue["scene"])].get("start_seconds", 0.0))
-            + float(voice_by_scene[int(cue["scene"])].get("audio_duration_seconds", 0.0))
-            + 0.251
-        )
-        for cue in cues
-    )
+    caption_voice_aligned = _caption_cues_align_to_voice_segments(caption_info, voice_info)
     record(
         "caption_narration_alignment",
-        measured_timing and aligned_cues,
+        caption_voice_aligned,
         "Caption cues must use measured voice-segment durations and remain within each spoken segment plus a 0.25s readability hold.",
     )
     is_godot_render = "Godot 4" in str(render_info.get("visual_source", ""))
