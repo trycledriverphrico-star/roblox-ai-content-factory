@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-import pytest
+import unittest
 
 from factory.departments import _episode_hero_profile, _story_data
 
@@ -67,7 +67,7 @@ def test_episode_hero_identity_is_not_the_reusable_episode_one_skin():
 def test_generic_obby_title_does_not_force_episode_two_hero_or_world():
     profile = _episode_hero_profile(BASE_PROFILE, "EPISODE_3", "Can You Beat This Obby?")
     assert profile["design"]["archetype"] != "deep_sea_explorer"
-    with pytest.raises(ValueError, match="genuinely new third world/course renderer"):
+    with unittest.TestCase().assertRaisesRegex(ValueError, "genuinely new third world/course renderer"):
         _story_data({
             "episode_id": "EPISODE_3",
             "title": "Can You Beat This Obby?",
