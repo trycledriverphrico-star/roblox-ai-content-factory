@@ -97,9 +97,10 @@ func _update_hero(delta: float) -> void:
 		animation_phase = (p - 0.94) / 0.06
 		_pose_idle(animation_phase)
 
-	# Scene cues are applied only in the grounded tail of each route cycle.
-	# Airborne, falling, and landing phases retain their dedicated poses.
-	if p >= 0.94:
+	# Scene cues enter during the final descent/landing window, so each story
+	# beat has a readable character accent instead of a near-invisible idle tail.
+	# The main takeoff and airborne poses remain dedicated jump animation.
+	if p >= 0.82:
 		var scene_cue := _scene_at_time(elapsed)
 		var cue_state := str(scene_cue.get("motion_state", "idle"))
 		if cue_state in ["idle", "walk", "run", "stumble", "victory"]:
@@ -316,19 +317,41 @@ func _play_victory(time_value: float, delta: float = 1.0 / 60.0) -> void:
 	# Turn the approved hero toward the established camera for a clear,
 	# memorable finish pose. This changes animation only, never the skin.
 	# Exponential smoothing keeps the turn consistent at different frame rates.
-	var camera_facing_yaw := atan2(-CAMERA_OFFSET.x, -CAMERA_OFFSET.z)
+	var active_camera_offset := _camera_offset_for_scene()
+	var camera_facing_yaw := atan2(-active_camera_offset.x, -active_camera_offset.z)
 	var turn_weight := 1.0 - exp(-3.0 * maxf(delta, 0.0))
 	hero.rotation.y = lerp_angle(hero.rotation.y, camera_facing_yaw, turn_weight)
 	animation_state = "victory"
 	animation_phase = time_value
 	_pose_victory(time_value)
 
+func _camera_offset_for_scene() -> Vector3:
+	var scene := _scene_at_time(elapsed)
+	match str(scene.get("beat_id", "challenge")):
+		"hook":
+			return Vector3(6.2, 4.2, -7.8) # establish the lava field and route
+		"challenge":
+			return Vector3(4.8, 3.3, -6.0) # readable three-quarter tracking
+		"near_miss":
+			return Vector3(6.4, 2.6, -4.8) # lower side angle for the jump arc
+		"finish":
+			return Vector3(3.6, 2.7, -5.0) # closer, lower victory framing
+		"twist":
+			return Vector3(7.8, 4.8, -9.0) # pull back for the final reveal
+	return CAMERA_OFFSET
+
+
 func _update_camera(delta: float) -> void:
 	if camera == null:
 		return
-	var target := hero.global_position + CAMERA_OFFSET
-	camera.global_position = camera.global_position.lerp(target, minf(delta * 3.0, 1.0))
-	camera.look_at(hero.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)
+	var offset := _camera_offset_for_scene()
+	var target := hero.global_position + offset
+	var smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
+	camera.global_position = camera.global_position.lerp(target, smoothing)
+	var look_target := hero.global_position + Vector3(0.0, 1.15, 0.0)
+	if str(_scene_at_time(elapsed).get("beat_id", "")) == "twist":
+		look_target += Vector3(1.2, 0.65, 0.0)
+	camera.look_at(look_target, Vector3.UP)
 
 func _mat(color: Color, emission := false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -364,7 +387,7 @@ func _make_animated_lava_material() -> ShaderMaterial:
 	var shader := Shader.new()
 	shader.code = """
 shader_type spatial;
-render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+render_mode unshaded, cull_back;
 
 void vertex() {
 	vec2 p = UV * vec2(5.0, 2.8);
@@ -381,21 +404,21 @@ void fragment() {
 		+ sin(p.y * 4.3 - TIME * 0.32) * 0.12;
 	float stream = sin((p.x + bend) * TAU * 1.65 + TIME * 1.25);
 	float cross_flow = sin(p.y * 5.0 - p.x * 1.4 + TIME * 0.7);
-	float heat = smoothstep(0.04, 0.98, stream * 0.64 + cross_flow * 0.045);
+	float heat = smoothstep(0.28, 0.78, stream * 0.64 + cross_flow * 0.045);
 	float crack_pattern = sin((p.x + bend * 0.7) * TAU * 3.2 - p.y * 2.4 + TIME * 0.45);
-	float crust = smoothstep(0.48, 0.88, crack_pattern);
+	float crust = smoothstep(0.36, 0.78, crack_pattern);
 	vec3 crust_dark = vec3(0.018, 0.006, 0.009);
 	vec3 deep_red = vec3(0.20, 0.009, 0.004);
 	vec3 molten_red = vec3(0.72, 0.035, 0.004);
 	vec3 orange = vec3(1.0, 0.19, 0.012);
 	vec3 hot_core = vec3(1.0, 0.39, 0.035);
 	vec3 lava = mix(crust_dark, deep_red, smoothstep(0.04, 0.34, heat));
-	lava = mix(lava, molten_red, smoothstep(0.28, 0.62, heat));
-	lava = mix(lava, orange, smoothstep(0.80, 0.97, heat));
+	lava = mix(lava, molten_red, smoothstep(0.34, 0.70, heat));
+	lava = mix(lava, orange, smoothstep(0.84, 0.97, heat));
 	lava = mix(lava, hot_core, smoothstep(0.97, 0.999, heat) * 0.20);
-	lava = mix(lava, crust_dark, crust * 0.88);
+	lava = mix(lava, crust_dark, crust * 0.96);
 	ALBEDO = lava;
-	EMISSION = lava * (0.07 + heat * 0.12);
+	EMISSION = lava * (0.035 + heat * 0.085);
 	ROUGHNESS = 0.78;
 }
 """
