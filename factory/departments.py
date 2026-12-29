@@ -1089,6 +1089,23 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         render_info.get("caption_capture_validation") == expected_caption_validation,
         "Render manifest must identify the caption compositing path used for this renderer.",
     )
+
+    # Pixel-level comparison is only a near-duplicate detector, not semantic
+    # proof that the hero, course, or world is original. Missing references,
+    # extraction failures, or suspiciously similar frames must block the gate.
+    from factory.visual_identity import compare_episode_frames
+    reference_dir = manifest.get("approved_reference_frames_dir")
+    comparison = compare_episode_frames(
+        video_path=video,
+        reference_frames_dir=Path(reference_dir) if reference_dir else None,
+        ffmpeg_path=shutil.which("ffmpeg"),
+        report_path=folder / "qa" / "visual_identity_comparison.json",
+    )
+    record(
+        "visual_pixel_comparison",
+        comparison.get("status") == "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
+        comparison.get("summary", "Visual comparison did not complete."),
+    )
     technical_passed = all(item["passed"] for item in checks)
     # Automated metadata checks are not a creative or human playback approval.
     # Fail closed until a separate, explicit reviewer record is supplied.
@@ -1111,7 +1128,7 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "technical_status": "PASSED" if technical_passed else "FAILED",
         "checks": checks,
         "automated_scope": "File presence, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, and caption cue timing only.",
-        "not_automated": ["Actual visual originality against approved episodes", "Full human playback review", "Visual continuity and motion quality", "Narration pronunciation and mix quality", "Caption readability and synchronization", "Creator approval"],
+        "not_automated": ["Semantic originality of hero, course, obstacles, and world (pixel comparison cannot prove this)", "Full human playback review", "Visual continuity and motion quality", "Narration pronunciation and mix quality", "Caption readability and synchronization", "Creator approval"],
         "human_review_required": not reviewer_approved,
         "reviewer_approval": human_review if reviewer_approved else None,
         "publishing_state": "NOT_PUBLISHED",
