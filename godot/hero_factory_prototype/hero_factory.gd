@@ -498,7 +498,7 @@ func _build_course() -> void:
 	var lava_sea := MeshInstance3D.new()
 	lava_sea.name = "LavaSea"
 	var lava_mesh := PlaneMesh.new()
-	lava_mesh.size = Vector2(30.0, 14.0)
+	lava_mesh.size = Vector2(26.0, 7.0)
 	lava_mesh.subdivide_width = 96
 	lava_mesh.subdivide_depth = 96
 	lava_sea.mesh = lava_mesh
@@ -592,6 +592,25 @@ func _build_scenic_environment() -> void:
 		_scenic_sphere("Cloud_%02d_A" % index, center, Vector3(2.3, 0.72, 1.1), cloud_material)
 		_scenic_sphere("Cloud_%02d_B" % index, center + Vector3(1.35, 0.12, 0.0), Vector3(1.55, 0.82, 0.95), cloud_material)
 		_scenic_sphere("Cloud_%02d_C" % index, center + Vector3(-1.25, -0.08, 0.1), Vector3(1.35, 0.62, 0.85), cloud_material)
+
+	# Foreground side-islands create the familiar bright obby world around the route.
+	# Keep the lava as a narrow hazard channel rather than the dominant landscape.
+	var side_grass := _mat(Color(0.24, 0.82, 0.22))
+	var side_soil := _mat(Color(0.42, 0.28, 0.17))
+	var side_stone := _mat(Color(0.58, 0.60, 0.66))
+	for island_index in range(6):
+		var island_x := float(island_index) * 4.2
+		for side in [-1.0, 1.0]:
+			var island_z := side * 5.1
+			var island_center := Vector3(island_x, -0.78, island_z)
+			_box(self, "SideIslandSoil_%02d_%s" % [island_index, str(side)], Vector3(4.5, 0.72, 3.45), island_center + Vector3(0.0, -0.45, 0.0), side_soil)
+			_box(self, "SideIslandGrass_%02d_%s" % [island_index, str(side)], Vector3(4.65, 0.24, 3.6), island_center, side_grass)
+			_box(self, "SideIslandStone_%02d_%s" % [island_index, str(side)], Vector3(3.9, 0.22, 3.0), island_center + Vector3(0.0, -0.84, 0.0), side_stone)
+			if island_index % 2 == 0:
+				var tree_x := island_x + (0.85 if side > 0.0 else -0.85)
+				var tree_z := island_z
+				_box(self, "SideBlockTreeTrunk_%02d_%s" % [island_index, str(side)], Vector3(0.38, 1.25, 0.38), Vector3(tree_x, 0.05, tree_z), tree_trunk)
+				_box(self, "SideBlockTreeCanopy_%02d_%s" % [island_index, str(side)], Vector3(1.35, 1.2, 1.25), Vector3(tree_x, 0.95, tree_z), tree_leaf)
 
 	# Bright checkpoint pylons and floating studs make the course read as a game.
 	for index in range(1, route.size() - 1):
