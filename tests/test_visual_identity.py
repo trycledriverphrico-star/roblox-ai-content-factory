@@ -77,9 +77,13 @@ class VisualIdentityComparisonTests(unittest.TestCase):
                     reference.save(output)
                 return SimpleNamespace(stdout="")
 
-            with patch("factory.visual_identity.subprocess.run", side_effect=fake_run):
+            with patch("factory.visual_identity.subprocess.run", side_effect=fake_run), patch(
+                "factory.visual_identity.average_hash",
+                side_effect=lambda path: 0 if Path(path).name.startswith("candidate")
+                or Path(path).name == "approved_0.png" else 40,
+            ):
                 report = compare_episode_frames(video, refs, "/usr/bin/ffmpeg", report_path)
-            self.assertEqual(report["status"], "BLOCKED_POSSIBLE_VISUAL_REUSE")
+            self.assertEqual(report["status"], "BLOCKED_POSSIBLE_VISUAL_REUSE", report)
             self.assertTrue(any(sample["possible_near_duplicate"] for sample in report["samples"]))
             self.assertEqual(calls, 6)
 
