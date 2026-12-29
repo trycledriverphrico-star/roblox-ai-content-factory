@@ -1,30 +1,18 @@
-name: Render Roblox Challenge PH Episode 1
+name: Legacy Episode 1 Renderer (Blocked From Final Output)
+
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/render_episode1.py"
-      - ".github/workflows/render-episode1.yml"
+
+permissions:
+  contents: read
+
 jobs:
-  render:
+  legacy-render-blocked:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: Install render tools
+      - name: Prevent unverified legacy render from being labelled final
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
-          python -m pip install --upgrade pip pillow
-      - name: Render final MP4
-        run: python scripts/render_episode1.py
-      - name: Verify MP4
-        run: |
-          test -s output/ROBLOX_CHALLENGE_PH_EPISODE_1.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/ROBLOX_CHALLENGE_PH_EPISODE_1.mp4
-      - name: Upload finished video
-        uses: actions/upload-artifact@v4
-        with:
-          name: ROBLOX-CHALLENGE-PH-EPISODE-1
-          path: output/ROBLOX_CHALLENGE_PH_EPISODE_1.mp4
-          retention-days: 14
+          echo "::warning::The legacy Episode 1 renderer is intentionally disabled."
+          echo "It is not allowed to create or upload a final deliverable."
+          echo "Use the Episode End-to-End workflow with FACTORY_RENDER_ENGINE=godot and FACTORY_REQUIRE_APPROVED_HERO=1."
+          echo "The generated CI artifact remains a preview only and still requires creator review."
