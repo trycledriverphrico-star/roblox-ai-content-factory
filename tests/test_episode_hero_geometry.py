@@ -87,14 +87,14 @@ def test_generated_timestamp_id_is_not_mistaken_for_episode_number():
     assert story["world_theme"] == "lava_obby"
 
 
-def test_explicit_episode_number_three_remains_blocked():
-    with unittest.TestCase().assertRaisesRegex(ValueError, "genuinely new third world/course renderer"):
-        _story_data({
-            "episode_id": "E20261230_123456_abcd",
-            "episode_number": 3,
-            "title": "A New Challenge",
-            "brief": {"duration_seconds": 35},
-        })
+def test_explicit_episode_number_three_routes_to_sky_fortress():
+    story = _story_data({
+        "episode_id": "E20261230_123456_abcd",
+        "episode_number": 3,
+        "title": "A New Challenge",
+        "brief": {"duration_seconds": 35},
+    })
+    assert story["world_theme"] == "sky_fortress"
 
 
 def test_underwater_world_requires_explicit_theme_or_specific_title():
