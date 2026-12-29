@@ -35,7 +35,7 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
     title_key = title.lower()
     episode_id = str(manifest.get("episode_id", "")).lower()
     import re
-    episode_numbers = re.findall(r"\\d+", episode_id)
+    episode_numbers = re.findall(r"\d+", episode_id)
     episode_number = int(episode_numbers[-1]) if episode_numbers else None
     underwater = (
         requested_theme == "underwater_temple"
