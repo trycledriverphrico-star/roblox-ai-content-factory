@@ -734,3 +734,51 @@ A future 3D episode may be called **FINAL / APPROVED** only after the full produ
 
 ### Current Episode 1 status at the time of this entry
 The Python software-render pipeline and Python test matrix have passed on the latest verified CI cycle; Godot headless/motion checks also passed on the reported cycle. The latest full Godot viewport capture/render was still in progress while media tools were being installed, so no new final MP4 or creator-approved release is claimed here. The next step is to finish the exact-commit Godot render, inspect its actual artifact, listen to the female narration, and present the verified preview for Android playback and creator review. PR #1 remains open, draft, and unmerged; main remains unchanged.
+
+
+## 32. Reusable cinematic 3D visual identity and female voice standard (2026-12-29)
+
+This is the shared art-direction preset for **every future 3D episode**. Use the previously shown cinematic obby reference as the target mood and composition: a polished original block-style hero clearly performing an action on floating platforms above a huge glowing animated lava sea, with vivid purple/cyan/orange lighting and a readable finish gate. The reference is a quality target, not a claim that the current prototype already matches it.
+
+### A. Visual identity — apply consistently
+- **Hero first:** keep the original recognizable block-style hero large enough to read on a phone. Preserve the same face, proportions, clothing, palette, and rig in every shot. Use clean bevels/rounded edges where appropriate, high-quality material response, clear silhouette, and expressive pose.
+- **Cinematic obby world:** use layered floating platforms with depth and perspective; a wide continuous animated lava sea beneath and around the route; a clearly readable destination/portal; and a background that adds scale without competing with the action.
+- **Brand palette:** deep navy/purple environment, bright cyan highlights, white readable type, and orange/red/yellow lava glow. Use restrained glow and emissive accents; avoid washing out the hero or captions.
+- **Lighting:** establish a readable key light on the hero, soft fill to preserve shadow detail, and a subtle rim/back light to separate the hero from the background. Keep shadows stable and lightweight for the Android target. Avoid expensive effects when a cheaper material/light solution gives the same readability.
+- **Camera language:** open with a strong wide establishing shot, then use smooth tracking/three-quarter views that keep the hero and next landing platform visible. Use closer shots only for important jumps, near-misses, and the reveal. No abrupt camera snaps, horizon roll, obstructed hero, or framing that hides the obstacle.
+- **Motion:** show a clear anticipation/takeoff, readable airborne arc, landing compression/recovery, and purposeful follow-through. Walk/run should have continuous alternating gait and foot contact; blend transitions instead of snapping. Camera and character motion must remain coherent.
+- **Composition:** protect phone-safe areas. Keep the hero/action in the central visual region, keep important obstacles away from text overlays, and reserve clean space for short captions. Avoid internal beat labels, debug text, unnecessary HUD clutter, and watermarks.
+- **Pacing:** hook immediately; establish the route; escalate with distinct obstacles; give the hero a clear payoff; finish with a concise twist/teaser. Each shot must show meaningful movement or story information.
+
+### B. Standard video master
+- Portrait 9:16, target 720×1280, 18 FPS and 35 seconds unless an episode brief explicitly approves another format.
+- Render the actual 3D scene for the full timeline; do not substitute static title cards or text-only scenes for the hero animation.
+- Use a consistent render profile, scene lighting, material palette, camera rules, and hero model across episodes. Store profile values as reusable project configuration rather than copying ad-hoc values into each episode.
+- Keep the wide animated lava-sea treatment from the Android-accepted prototype, while verifying that it remains visible around the course throughout the route.
+- Encode a clean MP4 with a continuous video stream and a properly mixed audio stream. Verify duration, dimensions, frame count, decode/playback, and absence of frozen/black sections.
+
+### C. Female English narration and sound identity
+- Default narrator: Microsoft Edge neural TTS female English voice `en-US-AriaNeural`, at the current relaxed rate unless a reviewed episode needs a small adjustment.
+- Write short, natural, conversational lines that fit their scene windows. Never truncate words or overlap scenes to force a fit.
+- Generate scene-level narration, assemble it at exact timeline positions, and retain the voice manifest. If neural TTS is unavailable, fail clearly; never silently fall back to robotic eSpeak.
+- Mix narration as the priority: speech must remain clear above original/cleared background music and sound effects. Use restrained music and timed SFX for jumps, landings, reveals, and transitions. Avoid clipping, abrupt starts/ends, and sudden volume changes.
+- Captions must derive from the approved narration, be phrase-readable, synchronized to the actual audio, and remain within safe margins. The visible in-scene HUD caption check is useful but does not replace full playback review.
+
+### D. Reusable episode profile contract
+Every episode configuration should inherit a named profile (initial target name: `cinematic_obby_v1`) containing:
+- hero/model/material identity and animation blend settings;
+- environment palette, lava shader settings, platform/portal materials and lighting;
+- camera framing/follow smoothing and shot presets;
+- output dimensions, frame rate, duration and encode profile;
+- female voice ID, rate, audio sample format, music/SFX mix targets;
+- caption font/size/outline/background, safe margins and timing validation.
+Allow a per-episode override only when recorded in the manifest and reviewed; do not let a one-off episode silently change the channel's visual identity.
+
+### E. Acceptance gate for the cinematic target
+A render only passes this art-direction gate when a reviewer can clearly see the hero's face/body and action on a phone; the lava sea and route read as a coherent 3D environment; lighting separates the hero from the world; camera movement is smooth; motion has believable anticipation/airtime/landing; captions do not cover key action; and female narration is natural, complete, synchronized, and easy to hear. Compare the opening, one action sequence, and the ending against the reference target, then watch/listen to the complete export.
+
+### F. Implementation status — do not overstate
+- The project already has a procedural Godot block-style hero, route/platform scene, animated lava shader, follow camera, timed scene captions, motion-state functions, episode-specific scene handoff, and an Edge neural female narration pipeline.
+- The current Godot script still uses a simple prototype route and motion cycle; existing unit/headless tests prove code paths and state execution, not polished cinematic geometry, realistic foot contact, smooth animation blending, advanced lighting, or finished camera coverage.
+- The renderer and episode pipeline have CI-level full-length 3D capture proof on earlier commits, but the latest corrected source must pass its own CI again. The latest preview must be visually inspected and listened to; a manifest saying `en-US-AriaNeural` does not prove the voice sounds natural.
+- Treat `cinematic_obby_v1` as the required target specification until each feature is implemented and verified. Do not label every future video cinematic-quality merely because this section exists. Track each implementation and test result in the progress log; keep creator review and Android playback as mandatory gates.
