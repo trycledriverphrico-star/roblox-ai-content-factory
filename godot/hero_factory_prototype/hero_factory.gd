@@ -723,21 +723,15 @@ func _build_character() -> void:
 	_box(head, "HairCap", Vector3(0.67, 0.16, 0.61), Vector3(0.0, 0.64, 0.0), hair)
 	_box(head, "HairSideLeft", Vector3(0.12, 0.30, 0.60), Vector3(-0.29, 0.48, 0.0), hair)
 	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
-	# Original navy baseball cap: crown, forward brim, and cyan front badge.
-	var cap_mat := _mat(Color(0.035, 0.075, 0.19))
-	var cap_brim_mat := _mat(Color(0.055, 0.24, 0.48))
-	_box(head, "BaseballCapCrown", Vector3(0.70, 0.19, 0.64), Vector3(0.0, 0.755, 0.015), cap_mat)
-	_box(head, "BaseballCapBrim", Vector3(0.78, 0.055, 0.40), Vector3(0.0, 0.685, -0.285), cap_brim_mat)
-	_box(head, "BaseballCapBadge", Vector3(0.16, 0.085, 0.025), Vector3(0.0, 0.765, -0.315), cyan)
-	# Larger round expressive eyes with visible whites, pupils, and catchlights.
-	var eye_white := _mat(Color(1.0, 0.985, 0.92))
-	_joint_sphere(head, "EyeWhiteLeft", Vector3(-0.145, 0.355, -0.282), 0.061, eye_white)
-	_joint_sphere(head, "EyeWhiteRight", Vector3(0.145, 0.355, -0.282), 0.061, eye_white)
-	_joint_sphere(head, "EyePupilLeft", Vector3(-0.145, 0.355, -0.331), 0.036, eye)
-	_joint_sphere(head, "EyePupilRight", Vector3(0.145, 0.355, -0.331), 0.036, eye)
-	var eye_glint := _mat(Color(1.0, 1.0, 1.0), true)
-	_joint_sphere(head, "EyeGlintLeft", Vector3(-0.158, 0.374, -0.361), 0.013, eye_glint)
-	_joint_sphere(head, "EyeGlintRight", Vector3(0.132, 0.374, -0.361), 0.013, eye_glint)
+	# Approved dark backward cap: keep the crown matte navy and place the brim
+	# behind the head (+Z), opposite the face/camera (-Z). No bright front badge.
+	var cap_mat := _mat(Color(0.018, 0.025, 0.055))
+	_box(head, "BackwardCapCrown", Vector3(0.70, 0.19, 0.64), Vector3(0.0, 0.755, 0.015), cap_mat)
+	_box(head, "BackwardCapBrim", Vector3(0.78, 0.055, 0.40), Vector3(0.0, 0.685, 0.285), cap_mat)
+	# Minimalist friendly face: two small dark eyes, without oversized white sclera
+	# or bright catchlights that change the approved simple face identity.
+	_joint_sphere(head, "EyeLeft", Vector3(-0.145, 0.355, -0.302), 0.038, eye)
+	_joint_sphere(head, "EyeRight", Vector3(0.145, 0.355, -0.302), 0.038, eye)
 	success_brow_left = _box(head, "BrowLeft", Vector3(0.095, 0.022, 0.018), Vector3(-0.145, 0.425, -0.267), hair)
 	success_brow_left.rotation.z = deg_to_rad(-7.0)
 	success_brow_right = _box(head, "BrowRight", Vector3(0.095, 0.022, 0.018), Vector3(0.145, 0.425, -0.267), hair)
