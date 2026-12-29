@@ -94,3 +94,30 @@ Do not mark complete because JSON files exist or CI passes. Completion requires:
 - creator reviews the MP4 on Android.
 
 No merge to main, public release, or social publishing is authorized by this task.
+
+
+## Mandatory per-episode world and platform redesign — worker reference
+
+**A new hero must arrive in a genuinely new game level.** Changing the hero while reusing the same platform course and scenery is not acceptable; it makes consecutive videos feel like the same gameplay with a character swap.
+
+For every episode, the worker/orchestrator must design and render a distinct level identity, including:
+- a new platform/route layout and traversal pattern (not the same floating-platform path with cosmetic edits);
+- new obstacle types, placements, spacing, and challenge mechanics;
+- a different environment/theme with clearly changed surroundings, background landmarks, props, and atmosphere;
+- episode-specific lighting, sky/underwater/cavern/city setting, color treatment, and camera composition;
+- story-driven interactions and a finish/victory area that belong to that level.
+
+Examples of distinct level directions include a cloud-island sky course, a volcanic lava cavern, a neon city rooftop route, or underwater ruins. These are examples only; the worker must choose a fitting original theme for each episode rather than repeating this list mechanically.
+
+**Do not count these as a new level:** recoloring the old platforms, moving a few obstacles, changing only the background image, changing the hero only, or assigning a new episode ID to the same scene. The underlying playable route, platform geometry, obstacle design, and environment composition must be meaningfully different.
+
+### Level anti-reuse validation (hard failure)
+
+Fail the episode build if:
+- platform geometry/layout or traversal route is copied from the previous episode with only superficial changes;
+- the same obstacle course is reused with different colors or textures;
+- the environment/background is effectively the same scene with minor prop swaps;
+- the new hero is placed into a recycled level without a story-approved reason;
+- the rendered MP4 does not visibly prove the new level through multiple shots/frames.
+
+The worker must compare the new episode's level plan and rendered evidence against the previous episode, record distinct level/theme/layout identifiers, and verify that both the hero **and** the world are new in the actual MP4. Keep channel branding and production quality consistent, but make the game world itself feel like a fresh game/level every episode.
