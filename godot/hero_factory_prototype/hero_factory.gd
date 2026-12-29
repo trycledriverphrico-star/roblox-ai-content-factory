@@ -352,6 +352,13 @@ func _play_victory(time_value: float, delta: float = 1.0 / 60.0) -> void:
 
 func _camera_offset_for_scene() -> Vector3:
 	var scene := _scene_at_time(elapsed)
+	if str(world_profile.get("theme", "")) == "underwater_temple":
+		match str(scene.get("beat_id", "challenge")):
+			"hook": return Vector3(8.8, 5.8, -10.5)
+			"near_miss": return Vector3(7.2, 3.0, -7.2)
+			"finish": return Vector3(5.0, 3.4, -7.0)
+			"twist": return Vector3(11.0, 6.4, -13.0)
+		return Vector3(6.4, 4.0, -8.0)
 	match str(scene.get("beat_id", "challenge")):
 		"hook":
 			return Vector3(6.2, 4.2, -7.8) # establish the lava field and route
@@ -585,6 +592,46 @@ func _build_underwater_temple_course() -> void:
 	_box(self, "PearlGateLintel", Vector3(3.6, 0.55, 0.65), finish + Vector3(0.0, 3.65, 0.0), glow)
 	_scenic_sphere("TidalTemplePearl", finish + Vector3(0.0, 2.05, -0.55), Vector3(0.82, 0.82, 0.82), pearl)
 	_box(self, "PearlGateThreshold", Vector3(3.6, 0.22, 2.4), finish + Vector3(0.0, -0.02, 0.0), glow)
+	_build_underwater_temple_scenery(stone, stone_light, kelp, coral, pearl, glow)
+
+
+func _build_underwater_temple_scenery(stone: Material, stone_light: Material, kelp: Material, coral: Material, pearl: Material, glow: Material) -> void:
+	# Dense, readable underwater landmarks surround the traversable route.
+	# These are deliberately separate from the Episode 1 floating-island set.
+	for arch_index in range(3):
+		var x := 2.0 + float(arch_index) * 7.2
+		var z := -7.2 if arch_index % 2 == 0 else 7.0
+		_box(self, "TempleArchLeft_%02d" % arch_index, Vector3(0.62, 4.4, 0.72), Vector3(x, 1.35, z - 2.0), stone)
+		_box(self, "TempleArchRight_%02d" % arch_index, Vector3(0.62, 4.4, 0.72), Vector3(x, 1.35, z + 2.0), stone)
+		_box(self, "TempleArchTop_%02d" % arch_index, Vector3(0.62, 0.62, 4.7), Vector3(x, 3.65, z), stone_light)
+		_box(self, "TempleArchRune_%02d" % arch_index, Vector3(0.16, 1.25, 0.16), Vector3(x - 0.36, 2.0, z), glow)
+	for plant_index in range(12):
+		var px := -4.0 + float(plant_index) * 2.25
+		var pz := 8.2 if plant_index % 2 == 0 else -8.2
+		var base := Vector3(px, -0.25, pz)
+		_box(self, "KelpTrunk_%02d" % plant_index, Vector3(0.20, 2.7, 0.20), base + Vector3(0.0, 1.1, 0.0), kelp)
+		for leaf_index in range(3):
+			var side := -1.0 if leaf_index % 2 == 0 else 1.0
+			var frond := _scenic_sphere("KelpLeaf_%02d_%02d" % [plant_index, leaf_index], base + Vector3(side * (0.35 + float(leaf_index) * 0.10), 1.0 + float(leaf_index) * 0.48, 0.0), Vector3(0.20, 0.82, 0.16), kelp)
+			frond.rotation.z = side * deg_to_rad(22.0)
+	for coral_index in range(16):
+		var cx := -3.5 + float(coral_index) * 1.55
+		var cz := 9.4 if coral_index % 2 == 0 else -9.4
+		var origin := Vector3(cx, -0.25, cz)
+		_scenic_sphere("ReefBase_%02d" % coral_index, origin, Vector3(0.72, 0.38, 0.68), stone)
+		for branch in range(3):
+			var branch_pos := origin + Vector3((float(branch) - 1.0) * 0.34, 0.55 + float(branch % 2) * 0.18, 0.0)
+			var bloom := _scenic_sphere("CoralBranch_%02d_%02d" % [coral_index, branch], branch_pos, Vector3(0.22, 0.62, 0.22), coral)
+			bloom.rotation.z = deg_to_rad(float(branch - 1) * 18.0)
+	for bubble_index in range(18):
+		var bx := -2.0 + float(bubble_index) * 1.35
+		var bz := -6.0 if bubble_index % 2 == 0 else 6.0
+		_scenic_sphere("PearlBubble_%02d" % bubble_index, Vector3(bx, 2.2 + float(bubble_index % 4) * 0.62, bz), Vector3(0.16, 0.16, 0.16), pearl)
+	# A large, unmistakable temple silhouette anchors the far background.
+	for side in [-1.0, 1.0]:
+		_box(self, "DistantSanctumTower_%s" % str(side), Vector3(2.0, 8.0, 2.0), Vector3(22.5, 2.0, side * 10.5), stone)
+		_box(self, "DistantSanctumCrown_%s" % str(side), Vector3(3.0, 0.8, 3.0), Vector3(22.5, 6.4, side * 10.5), stone_light)
+	_box(self, "DistantSanctumBridge", Vector3(2.0, 0.65, 21.0), Vector3(22.5, 5.7, 0.0), glow)
 
 
 func _scenic_sphere(label: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
@@ -994,15 +1041,25 @@ func _build_character() -> void:
 	_box(left_hip, "LeftShortsLeg", Vector3(0.34, 0.34, 0.36), Vector3(0.0, -0.16, 0.0), shorts)
 	left_knee = _pivot(left_hip, "LeftKnee", Vector3(0.0, -0.46, 0.0))
 	_box(left_knee, "LeftLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), leg_skin)
-	_box(left_knee, "LeftSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
-	_box(left_knee, "LeftSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
+	if str(design.get("headwear", "")) == "diving_helmet":
+		var flipper := _mat(Color(0.04, 0.82, 0.78), true)
+		_box(left_knee, "LeftDiveBoot", Vector3(0.34, 0.15, 0.38), Vector3(0.0, -0.425, -0.055), shoe_upper)
+		_box(left_knee, "LeftFlipper", Vector3(0.48, 0.10, 0.82), Vector3(0.0, -0.49, -0.28), flipper)
+	else:
+		_box(left_knee, "LeftSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
+		_box(left_knee, "LeftSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
 
 	right_hip = _pivot(rig, "RightHip", Vector3(0.22, 0.84, 0.0))
 	_box(right_hip, "RightShortsLeg", Vector3(0.34, 0.34, 0.36), Vector3(0.0, -0.16, 0.0), shorts)
 	right_knee = _pivot(right_hip, "RightKnee", Vector3(0.0, -0.46, 0.0))
 	_box(right_knee, "RightLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), leg_skin)
-	_box(right_knee, "RightSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
-	_box(right_knee, "RightSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
+	if str(design.get("headwear", "")) == "diving_helmet":
+		var flipper_right := _mat(Color(0.04, 0.82, 0.78), true)
+		_box(right_knee, "RightDiveBoot", Vector3(0.34, 0.15, 0.38), Vector3(0.0, -0.425, -0.055), shoe_upper)
+		_box(right_knee, "RightFlipper", Vector3(0.48, 0.10, 0.82), Vector3(0.0, -0.49, -0.28), flipper_right)
+	else:
+		_box(right_knee, "RightSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
+		_box(right_knee, "RightSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
 
 func _build_lighting_and_camera() -> void:
 	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
