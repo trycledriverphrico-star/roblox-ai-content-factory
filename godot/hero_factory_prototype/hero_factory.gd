@@ -372,7 +372,7 @@ func _skin_material(color: Color) -> StandardMaterial3D:
 	material.albedo_color = color
 	material.roughness = 0.64
 	material.metallic = 0.0
-	material.specular = 0.42
+	material.metallic_specular = 0.42
 	return material
 
 func _box(parent: Node3D, label: String, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
