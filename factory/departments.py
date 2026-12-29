@@ -1195,6 +1195,31 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     )
     record("caption_timing", cue_valid,
            f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
+    voice_manifest_path = folder / "voice" / "voice_manifest.json"
+    voice_info = json.loads(voice_manifest_path.read_text(encoding="utf-8")) if voice_manifest_path.is_file() else {}
+    voice_by_scene = {
+        int(item["scene"]): item
+        for item in voice_info.get("segments", [])
+        if isinstance(item, dict) and "scene" in item
+    }
+    measured_timing = caption_info.get("timing_basis") == (
+        "measured_neural_voice_segment_duration_plus_0.25s_readability_hold"
+    )
+    aligned_cues = bool(cues) and all(
+        int(cue.get("scene", -1)) in voice_by_scene
+        and float(cue["start_seconds"]) >= float(voice_by_scene[int(cue["scene"])].get("start_seconds", 0.0)) - 0.001
+        and float(cue["end_seconds"]) <= (
+            float(voice_by_scene[int(cue["scene"])].get("start_seconds", 0.0))
+            + float(voice_by_scene[int(cue["scene"])].get("audio_duration_seconds", 0.0))
+            + 0.251
+        )
+        for cue in cues
+    )
+    record(
+        "caption_narration_alignment",
+        measured_timing and aligned_cues,
+        "Caption cues must use measured voice-segment durations and remain within each spoken segment plus a 0.25s readability hold.",
+    )
     is_godot_render = "Godot 4" in str(render_info.get("visual_source", ""))
     expected_caption_validation = (
         "Godot capture probe verified every timed episode caption reached the visible HUD label."
