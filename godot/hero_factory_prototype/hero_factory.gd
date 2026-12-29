@@ -57,7 +57,7 @@ func _update_hero(delta: float) -> void:
 	var cycle := int(floor(elapsed / JUMP_DURATION))
 	if cycle >= route.size() - 1:
 		jump_index = route.size() - 1
-		_play_victory(elapsed)
+		_play_victory(elapsed, delta)
 		return
 	if cycle > last_cycle:
 		last_cycle = cycle
@@ -311,12 +311,14 @@ func _pose_victory(phase: float) -> void:
 	left_elbow.rotation.x = -0.28
 	right_elbow.rotation.x = -0.28
 
-func _play_victory(time_value: float) -> void:
+func _play_victory(time_value: float, delta: float = 1.0 / 60.0) -> void:
 	hero.position = route[route.size() - 1]
 	# Turn the approved hero toward the established camera for a clear,
 	# memorable finish pose. This changes animation only, never the skin.
+	# Exponential smoothing keeps the turn consistent at different frame rates.
 	var camera_facing_yaw := atan2(-CAMERA_OFFSET.x, -CAMERA_OFFSET.z)
-	hero.rotation.y = lerp_angle(hero.rotation.y, camera_facing_yaw, 0.08)
+	var turn_weight := 1.0 - exp(-3.0 * maxf(delta, 0.0))
+	hero.rotation.y = lerp_angle(hero.rotation.y, camera_facing_yaw, turn_weight)
 	animation_state = "victory"
 	animation_phase = time_value
 	_pose_victory(time_value)
