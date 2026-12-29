@@ -1277,3 +1277,41 @@ Implementation/acceptance requirements:
 - Verify through a fresh strict Godot render and frame/full-playback inspection on Android. Automated CI success alone is not visual acceptance.
 
 Status: visual direction and victory-expression requirements documented. Exact earlier ~97% hero image/source remains unrecovered; no claim of exact match. Do not mark final workstation complete until source recovery, render comparison, and creator Android approval. PR #1 remains draft/unmerged; no main-branch changes and no public publishing.
+
+
+### 60. Clean workstation rebuild and Godot visual-review candidate — 2026-12-29
+
+**Verified CI evidence (feature branch only):**
+- Trigger commit: `abceac12e33c14541e0266a4762db50e250a200a`.
+- Clean Codespaces verification workflow run `52531608803`: completed successfully; Python tests reported **37 passed in 1.34s**, syntax check passed, and the clean devcontainer verification passed.
+- Godot Smoke Tests run `52531608882`: completed successfully.
+- Tests run `52531608844`: completed successfully.
+- Episode End-to-End run `52531608851`: both `episode-pipeline` and `godot-render-e2e` jobs completed successfully.
+- The Godot render produced episode `E20261229_133351_cad2` (“Can You Beat This Obby”) and uploaded artifact `18149811308` named `CI TEST PREVIEW - NOT RELEASE`.
+
+**Candidate media facts verified from the downloaded artifact:**
+- MP4 path inside artifact: `E20261229_133351_cad2_can_you_beat_this_obby/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4`.
+- Duration 35.00 seconds; portrait resolution 720×1280; 18 fps; H.264 video; AAC audio; file size 13,660,918 bytes.
+- Render manifest identifies the visual source as the original Godot 4 3D hero and obby scene captured from the rendered viewport.
+- Audio mix manifest lists narration, music bed, and jump/reveal SFX. Captions are burned into rendered frames; the caption manifest/QA report confirms 10 timed cues.
+- Automated QA status: `PASSED` for required files, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, caption timing, and caption render path.
+- Automated QA explicitly does not judge full human playback, visual continuity/motion quality, narration pronunciation/mix quality, or creator approval.
+
+**Release and approval boundary:**
+- Candidate is for creator review only. Release package remains `DRAFT_ONLY`; publishing state remains `NOT_PUBLISHED`.
+- Do not merge PR #1, modify `main`, publish, or schedule from this CI success.
+- The exact earlier ~97%-match reference asset remains unrecovered. CI profile checks do not establish pixel/visual identity with that reference.
+- Final workstation completion still requires creator playback review and explicit approval; do not mark final release approved based only on CI.
+
+**Reproduction commands executed by the CI workflows:**
+```bash
+python -m pip install --upgrade pip
+python -m pip install -e .
+python -m pytest -q
+python -m compileall -q factory roblox_content_factory
+python -m factory create --episode "Can You Beat This Obby" --duration 35 --platforms youtube
+FACTORY_RENDER_ENGINE=godot FACTORY_REQUIRE_APPROVED_HERO=1 python -m factory run --max-tasks 12
+```
+The Godot E2E workflow additionally verifies manifest/task completion, QA status, approved hero profile markers, voice engine/voice, 35-second duration, 18 fps, audio stems, caption cue count, exact 720×1280/630-frame output, and draft-only/not-published release safeguards.
+
+**Documentation:** the workstation architecture/department blueprint is also maintained as `docs/ROBLOX_CHALLENGE_PH_WORKSTATION_BLUEPRINT.md` on this feature branch.
