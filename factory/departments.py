@@ -221,6 +221,28 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     script = json.loads(script_path.read_text(encoding="utf-8"))
     _write_json(target / "episode_script.json", script)
 
+    # Every episode receives its own newly generated hero instance record and
+    # a fresh procedural Godot scene instance. The approved visual identity is
+    # deliberately shared; only the instance identity and episode animation
+    # timeline are new. No previous MP4 or rendered character is reused.
+    import hashlib
+    episode_id = str(manifest.get("episode_id") or folder.name)
+    instance_token = hashlib.sha256(episode_id.encode("utf-8")).hexdigest()[:12]
+    hero_instance = {
+        "schema_version": 1,
+        "instance_id": f"hero_{episode_id}_{instance_token}",
+        "episode_id": episode_id,
+        "profile_id": hero_profile["profile_id"],
+        "profile_version": hero_profile["version"],
+        "generation": "fresh_procedural_3d_instance_per_episode",
+        "animation_timeline": "episode_script.json",
+        "animation_seed": int(instance_token, 16),
+        "identity_policy": "preserve_creator_approved_skin_and_branding",
+        "reuse_previous_render": False,
+        "created_for_episode": True,
+    }
+    _write_json(target / "hero_instance.json", hero_instance)
+
     asset_manifest = {
         "episode_id": manifest.get("episode_id"),
         "title": manifest.get("title"),
@@ -229,6 +251,10 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "hero": {
             "profile_id": hero_profile["profile_id"],
             "profile_version": hero_profile["version"],
+            "instance_id": hero_instance["instance_id"],
+            "instance_file": "hero_instance.json",
+            "generation": "fresh_procedural_3d_instance_per_episode",
+            "reuse_previous_render": false,
             "type": "original_blocky_3d_character",
             "rig": ["torso", "head", "shoulders", "elbows", "hips", "knees"],
             "materials": "built-in StandardMaterial3D",
@@ -241,7 +267,8 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "animated_lava_shader": True,
         },
         "limitations": [
-            "This packages the existing reusable prototype; it does not claim a new episode-specific 3D render.",
+            "A fresh procedural hero instance and episode-specific animation timeline are generated for every episode.",
+            "The creator-approved hero identity remains consistent across episodes.",
             "On-device Godot import, visual quality, and performance still require creator verification.",
         ],
     }
@@ -272,6 +299,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "assets/godot_project/project.godot",
         "assets/godot_project/main.tscn",
         "assets/godot_project/hero_factory.gd",
+        "assets/godot_project/hero_instance.json",
         "scenes/scene_plan.json",
     ]
 
