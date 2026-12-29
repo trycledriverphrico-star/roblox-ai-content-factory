@@ -30,18 +30,18 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
     return {
         "title": title,
         "format": "3D Obby Story",
-        "logline": "A determined hero crosses a dangerous lava course, only to discover the finish is not what it seemed.",
+        "logline": "A determined hero crosses a dangerous lava course and celebrates a clear, earned finish-line victory.",
         "premise": (
-            "The hero reaches a floating obby above a vast moving lava sea. "
-            "The route looks impossible, and the safe platforms behave in an unexpected way."
+            "The hero reaches a floating obby above a vast moving lava sea and faces a shifting route. "
+            "The hero overcomes the obstacles and reaches the glowing finish gate."
         ),
         "characters": [
             {"name": "Hero", "role": "A brave original block-style adventurer"},
-            {"name": "The Gate", "role": "A mysterious finish marker that reveals the twist"},
+            {"name": "The Gate", "role": "A glowing finish marker that confirms the completed challenge"},
         ],
         "ending": (
-            "After the hero reaches the finish, the gate opens to reveal a second course "
-            "rising behind it. The challenge was only the beginning."
+            "The hero crosses the finish line, the gate lights up, and the hero celebrates a completed challenge. "
+            "A distant new course appears only as a brief background teaser; the victory remains the final story beat."
         ),
         "duration_seconds": duration,
         "scene_beats": [
@@ -65,15 +65,15 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
             },
             {
                 "id": "finish",
-                "purpose": "Deliver the apparent victory",
-                "visual": "The hero reaches the final platform and the finish gate lights up.",
-                "action": "The hero steps through the gate as the camera pushes toward the glowing portal.",
+                "purpose": "Deliver a clear finish-line victory",
+                "visual": "The hero crosses the finish line and the finish gate lights up brightly.",
+                "action": "The hero steps beyond the gate and holds a confident victory pose as the camera pushes in.",
             },
             {
                 "id": "twist",
-                "purpose": "Create a reason to watch the next episode",
-                "visual": "The gate opens and a much taller, harder obby rises in the background.",
-                "action": "The hero turns toward the new course as the screen cuts on the reveal.",
+                "purpose": "Celebrate the completed challenge and lightly tease the next episode",
+                "visual": "The hero stands clearly beyond the glowing finish gate as cyan and purple victory lights flare and confetti falls; a distant new course is only a subtle background teaser.",
+                "action": "The hero raises both arms in a confident victory pose, holds the celebration, and faces the camera; end on the illuminated finish gate and completed-course victory.",
             },
         ],
     }
@@ -118,7 +118,7 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "Platforms shift above the lava. Find a safe way across!",
         "The path disappears! Jump now and stick the landing!",
         "One final leap. The finish gate is right ahead!",
-        "Wait, there is more! A bigger challenge rises behind the gate!",
+        "We did it! Challenge complete! See you at the next obby!",
     ]
     # Split the requested runtime evenly, assigning any remainder to the final beat.
     count = len(beats)
