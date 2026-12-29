@@ -31,6 +31,7 @@ var animation_state := "idle"
 var animation_phase := 0.0
 var route: Array[Vector3] = []
 var episode_scenes: Array = []
+var episode_caption_cues: Array = []
 var episode_title := "ROBLOX CHALLENGE PH"
 var hero_profile: Dictionary = {}
 var hero_instance: Dictionary = {}
@@ -202,6 +203,9 @@ func _load_episode_script() -> void:
 		var raw_scenes = parsed.get("scenes", [])
 		if raw_scenes is Array:
 			episode_scenes = raw_scenes
+		var raw_caption_cues = parsed.get("caption_cues", [])
+		if raw_caption_cues is Array:
+			episode_caption_cues = raw_caption_cues
 
 
 func _scene_at_time(time_value: float) -> Dictionary:
@@ -225,6 +229,18 @@ func _update_hud() -> void:
 	# The brand banner already identifies the channel; show only the episode title here.
 	# Show the episode title only during the opening hook; keep the brand banner throughout.
 	hud_title.text = episode_title if elapsed < 2.5 else ""
+	if not episode_caption_cues.is_empty():
+		for cue in episode_caption_cues:
+			if not cue is Dictionary:
+				continue
+			var cue_start := float(cue.get("start_seconds", 0.0))
+			var cue_end := float(cue.get("end_seconds", 0.0))
+			if elapsed >= cue_start and elapsed < cue_end:
+				hud_caption.text = str(cue.get("caption", ""))
+				return
+		hud_caption.text = ""
+		return
+	# Legacy fallback for standalone scenes without a separate caption timeline.
 	for scene in episode_scenes:
 		if not scene is Dictionary:
 			continue
@@ -233,9 +249,7 @@ func _update_hud() -> void:
 		if elapsed >= start_time and elapsed < end_time:
 			hud_caption.text = str(scene.get("caption", scene.get("narration", "")))
 			return
-	var last_scene = episode_scenes[episode_scenes.size() - 1]
-	if last_scene is Dictionary:
-		hud_caption.text = str(last_scene.get("caption", last_scene.get("narration", "")))
+	hud_caption.text = ""
 
 
 func _ease_in_out(value: float) -> float:
