@@ -1095,9 +1095,12 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     # extraction failures, or suspiciously similar frames must block the gate.
     from factory.visual_identity import compare_episode_frames
     reference_dir = manifest.get("approved_reference_frames_dir")
+    reference_path = Path(reference_dir) if reference_dir else None
+    if reference_path is not None and not reference_path.is_absolute():
+        reference_path = folder / reference_path
     comparison = compare_episode_frames(
         video_path=video,
-        reference_frames_dir=Path(reference_dir) if reference_dir else None,
+        reference_frames_dir=reference_path,
         ffmpeg_path=shutil.which("ffmpeg"),
         report_path=folder / "qa" / "visual_identity_comparison.json",
     )
