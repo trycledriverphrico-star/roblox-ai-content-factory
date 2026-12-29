@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "instance_id": "hero_prototype_standalone",
+  "episode_id": "prototype",
+  "profile_id": "roblox_challenge_ph_hero",
+  "profile_version": 1,
+  "generation": "fresh_procedural_3d_instance_per_episode",
+  "animation_timeline": "episode_script.json",
+  "animation_seed": 0,
+  "identity_policy": "preserve_creator_approved_skin_and_branding",
+  "reuse_previous_render": false,
+  "created_for_episode": false
+}
