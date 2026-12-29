@@ -188,8 +188,21 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
     repo_root = Path(__file__).resolve().parent.parent
     source = repo_root / "godot" / "hero_factory_prototype"
-    if not (source / "project.godot").is_file() or not (source / "hero_factory.gd").is_file():
-        raise FileNotFoundError("Reusable Godot hero prototype is incomplete in the repository.")
+    required_hero_files = ("project.godot", "hero_factory.gd", "hero_profile.json")
+    missing_hero_files = [name for name in required_hero_files if not (source / name).is_file()]
+    if missing_hero_files:
+        raise FileNotFoundError(
+            "Approved Godot hero package is incomplete; missing: " + ", ".join(missing_hero_files)
+        )
+    hero_profile = json.loads((source / "hero_profile.json").read_text(encoding="utf-8"))
+    if hero_profile.get("profile_id") != "roblox_challenge_ph_hero" or int(hero_profile.get("version", 0)) < 1:
+        raise RuntimeError("Approved ROBLOX CHALLENGE PH hero profile is invalid or has an unsupported identity.")
+    required_identity = hero_profile.get("identity", {})
+    required_colors = hero_profile.get("colors", {})
+    if not all(key in required_identity for key in ("face", "hair", "outfit")):
+        raise RuntimeError("Approved hero profile is missing face, hair, or outfit identity.")
+    if not all(key in required_colors for key in ("shirt", "skin", "pants", "hair", "face_details", "cyan_accent")):
+        raise RuntimeError("Approved hero profile is missing required identity colors.")
 
     target = folder / "assets" / "godot_project"
     if target.exists():
@@ -214,6 +227,8 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "asset_strategy": "procedural_original_geometry_and_builtin_materials",
         "source_project": "godot/hero_factory_prototype",
         "hero": {
+            "profile_id": hero_profile["profile_id"],
+            "profile_version": hero_profile["version"],
             "type": "original_blocky_3d_character",
             "rig": ["torso", "head", "shoulders", "elbows", "hips", "knees"],
             "materials": "built-in StandardMaterial3D",
@@ -672,17 +687,30 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     renderer = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(renderer)
 
-    # Prefer a real Godot scene capture when the engine is installed. Android
-    # environments without a Godot CLI retain the known software-render fallback.
+    # Final-quality mode is fail-closed: never substitute the lower-fidelity
+    # software renderer when the approved 3D hero is required.
     render_engine = os.environ.get("FACTORY_RENDER_ENGINE", "auto").strip().lower()
+    require_approved_hero = os.environ.get("FACTORY_REQUIRE_APPROVED_HERO", "0").strip().lower() in {"1", "true", "yes"}
     godot = shutil.which("godot")
     godot_project = folder / "assets" / "godot_project"
     godot_episode_script_path = godot_project / "episode_script.json"
     use_godot = render_engine == "godot"
     if render_engine not in {"auto", "godot", "software"}:
         raise ValueError("FACTORY_RENDER_ENGINE must be auto, godot, or software.")
+    if require_approved_hero and render_engine != "godot":
+        raise RuntimeError(
+            "Final-quality mode requires FACTORY_RENDER_ENGINE=godot; "
+            "software/auto fallback is blocked to prevent a low-quality substitute."
+        )
     if render_engine == "godot" and (not godot or not (godot_project / "project.godot").is_file()):
         raise RuntimeError("Godot rendering was requested, but the Godot CLI or packaged project is missing.")
+    if require_approved_hero:
+        profile_path = godot_project / "hero_profile.json"
+        if not profile_path.is_file():
+            raise FileNotFoundError("Final-quality mode requires the approved hero_profile.json.")
+        profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        if profile.get("profile_id") != "roblox_challenge_ph_hero":
+            raise RuntimeError("Final-quality mode rejected an unknown or substituted hero profile.")
 
     fps = int(manifest.get("brief", {}).get("frame_rate", 18))
     frame_count = duration * fps
