@@ -254,7 +254,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "instance_id": hero_instance["instance_id"],
             "instance_file": "hero_instance.json",
             "generation": "fresh_procedural_3d_instance_per_episode",
-            "reuse_previous_render": false,
+            "reuse_previous_render": False,
             "type": "original_blocky_3d_character",
             "rig": ["torso", "head", "shoulders", "elbows", "hips", "knees"],
             "materials": "built-in StandardMaterial3D",
