@@ -31,10 +31,12 @@ var animation_phase := 0.0
 var route: Array[Vector3] = []
 var episode_scenes: Array = []
 var episode_title := "ROBLOX CHALLENGE PH"
+var hero_profile: Dictionary = {}
 var hud_title: Label
 var hud_caption: Label
 
 func _ready() -> void:
+	_load_hero_profile()
 	_build_course()
 	_build_character()
 	_build_lighting_and_camera()
@@ -414,30 +416,59 @@ func _build_course() -> void:
 	_box(self, "FinishPostR", Vector3(0.18, 2.8, 0.18), finish_point + Vector3(1.0, 1.35, 0.0), gate_mat)
 	_box(self, "FinishHeader", Vector3(2.15, 0.18, 0.18), finish_point + Vector3(0.0, 2.72, 0.0), gate_mat)
 
+
+func _load_hero_profile() -> void:
+	# All episodes read the same creator-approved skin profile.
+	var profile_path := "res://hero_profile.json"
+	if not FileAccess.file_exists(profile_path):
+		push_error("Required hero profile missing: " + profile_path)
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(profile_path))
+	if parsed is Dictionary and str(parsed.get("profile_id", "")) == "roblox_challenge_ph_hero":
+		hero_profile = parsed
+	else:
+		push_error("Hero profile is invalid or has an unexpected profile_id.")
+
+func _hero_color(key: String, fallback: Color) -> Color:
+	var colors = hero_profile.get("colors", {})
+	if colors is Dictionary and colors.has(key):
+		var values = colors[key]
+		if values is Array and values.size() == 3:
+			return Color(float(values[0]), float(values[1]), float(values[2]))
+	return fallback
+
+func _hero_size(key: String, fallback: Vector3) -> Vector3:
+	var sizes = hero_profile.get("dimensions", {})
+	if sizes is Dictionary and sizes.has(key):
+		var values = sizes[key]
+		if values is Array and values.size() == 3:
+			return Vector3(float(values[0]), float(values[1]), float(values[2]))
+	return fallback
+
 func _build_character() -> void:
 	hero = Node3D.new()
 	hero.name = "OriginalBlockyHero"
 	add_child(hero)
 	rig = _pivot(hero, "RigRoot", Vector3.ZERO)
 
-	var shirt := _mat(Color(0.055, 0.30, 0.92))
-	var skin := _mat(Color(0.94, 0.66, 0.43))
-	var pants := _mat(Color(0.075, 0.09, 0.15))
-	var hair := _mat(Color(0.035, 0.045, 0.075))
-	var eye := _mat(Color(0.025, 0.03, 0.045))
+	var shirt := _mat(_hero_color("shirt", Color(0.055, 0.30, 0.92)))
+	var skin := _mat(_hero_color("skin", Color(0.94, 0.66, 0.43)))
+	var pants := _mat(_hero_color("pants", Color(0.075, 0.09, 0.15)))
+	var hair := _mat(_hero_color("hair", Color(0.035, 0.045, 0.075)))
+	var eye := _mat(_hero_color("face_details", Color(0.025, 0.03, 0.045)))
 
 	torso = _pivot(rig, "TorsoPivot", Vector3(0.0, 1.25, 0.0))
-	_box(torso, "Torso", Vector3(0.82, 0.88, 0.42), Vector3.ZERO, shirt)
+	_box(torso, "Torso", _hero_size("torso", Vector3(0.82, 0.88, 0.42)), Vector3.ZERO, shirt)
 	# Signature cyan chest panel and shoulder piping make the hero recognizable
 	# at phone size while keeping the block-avatar silhouette original.
-	var cyan := _mat(Color(0.08, 0.92, 1.0), true)
-	var trim := _mat(Color(0.16, 0.72, 1.0))
+	var cyan := _mat(_hero_color("cyan_accent", Color(0.08, 0.92, 1.0)), true)
+	var trim := _mat(_hero_color("shoulder_trim", Color(0.16, 0.72, 1.0)))
 	_box(torso, "ChestBadge", Vector3(0.30, 0.25, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
 	_box(torso, "LeftShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(-0.48, 0.34, 0.0), trim)
 	_box(torso, "RightShoulderTrim", Vector3(0.30, 0.10, 0.34), Vector3(0.48, 0.34, 0.0), trim)
 
 	head = _pivot(torso, "HeadPivot", Vector3(0.0, 0.58, 0.0))
-	_box(head, "Head", Vector3(0.64, 0.62, 0.58), Vector3(0.0, 0.32, 0.0), skin)
+	_box(head, "Head", _hero_size("head", Vector3(0.64, 0.62, 0.58)), Vector3(0.0, 0.32, 0.0), skin)
 	_box(head, "HairCap", Vector3(0.67, 0.16, 0.61), Vector3(0.0, 0.64, 0.0), hair)
 	_box(head, "HairSideLeft", Vector3(0.12, 0.30, 0.60), Vector3(-0.29, 0.48, 0.0), hair)
 	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
