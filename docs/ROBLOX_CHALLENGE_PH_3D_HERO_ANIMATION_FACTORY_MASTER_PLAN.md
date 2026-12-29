@@ -940,3 +940,17 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 - The separate Godot full-render job is still running. Do not claim the updated lava is visually verified in the new MP4 until the new artifact is uploaded and its frames are inspected.
 - Next: inspect the new rendered lava in the full 35-second preview, confirm MP4 streams, caption timing, QA report, and listen to narration/music. If the shader does not render with adequate contrast in the software renderer, adjust the material/mesh carefully and re-run CI.
 - Release remains `DRAFT_ONLY / NOT_PUBLISHED`; creator playback approval is still required. PR #1 remains open, draft, and unmerged; `main` is untouched.
+
+
+## 39. Latest full Godot Episode 1 preview — render, QA, and visual inspection (2026-12-29)
+
+- Source branch: `feature/codespaces-dev-environment`; source commit: `6b66cf0f9f6c4fdf90c36850d4526304dcecfe04`.
+- Episode End-to-End run `52488032639` completed successfully. Both `godot-render-e2e` and `episode-pipeline` jobs passed, including the full Godot viewport render, MP4 verification, and preview upload.
+- Test artifact: `CI TEST PREVIEW - NOT RELEASE`, artifact ID `18130882613`, episode ID `E20261229_090938_e806`. Artifact expires 2027-01-05; it is a temporary review artifact, not a permanent release asset.
+- MP4: 10,085,540 bytes; 35.00 seconds; H.264; 720x1280; 18 FPS; AAC mono 22050 Hz. Actual ffprobe inspection confirmed both audio and video streams.
+- Automated QA report: PASSED. Required files, episode identity, render manifest, actual media streams/dimensions/duration/size, 10 caption cue ranges, and caption render-path checks passed.
+- Audio signal scan: peak -1.87 dBFS; RMS -22.52 dBFS. The manifest confirms narration, music bed, and jump/reveal SFX were mixed. These measurements do not establish pronunciation, naturalness, intelligibility, or voice/music balance; full listening review remains required.
+- Contact-sheet visual inspection confirms the approved recognizable blue-shirted, dark-haired/capped block hero, vertical framing, cyan/purple platforms, orange/yellow lava field, and cyan finish gate. The lava shader now produces clearly visible bright wave-like molten patterns instead of the prior flat surface. However, the surface reads as repeating glowing patches/ripples rather than highly realistic flowing lava. Hero motion and camera progression remain comparatively simple/repetitive in sampled frames; improve movement variety and shot progression without changing the approved skin.
+- Finish-gate sequence visibly presents the hero facing camera in a victory/arrival pose, followed by a teaser caption about a larger challenge beyond the gate. Review story continuity and payoff in full playback.
+- Human review remains mandatory for complete playback, visual continuity, motion quality, narration pronunciation/mix, and creator approval. Automated QA does not certify cinematic quality or the aspirational 97/100 style target.
+- Creator has not yet approved this full MP4. Keep the state `DRAFT_ONLY / NOT_PUBLISHED`; do not release or publish. Preserve approved hero skin and current visual baseline. Keep PR #1 open/draft/unmerged and do not touch `main`.
