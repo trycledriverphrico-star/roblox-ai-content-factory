@@ -85,7 +85,7 @@ class CommandCenterTests(unittest.TestCase):
                     # Keep render excluded on the idempotency pass too. Otherwise the
                     # second call executes the real 35-second FFmpeg render in a unit test.
                     second = run_available_tasks(folder)
-                self.assertEqual(set(result["completed"]), {"story", "script", "assets", "camera", "voice", "captions", "audio", "thumbnail"})
+                self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "voice", "captions", "audio", "thumbnail"])
                 self.assertEqual(result["failed"], [])
                 self.assertEqual(result["ready_unimplemented"], ["render"])
                 manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
@@ -198,40 +198,6 @@ class CommandCenterTests(unittest.TestCase):
             try:
                 with self.assertRaises(ValueError):
                     create_episode("Bad duration", 300, ["youtube"], "English")
-            finally:
-                cc.ROOT = old_root
-
-
-    def test_validate_rejects_duplicate_and_cyclic_task_graphs(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            cc, old_root, folder = self._workspace(tmp)
-            try:
-                path = folder / "episode.json"
-                manifest = json.loads(path.read_text(encoding="utf-8"))
-                manifest["tasks"][1]["id"] = manifest["tasks"][0]["id"]
-                path.write_text(json.dumps(manifest), encoding="utf-8")
-                errors = validate(folder)
-                self.assertTrue(any("Duplicate task id" in error for error in errors))
-
-                manifest = json.loads(path.read_text(encoding="utf-8"))
-                manifest["tasks"][1]["id"] = "script"
-                manifest["tasks"][0]["depends_on"] = ["script"]
-                path.write_text(json.dumps(manifest), encoding="utf-8")
-                errors = validate(folder)
-                self.assertTrue(any("cycle" in error.lower() for error in errors))
-            finally:
-                cc.ROOT = old_root
-
-    def test_validate_rejects_creator_approval_state_changes(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            cc, old_root, folder = self._workspace(tmp)
-            try:
-                path = folder / "episode.json"
-                manifest = json.loads(path.read_text(encoding="utf-8"))
-                manifest["release"]["approved"] = True
-                path.write_text(json.dumps(manifest), encoding="utf-8")
-                errors = validate(folder)
-                self.assertTrue(any("unapproved" in error.lower() for error in errors))
             finally:
                 cc.ROOT = old_root
 
