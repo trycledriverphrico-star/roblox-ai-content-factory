@@ -154,3 +154,23 @@ Record originality/IP risk separately as LOW / REVIEW / BLOCK. Reject copied gam
 - **For each selected episode:** retain a one-page concept brief, source evidence, rejected alternatives, scene/activity map, hero/world identity, platform packaging, and QA report.
 - **After each approved release:** record available platform metrics at consistent age checkpoints (for example 24 hours and 7 days); compare like with like and avoid conclusions from tiny samples.
 - **Weekly:** summarize which audience needs, hooks, story formats, and platform adaptations earned evidence-backed attention, and propose the next batch. No minimum daily posting quota is required; quality and verified demand take priority.
+
+
+## 11. Viewer-first creative and platform packaging standard
+
+For every episode, the opening frame must immediately show the story problem, an intriguing visual, or a meaningful action. Do not spend the first seconds on a logo card or empty setup. The opening line and image must make the same truthful promise as the episode payoff.
+
+Optimize for people choosing to watch and staying through the story—not for vanity tactics. Review available platform signals such as chose-to-view/ignored, average view duration, average percentage viewed, completion/retention, meaningful comments, shares, saves, and follows. Use each platform's current, account-specific Best Practices or native creator guidance when accessible (including Instagram Professional Dashboard); record when guidance was checked and what action it recommends. Do not invent personalized recommendations when account insights are unavailable.
+
+Use a few accurate, relevant hashtags only. Hashtag volume and daily posting frequency are not success targets. There is no forced daily-upload quota: publish cadence must follow sustainable production quality and evidence-backed audience interest. Keep metadata concise, truthful, and specific to the actual rendered story.
+
+### Locked next episode creative brief — THE LAST WIND BEACON: SKY ISLAND RESCUE
+
+- Hook: "This sky island is losing its light… can one explorer save it?"
+- Scene 1: first frame reveals a sky island fading into darkness and the failing beacon; hero discovers/inspects the island map.
+- Scene 2: hero searches distinct locations and collects three missing wind keys, with a clearly visible pickup for each.
+- Scene 3: hero solves a symbol puzzle at the beacon console; show the symbols changing and the mechanism responding.
+- Scene 4: hero rides a wind lift to the beacon platform; show a clear vertical lift journey rather than a repeated jump montage.
+- Scene 5: beacon lights up and opens the secret sky garden; friendly cloud sprites appear and the hero celebrates.
+- Each beat must be visible in the actual render, supported by distinct props, animation, camera framing, and sound/caption timing. Any unsupported beat is a BLOCKING render gap until implemented and tested.
+- This brief is the selected original concept, not proof that its final animation already exists. The final MP4 must pass the normal visual, audio, caption, originality, and creator-review gates.
