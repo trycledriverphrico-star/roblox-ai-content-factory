@@ -88,6 +88,24 @@ func _run_sky_fortress_checks() -> void:
 		quit(1)
 		return
 
+	# Require three distinct atmospheric depth layers and a distant citadel skyline.
+	for layer_index in range(3):
+		var layer_node := scene.get_node_or_null("SkyDepthCloudLayer_%d_0" % layer_index)
+		if layer_node == null:
+			push_error("Sky Fortress is missing atmospheric cloud depth layer %d." % layer_index)
+			quit(1)
+			return
+	for skyline_index in range(4):
+		if scene.get_node_or_null("SkylineCitadelSpire_%d" % skyline_index) == null:
+			push_error("Sky Fortress is missing a distant citadel skyline spire.")
+			quit(1)
+			return
+	for span_index in range(3):
+		if scene.get_node_or_null("SkylineCitadelBridge_%d" % span_index) == null:
+			push_error("Sky Fortress is missing a distant skyline bridge.")
+			quit(1)
+			return
+
 	# Scenic towers, gold banners and turbines must stay outside the active portrait-camera corridor.
 	# This prevents nearby decorative planes from filling the frame during tracking shots.
 	for tower_index in range(6):
