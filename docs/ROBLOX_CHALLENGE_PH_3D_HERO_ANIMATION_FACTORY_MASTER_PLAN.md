@@ -1361,3 +1361,25 @@ This section is a binding update to the earlier reusable-factory architecture. T
 
 ### 11.3 Permanent release status
 All renders remain `DRAFT_ONLY / NOT_PUBLISHED`. CI success, artifact creation, pixel-difference checks and automated smoke tests are supporting evidence only. Human playback, semantic originality review, audio review, caption review, metadata review and the creator's separate approval are still required. No merge, upload, scheduling or public release is authorized by this quality workflow.
+
+
+### Verified follow-up — corrected Episode 3 artifact (2026-12-30)
+
+- Corrected source commit: `b5c8caa24b90b1947d8bf674f99d22cc7a9bbaa3`.
+- Python tests, Godot smoke tests and Episode 3 render workflow completed successfully (runs `52662627647`, `52662627693`, `52662627657`).
+- Draft artifact: `18204507545`, 5,733,480 bytes; episode workspace `E20261230_022618_65aa_sky_fortress_wind_citadel`.
+- The new actual MP4 was downloaded, fully decoded and inspected. It is 48 seconds, 720×1280 (9:16), 30 FPS, H.264 + AAC mono 22.05 kHz. Full FFmpeg decode completed without errors.
+- Targeted full-resolution checks at 22 and 24 seconds show the prior screen-filling yellow obstruction is gone; the hero, wind-gate course and platform route remain visible. The yellow frame visible later at 38–42 seconds is the intended finish/beacon gate geometry, not the former screen-filling rotor blade.
+- The 38-second victory caption is visible; the 42-second frame correctly has no stale victory caption after the cue ends at 40.642 seconds. The full contact sheet was also inspected.
+- This confirms the camera-corridor correction for the previously observed 22–24 second defect. It does **not** constitute full release QA or creator approval.
+
+### Remaining blockers before creator-ready handoff
+
+1. The sky environment is visually sparse and dominated by a large flat blue background; distant fortress depth, cloud coverage and atmospheric landmarks need improvement.
+2. Human listening to the complete encoded narration/music/SFX mix is still required. Manifest lists the female `en-US-AriaNeural` narrator and mixed music/SFX, but metadata and stream presence cannot prove naturalness, intelligibility or mix balance.
+3. Verify every caption cue against spoken words and timing across the full video, not only the sampled 22/24/38/42 second frames.
+4. Verify watermark absence and the fixed channel branding across the full MP4.
+5. Platform package (title, description, non-spam hashtags, YouTube tags and per-platform settings) is not present in this artifact and remains BLOCKED until separately generated and reviewed.
+6. Semantic originality of the hero and world still requires human review against approved Episodes 1 and 2.
+
+Status remains `DRAFT_ONLY / NOT_PUBLISHED / NOT_CREATOR_APPROVED`. No merge, upload, scheduling or public release.
