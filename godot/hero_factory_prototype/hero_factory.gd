@@ -66,6 +66,9 @@ func _ready() -> void:
 	_load_episode_script()
 	hero_origin = route[0]
 	hero.position = hero_origin
+	# Snap the first frame to the opening composition; do not spend the hook
+	# panning in from an empty sky while the story's hero is off-screen.
+	_update_camera(10.0)
 
 func _process(delta: float) -> void:
 	elapsed += delta
@@ -88,7 +91,7 @@ func _process(delta: float) -> void:
 		# The lift travels from the third key station to the beacon platform;
 		# it no longer just bobs in place while the narration claims it rises.
 		var lift_travel := _ease_in_out(clampf((lift_progress - 0.42) / 0.58, 0.0, 1.0))
-		var lift_offset := lerpf(0.9, 2.5, lift_travel)
+		var lift_offset := lerpf(0.9, 3.2, lift_travel)
 		animated_wind_lift.position = route[5].lerp(route[6], lift_travel) + Vector3(0.0, lift_offset, 0.0)
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 1))
@@ -347,8 +350,7 @@ func play_motion(state: String, phase: float = 0.0) -> void:
 	animation_state = state
 	animation_phase = phase
 	match state:
-		"idle": _pose_idle(phase)
-		"walk": _pose_walk(phase)
+		"idle": _pose_idle(phase)		"walk": _pose_walk(phase)
 		"run": _pose_run(phase)
 		"jump", "airborne": _pose_jump(phase)
 		"fall": _pose_fall(phase)
@@ -554,7 +556,7 @@ func _update_camera(delta: float) -> void:
 				if animated_wind_lift != null:
 					# Let the rider rise within the portrait frame instead of locking the camera to the lift's vertical motion.
 					var lift_focus := animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0)
-					var lift_anchor_y := route[5].y + 1.0 + progress * 0.35
+					var lift_anchor_y := route[5].y + 1.0 + progress * 0.12
 					sky_focus = hero_focus.lerp(lift_focus, 0.22)
 					sky_focus.y = lift_anchor_y
 				offset = Vector3(0.0, 4.6, -8.8)
@@ -697,8 +699,7 @@ func _build_course() -> void:
 	var lava_mat := _make_animated_lava_material()
 	var platform_mats: Array[Material] = [
 		_mat(Color(0.08, 0.62, 0.95)),
-		_mat(Color(0.48, 0.28, 0.92)),
-		_mat(Color(1.0, 0.32, 0.08)),
+		_mat(Color(0.48, 0.28, 0.92)),		_mat(Color(1.0, 0.32, 0.08)),
 		_mat(Color(0.05, 0.78, 0.52)),
 		_mat(Color(0.08, 0.62, 0.95))
 	]
@@ -920,6 +921,22 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 		key_glow.omni_range = 2.8
 		add_child(key_glow)
 
+	# Opening map prop: place a readable, glowing route map beside the explorer
+	# so the hook shows an actual inspection action, not an empty establishing shot.
+	var map_position := route_points[0] + Vector3(1.25, 1.28, -0.72)
+	var map_frame := _box(self, "WindMapFrame", Vector3(1.72, 1.22, 0.16), map_position, navy)
+	map_frame.rotation.y = deg_to_rad(-8.0)
+	var map_screen := _box(self, "WindMapScreen", Vector3(1.48, 0.98, 0.035), map_position + Vector3(0.0, 0.0, -0.10), cyan)
+	map_screen.rotation.y = deg_to_rad(-8.0)
+	var map_island := _scenic_sphere("WindMapIslandDiagram", map_position + Vector3(0.0, 0.03, -0.135), Vector3(0.78, 0.13, 0.06), stone_light)
+	map_island.rotation.z = deg_to_rad(-12.0)
+	for map_marker in range(3):
+		var marker_x := -0.43 + float(map_marker) * 0.43
+		var marker := _scenic_sphere("WindMapKeyMarker_%02d" % map_marker, map_position + Vector3(marker_x, 0.20 if map_marker == 1 else -0.18, -0.19), Vector3(0.13, 0.13, 0.08), gold if map_marker == 0 else (cyan if map_marker == 1 else violet))
+		marker.set_meta("map_marker_index", map_marker)
+	var map_route := _box(self, "WindMapRouteLine", Vector3(0.78, 0.045, 0.035), map_position + Vector3(0.0, -0.02, -0.205), gold)
+	map_route.rotation.z = deg_to_rad(24.0)
+
 	# The symbol console has three independently visible rotating rune dials.
 	var console_pos: Vector3 = route_points[4] + Vector3(0.0, 0.0, -2.0)
 	_box(self, "WindSymbolConsoleBase", Vector3(2.6, 1.55, 0.48), console_pos + Vector3(0.0, 0.78, 0.0), navy)
@@ -1047,8 +1064,7 @@ func _build_underwater_temple_course() -> void:
 		Vector3(6.0, 0.72, -3.4), Vector3(9.1, 0.35, -0.6),
 		Vector3(12.2, 0.82, 2.4), Vector3(15.4, 1.05, 0.4),
 		Vector3(18.7, 1.35, -2.0)
-	]
-	_box(self, "TempleEntryLanding", Vector3(3.3, 0.62, 3.1), Vector3(-0.1, -0.30, 0.0), stone)
+	]	_box(self, "TempleEntryLanding", Vector3(3.3, 0.62, 3.1), Vector3(-0.1, -0.30, 0.0), stone)
 	for i in range(1, route.size()):
 		var p: Vector3 = route[i]
 		_box(self, "AncientSteppedStone_%02d" % i, Vector3(2.35, 0.48, 2.2), p + Vector3(0.0, -0.24, 0.0), stone_light if i % 2 == 0 else stone)
@@ -1397,8 +1413,7 @@ func _build_character() -> void:
 	_box(head, "HairSideLeft", Vector3(0.12, 0.30, 0.60), Vector3(-0.29, 0.48, 0.0), hair)
 	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
 	# Approved dark backward cap, refined to a softer rounded baseball-cap shape.
-	# Keep the crown matte navy and the curved brim behind the head (+Z),
-	# opposite the face/camera (-Z); preserve the established cap placement.
+	# Keep the crown matte navy and the curved brim behind the head (+Z),	# opposite the face/camera (-Z); preserve the established cap placement.
 	var cap_mat := _mat(Color(0.018, 0.025, 0.055))
 	var cap_crown := MeshInstance3D.new()
 	cap_crown.name = "BackwardCapCrown"
