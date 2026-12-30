@@ -72,8 +72,12 @@ def preflight_manifest(manifest: dict[str, Any]) -> None:
     errors = validate_task_graph(manifest)
     if errors:
         raise ValueError("WORKSTATION PREFLIGHT FAILED:\n- " + "\n- ".join(errors))
-    release = manifest.get("release", {})
-    if isinstance(release, dict) and release.get("state") not in (None, "NOT_PUBLISHED", "DRAFT_ONLY"):
+    release = manifest.get("release")
+    if not isinstance(release, dict):
+        raise ValueError("WORKSTATION PREFLIGHT FAILED: release guard is missing.")
+    if release.get("state") not in ("NOT_PUBLISHED", "DRAFT_ONLY"):
         raise ValueError("WORKSTATION PREFLIGHT FAILED: release state must remain DRAFT_ONLY / NOT_PUBLISHED.")
-    if isinstance(release, dict) and release.get("approval_required") is False:
-        raise ValueError("WORKSTATION PREFLIGHT FAILED: creator approval gate cannot be disabled.")
+    if release.get("approval_required") is not True:
+        raise ValueError("WORKSTATION PREFLIGHT FAILED: explicit creator approval must be required.")
+    if release.get("approved") is not False:
+        raise ValueError("WORKSTATION PREFLIGHT FAILED: new production runs must remain unapproved until creator review.")
