@@ -505,14 +505,15 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
         raise FileNotFoundError("Story output is required before thumbnail concept creation.")
     story = json.loads(story_path.read_text(encoding="utf-8"))
     title = str(story.get("title") or manifest.get("title") or "IMPOSSIBLE OBBY")
-    headline = "THE LAVA OBBY"
-    subline = "THE FINISH IS A TRAP?"
+    sky_fortress = str(story.get("world_theme", "")) == "sky_fortress"
+    headline = "SAVE THE SKY ISLAND" if sky_fortress else "THE LAVA OBBY"
+    subline = "FIND 3 WIND KEYS" if sky_fortress else "THE FINISH IS A TRAP?"
     safe_title = html.escape(title[:48])
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a36"/><stop offset="1" stop-color="#29102c"/></linearGradient>
-  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb21c"/><stop offset="1" stop-color="#e52d18"/></linearGradient>
-  <linearGradient id="gate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8a8"/><stop offset="1" stop-color="#ff8c24"/></linearGradient>
+  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{"#6cecff" if sky_fortress else "#ffb21c"}"/><stop offset="1" stop-color="{"#263b91" if sky_fortress else "#e52d18"}"/></linearGradient>
+  <linearGradient id="gate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{"#e5fdff" if sky_fortress else "#fff8a8"}"/><stop offset="1" stop-color="{"#31dfff" if sky_fortress else "#ff8c24"}"/></linearGradient>
   <filter id="glow"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect width="1280" height="720" fill="url(#bg)"/>
@@ -540,7 +541,7 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
     _write_text(target, svg)
     spec = {
         "episode_id": manifest.get("episode_id"),
-        "concept": "Original block hero above a glowing lava sea with a mysterious finish gate",
+        "concept": ("Original sky explorer above a floating island with a glowing wind beacon and three wind keys" if sky_fortress else "Original block hero above a glowing lava sea with a mysterious finish gate"),
         "headline": headline,
         "supporting_text": subline,
         "canvas": {"width": 1280, "height": 720, "aspect_ratio": "16:9"},
