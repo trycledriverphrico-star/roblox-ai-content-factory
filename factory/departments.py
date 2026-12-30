@@ -41,7 +41,13 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
         import re
         episode_match = re.fullmatch(r"(?:episode|ep)[_-]?(\d+)", str(manifest.get("episode_id", "")).lower())
         episode_number = int(episode_match.group(1)) if episode_match else None
-    sky_fortress = requested_theme == "sky_fortress" or "sky fortress" in title_key or "wind citadel" in title_key
+    sky_fortress = (
+        requested_theme == "sky_fortress"
+        or "sky fortress" in title_key
+        or "wind citadel" in title_key
+        or "last wind beacon" in title_key
+        or "sky island rescue" in title_key
+    )
     underwater = (
         requested_theme == "underwater_temple"
         or "underwater" in title_key
@@ -168,11 +174,11 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "The cargo lift is moving! Ride it up to the exit!",
             "A secret crystal garden! The workshop is saved!",
         ] if world_theme == "lava_obby" else [
-            "A floating fortress! A new hero has arrived!",
-            "Explore the beacon controls and find the wind key!",
-            "Activate the wind gates and watch the towers respond!",
-            "Ride the sky lift toward the fortress beacon!",
-            "The citadel lights up! What a discovery!",
+            "This sky island is losing its light... can one explorer save it?",
+            "Search the island and collect all three missing wind keys!",
+            "Match the three symbols and wake the ancient beacon!",
+            "Step onto the wind lift and ride it up to the beacon!",
+            "The secret sky garden opens! Friendly cloud sprites appear!",
         ] if sky_fortress else [
             "A sunken temple! Our explorer found a hidden entrance!",
             "Search the ruins and collect the glowing pearls!",
