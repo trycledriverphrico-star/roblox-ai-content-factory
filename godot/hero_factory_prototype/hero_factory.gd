@@ -70,8 +70,20 @@ func _process(delta: float) -> void:
 	for rotor in get_tree().get_nodes_in_group("wind_gate_rotors"):
 		# Blades are built in the vertical XY plane, so rotate around their Z axis.
 		rotor.rotation.z += delta * 1.25
-	if animated_wind_lift != null:
-		animated_wind_lift.position.y = 0.9 + 1.05 * (0.5 + 0.5 * sin(elapsed * 1.15))
+	if animated_wind_lift != null and route.size() >= 7:
+		var lift_scene := _scene_at_time(elapsed)
+		var lift_scene_number := int(lift_scene.get("scene", 0))
+		var lift_progress := 0.0
+		if lift_scene_number == 4:
+			var lift_start := float(lift_scene.get("start_seconds", 0.0))
+			var lift_end := maxf(float(lift_scene.get("end_seconds", lift_start + 1.0)), lift_start + 0.001)
+			lift_progress = clampf((elapsed - lift_start) / (lift_end - lift_start), 0.0, 1.0)
+		elif lift_scene_number > 4:
+			lift_progress = 1.0
+		# The lift travels from the third key station to the beacon platform;
+		# it no longer just bobs in place while the narration claims it rises.
+		var lift_travel := _ease_in_out(clampf((lift_progress - 0.42) / 0.58, 0.0, 1.0))
+		animated_wind_lift.position = route[5].lerp(route[6], lift_travel) + Vector3(0.0, 0.9, 0.0)
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 1))
 	for key_index in range(animated_wind_key_rings.size()):
@@ -102,7 +114,7 @@ func _update_hero(delta: float) -> void:
 	# The five story beats must traverse the full seven-point route. The former
 	# scene_number - 1 mapping advanced only one waypoint per beat, leaving the
 	# last key, lift, beacon and garden out of the hero's actual journey.
-	var route_starts := [0, 1, 3, 4, 5]
+	var route_starts := [0, 1, 3, 4, 6]
 	var route_ends := [1, 3, 4, 5, 6]
 	var beat_index := clampi(scene_number - 1, 0, route_starts.size() - 1)
 	var waypoint_index: int = route_starts[beat_index]
@@ -118,12 +130,15 @@ func _update_hero(delta: float) -> void:
 	# world position follows the lift platform instead of merely passing beside it.
 	if beat_index == 3 and animated_wind_lift != null:
 		if progress >= 0.42:
-			hero.position.x = animated_wind_lift.global_position.x
-			hero.position.z = animated_wind_lift.global_position.z
-			hero.position.y = animated_wind_lift.global_position.y + 0.24
+			hero.position = animated_wind_lift.global_position + Vector3(0.0, 0.24, 0.0)
 		else:
 			var approach := clampf(progress / 0.42, 0.0, 1.0)
 			hero.position = start.lerp(animated_wind_lift.global_position, _ease_in_out(approach))
+	elif beat_index == 4:
+		# Leave the beacon landing and enter the garden instead of stopping
+		# on the same small platform beside the reveal props.
+		var garden_destination := route[6] + Vector3(4.6, 0.0, 0.0)
+		hero.position = start.lerp(garden_destination, travel_progress)
 	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
 	if direction.length() > 0.01:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.0, 1.0))
