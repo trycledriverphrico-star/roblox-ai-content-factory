@@ -62,6 +62,10 @@ class RuntimeTests(unittest.TestCase):
             (folder / "episode.json").write_text(json.dumps(saved), encoding="utf-8")
             rendezvous = threading.Barrier(2)
 
+            def _write_second(workspace):
+                (workspace / "second.txt").write_text("second", encoding="utf-8")
+                return ["second.txt"]
+
             def make_handler(filename):
                 def handler(workspace, manifest):
                     rendezvous.wait(timeout=3)
@@ -72,9 +76,7 @@ class RuntimeTests(unittest.TestCase):
             with patch.dict(HANDLERS, {
                 "first": make_handler("first.txt"),
                 "parallel": make_handler("parallel.txt"),
-                "second": lambda workspace, manifest: (
-                    (workspace / "second.txt").write_text("second", encoding="utf-8") and ["second.txt"]
-                ),
+                "second": lambda workspace, manifest: _write_second(workspace),
             }, clear=True):
                 result = run_available_tasks(folder, max_workers=2)
 
