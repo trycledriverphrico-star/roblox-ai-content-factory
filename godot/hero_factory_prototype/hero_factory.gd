@@ -196,6 +196,74 @@ func _update_hero(delta: float) -> void:
 	elif cue_state == "dance":
 		hero.position.y += absf(sin(elapsed * 5.0)) * 0.08
 
+func _build_lighting_and_camera() -> void:
+	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
+	var sky_fortress := str(world_profile.get("theme", "")) == "sky_fortress"
+	var environment_node := WorldEnvironment.new()
+	var environment := Environment.new()
+	# Procedural gradient sky replaces the flat background color with a richer
+	# twilight horizon while keeping the project fully offline and asset-free.
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.015, 0.075, 0.19) if underwater else (Color(0.035, 0.12, 0.34) if sky_fortress else Color(0.10, 0.48, 0.96))
+	sky_material.sky_horizon_color = Color(0.025, 0.34, 0.43) if underwater else (Color(0.72, 0.84, 1.0) if sky_fortress else Color(0.58, 0.84, 1.0))
+	sky_material.ground_bottom_color = Color(0.01, 0.09, 0.16) if underwater else (Color(0.18, 0.34, 0.62) if sky_fortress else Color(0.34, 0.66, 0.88))
+	sky_material.ground_horizon_color = Color(0.025, 0.22, 0.30) if underwater else (Color(0.58, 0.76, 0.96) if sky_fortress else Color(0.52, 0.78, 0.94))
+	sky_material.sun_angle_max = 18.0
+	sky_material.sun_curve = 0.18
+	sky.sky_material = sky_material
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
+	environment.ambient_light_energy = 1.55 if underwater else (1.05 if sky_fortress else 0.88)
+	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
+	# and the finish gate a more cinematic highlight without washing out skin.
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.28
+	environment.glow_bloom = 0.12
+	environment.glow_hdr_threshold = 1.15
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.18 if underwater else (1.10 if sky_fortress else 1.04)
+	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = 1.16
+	environment_node.environment = environment
+	add_child(environment_node)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else 1.35)
+	key_light.shadow_enabled = not underwater
+	key_light.directional_shadow_max_distance = 48.0
+	add_child(key_light)
+
+	# Soft cyan fill and purple rim separate the hero from the dark world.
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(0.0, 4.2, 3.0)
+	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else (Color(0.22, 0.68, 1.0) if sky_fortress else Color(0.12, 0.72, 1.0))
+	fill_light.light_energy = 1.9 if underwater else 1.1
+	fill_light.omni_range = 15.0 if underwater else 10.0
+	add_child(fill_light)
+
+	var rim_light := OmniLight3D.new()
+	rim_light.position = Vector3(1.5, 3.6, -2.8)
+	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else (Color(1.0, 0.62, 0.22) if sky_fortress else Color(0.58, 0.22, 1.0))
+	rim_light.light_energy = 1.65 if underwater else 1.35
+	rim_light.omni_range = 9.0
+	add_child(rim_light)
+
+	camera = Camera3D.new()
+	camera.name = "HeroFollowCamera"
+	camera.current = true
+	# Tighter portrait framing keeps the approved hero large and readable on phones.
+	camera.fov = 50.0
+	camera.near = 0.05
+	camera.far = 120.0
+	camera.position = CAMERA_OFFSET
+	add_child(camera)
+	camera.look_at(hero.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -1597,9 +1665,3 @@ func _build_character() -> void:
 	permanent_channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	permanent_channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	torso.add_child(permanent_channel_logo)
-
-	# Minimalist friendly face: two small dark eyes, without oversized white sclera
-	# or bright catchlights that change the approved simple face identity.
-	_joint_sphere(head, "EyeLeft", Vector3(-0.145, 0.355, -0.302), 0.038, eye)
-	_joint_sphere(head, "EyeRight", Vector3(0.145, 0.355, -0.302), 0.038, eye)
-	success_brow_left = _box(head, "BrowLeft", Vector3(0.095, 0.022, 0.018), Vector3(-0.145, 0.425, -0.267), hair)
