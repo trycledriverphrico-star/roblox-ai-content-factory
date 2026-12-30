@@ -160,6 +160,13 @@ class CaptionTimingTests(unittest.TestCase):
         self.assertIn('scene.get("episode_caption_cues")', CAPTURE_SOURCE)
         self.assertIn('scene.set("episode_caption_cues", raw_scenes)', CAPTURE_SOURCE)
 
+    def test_full_production_capture_uses_encoded_frame_time_not_equal_caption_chunks(self):
+        self.assertIn("var production_timeline_capture :=", CAPTURE_SOURCE)
+        self.assertIn("scene.set(\"elapsed\", float(frame_index) / float(capture_fps))", CAPTURE_SOURCE)
+        self.assertIn("if production_timeline_capture:", CAPTURE_SOURCE)
+        self.assertIn("scene.set(\"elapsed\", caption_midpoints[caption_index])", CAPTURE_SOURCE)
+        self.assertIn("Never spread production cues evenly over the video", CAPTURE_SOURCE)
+
     def test_godot_hud_timeline_rejects_overlapping_caption_cues(self):
         script = {
             "duration_seconds": 8,
