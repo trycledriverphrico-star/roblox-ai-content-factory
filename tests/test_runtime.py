@@ -39,6 +39,7 @@ class RuntimeTests(unittest.TestCase):
                 result = run_available_tasks(folder)
 
             saved = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            log = (folder / "logs" / "command-center.log").read_text(encoding="utf-8")
             self.assertEqual(result["completed"], ["first", "second"])
             self.assertEqual(result["failed"], [])
             self.assertEqual([task["status"] for task in saved["tasks"]], ["passed", "passed"])
@@ -47,6 +48,8 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(evidence["path"], "first.txt")
             self.assertEqual(evidence["size_bytes"], 5)
             self.assertEqual(len(evidence["sha256"]), 64)
+            self.assertIn("PASS first outputs=first.txt", log)
+            self.assertIn("PASS second outputs=second.txt", log)
 
     def test_failure_stops_pipeline_and_marks_workspace_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -71,9 +74,11 @@ class RuntimeTests(unittest.TestCase):
             saved["tasks"][0]["depends_on"] = ["second"]
             (folder / "episode.json").write_text(json.dumps(saved), encoding="utf-8")
             called = []
+
             def should_not_run(workspace, manifest):
                 called.append(True)
                 return ["never.txt"]
+
             with patch.dict(HANDLERS, {"first": should_not_run}, clear=True):
                 with self.assertRaisesRegex(ValueError, "cycle detected"):
                     run_available_tasks(folder)
@@ -95,10 +100,6 @@ class RuntimeTests(unittest.TestCase):
             saved = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
             self.assertIn("escapes episode workspace", saved["tasks"][0]["error"])
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_failed_task_stops_retrying_after_bounded_attempts(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self._workspace(Path(tmp))
@@ -119,3 +120,7 @@ if __name__ == "__main__":
             self.assertEqual(after["tasks"][0]["status"], "failed")
             self.assertEqual(after["tasks"][0]["attempts"], 2)
             self.assertIn("retry_limit_exhausted", result["blocked"]["first"])
+
+
+if __name__ == "__main__":
+    unittest.main()
