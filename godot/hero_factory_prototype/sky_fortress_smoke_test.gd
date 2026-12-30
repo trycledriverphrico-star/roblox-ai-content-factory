@@ -88,6 +88,22 @@ func _run_sky_fortress_checks() -> void:
 		quit(1)
 		return
 
+	# Scenic towers, gold banners and turbines must stay outside the active portrait-camera corridor.
+	# This prevents nearby decorative planes from filling the frame during tracking shots.
+	for tower_index in range(6):
+		var tower := scene.get_node_or_null("DistantFloatingFortressTower_%02d" % tower_index) as MeshInstance3D
+		var banner := scene.get_node_or_null("SuspendedWindBanner_%02d" % tower_index) as MeshInstance3D
+		if tower == null or banner == null or absf(tower.position.z) < 22.0 or absf(banner.position.z) < 22.0:
+			push_error("Fortress towers and banners must remain outside the camera corridor.")
+			quit(1)
+			return
+	for turbine_index in range(3):
+		var turbine := scene.get_node_or_null("WindTurbineMast_%02d" % turbine_index) as MeshInstance3D
+		if turbine == null or turbine.position.z > -25.0:
+			push_error("Wind turbines must remain outside the near-side portrait-camera corridor.")
+			quit(1)
+			return
+
 	# Episode 3 gets a wider, higher near-miss camera so the pylons do not hide the hero.
 	scene.set("episode_scenes", [
 		{"start_seconds": 0.0, "end_seconds": 48.0, "beat_id": "near_miss", "caption": "TIME THE WIND GATES!"}
