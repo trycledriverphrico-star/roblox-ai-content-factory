@@ -37,8 +37,18 @@ def test_sky_island_rescue_places_all_three_keys_on_collection_route():
     assert "key_ring.visible = active_scene_number <= 2" in source
 
 
-def test_sky_island_rescue_camera_tracks_hero_between_story_stations():
+def test_sky_island_rescue_camera_holds_action_stations_so_motion_remains_visible():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
-    assert "Track the actual hero across every station" in source
-    assert "var focus := hero.global_position + Vector3(0.0, 1.0, 0.0)" in source
+    assert "Cinematic station framing" in source
+    assert "focus = route[0].lerp(route[1], 0.45)" in source
+    assert "focus = route[4] + Vector3(0.0, 1.0, -1.4)" in source
+    assert "focus = route[5].lerp(route[6], 0.52)" in source
+    assert "focus = route[6] + Vector3(3.4, 1.2, 0.0)" in source
     assert "camera.global_position = camera.global_position.lerp(focus + offset, smoothing)" in source
+
+
+def test_sky_island_rescue_wind_keys_disappear_one_by_one_during_collection():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "var collection_progress := clampf" in source
+    assert "float(key_index + 1) / 3.0 - 0.05" in source
+    assert "key_ring.visible = active_scene_number == 1 or (active_scene_number == 2 and not collected)" in source
