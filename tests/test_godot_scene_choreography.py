@@ -222,7 +222,14 @@ def test_creator_review_metadata_is_adapted_per_platform():
     assert 'copy = platform_copy[platform]' in source
 
 
-def test_final_audio_mix_keeps_true_peak_headroom_for_aac_encode():
+def test_final_audio_mix_disables_limiter_makeup_gain_and_keeps_aac_headroom():
     source = Path("factory/departments.py").read_text()
     assert "loudnorm=I=-16:LRA=11:TP=-3.0" in source
-    assert "alimiter=limit=0.85[aout]" in source
+    assert "alimiter=limit=0.60:level=0[aout]" in source
+
+
+def test_final_audio_qa_measures_decoded_aac_true_peak_and_fails_closed():
+    source = Path("factory/departments.py").read_text()
+    assert '"ebur128=peak=true"' in source
+    assert 'true_peak_dbfs <= -1.0' in source
+    assert '"audio_true_peak"' in source
