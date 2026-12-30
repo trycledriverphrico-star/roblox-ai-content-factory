@@ -24,10 +24,13 @@ def test_sky_island_rescue_hero_rides_the_animated_wind_lift():
 def test_sky_island_rescue_camera_frames_each_story_location():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "Each story beat gets an object-led portrait shot" in source
-    assert "focus = route[0].lerp(route[1], 0.35)" in source
-    assert "focus = route[5].lerp(route[6], 0.18) + Vector3(0.0, 1.0, 0.0)" in source
-    assert "focus = route[6] + Vector3(3.8, 1.0, 0.0)" in source
-    assert "camera.fov = 40.0" in source
+    assert "var hero_focus := hero.global_position + Vector3(0.0, 1.0, 0.0)" in source
+    assert "sky_focus = hero_focus.lerp(map_focus, 0.22)" in source
+    assert "sky_focus = hero_focus.lerp(key_focus, 0.24)" in source
+    assert "sky_focus = hero_focus.lerp(console_focus, 0.30)" in source
+    assert "sky_focus = hero_focus.lerp(lift_focus, 0.22)" in source
+    assert "sky_focus = hero_focus.lerp(garden_focus, 0.30)" in source
+    assert "camera.fov = 52.0" in source
 
 
 def test_sky_island_rescue_places_all_three_keys_on_collection_route():
@@ -40,11 +43,11 @@ def test_sky_island_rescue_places_all_three_keys_on_collection_route():
 
 def test_sky_island_rescue_camera_uses_distinct_action_targets():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
-    assert "focus = route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)" in source
-    assert "focus = route[4] + Vector3(0.0, 1.0, -1.4)" in source
-    assert "focus = route[5].lerp(route[6], 0.18) + Vector3(0.0, 1.0, 0.0)" in source
-    assert "focus = route[6] + Vector3(3.8, 1.0, 0.0)" in source
-    assert "camera.global_position = camera.global_position.lerp(focus + offset, smoothing)" in source
+    assert "var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)" in source
+    assert "var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)" in source
+    assert "var lift_focus := animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0)" in source
+    assert "var garden_focus := route[6] + Vector3(3.8, 1.0, 0.0)" in source
+    assert "camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)" in source
 
 
 def test_sky_island_rescue_wind_keys_disappear_one_by_one_during_collection():
