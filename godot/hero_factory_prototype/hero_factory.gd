@@ -474,27 +474,34 @@ func _camera_offset_for_scene() -> Vector3:
 func _update_camera(delta: float) -> void:
 	if camera == null:
 		return
+	var scene := _scene_at_time(elapsed)
+	var scene_number := int(scene.get("scene", 1))
 	var offset := _camera_offset_for_scene()
+	var focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
+	var sky_world := str(world_profile.get("theme", "")) == "sky_fortress"
+	if sky_world and route.size() >= 7:
+		# Anchor the camera to each story location, not permanently to the hero.
+		# This lets the audience see the route, props, and travel between stations.
+		match scene_number:
+			1:
+				focus = route[0].lerp(route[1], 0.45) + Vector3(0.0, 1.1, 0.0)
+			2:
+				focus = route[1].lerp(route[3], 0.55) + Vector3(0.0, 1.0, 0.0)
+			3:
+				focus = route[3].lerp(route[4], 0.5) + Vector3(0.0, 1.0, 0.0)
+			4:
+				focus = animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0) if animated_wind_lift != null else route[5].lerp(route[6], 0.5) + Vector3(0.0, 1.0, 0.0)
+			5:
+				focus = route[6] + Vector3(3.0, 1.2, 0.0)
+		var follow_rate := 2.4
+		var smoothing := 1.0 - exp(-follow_rate * maxf(delta, 0.0))
+		camera.global_position = camera.global_position.lerp(focus + offset, smoothing)
+		camera.look_at(focus, Vector3.UP)
+		return
 	var target := hero.global_position + offset
-	# Let the route move through the portrait frame instead of hard-locking the hero at center.
-	# A slower sky-fortress follow exposes platform-to-platform travel and the lift ascent.
-	var follow_rate := 0.72 if str(world_profile.get("theme", "")) == "sky_fortress" else 3.2
-	var smoothing := 1.0 - exp(-follow_rate * maxf(delta, 0.0))
+	var smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
 	camera.global_position = camera.global_position.lerp(target, smoothing)
-	var look_target := hero.global_position + Vector3(0.0, 1.15, 0.0)
-	var active_beat := str(_scene_at_time(elapsed).get("beat_id", ""))
-	if str(world_profile.get("theme", "")) == "sky_fortress":
-		match active_beat:
-			"hook": look_target += Vector3(1.5, 0.9, 0.0)
-			"challenge": look_target += Vector3(1.8, 0.6, 0.0)
-			"near_miss": look_target += Vector3(1.3, 0.9, 0.0)
-			"finish": look_target += Vector3(1.6, 0.8, 0.0)
-			# The garden is six units beyond the final landing; aim toward it
-			# so the gate opening and cloud sprites enter the actual portrait frame.
-			"twist": look_target += Vector3(3.8, 1.3, 0.0)
-	elif active_beat == "twist":
-		look_target += Vector3(1.2, 0.65, 0.0)
-	camera.look_at(look_target, Vector3.UP)
+	camera.look_at(focus, Vector3.UP)
 
 func _mat(color: Color, emission := false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
