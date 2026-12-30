@@ -273,6 +273,11 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
     result["colors"]["cyan_accent"] = [0.08, 0.92, 1.0]
     result["dimensions"]["head"] = result["design"]["face_shape"]
     result["dimensions"]["torso"] = [0.82 + (digest[4] % 3) * 0.06, 0.88, 0.42]
+    accessory_sets = ["crystal_backpack", "short_cape", "shoulder_bot", "tool_belt"]
+    result["design"]["accessory_set"] = accessory_sets[digest[5] % len(accessory_sets)]
+    skin_tones = [[0.94, 0.66, 0.43], [0.72, 0.43, 0.28], [0.98, 0.78, 0.60], [0.48, 0.29, 0.20]]
+    result["colors"]["skin"] = skin_tones[digest[6] % len(skin_tones)]
+    result["dimensions"]["head"] = [0.62 + (digest[7] % 4) * 0.045, 0.58 + (digest[8] % 3) * 0.04, 0.54 + (digest[9] % 3) * 0.04]
     result["constraints"] = {"episode_specific_design": True, "palette_only_variation_forbidden": True,
                              "preserve_positive_smile_and_channel_branding": True}
     return result
