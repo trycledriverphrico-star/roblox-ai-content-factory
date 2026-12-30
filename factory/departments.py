@@ -1292,11 +1292,10 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         and human_review.get("episode_id") == manifest.get("episode_id")
         and not missing_review_items
     )
-    status = (
-        "FAILED" if not technical_passed
-        else "PASSED" if reviewer_approved
-        else "BLOCKED_FOR_CREATOR_REVIEW"
-    )
+    # This task reports automated technical QA only. Creator review is a
+    # separate downstream release gate and must not fail the production task.
+    status = "PASSED" if technical_passed else "FAILED"
+    creator_review_status = "APPROVED" if reviewer_approved else "REQUIRED"
     report = {
         "episode_id": manifest.get("episode_id"),
         "status": status,
@@ -1305,11 +1304,12 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "automated_scope": "File presence, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, and caption cue timing only.",
         "not_automated": ["Semantic originality of hero, course, obstacles, and world (pixel comparison cannot prove this)", "Full human playback review", "Visual continuity and motion quality", "Narration pronunciation and mix quality", "Caption readability and synchronization", "Creator approval"],
         "human_review_required": not reviewer_approved,
+        "creator_review_status": creator_review_status,
         "required_human_review_checks": list(required_review_items),
         "missing_human_review_checks": missing_review_items,
         "reviewer_approval": human_review if reviewer_approved else None,
         "publishing_state": "NOT_PUBLISHED",
-        "release_blocked": status != "PASSED",
+        "release_blocked": not reviewer_approved,
     }
     _write_json(folder / "qa" / "qa_report.json", report)
     lines = [f"# QA Report — {report['status']}", "",
@@ -1319,8 +1319,8 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
              "**Publishing state: NOT_PUBLISHED.**",
              "**Missing human-review checks:** " + (", ".join(missing_review_items) if missing_review_items else "None")]
     _write_text(folder / "qa" / "qa_report.md", "\n".join(lines))
-    if status != "PASSED":
-        raise RuntimeError(f"QA release gate is {status}; inspect qa/qa_report.json. No creator-review package was released.")
+    if not technical_passed:
+        raise RuntimeError("Automated technical QA failed; inspect qa/qa_report.json. Release remains blocked.")
     return ["qa/qa_report.json", "qa/qa_report.md"]
 
 
