@@ -2,9 +2,9 @@ name: Episode 3 Sky Fortress Draft Render
 
 on:
   push:
-    branches: ["qa/**"]
+    branches: ["qa/**", "governance/**"]
   pull_request:
-    branches: ["feature/**", "qa/**"]
+    branches: ["feature/**", "qa/**", "governance/universal-project-workflow"]
   workflow_dispatch:
 
 permissions:
