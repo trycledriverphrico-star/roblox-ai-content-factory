@@ -25,13 +25,13 @@ def test_sky_island_rescue_camera_frames_each_story_location():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "Each story beat gets an object-led portrait shot" in source
     assert "var hero_focus := hero.global_position + Vector3(0.0, 1.0, 0.0)" in source
-    assert "sky_focus = hero_focus.lerp(map_focus, 0.30)" in source
-    assert "sky_focus = hero_focus.lerp(key_focus, 0.24)" in source
-    assert "sky_focus = hero_focus.lerp(console_focus, 0.30)" in source
-    assert "sky_focus = hero_focus.lerp(lift_focus, 0.22)" in source
+    assert "sky_focus = hero_focus.lerp(map_focus, 0.38)" in source
+    assert "sky_focus = hero_focus.lerp(key_focus, 0.52)" in source
+    assert "sky_focus = hero_focus.lerp(console_focus, 0.62)" in source
+    assert "sky_focus = hero_focus.lerp(lift_focus, 0.30)" in source
     assert "var lift_anchor_y := route[5].y + 1.0 + progress * 0.12" in source
     assert "sky_focus.y = lift_anchor_y" in source
-    assert "sky_focus = hero_focus.lerp(garden_focus, 0.58)" in source
+    assert "sky_focus = hero_focus.lerp(garden_focus, 0.72)" in source
     assert "camera.fov = 56.0" in source
 
 
@@ -96,7 +96,7 @@ def test_sky_island_rescue_beacon_is_visible_in_opening_composition():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert 'Vector3(0.88, 0.88, 0.88), rescue_beacon_material' in source
     assert '"WindBeaconLightColumn"' in source
-    assert "sky_focus = hero_focus.lerp(map_focus, 0.30).lerp(beacon_focus, 0.06)" in source
+    assert "sky_focus = hero_focus.lerp(map_focus, 0.38).lerp(beacon_focus, 0.06)" in source
 
 def test_sky_island_rescue_keys_are_centered_distinct_torus_collectibles():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
@@ -206,7 +206,7 @@ def test_sky_island_rescue_opening_beacon_fades_with_readable_map_focus():
 
 def test_sky_island_rescue_final_garden_frames_hero_and_sprites_for_celebration():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
-    assert "sky_focus = hero_focus.lerp(garden_focus, 0.58)" in source
+    assert "sky_focus = hero_focus.lerp(garden_focus, 0.72)" in source
     assert "hero.rotation.y = 0.0" in source
     assert 'cue_state = "dance"' in source
 
@@ -243,3 +243,8 @@ def test_sky_island_rescue_uses_distinct_camera_angles_for_each_action():
     assert 'offset = Vector3(0.0, 6.0, -8.0)' in source
     assert 'sky_focus = hero_focus.lerp(garden_focus, 0.72)' in source
     assert 'offset = Vector3(7.0, 4.8, -8.4)' in source
+
+def test_godot_hero_factory_defines_every_builder_called_during_ready():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "func _build_lighting_and_camera() -> void:" in source
+    assert "\t_build_lighting_and_camera()" in source
