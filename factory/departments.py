@@ -1398,17 +1398,17 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "youtube": {
             "title": "Can You Save This Sky Island? | Wind Key Challenge",
             "description": f"{logline} Find all three wind keys, solve the beacon puzzle, and reveal the hidden sky garden. Original family-friendly 3D animation from ROBLOX CHALLENGE PH.",
-            "hashtags": ["#Shorts", "#RobloxInspired", "#ObbyChallenge", "#3DAnimation"],
+            "hashtags": ["#Shorts", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#GamingShorts"],
         },
         "facebook": {
             "title": "The Last Wind Beacon: Sky Island Rescue",
             "description": f"{premise} Watch the explorer restore the beacon and discover the secret garden. Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
-            "hashtags": ["#FacebookReels", "#RobloxInspired", "#Gaming", "#FamilyFriendly"],
+            "hashtags": ["#FacebookReels", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#FamilyFriendly"],
         },
         "tiktok": {
             "title": "3 Wind Keys. 1 Fading Beacon. Can You Save It?",
             "description": f"{logline} Which wind key station would you visit first? Follow for the next original animated challenge.",
-            "hashtags": ["#TikTokGaming", "#RobloxInspired", "#GamingChallenge", "#SkyIsland"],
+            "hashtags": ["#TikTokGaming", "#Roblox", "#RobloxChallengePH", "#GamingChallenge", "#SkyIsland"],
         },
     }
     platforms_data = {}
