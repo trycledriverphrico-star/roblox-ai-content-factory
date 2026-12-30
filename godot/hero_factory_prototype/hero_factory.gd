@@ -41,6 +41,7 @@ var animated_wind_key_rings: Array[MeshInstance3D] = []
 var animated_wind_lift_rings: Array[MeshInstance3D] = []
 var animated_cloud_sprites: Array[Node3D] = []
 var rescue_beacon_material: StandardMaterial3D
+var opening_fade_overlay: ColorRect
 var garden_gate_left: Node3D
 var garden_gate_right: Node3D
 var hud_title: Label
@@ -114,6 +115,9 @@ func _process(delta: float) -> void:
 	for sprite in animated_cloud_sprites:
 		sprite.visible = reveal_garden
 		sprite.position.y = sprite.get_meta("base_y", 4.0) + sin(elapsed * 2.2 + float(sprite.get_meta("phase", 0.0))) * 0.18
+	if opening_fade_overlay != null:
+		var fade_amount := 1.0 - clampf(elapsed / 8.0, 0.0, 1.0)
+		opening_fade_overlay.color.a = 0.24 * fade_amount
 	if rescue_beacon_material != null:
 		# The opening beacon visibly flickers weakly to establish the island's
 		# failing light; matching the console then restores its glow before the
@@ -171,6 +175,8 @@ func _update_hero(delta: float) -> void:
 		# on the same small platform beside the reveal props.
 		var garden_destination := route[6] + Vector3(4.6, 0.0, 0.0)
 		hero.position = start.lerp(garden_destination, travel_progress)
+		# Turn the hero toward the audience for the final welcome/celebration shot.
+		hero.rotation.y = 0.0
 	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
 	if direction.length() > 0.01:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.0, 1.0))
@@ -198,6 +204,15 @@ func _build_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(root)
+
+	# A brief navy fade overlay makes the failing-light hook visible. It is
+	# placed beneath the HUD and fades away during the opening eight seconds.
+	opening_fade_overlay = ColorRect.new()
+	opening_fade_overlay.name = "OpeningBeaconFadeOverlay"
+	opening_fade_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	opening_fade_overlay.color = Color(0.015, 0.025, 0.09, 0.24)
+	opening_fade_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(opening_fade_overlay)
 
 	var brand_panel := ColorRect.new()
 	brand_panel.position = Vector2(16.0, 16.0)
@@ -550,10 +565,11 @@ func _update_camera(delta: float) -> void:
 			1:
 				# Include the distant beacon in the opening composition while keeping
 				# the explorer large enough to read in the portrait frame.
-				var map_focus := route[0].lerp(route[1], 0.35) + Vector3(0.0, 1.0, 0.0)
+				var map_focus := route[0] + Vector3(1.0, 1.35, -0.5)
 				var beacon_focus := route[6] + Vector3(0.5, 3.0, 0.0)
-				# Keep the explorer in the opening shot; map and beacon are secondary landmarks.
-				sky_focus = hero_focus.lerp(map_focus, 0.08).lerp(beacon_focus, 0.10)
+				# Give the glowing map a readable share of the portrait frame while
+				# retaining the explorer and distant beacon as clear story anchors.
+				sky_focus = hero_focus.lerp(map_focus, 0.30).lerp(beacon_focus, 0.06)
 			2:
 				var key_index := 0
 				if progress >= 0.30 and progress < 0.64:
@@ -576,10 +592,10 @@ func _update_camera(delta: float) -> void:
 					sky_focus.y = lift_anchor_y
 				offset = Vector3(0.0, 4.6, -8.8)
 			5:
-				var garden_focus := route[6] + Vector3(3.8, 1.0, 0.0)
-				sky_focus = hero_focus.lerp(garden_focus, 0.30)
-				offset = Vector3(0.0, 5.0, -10.0)
-		camera.fov = 52.0
+				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
+				sky_focus = hero_focus.lerp(garden_focus, 0.58)
+				offset = Vector3(0.0, 4.5, -8.0)
+		camera.fov = 56.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
 		camera.look_at(sky_focus, Vector3.UP)
