@@ -55,6 +55,10 @@ jobs:
           assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
+          assert qa["technical_status"] == "PASSED", qa
+          assert qa["creator_review_status"] == "REQUIRED", qa
+          assert qa["human_review_required"] is True, qa
+          assert qa["release_blocked"] is True, qa
           assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
@@ -122,6 +126,10 @@ jobs:
           assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
+          assert qa["technical_status"] == "PASSED", qa
+          assert qa["creator_review_status"] == "REQUIRED", qa
+          assert qa["human_review_required"] is True, qa
+          assert qa["release_blocked"] is True, qa
           assert "Godot 4 original 3D hero" in render["visual_source"], render["visual_source"]
           asset_manifest = json.loads((folder / "assets/asset_manifest.json").read_text())
           hero_profile = json.loads((folder / "assets/godot_project/episode_hero_profile.json").read_text())
