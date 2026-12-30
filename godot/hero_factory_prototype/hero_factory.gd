@@ -117,7 +117,7 @@ func _process(delta: float) -> void:
 		sprite.position.y = sprite.get_meta("base_y", 4.0) + sin(elapsed * 2.2 + float(sprite.get_meta("phase", 0.0))) * 0.18
 	if opening_fade_overlay != null:
 		var fade_amount := 1.0 - clampf(elapsed / 8.0, 0.0, 1.0)
-		opening_fade_overlay.color.a = 0.24 * fade_amount
+		opening_fade_overlay.color = Color(0.015, 0.025, 0.09, 0.24 * fade_amount)
 	if rescue_beacon_material != null:
 		# The opening beacon visibly flickers weakly to establish the island's
 		# failing light; matching the console then restores its glow before the
