@@ -7,6 +7,11 @@ on:
     branches: ["feature/**", "qa/**", "governance/universal-project-workflow"]
   workflow_dispatch:
 
+# Push and pull_request events for the same PR head share one render slot.
+concurrency:
+  group: episode3-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
