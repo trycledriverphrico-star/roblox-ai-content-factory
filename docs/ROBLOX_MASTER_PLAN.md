@@ -174,3 +174,17 @@ Use a few accurate, relevant hashtags only. Hashtag volume and daily posting fre
 - Scene 5: beacon lights up and opens the secret sky garden; friendly cloud sprites appear and the hero celebrates.
 - Each beat must be visible in the actual render, supported by distinct props, animation, camera framing, and sound/caption timing. Any unsupported beat is a BLOCKING render gap until implemented and tested.
 - This brief is the selected original concept, not proof that its final animation already exists. The final MP4 must pass the normal visual, audio, caption, originality, and creator-review gates.
+
+
+## 12. Sky Island Rescue implementation checkpoint (2026-12-30)
+
+The selected episode has moved from storyboard-only planning into a renderer implementation pass:
+- Story selection now recognizes "THE LAST WIND BEACON" and "SKY ISLAND RESCUE" titles as the sky-fortress theme.
+- Narration is aligned to the approved five beats: fading-island hook, three wind keys, symbol puzzle, wind lift, and secret garden/cloud-sprite reveal.
+- Activity labels are carried into the generated scene script for downstream rendering and QA.
+- Godot sky-world code now includes procedural wind-key stations, a three-symbol console, an animated lift platform, a secret garden deck/flowers, opening garden gates, and friendly cloud-sprite characters revealed in the final beat.
+- The Godot E2E workflow has been changed to render the named Sky Island Rescue episode and assert the required story sequence and renderer elements.
+
+**Verification status:** code and workflow updates are committed, but no Actions run has yet been returned for the latest implementation commit. Do not call the new render tested, visually verified, or ready. Next gate is a fresh successful Godot E2E run, then inspection of the actual MP4 across all five beats, hero/world originality, audio, captions, and QA evidence.
+
+All outputs remain DRAFT_ONLY / NOT_PUBLISHED. No merge, schedule, upload, or release is authorized by this checkpoint.
