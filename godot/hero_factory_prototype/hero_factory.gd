@@ -91,7 +91,9 @@ func _process(delta: float) -> void:
 		var key_ring: MeshInstance3D = animated_wind_key_rings[key_index]
 		key_ring.rotation.y += delta * (1.8 + float(key_index) * 0.25)
 		key_ring.scale = Vector3.ONE * (1.0 + sin(elapsed * 3.2 + float(key_index)) * 0.08)
-		key_ring.visible = active_scene_number <= (2 if key_index < 2 else 3)
+		# All three collectibles stay visible throughout the collection beat.
+		# Their stations lie along the hero's route from waypoint 1 through 3.
+		key_ring.visible = active_scene_number <= 2
 	var reveal_garden := str(active_scene.get("beat_id", "")) == "twist" or elapsed >= 38.0
 	for sprite in animated_cloud_sprites:
 		sprite.visible = reveal_garden
@@ -479,22 +481,19 @@ func _update_camera(delta: float) -> void:
 	var offset := _camera_offset_for_scene()
 	var focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
 	var sky_world := str(world_profile.get("theme", "")) == "sky_fortress"
-	if sky_world and route.size() >= 7:
-		# Anchor the camera to each story location, not permanently to the hero.
-		# This lets the audience see the route, props, and travel between stations.
+	if sky_world:
+		# Track the actual hero across every station. Fixed route anchors made
+		# the hero and props appear almost stationary in the portrait render.
+		# A small look-ahead keeps the next collectible/console/lift in view.
+		var look_ahead := Vector3.ZERO
 		match scene_number:
-			1:
-				focus = route[0].lerp(route[1], 0.45) + Vector3(0.0, 1.1, 0.0)
-			2:
-				focus = route[1].lerp(route[3], 0.55) + Vector3(0.0, 1.0, 0.0)
-			3:
-				focus = route[3].lerp(route[4], 0.5) + Vector3(0.0, 1.0, 0.0)
-			4:
-				focus = animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0) if animated_wind_lift != null else route[5].lerp(route[6], 0.5) + Vector3(0.0, 1.0, 0.0)
-			5:
-				focus = route[6] + Vector3(3.0, 1.2, 0.0)
-		var follow_rate := 2.4
-		var smoothing := 1.0 - exp(-follow_rate * maxf(delta, 0.0))
+			1: look_ahead = Vector3(0.8, 0.15, 0.0)
+			2: look_ahead = Vector3(0.9, 0.15, 0.0)
+			3: look_ahead = Vector3(0.0, 0.25, -0.8)
+			4: look_ahead = Vector3(0.0, 0.35, 0.0)
+			5: look_ahead = Vector3(1.4, 0.45, 0.0)
+		focus += look_ahead
+		var smoothing := 1.0 - exp(-4.8 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(focus + offset, smoothing)
 		camera.look_at(focus, Vector3.UP)
 		return
@@ -806,8 +805,8 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 	# Three collectible wind keys are placed at distinct route stations with visible pedestals.
 	var key_positions: Array[Vector3] = [
 		route_points[1] + Vector3(0.0, 0.85, 1.35),
-		route_points[3] + Vector3(0.0, 0.85, -1.35),
-		route_points[5] + Vector3(0.0, 0.85, 1.35)
+		route_points[2] + Vector3(0.0, 0.85, -1.35),
+		route_points[3] + Vector3(0.0, 0.85, 1.35)
 	]
 	for key_index in range(key_positions.size()):
 		var key_pos: Vector3 = key_positions[key_index]
