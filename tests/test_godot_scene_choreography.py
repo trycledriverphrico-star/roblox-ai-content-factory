@@ -58,3 +58,12 @@ def test_godot_render_preserves_scene_numbers_for_choreography():
     source = Path("factory/departments.py").read_text()
     assert '"scene": int(scene["scene"])' in source
     assert '"beat_id": str(scene.get("beat_id", "challenge"))' in source
+
+
+def test_sky_island_rescue_lift_rings_do_not_occlude_other_beats():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "var animated_wind_lift_rings: Array[MeshInstance3D] = []" in source
+    assert "ring.visible = active_scene_number == 4" in source
+    assert "ring_mesh := TorusMesh.new()" in source
+    assert "animated_wind_lift.add_child(ring)" in source
+    assert "animated_wind_lift_rings.append(ring)" in source
