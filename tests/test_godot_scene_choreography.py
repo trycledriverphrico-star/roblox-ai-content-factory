@@ -73,3 +73,25 @@ def test_sky_island_rescue_lift_rings_do_not_occlude_other_beats():
     assert "ring.position = Vector3(0.0, 0.24 + float(lift_ring) * 0.34, 0.0)" in source
     assert "animated_wind_lift.add_child(ring)" in source
     assert "animated_wind_lift_rings.append(ring)" in source
+
+
+def test_sky_island_rescue_shows_live_wind_key_collection_progress():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "var hud_key_progress: Label" in source
+    assert 'hud_key_progress.text = "WIND KEYS: %d / 3" % key_count' in source
+    assert "key_progress >= (float(key_index + 1) / 3.0 - 0.05)" in source
+    assert "hud_key_progress.visible = active_scene_number >= 2 and active_scene_number <= 4" in source
+
+
+def test_sky_island_rescue_console_symbols_have_visible_motion():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert 'rune.add_to_group("wind_symbol_runes")' in source
+    assert 'for rune in get_tree().get_nodes_in_group("wind_symbol_runes"):' in source
+    assert "rune.rotation.y += delta * 0.55" in source
+
+
+def test_sky_island_rescue_beacon_is_visible_in_opening_composition():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert 'Vector3(0.88, 0.88, 0.88), rescue_beacon_material' in source
+    assert '"WindBeaconLightColumn"' in source
+    assert "sky_focus = hero_focus.lerp(map_focus, 0.18).lerp(beacon_focus, 0.24)" in source
