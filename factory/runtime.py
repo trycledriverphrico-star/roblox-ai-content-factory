@@ -1,6 +1,7 @@
 """W3 execution loop for registered local departments."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import hashlib
 import traceback
@@ -12,11 +13,14 @@ from .orchestrator import build_plan
 from .preflight import preflight_manifest
 
 
+MAX_PARALLEL_DEPARTMENTS = 3
+
+
 def _append_log(folder: Path, message: str) -> None:
     log_path = folder / "logs" / "command-center.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("a", encoding="utf-8") as handle:
-        handle.write(f"[{_now()}] {message}\n")
+        handle.write(f"[{_now()}] {message}\\n")
 
 
 def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
@@ -49,60 +53,92 @@ def _verify_outputs(folder: Path, outputs: list[str]) -> list[dict[str, Any]]:
     return verified
 
 
-def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
-    """Execute only registered handlers whose dependencies have passed."""
+def _run_one(folder: Path, task_id: str, manifest_snapshot: dict[str, Any]) -> list[str]:
+    """Run a department against a read-only snapshot; handlers own distinct output folders."""
+    return HANDLERS[task_id](folder, manifest_snapshot)
+
+
+def run_available_tasks(
+    folder: Path,
+    max_tasks: int = 12,
+    max_workers: int = MAX_PARALLEL_DEPARTMENTS,
+) -> dict[str, Any]:
+    """Run independent ready departments concurrently; keep the heavy render single-slot."""
+    if max_tasks < 1:
+        raise ValueError("max_tasks must be at least 1.")
+    if not 1 <= max_workers <= MAX_PARALLEL_DEPARTMENTS:
+        raise ValueError(f"max_workers must be between 1 and {MAX_PARALLEL_DEPARTMENTS}.")
     completed: list[str] = []
     failures: list[str] = []
+    started_count = 0
 
     # Validate the dependency graph and immutable release guard before workers run.
     preflight_manifest(_read_json(folder / "episode.json"))
 
-    for _ in range(max_tasks):
+    while started_count < max_tasks:
         manifest_path = folder / "episode.json"
         manifest = _read_json(manifest_path)
         plan = build_plan(manifest)
-        task_id = next((item for item in plan.ready if item in HANDLERS), None)
-        if task_id is None:
+        ready = [task_id for task_id in plan.ready if task_id in HANDLERS]
+        if not ready:
             break
 
-        task = next(item for item in manifest["tasks"] if item.get("id") == task_id)
-        task["status"] = "running"
-        task["attempts"] = int(task.get("attempts", 0)) + 1
-        task["started_at"] = _now()
-        task["error"] = None
+        # Render is deliberately isolated: no other department overlaps the heavy Godot job.
+        batch_size = 1 if "render" in ready else max_workers
+        batch = ready[:min(batch_size, max_tasks - started_count)]
+        task_by_id = {task["id"]: task for task in manifest["tasks"]}
+        for task_id in batch:
+            task = task_by_id[task_id]
+            task["status"] = "running"
+            task["attempts"] = int(task.get("attempts", 0)) + 1
+            task["started_at"] = _now()
+            task["error"] = None
+            _append_log(folder, f"START {task_id} attempt={task['attempts']}")
         manifest["updated_at"] = _now()
         _write_json(manifest_path, manifest)
-        _append_log(folder, f"START {task_id} attempt={task['attempts']}")
+        started_count += len(batch)
 
-        try:
-            outputs = HANDLERS[task_id](folder, manifest)
-            verified = _verify_outputs(folder, outputs)
-            # Re-read before committing status so unrelated manifest edits are not overwritten.
-            manifest = _read_json(manifest_path)
+        # Workers receive one immutable-in-practice snapshot. Only this coordinator
+        # thread updates episode.json, preventing lost updates between parallel tasks.
+        results: dict[str, tuple[list[dict[str, Any]] | None, Exception | None]] = {}
+        with ThreadPoolExecutor(max_workers=len(batch), thread_name_prefix="factory-dept") as pool:
+            futures = {pool.submit(_run_one, folder, task_id, manifest): task_id for task_id in batch}
+            for future in as_completed(futures):
+                task_id = futures[future]
+                try:
+                    outputs = future.result()
+                    results[task_id] = (_verify_outputs(folder, outputs), None)
+                except Exception as exc:
+                    results[task_id] = (None, exc)
+
+        # Commit all results in deterministic DAG order, including successful peers
+        # when one task in the same batch fails. Then stop before dependent work.
+        manifest = _read_json(manifest_path)
+        for task_id in batch:
             task = next(item for item in manifest["tasks"] if item.get("id") == task_id)
-            task["status"] = "passed"
-            task["outputs"] = [item["path"] for item in verified]
-            task["output_evidence"] = verified
-            task["completed_at"] = _now()
-            task["error"] = None
-            manifest["updated_at"] = _now()
-            _write_json(manifest_path, manifest)
-            output_paths = ",".join(item["path"] for item in verified)
-            _append_log(folder, f"PASS {task_id} outputs={output_paths}")
-            completed.append(task_id)
-        except Exception as exc:
-            manifest = _read_json(manifest_path)
-            task = next(item for item in manifest["tasks"] if item.get("id") == task_id)
-            detail = "".join(traceback.format_exception(exc))[-6000:]
-            task["status"] = "failed"
-            task["error"] = f"{type(exc).__name__}: {exc}"
-            task["diagnostic_traceback"] = detail
-            task["failed_at"] = _now()
-            manifest["updated_at"] = _now()
-            _write_json(manifest_path, manifest)
-            _append_log(folder, f"FAIL {task_id} error={task['error']}\n{detail}")
-            print(f"DEPARTMENT FAILURE [{task_id}]\n{detail}")
-            failures.append(task_id)
+            verified, error = results[task_id]
+            if error is None:
+                assert verified is not None
+                task["status"] = "passed"
+                task["outputs"] = [item["path"] for item in verified]
+                task["output_evidence"] = verified
+                task["completed_at"] = _now()
+                task["error"] = None
+                output_paths = ",".join(item["path"] for item in verified)
+                _append_log(folder, f"PASS {task_id} outputs={output_paths}")
+                completed.append(task_id)
+            else:
+                detail = "".join(traceback.format_exception(error))[-6000:]
+                task["status"] = "failed"
+                task["error"] = f"{type(error).__name__}: {error}"
+                task["diagnostic_traceback"] = detail
+                task["failed_at"] = _now()
+                _append_log(folder, f"FAIL {task_id} error={task['error']}\\n{detail}")
+                print(f"DEPARTMENT FAILURE [{task_id}]\\n{detail}")
+                failures.append(task_id)
+        manifest["updated_at"] = _now()
+        _write_json(manifest_path, manifest)
+        if failures:
             break
 
     manifest = _read_json(folder / "episode.json")
