@@ -476,7 +476,10 @@ func _update_camera(delta: float) -> void:
 		return
 	var offset := _camera_offset_for_scene()
 	var target := hero.global_position + offset
-	var smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
+	# Let the route move through the portrait frame instead of hard-locking the hero at center.
+	# A slower sky-fortress follow exposes platform-to-platform travel and the lift ascent.
+	var follow_rate := 0.72 if str(world_profile.get("theme", "")) == "sky_fortress" else 3.2
+	var smoothing := 1.0 - exp(-follow_rate * maxf(delta, 0.0))
 	camera.global_position = camera.global_position.lerp(target, smoothing)
 	var look_target := hero.global_position + Vector3(0.0, 1.15, 0.0)
 	var active_beat := str(_scene_at_time(elapsed).get("beat_id", ""))
