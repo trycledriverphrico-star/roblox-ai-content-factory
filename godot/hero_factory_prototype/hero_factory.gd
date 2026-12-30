@@ -535,7 +535,8 @@ func _update_camera(delta: float) -> void:
 				# the explorer large enough to read in the portrait frame.
 				var map_focus := route[0].lerp(route[1], 0.35) + Vector3(0.0, 1.0, 0.0)
 				var beacon_focus := route[6] + Vector3(0.5, 3.0, 0.0)
-				sky_focus = hero_focus.lerp(map_focus, 0.18).lerp(beacon_focus, 0.24)
+				# Keep the explorer in the opening shot; map and beacon are secondary landmarks.
+				sky_focus = hero_focus.lerp(map_focus, 0.08).lerp(beacon_focus, 0.10)
 			2:
 				var key_index := 0
 				if progress >= 0.30 and progress < 0.64:
@@ -551,8 +552,11 @@ func _update_camera(delta: float) -> void:
 				sky_focus = hero_focus.lerp(console_focus, 0.30)
 			4:
 				if animated_wind_lift != null:
+					# Let the rider rise within the portrait frame instead of locking the camera to the lift's vertical motion.
 					var lift_focus := animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0)
+					var lift_anchor_y := route[5].y + 1.0 + progress * 0.35
 					sky_focus = hero_focus.lerp(lift_focus, 0.22)
+					sky_focus.y = lift_anchor_y
 				offset = Vector3(0.0, 4.6, -8.8)
 			5:
 				var garden_focus := route[6] + Vector3(3.8, 1.0, 0.0)
