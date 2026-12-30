@@ -1399,6 +1399,11 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "title": "Can You Save This Sky Island? | Wind Key Challenge",
             "description": f"{logline} Find all three wind keys, solve the beacon puzzle, and reveal the hidden sky garden. Original family-friendly 3D animation from ROBLOX CHALLENGE PH.",
             "hashtags": ["#Shorts", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#GamingShorts"],
+            "tags": [
+                "Roblox", "Roblox Challenge PH", "Roblox Obby", "Obby Challenge",
+                "Gaming Challenge", "Roblox Philippines", "Wind Key Challenge",
+                "Sky Island Rescue",
+            ],
         },
         "facebook": {
             "title": "The Last Wind Beacon: Sky Island Rescue",
@@ -1418,6 +1423,7 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "title": copy["title"][:95],
             "description": copy["description"],
             "hashtags": [f"#{tag.lstrip('#')}" for tag in copy["hashtags"]],
+            **({"tags": list(copy["tags"])} if "tags" in copy else {}),
             "video_file": "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
             "caption_files": ["captions/captions.srt", "captions/captions.vtt"],
             "thumbnail_draft": "thumbnail/thumbnail_concept.svg",
