@@ -68,5 +68,8 @@ def test_sky_island_rescue_lift_rings_do_not_occlude_other_beats():
     assert "var animated_wind_lift_rings: Array[MeshInstance3D] = []" in source
     assert "ring.visible = active_scene_number == 4" in source
     assert "ring_mesh := TorusMesh.new()" in source
+    assert "ring_mesh.inner_radius = 0.025" in source
+    assert "ring_mesh.outer_radius = 0.32 + float(lift_ring) * 0.10" in source
+    assert "ring.position = Vector3(0.0, 0.24 + float(lift_ring) * 0.34, 0.0)" in source
     assert "animated_wind_lift.add_child(ring)" in source
     assert "animated_wind_lift_rings.append(ring)" in source
