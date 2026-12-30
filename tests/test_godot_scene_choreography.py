@@ -23,10 +23,11 @@ def test_sky_island_rescue_hero_rides_the_animated_wind_lift():
 
 def test_sky_island_rescue_camera_frames_each_story_location():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
-    assert "Cinematic station framing" in source
-    assert "focus = route[0].lerp(route[1], 0.45)" in source
-    assert "focus = animated_wind_lift.global_position" in source
-    assert "focus = route[6] + Vector3(3.4, 1.2, 0.0)" in source
+    assert "Each story beat gets an object-led portrait shot" in source
+    assert "focus = route[0].lerp(route[1], 0.35)" in source
+    assert "focus = animated_wind_lift.global_position + Vector3(0.0, 0.7, 0.0)" in source
+    assert "focus = route[6] + Vector3(3.8, 1.0, 0.0)" in source
+    assert "camera.fov = 40.0" in source
 
 
 def test_sky_island_rescue_places_all_three_keys_on_collection_route():
@@ -37,13 +38,12 @@ def test_sky_island_rescue_places_all_three_keys_on_collection_route():
     assert "key_ring.visible = active_scene_number == 1 or (active_scene_number == 2 and not collected)" in source
 
 
-def test_sky_island_rescue_camera_holds_action_stations_so_motion_remains_visible():
+def test_sky_island_rescue_camera_uses_distinct_action_targets():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
-    assert "Cinematic station framing" in source
-    assert "focus = route[0].lerp(route[1], 0.45)" in source
+    assert "focus = route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)" in source
     assert "focus = route[4] + Vector3(0.0, 1.0, -1.4)" in source
-    assert "focus = route[5].lerp(route[6], 0.52)" in source
-    assert "focus = route[6] + Vector3(3.4, 1.2, 0.0)" in source
+    assert "focus = animated_wind_lift.global_position + Vector3(0.0, 0.7, 0.0)" in source
+    assert "focus = route[6] + Vector3(3.8, 1.0, 0.0)" in source
     assert "camera.global_position = camera.global_position.lerp(focus + offset, smoothing)" in source
 
 
