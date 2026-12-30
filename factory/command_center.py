@@ -158,6 +158,7 @@ def main(argv: list[str] | None = None) -> int:
     p_run = sub.add_parser("run", help="Execute registered local departments whose dependencies are passed.")
     p_run.add_argument("--episode-dir", type=Path)
     p_run.add_argument("--max-tasks", type=int, default=12)
+    p_run.add_argument("--max-workers", type=int, default=3, help="Parallel independent departments (1-3); heavy render remains isolated.")
     p_workers = sub.add_parser("workers", help="Show honest specialist worker implementation status.")
     p_validate = sub.add_parser("validate", help="Validate the latest or selected episode manifest.")
     p_validate.add_argument("--episode-dir", type=Path)
@@ -209,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.max_tasks < 1:
                 raise ValueError("--max-tasks must be at least 1.")
             from .runtime import run_available_tasks
-            result = run_available_tasks(folder, max_tasks=args.max_tasks)
+            result = run_available_tasks(folder, max_tasks=args.max_tasks, max_workers=args.max_workers)
             run_manifest = _read_json(folder / "episode.json")
             print(f"WORKSTATION RUN — {run_manifest['episode_id']}")
             print("Completed: " + (", ".join(result["completed"]) if result["completed"] else "none"))
