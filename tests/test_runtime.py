@@ -51,6 +51,21 @@ class RuntimeTests(unittest.TestCase):
             self.assertIn("PASS first outputs=first.txt", log)
             self.assertIn("PASS second outputs=second.txt", log)
 
+    def test_failure_log_contains_real_multiline_traceback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._workspace(Path(tmp))
+
+            def broken(workspace, manifest):
+                raise RuntimeError("diagnostic marker")
+
+            with patch.dict(HANDLERS, {"first": broken}, clear=True):
+                result = run_available_tasks(folder)
+
+            log = (folder / "logs" / "command-center.log").read_text(encoding="utf-8")
+            self.assertEqual(result["failed"], ["first"])
+            self.assertIn("FAIL first error=RuntimeError: diagnostic marker\\nTraceback", log)
+            self.assertNotIn("\\\\nTraceback", log)
+
     def test_failure_stops_pipeline_and_marks_workspace_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self._workspace(Path(tmp))
