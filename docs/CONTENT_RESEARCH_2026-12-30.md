@@ -1,0 +1,79 @@
+# Roblox Content Research and Platform Strategy — 2026-12-30
+
+Status: RESEARCHED CONCEPT / DRAFT ONLY / NOT PUBLISHED
+Scope: ROBLOX CHALLENGE PH only.
+Purpose: choose original short-form episode concepts from public audience signals, then validate with channel analytics. Trend evidence is directional, not a promise of viral reach.
+
+## 1. Research snapshot
+
+### Roblox audience signals
+- Roblox's official 2026 Replay reports more than 130 million daily active users and over 90 billion hours spent on Roblox. Its top games by total playtime included Brookhaven RP, Steal An Egg, 99 Nights in the Forest, Blox Fruits and Adopt Me!.
+- Roblox reports that action, shooter and role-playing playtime grew fastest. Simulation, role-play/avatar simulation, survival and RPG are also important genres. Players try around 18 new games each month and play about 26 total games, suggesting discovery and variety matter.
+- The official Philippines Roblox Charts (standard phone) currently surface Blox Fruits, Fisch, Chop a Tree and Grow an Egg, plus social/roleplay, collection, puzzle, horror and other experiences. Charts are a live snapshot and can change; do not treat a chart rank as proof that a short-form video will perform.
+- Implication: combine a familiar audience promise (mystery, collecting, role-play, exploration, progression) with a fresh original story and a clear payoff. Do not copy another game's exact mechanics, art, characters, UI, music or name.
+
+### Platform signals
+- YouTube Shorts says ranking is personalized and influenced by whether viewers choose to watch or ignore, average view duration, average percentage viewed, likes and viewer feedback. Topic interest, competition and seasonality also matter. YouTube says there is no minimum posting cadence required.
+- TikTok's 2026 discovery report says young people use TikTok to discover new interests and learn; its 2026 trend forecast emphasizes curiosity-led discovery, useful unexpected finds and authentic community conversation.
+- Meta says Facebook is prioritizing original Reels and reducing distribution of duplicative content and minor edits. Original creator-made work with substantial creative value is favored over re-uploads or low-value edits.
+- Instagram provides a Best Practices area in the Professional Dashboard with personalized guidance on creation, engagement, reach, monetization and guidelines.
+- Implication: create one genuinely original master video, then adapt title, opening text, description and community prompt per platform. Do not post watermarked exports or lightly altered copies of someone else's work.
+
+## 2. Selected next episode concept
+
+### THE LAST WIND BEACON: SKY ISLAND RESCUE
+Hook: "This sky island is losing its light… can one explorer save it?"
+Premise: A floating island's beacon is fading. A new original explorer discovers a map, collects three wind keys, solves a symbol console, rides a wind lift and restores a hidden sky garden. Friendly cloud sprites appear in the reveal.
+Why this concept:
+- Combines exploration, collection, puzzle-solving, progression and a surprise reveal rather than another jump-only obstacle course.
+- Connects with broad Roblox interest in role-play, simulation, collecting and adventure without copying a named trending game.
+- Creates a simple question viewers can follow immediately and a visible payoff at the end.
+- Uses the validated sky-fortress world theme already present in the renderer. Any new props, characters or action not yet supported by the actual renderer must be treated as a render gap, not claimed as completed.
+
+## 3. Episode beat plan (target 35–45 seconds)
+1. 0–3s — Hook: island lights flicker; show the sealed sky garden and dim beacon immediately.
+2. 3–11s — Explore: hero checks a map and discovers three missing wind-key symbols.
+3. 11–20s — Collect: hero finds three distinct keys in separate stations; use clear pickup visuals.
+4. 20–29s — Puzzle: hero rotates three console symbols; beacon powers up.
+5. 29–37s — Ride: hero uses a wind lift to reach the beacon platform (no repeated jump montage).
+6. 37–43s — Payoff: beacon reveals the hidden sky garden; cloud sprites appear; hero celebrates.
+Keep narration concise, captions readable, and each scene visually distinct. If the current renderer cannot depict an action, implement and test the needed scene/prop before approval.
+
+## 4. Packaging experiments
+- Hook variants to test across separate uploads, not as misleading claims:
+  A. "This sky island is losing its light…"
+  B. "We found three missing wind keys!"
+  C. "What was hiding behind the sky-garden gate?"
+- Titles should describe the actual story: "Can We Save the Last Wind Beacon? | Roblox Adventure".
+- Use a small set of accurate tags: #Roblox #RobloxAdventure #RobloxShorts #Gaming. Add a specific theme tag only when accurate.
+- Ask one genuine comment prompt: "Which place should the explorer discover next?"
+- First 1–2 seconds must show the problem and visual stakes; avoid logo-only intros and long setup.
+- Use original or properly licensed music/SFX. Do not use platform-trending music unless usage rights are clear for each destination.
+
+## 5. Platform-specific delivery
+- YouTube Shorts: optimize the opening for chose-to-view and retention; compare average view duration and average percentage viewed in analytics. Use accurate searchable title/description.
+- TikTok: frame the video as a discovery story; use concise on-screen question, clear payoff and an authentic comment prompt. Review current in-app trend/search signals before each batch.
+- Instagram Reels: use clean native 9:16 export, strong first frame, and check the account's Professional Dashboard Best Practices.
+- Facebook Reels: prioritize the original master render; do not reuse another creator's clips or make only superficial edits. Keep the Page's version original and clearly branded.
+
+## 6. Research-to-production automation gate
+For each batch, store: source URL, date checked, trend signal, why it matters, concept score, chosen concept, rejected alternatives, script, hero/world identity, render, captions, audio and QA evidence.
+Score concepts on:
+- audience signal (0–5)
+- hook clarity (0–5)
+- visual novelty (0–5)
+- activity variety (0–5)
+- production feasibility (0–5)
+- originality risk (must be low)
+Do not label a concept "trending" without a dated source. Do not claim a video is ready until the actual rendered MP4 is checked across multiple scenes and audio/captions/metadata pass. Keep all outputs DRAFT_ONLY / NOT_PUBLISHED until creator approval.
+
+## 7. Sources
+- Roblox 2026 Replay (official, Dec 15 2026): https://about.roblox.com/newsroom/2026/12/the-2026-roblox-replay-what-players-searched-wore-and-watched-and-what-comes-next
+- Roblox Philippines Charts: https://www.roblox.com/charts?country=ph&device=high_end_phone
+- YouTube Shorts search and discovery tips (official): https://support.google.com/youtube/answer/11914225
+- TikTok Discovery on TikTok 2026 (official): https://newsroom.tiktok.com/discovery-on-tiktok-what-young-people-explored-in-2026-ca?lang=en-CA
+- TikTok Next 2026 forecast (official): https://newsroom.tiktok.com/tiktok-next-2026-our-trend-forecast-for-marketers-for-the-year-ahead?lang=en-AU
+- Facebook original content and Reels recommendations (official): https://about.fb.com/news/2026/03/rewarding-original-creators-on-facebook/amp/
+- Instagram creator Best Practices hub (official): https://about.fb.com/news/2024/10/best-practices-education-hub-creators-instagram/amp/
+- Roblox Replay coverage in the Philippines (Interaksyon, Dec 29 2026): https://interaksyon.philstar.com/trends-spotlights/2026/12/29/323995/roblox-replay-2026-steal-an-egg-k-pop-horror-games-dominate-player-trends/
+
