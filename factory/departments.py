@@ -214,6 +214,7 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "visual_direction": beat["visual"],
             "action": beat["action"],
             "motion_state": motion_states.get(str(beat.get("id", "")), "idle"),
+            "activity": beat.get("activity", ""),
             "narration": line,
             "caption": line,
         })
