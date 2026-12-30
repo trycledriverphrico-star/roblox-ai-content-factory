@@ -337,11 +337,11 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     # The positive smile, success aura, and channel identity remain consistent.
     import hashlib
     world_theme = str(story.get("world_theme", "lava_obby"))
-    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby", "sky_fortress": "Sky Fortress: Wind Citadel"}
+    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby", "sky_fortress": "The Last Wind Beacon: Sky Island Rescue"}
     layouts = {
         "underwater_temple": "stepped_ruins_kelp_maze_pearl_chamber",
         "lava_obby": "floating_lava_platforms",
-        "sky_fortress": "elevated_zigzag_sky_bridge_rotating_wind_gates",
+        "sky_fortress": "floating_sky_island_wind_keys_symbol_console_animated_lift_secret_garden_cloud_sprites",
     }
     if world_theme not in layouts:
         raise ValueError(f"No validated world profile layout exists for theme: {world_theme}")
