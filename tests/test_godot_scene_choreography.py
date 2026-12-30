@@ -175,3 +175,9 @@ def test_episode3_workflow_uploads_complete_creator_review_evidence():
     assert "if-no-files-found: error" in workflow
     assert 'qa_task["status"] == "passed"' in workflow
     assert 'release_task["status"] == "passed"' in workflow
+    assert 'qa_report = json.loads((folder / "qa/qa_report.json").read_text())' in workflow
+    assert 'qa_report["creator_review_status"] == "REQUIRED"' in workflow
+    assert 'qa_report["human_review_required"] is True' in workflow
+    assert 'qa_report["release_blocked"] is True' in workflow
+    assert 'qa_report["publishing_state"] == "NOT_PUBLISHED"' in workflow
+    assert 'manifest["creator_review_status"]' not in workflow
