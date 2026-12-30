@@ -100,23 +100,24 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
         }
     return {
         "title": title,
-        "format": "3D Obby Story",
+        "format": "3D Adventure Challenge Story",
         "world_theme": "lava_obby",
-        "logline": "A determined hero crosses a dangerous lava course and celebrates a clear, earned finish-line victory.",
-        "premise": "The hero reaches a floating obby above a vast moving lava sea and faces a shifting route. The hero overcomes the obstacles and reaches the glowing finish gate.",
+        "logline": "A clever adventurer explores a volcanic workshop, gathers energy crystals, solves a control puzzle, rides a moving lift, and opens the finish gate.",
+        "premise": "Inside a volcanic adventure workshop, the hero must explore ancient machinery, collect three glowing crystals, restore a control console, cross a moving cargo lift, and unlock the exit. The challenge is about discovery, timing, and problem-solving—not a sequence of jumps.",
         "characters": [
-            {"name": "Hero", "role": "A brave original block-style adventurer"},
-            {"name": "The Gate", "role": "A glowing finish marker that confirms the completed challenge"},
+            {"name": "Hero", "role": "A fresh episode-specific adventurer with a distinct face, hair silhouette, headgear, outfit and gear"},
+            {"name": "Workshop Keeper", "role": "A friendly guide represented by a glowing hologram"},
         ],
-        "ending": "The hero crosses the finish line, the gate lights up, and the hero celebrates a completed challenge.",
+        "ending": "The restored workshop powers the exit gate. The hero celebrates as the volcanic machinery lights up in cyan and gold.",
         "duration_seconds": duration,
         "scene_beats": [
-            {"id": "hook", "purpose": "Immediate danger and curiosity", "visual": "A wide view reveals the tiny hero standing before a narrow path above a huge animated lava sea.", "action": "The hero looks from the first platform to the distant finish gate."},
-            {"id": "challenge", "purpose": "Establish the impossible route", "visual": "Several floating platforms glow in sequence while the lava moves beneath them.", "action": "The hero starts carefully, then speeds up as the first platform begins to fade."},
-            {"id": "near_miss", "purpose": "Build suspense", "visual": "A platform drops away behind the hero as the next gap appears wider than expected.", "action": "The hero makes a clear jump, hangs briefly in the air, and lands on the next platform."},
-            {"id": "finish", "purpose": "Deliver a clear finish-line victory", "visual": "The hero crosses the finish line and the finish gate lights up brightly.", "action": "The hero steps beyond the gate and holds a confident victory pose as the camera pushes in."},
-            {"id": "twist", "purpose": "Celebrate the completed challenge", "visual": "The hero stands beyond the glowing finish gate as cyan and purple victory lights flare and confetti falls.", "action": "The hero raises both arms in a confident victory pose and faces the camera."},
+            {"id": "hook", "purpose": "Explore a mysterious workshop", "visual": "A cinematic reveal shows a volcanic workshop with giant gears, suspended chains, crystal lamps and a sealed exit gate.", "action": "The hero walks in, studies a holographic map and points toward the crystal stations.", "activity": "explore", "motion_state": "inspect"},
+            {"id": "challenge", "purpose": "Collect energy crystals", "visual": "Three bright energy crystals glow in separate workshop alcoves beside turning machinery.", "action": "The hero searches the alcoves, picks up the crystals one by one and places them in a glowing carry case.", "activity": "collect_items", "motion_state": "collect"},
+            {"id": "near_miss", "purpose": "Solve the power-control puzzle", "visual": "A large mechanical console displays three rotating symbols while gears and indicator lights react to each selection.", "action": "The hero turns the console dials into the correct sequence, pauses as the mechanism rumbles, then celebrates when the power indicator turns green.", "activity": "solve_puzzle", "motion_state": "interact"},
+            {"id": "finish", "purpose": "Ride the cargo lift to the exit", "visual": "A sturdy moving cargo lift rises beside a giant gear wall toward the newly powered exit platform.", "action": "The hero steps onto the lift, holds the safety rail and rides upward before walking through the open gate.", "activity": "ride_lift", "motion_state": "climb"},
+            {"id": "twist", "purpose": "Reveal the workshop's secret", "visual": "The exit opens onto a hidden crystal garden glowing above the lava chamber, with tiny friendly helper bots switching on the lights.", "action": "The hero waves to the helper bots, does a short victory dance and gives a cheerful thumbs-up.", "activity": "discover_and_celebrate", "motion_state": "dance"},
         ],
+        "activity_variety": {"required_distinct_activities": 4, "jumping_is_optional_not_default": True},
     }
 
 
@@ -159,23 +160,23 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     sky_fortress = world_theme == "sky_fortress"
     narration = (
         [
-            "A floating fortress! Can our sky runner reach the beacon?",
-            "Leap across the rising platforms above the clouds!",
-            "Time the spinning wind gates. Find the clear opening!",
-            "The sky bridge is ahead. Make the final jump!",
-            "The beacon is lit! Citadel conquered!",
+            "A hidden volcanic workshop! What is behind that sealed gate?",
+            "Find the three energy crystals and bring them back!",
+            "Match the symbols. Can our explorer restore the power?",
+            "The cargo lift is moving! Ride it up to the exit!",
+            "A secret crystal garden! The workshop is saved!",
+        ] if world_theme == "lava_obby" else [
+            "A floating fortress! A new hero has arrived!",
+            "Explore the beacon controls and find the wind key!",
+            "Activate the wind gates and watch the towers respond!",
+            "Ride the sky lift toward the fortress beacon!",
+            "The citadel lights up! What a discovery!",
         ] if sky_fortress else [
-            "A sunken temple! Can our explorer reach the pearl gate?",
-            "Dive through the ruins and cross the ancient stone steps!",
-            "Weave through the kelp maze. Watch those coral turns!",
-            "The pearl chamber is ahead. Make the final leap!",
-            "The temple awakens! Expedition complete!",
-        ] if underwater else [
-            "This obby looks impossible. Can our hero make it?",
-            "Platforms shift above the lava. Find a safe way across!",
-            "The path disappears! Jump now and stick the landing!",
-            "One final leap. The finish gate is right ahead!",
-            "We did it! Challenge complete! See you at the next obby!",
+            "A sunken temple! Our explorer found a hidden entrance!",
+            "Search the ruins and collect the glowing pearls!",
+            "Turn the ancient symbols to open the temple mechanism!",
+            "Follow the rising current into the pearl chamber!",
+            "The temple secret is revealed! Expedition complete!",
         ]
     )
     # Split the requested runtime evenly, assigning any remainder to the final beat.
@@ -185,11 +186,11 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     cursor = 0
     scenes = []
     motion_states = {
-        "hook": "idle",
-        "challenge": "walk",
-        "near_miss": "stumble",
-        "finish": "run",
-        "twist": "victory",
+        "hook": "inspect",
+        "challenge": "collect",
+        "near_miss": "interact",
+        "finish": "climb",
+        "twist": "dance",
     }
     for index, beat in enumerate(beats):
         span = base + (remainder if index == count - 1 else 0)
