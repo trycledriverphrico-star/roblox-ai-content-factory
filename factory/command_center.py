@@ -158,6 +158,16 @@ def main(argv: list[str] | None = None) -> int:
     p_validate.add_argument("--episode-dir", type=Path)
     args = parser.parse_args(argv)
     try:
+        if args.command == "workers":
+            from .departments import HANDLERS
+            from .worker_registry import get_worker_registry
+            registry = get_worker_registry(HANDLERS)
+            for worker in registry:
+                print(f"{worker['status']:7} | {worker['name']} [{worker['role_id']}]")
+            partial = sum(worker["status"] == "PARTIAL" for worker in registry)
+            planned = sum(worker["status"] == "PLANNED" for worker in registry)
+            print(f"TOTAL: {len(registry)} roles; PARTIAL: {partial}; PLANNED: {planned}")
+            return 0
         if args.command == "create":
             folder = create_episode(args.episode, args.duration, args.platforms, args.language)
             print("COMMAND CENTER: EPISODE WORKSPACE CREATED")
@@ -206,6 +216,11 @@ def main(argv: list[str] | None = None) -> int:
             print("Public upload/scheduling are not registered; release drafts remain NOT_PUBLISHED until creator review and explicit approval.")
             return 1 if result["failed"] else 0
         problems = validate(folder)
+        from .preflight import validate_task_graph
+        try:
+            problems.extend(validate_task_graph(_read_json(folder / "episode.json")))
+        except (OSError, json.JSONDecodeError) as exc:
+            problems.append(f"Preflight could not read task manifest: {exc}")
         if problems:
             print("VALIDATION: FAILED")
             for problem in problems: print(f"- {problem}")
