@@ -136,3 +136,9 @@ def test_godot_motion_match_cases_are_separate_statements():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert '"idle": _pose_idle(phase)\n\t\t"walk": _pose_walk(phase)' in source
     assert '"idle": _pose_idle(phase)\t\t"walk":' not in source
+
+
+def test_godot_route_array_closes_before_temple_entry_geometry():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "]\n\t_box(self, \"TempleEntryLanding\"" in source
+    assert "]\t_box(self, \"TempleEntryLanding\"" not in source
