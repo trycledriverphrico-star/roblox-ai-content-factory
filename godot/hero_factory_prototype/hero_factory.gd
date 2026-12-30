@@ -493,11 +493,11 @@ func _update_camera(delta: float) -> void:
 	var sky_world := str(world_profile.get("theme", "")) == "sky_fortress"
 	if sky_world:
 		# Each story beat gets an object-led portrait shot instead of a generic platform view.
-		var focus := hero.global_position + Vector3(0.0, 0.9, 0.0)
+		var sky_focus := hero.global_position + Vector3(0.0, 0.9, 0.0)
 		var offset := Vector3(0.0, 3.8, -6.8)
 		match scene_number:
 			1:
-				focus = route[0].lerp(route[1], 0.35) + Vector3(0.0, 1.0, 0.0)
+				sky_focus = route[0].lerp(route[1], 0.35) + Vector3(0.0, 1.0, 0.0)
 			2:
 				var key_index := 0
 				if progress >= 0.30 and progress < 0.64:
@@ -506,25 +506,25 @@ func _update_camera(delta: float) -> void:
 					key_index = 2
 				var key_route_index := key_index + 1
 				var key_side_z := 1.35 if key_index != 1 else -1.35
-				focus = route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
+				sky_focus = route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
 			3:
-				focus = route[4] + Vector3(0.0, 1.0, -1.4)
+				sky_focus = route[4] + Vector3(0.0, 1.0, -1.4)
 			4:
 				if animated_wind_lift != null:
-					focus = animated_wind_lift.global_position + Vector3(0.0, 0.7, 0.0)
+					sky_focus = animated_wind_lift.global_position + Vector3(0.0, 0.7, 0.0)
 			5:
-				focus = route[6] + Vector3(3.8, 1.0, 0.0)
+				sky_focus = route[6] + Vector3(3.8, 1.0, 0.0)
 				offset = Vector3(0.0, 5.0, -9.0)
 		camera.fov = 40.0
-		var smoothing := 1.0 - exp(-3.8 * maxf(delta, 0.0))
-		camera.global_position = camera.global_position.lerp(focus + offset, smoothing)
-		camera.look_at(focus, Vector3.UP)
+		var sky_smoothing := 1.0 - exp(-3.8 * maxf(delta, 0.0))
+		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
+		camera.look_at(sky_focus, Vector3.UP)
 		return
-	var focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
-	var target := focus + _camera_offset_for_scene()
-	var smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
-	camera.global_position = camera.global_position.lerp(target, smoothing)
-	camera.look_at(focus, Vector3.UP)
+	var hero_focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
+	var target := hero_focus + _camera_offset_for_scene()
+	var hero_smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
+	camera.global_position = camera.global_position.lerp(target, hero_smoothing)
+	camera.look_at(hero_focus, Vector3.UP)
 
 func _mat(color: Color, emission := false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
