@@ -1067,8 +1067,8 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "[2:a]volume=0.16[music];"
             "[3:a]volume=0.42[sfx];"
             "[voice][music][sfx]amix=inputs=3:duration=longest:normalize=0,"
-            "loudnorm=I=-16:LRA=11:TP=-1.5,"
-            "alimiter=limit=0.92[aout]"
+            "loudnorm=I=-16:LRA=11:TP=-3.0,"
+            "alimiter=limit=0.85[aout]"
         )
         command = [ffmpeg, "-y"]
         if use_godot:
