@@ -92,20 +92,45 @@ func _update_hero(delta: float) -> void:
 		_play_victory(elapsed, delta)
 		return
 	var scene_number := int(scene.get("scene", 1))
-	var waypoint_index := clampi(scene_number - 1, 0, route.size() - 1)
-	var next_index := mini(waypoint_index + 1, route.size() - 1)
+	# The five story beats must traverse the full seven-point route. The former
+	# scene_number - 1 mapping advanced only one waypoint per beat, leaving the
+	# last key, lift, beacon and garden out of the hero's actual journey.
+	var route_starts := [0, 1, 3, 4, 5]
+	var route_ends := [1, 3, 4, 5, 6]
+	var beat_index := clampi(scene_number - 1, 0, route_starts.size() - 1)
+	var waypoint_index := route_starts[beat_index]
+	var next_index := route_ends[beat_index]
 	var scene_start := float(scene.get("start_seconds", 0.0))
 	var scene_end := maxf(float(scene.get("end_seconds", scene_start + 1.0)), scene_start + 0.001)
 	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
 	var start: Vector3 = route[waypoint_index]
 	var finish: Vector3 = route[next_index]
-	hero.position = start.lerp(finish, _ease_in_out(clampf(progress * 1.35, 0.0, 1.0)))
+	var travel_progress := _ease_in_out(progress)
+	hero.position = start.lerp(finish, travel_progress)
+	# During beat four, board and visibly ride the moving lift. The character's
+	# world position follows the lift platform instead of merely passing beside it.
+	if beat_index == 3 and animated_wind_lift != null:
+		if progress >= 0.42:
+			hero.position.x = animated_wind_lift.global_position.x
+			hero.position.z = animated_wind_lift.global_position.z
+			hero.position.y = animated_wind_lift.global_position.y + 0.24
+		else:
+			var approach := clampf(progress / 0.42, 0.0, 1.0)
+			hero.position = start.lerp(animated_wind_lift.global_position, _ease_in_out(approach))
 	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
 	if direction.length() > 0.01:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.0, 1.0))
 	var cue_state := str(scene.get("motion_state", "inspect"))
+	if beat_index == 1:
+		cue_state = "collect"
+	elif beat_index == 2:
+		cue_state = "interact"
+	elif beat_index == 3:
+		cue_state = "climb"
+	elif beat_index == 4:
+		cue_state = "victory"
 	play_motion(cue_state, fposmod(elapsed * 0.75, 1.0))
-	if cue_state == "climb":
+	if cue_state == "climb" and not (beat_index == 3 and progress >= 0.42):
 		hero.position.y += sin(progress * PI * 2.0) * 0.12
 	elif cue_state == "dance":
 		hero.position.y += absf(sin(elapsed * 5.0)) * 0.08
