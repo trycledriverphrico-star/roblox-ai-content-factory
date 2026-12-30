@@ -487,37 +487,45 @@ func _update_camera(delta: float) -> void:
 		return
 	var scene := _scene_at_time(elapsed)
 	var scene_number := int(scene.get("scene", 1))
-	var offset := _camera_offset_for_scene()
-	var focus := route[0] + Vector3(0.0, 1.0, 0.0)
 	var scene_start := float(scene.get("start_seconds", 0.0))
 	var scene_end := maxf(float(scene.get("end_seconds", scene_start + 1.0)), scene_start + 0.001)
 	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
-	# Cinematic station framing: the camera holds on the action area while the
-	# hero crosses the frame. Following the hero 1:1 cancels visible world motion
-	# (especially the wind-lift ride) and makes every beat look like one still shot.
-	match scene_number:
-		1:
-			focus = route[0].lerp(route[1], 0.45) + Vector3(0.0, 1.0, 0.0)
-		2:
-			var station_index := 1
+	var sky_world := str(world_profile.get("theme", "")) == "sky_fortress"
+	if sky_world:
+		# Each story beat gets an object-led portrait shot. Focus on the actual
+		# pickup, console, moving lift, or garden rather than a generic platform.
+		var focus := hero.global_position + Vector3(0.0, 0.9, 0.0)
+		var offset := Vector3(0.0, 3.8, -6.8)
+		match scene_number:
+			1:
+				focus = route[0].lerp(route[1], 0.35) + Vector3(0.0, 1.0, 0.0)
+			2:
+				var key_index := 0
 			if progress >= 0.30 and progress < 0.64:
-				station_index = 2
+				key_index = 1
 			elif progress >= 0.64:
-				station_index = 3
-			focus = route[station_index] + Vector3(0.0, 1.0, 0.0)
-		3:
-			# Keep the symbol console in the shot while the hero approaches and
-			# activates its three rune dials.
-			focus = route[4] + Vector3(0.0, 1.0, -1.4)
-		4:
-			# A fixed midpoint makes the hero and lift visibly travel upward/across
-			# the shot instead of the camera cancelling their movement.
-			focus = route[5].lerp(route[6], 0.52) + Vector3(0.0, 1.0, 0.0)
-		5:
-			# Hold the camera over the garden entrance as the hero walks into it.
-			focus = route[6] + Vector3(3.4, 1.2, 0.0)
-	var smoothing := 1.0 - exp(-2.6 * maxf(delta, 0.0))
-	camera.global_position = camera.global_position.lerp(focus + offset, smoothing)
+				key_index = 2
+			var key_route_index := key_index + 1
+			var key_side_z := 1.35 if key_index != 1 else -1.35
+			focus = route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
+			3:
+				focus = route[4] + Vector3(0.0, 1.0, -1.4)
+			4:
+				if animated_wind_lift != null:
+					focus = animated_wind_lift.global_position + Vector3(0.0, 0.7, 0.0)
+			5:
+				focus = route[6] + Vector3(3.8, 1.0, 0.0)
+				# Wider reveal shot includes the gate, garden deck, and cloud sprites.
+				offset = Vector3(0.0, 5.0, -9.0)
+		camera.fov = 40.0
+		var smoothing := 1.0 - exp(-3.8 * maxf(delta, 0.0))
+		camera.global_position = camera.global_position.lerp(focus + offset, smoothing)
+		camera.look_at(focus, Vector3.UP)
+		return
+	var focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
+	var target := focus + _camera_offset_for_scene()
+	var smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
+	camera.global_position = camera.global_position.lerp(target, smoothing)
 	camera.look_at(focus, Vector3.UP)
 
 func _mat(color: Color, emission := false) -> StandardMaterial3D:
