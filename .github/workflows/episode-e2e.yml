@@ -81,6 +81,10 @@ jobs:
   # avoiding two expensive full renders competing on the same workstation/runner cycle.
   godot-render-e2e:
     if: github.actor == 'trycledriverphrico-star' && github.event_name == 'workflow_dispatch'
+    # Share the same single heavy-render slot as the dedicated Episode 3 workflow.
+    concurrency:
+      group: godot-heavy-render-${{ github.repository }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -95,6 +99,16 @@ jobs:
           version: 4.8.0
           use-dotnet: false
           include-templates: false
+      - name: Restore Godot import cache
+        uses: actions/cache@v4
+        with:
+          path: godot/hero_factory_prototype/.godot/imported
+          key: godot-import-${{ runner.os }}-4.8-${{ hashFiles('godot/hero_factory_prototype/**/*') }}
+      - name: Cache downloaded apt packages
+        uses: actions/cache@v4
+        with:
+          path: /var/cache/apt/archives
+          key: ${{ runner.os }}-apt-godot-render-v1
       - name: Install virtual display and media tools
         run: |
           sudo apt-get update
