@@ -171,4 +171,7 @@ def test_episode3_workflow_uploads_complete_creator_review_evidence():
     ]
     for artifact in required_artifacts:
         assert artifact in workflow, f"Missing creator-review artifact path: {artifact}"
-    assert "if-no-files-found: warn" in workflow
+    assert "python -m factory run --max-tasks 12" in workflow
+    assert "if-no-files-found: error" in workflow
+    assert 'qa_task["status"] == "passed"' in workflow
+    assert 'release_task["status"] == "passed"' in workflow
