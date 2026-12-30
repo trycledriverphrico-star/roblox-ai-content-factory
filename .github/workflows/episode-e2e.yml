@@ -207,6 +207,10 @@ jobs:
             episodes/E*/story/story.json
             episodes/E*/script/script.json
             episodes/E*/voice/voice_manifest.json
+            episodes/E*/voice/narration.wav
+            episodes/E*/voice/scene_*.wav
             episodes/E*/audio/audio_manifest.json
+            episodes/E*/audio/music_bed.wav
+            episodes/E*/audio/jump_and_reveal_sfx.wav
           if-no-files-found: error
           retention-days: 7
