@@ -648,8 +648,8 @@ func _build_sky_fortress_course() -> void:
 		rotor.add_to_group("wind_gate_rotors")
 		add_child(rotor)
 		_box(rotor, "RotorHub_%02d" % gate_index, Vector3(0.22, 0.22, 0.22), Vector3.ZERO, stone_light)
-		_box(rotor, "RotorBladeA_%02d" % gate_index, Vector3(0.92, 0.075, 0.10), Vector3.ZERO, gate_mat)
-		_box(rotor, "RotorBladeB_%02d" % gate_index, Vector3(0.075, 0.92, 0.10), Vector3.ZERO, gate_mat)
+		var blade_a := _box(rotor, "RotorBladeA_%02d" % gate_index, Vector3(0.92, 0.075, 0.10), Vector3.ZERO, gate_mat)
+		var blade_b := _box(rotor, "RotorBladeB_%02d" % gate_index, Vector3(0.075, 0.92, 0.10), Vector3.ZERO, gate_mat)
 		blade_a.position = Vector3.ZERO
 		blade_b.position = Vector3.ZERO
 	# Floating fortress towers, turbine silhouettes and wind-streaming banners.
