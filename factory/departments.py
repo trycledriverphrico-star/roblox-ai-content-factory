@@ -58,24 +58,26 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
         raise ValueError(f"Unsupported world theme: {requested_theme}")
     if sky_fortress:
         return {
-            "title": "SKY FORTRESS: WIND CITADEL",
-            "format": "3D Sky Fortress Wind-Gate Obby Story",
+            "title": "THE LAST WIND BEACON: SKY ISLAND RESCUE",
+            "format": "3D Sky Island Mystery Adventure",
             "world_theme": "sky_fortress",
-            "logline": "A bold sky runner crosses a chain of floating fortress platforms and rotating wind gates above the clouds.",
-            "premise": "High above the clouds, a new wind citadel hangs between distant towers. The hero follows an elevated zig-zag sky-bridge route, times rotating wind gates, and reaches a beacon-lit fortress finish.",
+            "logline": "A new sky explorer must restore a fading floating island by finding wind keys, solving an ancient control puzzle, and reigniting its beacon.",
+            "premise": "A floating island is slowly losing its light. A fresh explorer follows a mysterious map, searches for three wind keys, solves the beacon console, and rides a rising wind lift to restore the island. The story is built around discovery, collecting, puzzle-solving and a satisfying reveal—not repeated jumping.",
             "characters": [
-                {"name": "Hero", "role": "An original cheerful sky runner with a distinct episode-specific face, hair silhouette and flight-ready outfit"},
-                {"name": "Wind Beacon", "role": "A cyan-gold fortress beacon marking the victory platform"},
+                {"name": "Hero", "role": "An original cheerful sky-island explorer with an episode-specific face, hair silhouette, outfit and gear"},
+                {"name": "Cloud Sprites", "role": "Tiny friendly island helpers who appear after the beacon is restored"},
+                {"name": "Wind Beacon", "role": "A fading ancient machine that keeps the floating island bright and stable"},
             ],
-            "ending": "The wind beacon ignites as the hero reaches the sky bridge and celebrates above the clouds.",
+            "ending": "The beacon shines again, revealing a hidden sky garden where friendly cloud sprites welcome the hero.",
             "duration_seconds": duration,
             "scene_beats": [
-                {"id": "hook", "purpose": "Reveal the floating citadel", "visual": "A wide aerial reveal shows suspended fortress towers, layered clouds and a narrow zig-zag route high above the horizon.", "action": "The hero steps onto the first suspended stone platform and looks toward the distant wind beacon."},
-                {"id": "challenge", "purpose": "Cross the elevated route", "visual": "The hero jumps across offset cyan-inlaid stone platforms that rise and turn between floating towers.", "action": "The hero makes successive jumps across the elevated zig-zag platforms."},
-                {"id": "near_miss", "purpose": "Time the rotating wind gates", "visual": "Large cyan rotor blades turn between fortress pylons while suspended banners stream in the high-altitude wind.", "action": "The hero times a jump through the open space between the rotating wind-gate blades."},
-                {"id": "finish", "purpose": "Reach the sky-bridge finish", "visual": "A suspended bridge climbs toward a broad fortress deck framed by twin beacon pylons and a glowing wind crest.", "action": "The hero clears the final gap and runs onto the fortress victory deck."},
-                {"id": "twist", "purpose": "Celebrate above the clouds", "visual": "The wind beacon flares cyan and gold as distant floating towers emerge through the clouds behind the hero.", "action": "The hero raises both arms in a confident victory pose on the citadel platform."},
+                {"id": "hook", "purpose": "Discover the fading sky island", "visual": "A cinematic aerial reveal shows a floating island, a dim wind beacon, drifting clouds and a sealed sky-garden gate.", "action": "The hero unfolds a glowing map, studies the failing beacon and spots three missing wind-key symbols.", "activity": "explore", "motion_state": "inspect"},
+                {"id": "challenge", "purpose": "Find the three wind keys", "visual": "Three wind keys glow in separate island stations beside banners, cloud bridges and turning weather vanes.", "action": "The hero searches each station, collects the three keys and checks them off on the map.", "activity": "collect_items", "motion_state": "collect"},
+                {"id": "near_miss", "purpose": "Solve the beacon control puzzle", "visual": "A large wind-console displays three rotating symbols while cyan wind rings pulse around the dormant beacon.", "action": "The hero turns the console dials to match the three key symbols, then watches the beacon begin to glow.", "activity": "solve_puzzle", "motion_state": "interact"},
+                {"id": "finish", "purpose": "Ride the wind lift to the beacon", "visual": "A rising wind lift carries the hero past rotating wind gates toward the beacon platform above the clouds.", "action": "The hero steps onto the wind lift, holds the rail and rides upward to the beacon platform.", "activity": "ride_lift", "motion_state": "climb"},
+                {"id": "twist", "purpose": "Reveal the hidden sky garden", "visual": "The restored beacon illuminates a secret garden filled with glowing flowers and tiny friendly cloud sprites.", "action": "The cloud sprites emerge and wave as the hero celebrates with a joyful dance and thumbs-up.", "activity": "discover_and_celebrate", "motion_state": "dance"},
             ],
+            "activity_variety": {"required_distinct_activities": 4, "jumping_is_optional_not_default": True},
         }
     if underwater:
         return {
