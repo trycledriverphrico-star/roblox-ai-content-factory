@@ -89,19 +89,21 @@ class QualityGateTests(unittest.TestCase):
                 "status": "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
                 "summary": "Pixel-distinct only; semantic review required."
             }):
-                with self.assertRaises(RuntimeError):
-                    run_qa(folder, {
-                        "episode_id": "E_REVIEW", "brief": {"duration_seconds": 35},
-                        "human_review": {
-                            "status": "APPROVED", "reviewer": "Reviewer",
-                            "reviewed_at": "2026-12-30T00:00:00Z",
-                            "episode_id": "E_REVIEW",
-                            "checks": {"semantic_hero_originality": True}
-                        }
-                    })
+                outputs = run_qa(folder, {
+                    "episode_id": "E_REVIEW", "brief": {"duration_seconds": 35},
+                    "human_review": {
+                        "status": "APPROVED", "reviewer": "Reviewer",
+                        "reviewed_at": "2026-12-30T00:00:00Z",
+                        "episode_id": "E_REVIEW",
+                        "checks": {"semantic_hero_originality": True}
+                    }
+                })
+                self.assertEqual(outputs, ["qa/qa_report.json", "qa/qa_report.md"])
             report = json.loads((folder / "qa/qa_report.json").read_text(encoding="utf-8"))
             self.assertEqual(report["technical_status"], "PASSED")
-            self.assertEqual(report["status"], "BLOCKED_FOR_CREATOR_REVIEW")
+            self.assertEqual(report["status"], "PASSED")
+            self.assertEqual(report["creator_review_status"], "REQUIRED")
+            self.assertTrue(report["release_blocked"])
             self.assertIn("semantic_world_and_course_originality", report["missing_human_review_checks"])
             self.assertEqual(report["publishing_state"], "NOT_PUBLISHED")
 

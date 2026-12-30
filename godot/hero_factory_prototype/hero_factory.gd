@@ -36,6 +36,11 @@ var episode_title := "ROBLOX CHALLENGE PH"
 var hero_profile: Dictionary = {}
 var hero_instance: Dictionary = {}
 var world_profile: Dictionary = {}
+var animated_wind_lift: Node3D
+var animated_cloud_sprites: Array[Node3D] = []
+var rescue_beacon_material: StandardMaterial3D
+var garden_gate_left: Node3D
+var garden_gate_right: Node3D
 var hud_title: Label
 var hud_title_panel: ColorRect
 var hud_caption: Label
@@ -64,84 +69,46 @@ func _process(delta: float) -> void:
 	for rotor in get_tree().get_nodes_in_group("wind_gate_rotors"):
 		# Blades are built in the vertical XY plane, so rotate around their Z axis.
 		rotor.rotation.z += delta * 1.25
+	if animated_wind_lift != null:
+		animated_wind_lift.position.y = 0.9 + 1.05 * (0.5 + 0.5 * sin(elapsed * 1.15))
+	var active_scene := _scene_at_time(elapsed)
+	var reveal_garden := str(active_scene.get("beat_id", "")) == "twist" or elapsed >= 38.0
+	for sprite in animated_cloud_sprites:
+		sprite.visible = reveal_garden
+		sprite.position.y = sprite.get_meta("base_y", 4.0) + sin(elapsed * 2.2 + float(sprite.get_meta("phase", 0.0))) * 0.18
+	if rescue_beacon_material != null:
+		rescue_beacon_material.emission_energy_multiplier = 0.18 if not reveal_garden else 2.2 + sin(elapsed * 4.0) * 0.25
+	if garden_gate_left != null and garden_gate_right != null:
+		var reveal_progress := 1.0 if reveal_garden else 0.0
+		garden_gate_left.rotation.y = -reveal_progress * 0.95
+		garden_gate_right.rotation.y = reveal_progress * 0.95
 	_update_hero(delta)
 	_update_camera(delta)
 	_update_hud()
 
 func _update_hero(delta: float) -> void:
-	# Clamp the completed cycle before indexing the next platform. This keeps
-	# the final landing safe even when a frame skips across a cycle boundary.
-	var cycle := int(floor(elapsed / JUMP_DURATION))
-	if cycle >= route.size() - 1:
-		jump_index = route.size() - 1
+	var scene := _scene_at_time(elapsed)
+	if scene.is_empty():
 		_play_victory(elapsed, delta)
 		return
-	if cycle > last_cycle:
-		last_cycle = cycle
-		jump_index = cycle
-
-	var t := fposmod(elapsed, JUMP_DURATION)
-	var p := clampf(t / JUMP_DURATION, 0.0, 1.0)
-	var start: Vector3 = route[jump_index]
-	var finish: Vector3 = route[jump_index + 1]
-	var flat_dir := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
-
-	hero.position = start.lerp(finish, _ease_in_out(p))
-	hero.position.y += sin(p * PI) * JUMP_HEIGHT
-
-	if flat_dir.length() > 0.01:
-		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-flat_dir.x, -flat_dir.z), minf(delta * 8.0, 1.0))
-
-	# Reusable motion states: takeoff, airborne, fall, landing, then idle.
-	if p < 0.16:
-		animation_state = "jump"
-		animation_phase = p / 0.16
-		_pose_jump(animation_phase)
-	elif p < 0.60:
-		animation_state = "airborne"
-		animation_phase = (p - 0.16) / 0.44
-		_pose_jump(1.0 - animation_phase * 0.25)
-	elif p < 0.76:
-		animation_state = "fall"
-		animation_phase = (p - 0.60) / 0.16
-		_pose_fall(animation_phase)
-	elif p < 0.94:
-		animation_state = "landing"
-		animation_phase = (p - 0.76) / 0.18
-		_pose_landing(animation_phase)
-	else:
-		animation_state = "idle"
-		animation_phase = (p - 0.94) / 0.06
-		_pose_idle(animation_phase)
-
-	# Scene cues enter during the final descent/landing window, so each story
-	# beat has a readable character accent instead of a near-invisible idle tail.
-	# The main takeoff and airborne poses remain dedicated jump animation.
-	if p >= 0.82:
-		var scene_cue := _scene_at_time(elapsed)
-		var cue_state := str(scene_cue.get("motion_state", "idle"))
-		if cue_state in ["idle", "walk", "run", "stumble", "victory"]:
-			var cue_start := float(scene_cue.get("start_seconds", elapsed))
-			var cue_end := float(scene_cue.get("end_seconds", elapsed + 1.0))
-			var cue_span := maxf(cue_end - cue_start, 0.001)
-			var cue_progress := clampf((elapsed - cue_start) / cue_span, 0.0, 1.0)
-			# Walk/run are cyclic gaits: derive phase from elapsed time so the
-			# legs keep moving instead of completing only one cycle per scene.
-			var pose_phase := cue_progress
-			if cue_state == "walk":
-				pose_phase = fposmod(elapsed * 1.8, 1.0)
-			elif cue_state == "run":
-				pose_phase = fposmod(elapsed * 2.8, 1.0)
-			play_motion(cue_state, pose_phase)
-
-	if p >= 0.94 and p < 0.98:
-		landing_hold = 0.12
-
-	if landing_hold > 0.0:
-		landing_hold = maxf(landing_hold - delta, 0.0)
-		torso.position.y = 1.25 - (landing_hold / 0.12) * 0.08
-	else:
-		torso.position.y = 1.25
+	var scene_number := int(scene.get("scene", 1))
+	var waypoint_index := clampi(scene_number - 1, 0, route.size() - 1)
+	var next_index := mini(waypoint_index + 1, route.size() - 1)
+	var scene_start := float(scene.get("start_seconds", 0.0))
+	var scene_end := maxf(float(scene.get("end_seconds", scene_start + 1.0)), scene_start + 0.001)
+	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
+	var start: Vector3 = route[waypoint_index]
+	var finish: Vector3 = route[next_index]
+	hero.position = start.lerp(finish, _ease_in_out(clampf(progress * 1.35, 0.0, 1.0)))
+	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
+	if direction.length() > 0.01:
+		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.0, 1.0))
+	var cue_state := str(scene.get("motion_state", "inspect"))
+	play_motion(cue_state, fposmod(elapsed * 0.75, 1.0))
+	if cue_state == "climb":
+		hero.position.y += sin(progress * PI * 2.0) * 0.12
+	elif cue_state == "dance":
+		hero.position.y += absf(sin(elapsed * 5.0)) * 0.08
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -297,7 +264,50 @@ func play_motion(state: String, phase: float = 0.0) -> void:
 		"landing": _pose_landing(phase)
 		"stumble": _pose_stumble(phase)
 		"victory": _pose_victory(phase)
+		"inspect": _pose_inspect(phase)
+		"collect": _pose_collect(phase)
+		"interact": _pose_interact(phase)
+		"climb": _pose_climb(phase)
+		"dance": _pose_dance(phase)
 		_: _pose_idle(phase)
+
+func _pose_inspect(phase: float) -> void:
+	_pose_idle(phase)
+	head.rotation.x = -0.12 + sin(phase * TAU) * 0.05
+	_set_pose(-0.18, 0.20, 0.0, 0.0)
+	right_elbow.rotation.x = -1.05
+	right_shoulder.rotation.z = -0.18
+
+func _pose_collect(phase: float) -> void:
+	torso.rotation.x = 0.10
+	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.035
+	_set_pose(-0.85, 0.08, 0.0, 0.0)
+	left_elbow.rotation.x = -0.72
+	right_elbow.rotation.x = -0.72
+
+func _pose_interact(phase: float) -> void:
+	torso.rotation.x = -0.08
+	torso.position.y = 1.25
+	head.rotation.y = sin(phase * TAU * 1.4) * 0.10
+	_set_pose(-0.25, 0.05, 0.0, 0.0)
+	left_elbow.rotation.x = -0.95
+	right_elbow.rotation.x = -0.95
+
+func _pose_climb(phase: float) -> void:
+	var swing := sin(phase * TAU) * 0.72
+	torso.rotation.x = -0.10
+	torso.position.y = 1.25 + absf(swing) * 0.07
+	_set_pose(-swing, 0.12, swing, -swing)
+	left_elbow.rotation.x = -0.55
+	right_elbow.rotation.x = -0.55
+
+func _pose_dance(phase: float) -> void:
+	var sway := sin(phase * TAU * 2.0) * 0.22
+	torso.rotation.z = sway
+	torso.position.y = 1.25 + absf(sway) * 0.12
+	_set_pose(-1.15 + sway, 0.32, sin(phase * TAU) * 0.28, -sin(phase * TAU) * 0.28)
+	left_elbow.rotation.x = -0.45
+	right_elbow.rotation.x = -0.45
 
 func _pose_idle(phase: float) -> void:
 	torso.rotation = Vector3.ZERO
@@ -715,7 +725,115 @@ func _build_sky_fortress_course() -> void:
 	_box(self, "WindBeaconPostL", Vector3(0.22, 3.5, 0.22), finish + Vector3(0.5, 1.55, -1.75), gold)
 	_box(self, "WindBeaconPostR", Vector3(0.22, 3.5, 0.22), finish + Vector3(0.5, 1.55, 1.75), gold)
 	_box(self, "WindBeaconCrest", Vector3(0.28, 0.24, 3.7), finish + Vector3(0.5, 3.2, 0.0), cyan)
-	_scenic_sphere("CitadelVictoryBeacon", finish + Vector3(0.5, 2.1, 0.0), Vector3(0.52, 0.52, 0.52), gold)
+	rescue_beacon_material = _mat(Color(1.0, 0.72, 0.26), true)
+	rescue_beacon_material.emission_energy_multiplier = 0.18
+	_scenic_sphere("CitadelVictoryBeacon", finish + Vector3(0.5, 2.1, 0.0), Vector3(0.52, 0.52, 0.52), rescue_beacon_material)
+	_build_sky_rescue_props(route, finish, stone, stone_light, navy, cyan, gold, violet)
+
+
+func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, stone: Material, stone_light: Material, navy: Material, cyan: Material, gold: Material, violet: Material) -> void:
+	# Three collectible wind keys are placed at distinct route stations with visible pedestals.
+	var key_positions: Array[Vector3] = [
+		route_points[1] + Vector3(0.0, 0.85, 1.35),
+		route_points[3] + Vector3(0.0, 0.85, -1.35),
+		route_points[5] + Vector3(0.0, 0.85, 1.35)
+	]
+	for key_index in range(key_positions.size()):
+		var key_pos: Vector3 = key_positions[key_index]
+		_box(self, "WindKeyPedestal_%02d" % key_index, Vector3(0.92, 0.34, 0.92), key_pos + Vector3(0.0, -0.55, 0.0), stone_light)
+		var key_ring := _scenic_sphere("WindKeyRing_%02d" % key_index, key_pos, Vector3(0.30, 0.30, 0.12), gold)
+		key_ring.rotation.z = deg_to_rad(35.0 + float(key_index) * 18.0)
+		_box(self, "WindKeyStem_%02d" % key_index, Vector3(0.12, 0.62, 0.12), key_pos + Vector3(0.0, -0.30, 0.0), gold)
+		for tooth_index in range(2):
+			_box(self, "WindKeyTooth_%02d_%02d" % [key_index, tooth_index], Vector3(0.25, 0.10, 0.12), key_pos + Vector3(0.16, -0.48 - float(tooth_index) * 0.16, 0.0), gold)
+		var key_glow := OmniLight3D.new()
+		key_glow.name = "WindKeyGlow_%02d" % key_index
+		key_glow.position = key_pos + Vector3(0.0, 0.15, 0.0)
+		key_glow.light_color = Color(1.0, 0.72, 0.26)
+		key_glow.light_energy = 0.65
+		key_glow.omni_range = 2.2
+		add_child(key_glow)
+
+	# The symbol console has three independently visible rotating rune dials.
+	var console_pos: Vector3 = route_points[4] + Vector3(0.0, 0.0, -2.0)
+	_box(self, "WindSymbolConsoleBase", Vector3(2.6, 1.55, 0.48), console_pos + Vector3(0.0, 0.78, 0.0), navy)
+	_box(self, "WindSymbolConsoleScreen", Vector3(2.28, 0.92, 0.08), console_pos + Vector3(0.0, 0.90, -0.28), cyan)
+	for symbol_index in range(3):
+		var dial := Node3D.new()
+		dial.name = "WindSymbolDial_%02d" % symbol_index
+		dial.position = console_pos + Vector3(-0.72 + float(symbol_index) * 0.72, 1.02, -0.36)
+		add_child(dial)
+		var dial_ring := _scenic_sphere("RuneDialRing_%02d" % symbol_index, dial.position, Vector3(0.22, 0.22, 0.07), gold)
+		var rune := _box(self, "RuneDialMark_%02d" % symbol_index, Vector3(0.07, 0.32, 0.08), dial.position + Vector3(0.0, 0.0, -0.06), violet)
+		rune.rotation.z = deg_to_rad(float(symbol_index) * 45.0)
+
+	# A visible wind-lift platform rises beside the final approach; the hero's final route beat is aligned to its upper stop.
+	animated_wind_lift = Node3D.new()
+	animated_wind_lift.name = "AnimatedWindLift"
+	animated_wind_lift.position = route_points[5] + Vector3(0.0, 0.9, 0.0)
+	add_child(animated_wind_lift)
+	_box(animated_wind_lift, "WindLiftPlatform", Vector3(2.8, 0.28, 2.4), Vector3.ZERO, violet)
+	_box(animated_wind_lift, "WindLiftRailLeft", Vector3(0.12, 1.0, 0.12), Vector3(-1.2, 0.58, 0.0), cyan)
+	_box(animated_wind_lift, "WindLiftRailRight", Vector3(0.12, 1.0, 0.12), Vector3(1.2, 0.58, 0.0), cyan)
+	for lift_ring in range(3):
+		var ring := _scenic_sphere("WindLiftAirRing_%02d" % lift_ring, animated_wind_lift.position + Vector3(0.0, 0.35 + float(lift_ring) * 0.35, 0.0), Vector3(1.5 + float(lift_ring) * 0.25, 0.08, 1.5 + float(lift_ring) * 0.25), cyan)
+		ring.rotation.x = deg_to_rad(90.0)
+
+	# The beacon opens a garden deck with glowing flowers and friendly cloud sprites.
+	var garden_center := finish + Vector3(6.0, 0.0, 0.0)
+	_box(self, "SecretSkyGardenDeck", Vector3(7.2, 0.48, 6.0), garden_center + Vector3(0.0, -0.34, 0.0), stone_light)
+	for flower_index in range(9):
+		var fx := -2.4 + float(flower_index % 3) * 2.4
+		var fz := -1.7 + float(flower_index / 3) * 1.7
+		var flower_pos := garden_center + Vector3(fx, 0.25, fz)
+		var stem := _box(self, "SkyGardenFlowerStem_%02d" % flower_index, Vector3(0.08, 0.52, 0.08), flower_pos, cyan)
+		_scenic_sphere("SkyGardenFlowerBloom_%02d" % flower_index, flower_pos + Vector3(0.0, 0.32, 0.0), Vector3(0.30, 0.22, 0.30), gold if flower_index % 2 == 0 else violet)
+	garden_gate_left = Node3D.new()
+	garden_gate_left.name = "SkyGardenGateLeft"
+	garden_gate_left.position = garden_center + Vector3(-1.8, 1.0, -2.6)
+	add_child(garden_gate_left)
+	_box(garden_gate_left, "GardenGatePanelLeft", Vector3(0.18, 2.0, 0.9), Vector3.ZERO, gold)
+	garden_gate_right = Node3D.new()
+	garden_gate_right.name = "SkyGardenGateRight"
+	garden_gate_right.position = garden_center + Vector3(1.8, 1.0, -2.6)
+	add_child(garden_gate_right)
+	_box(garden_gate_right, "GardenGatePanelRight", Vector3(0.18, 2.0, 0.9), Vector3.ZERO, gold)
+	for sprite_index in range(3):
+		var sprite := _build_cloud_sprite("FriendlyCloudSprite_%02d" % sprite_index, garden_center + Vector3(-1.8 + float(sprite_index) * 1.8, 1.6 + float(sprite_index % 2) * 0.4, 0.9))
+		sprite.visible = false
+		sprite.set_meta("base_y", sprite.position.y)
+		sprite.set_meta("phase", float(sprite_index) * 1.7)
+		animated_cloud_sprites.append(sprite)
+
+
+func _build_cloud_sprite(sprite_name: String, at: Vector3) -> Node3D:
+	var sprite := Node3D.new()
+	sprite.name = sprite_name
+	sprite.position = at
+	add_child(sprite)
+	var cloud_material := _mat(Color(0.94, 0.98, 1.0), true)
+	var eye_material := _mat(Color(0.035, 0.075, 0.19))
+	_scenic_sphere_parent(sprite, "CloudSpriteBody", Vector3.ZERO, Vector3(0.68, 0.48, 0.42), cloud_material)
+	_scenic_sphere_parent(sprite, "CloudSpritePuffL", Vector3(-0.43, 0.02, 0.0), Vector3(0.40, 0.32, 0.36), cloud_material)
+	_scenic_sphere_parent(sprite, "CloudSpritePuffR", Vector3(0.43, 0.02, 0.0), Vector3(0.40, 0.32, 0.36), cloud_material)
+	_scenic_sphere_parent(sprite, "CloudSpriteEyeL", Vector3(-0.18, 0.06, -0.39), Vector3(0.055, 0.07, 0.04), eye_material)
+	_scenic_sphere_parent(sprite, "CloudSpriteEyeR", Vector3(0.18, 0.06, -0.39), Vector3(0.055, 0.07, 0.04), eye_material)
+	_scenic_sphere_parent(sprite, "CloudSpriteSmile", Vector3(0.0, -0.12, -0.40), Vector3(0.12, 0.045, 0.035), eye_material)
+	return sprite
+
+
+func _scenic_sphere_parent(parent: Node3D, label: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = label
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 14
+	mesh.rings = 7
+	instance.mesh = mesh
+	instance.position = position
+	instance.scale = scale_value
+	instance.material_override = material
+	parent.add_child(instance)
+	return instance
 
 
 func _build_underwater_temple_course() -> void:
@@ -1206,6 +1324,24 @@ func _build_character() -> void:
 		_joint_sphere(torso, "DivePressureGauge", Vector3(0.30, 0.22, -0.30), 0.12, cyan)
 		_box(torso, "DiveRegulatorHose", Vector3(0.07, 0.58, 0.07), Vector3(-0.42, 0.22, -0.24), hose_mat)
 		_box(torso, "DiveWaistUtilityBelt", Vector3(0.86, 0.12, 0.48), Vector3(0.0, -0.42, 0.0), tank_mat)
+
+	# Episode-specific silhouette accessory: this changes the actual 3D outline, not only its palette.
+	var accessory_set := str(design.get("accessory_set", "crystal_backpack"))
+	if accessory_set == "crystal_backpack":
+		var pack_mat := _mat(Color(0.12, 0.20, 0.42), true)
+		_box(torso, "EpisodeCrystalPack", Vector3(0.48, 0.56, 0.24), Vector3(0.0, 0.06, 0.34), pack_mat)
+		_joint_sphere(torso, "PackCrystal", Vector3(0.0, 0.18, 0.49), 0.15, cyan)
+	elif accessory_set == "short_cape":
+		var cape_mat := _mat(Color(0.30, 0.12, 0.62))
+		_box(torso, "EpisodeShortCape", Vector3(0.72, 0.66, 0.10), Vector3(0.0, -0.04, 0.31), cape_mat)
+	elif accessory_set == "shoulder_bot":
+		var bot_mat := _mat(Color(0.78, 0.88, 0.96), true)
+		_joint_sphere(torso, "EpisodeShoulderBot", Vector3(-0.48, 0.48, 0.05), 0.20, bot_mat)
+		_joint_sphere(torso, "EpisodeShoulderBotEye", Vector3(-0.48, 0.49, -0.12), 0.055, cyan)
+	elif accessory_set == "tool_belt":
+		var belt_mat := _mat(Color(0.95, 0.48, 0.12))
+		_box(torso, "EpisodeToolBelt", Vector3(0.92, 0.16, 0.50), Vector3(0.0, -0.42, 0.0), belt_mat)
+		_box(torso, "EpisodeToolPouch", Vector3(0.22, 0.26, 0.20), Vector3(0.34, -0.34, -0.29), cyan)
 
 	# Permanent channel identity patch: place this AFTER every episode outfit layer
 	# so vests, harnesses, and diving gear cannot cover the ROBLOX CHALLENGE PH mark.

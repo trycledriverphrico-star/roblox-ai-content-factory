@@ -2,7 +2,7 @@ name: Episode End-to-End
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "governance/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -55,6 +55,10 @@ jobs:
           assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
+          assert qa["technical_status"] == "PASSED", qa
+          assert qa["creator_review_status"] == "REQUIRED", qa
+          assert qa["human_review_required"] is True, qa
+          assert qa["release_blocked"] is True, qa
           assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
@@ -94,8 +98,8 @@ jobs:
           python -m pip install -e .
       - name: Import reusable Godot prototype
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
-      - name: Create a full-length test episode
-        run: python -m factory create --episode "Can You Beat This Obby" --duration 48 --platforms youtube
+      - name: Create the researched Sky Island Rescue episode
+        run: python -m factory create --episode "THE LAST WIND BEACON SKY ISLAND RESCUE" --duration 48 --platforms youtube
       - name: Render all departments using captured Godot viewport frames
         env:
           FACTORY_RENDER_ENGINE: godot
@@ -108,7 +112,7 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          episodes = sorted(Path("episodes").glob("E*_can_you_beat_this_obby"))
+          episodes = sorted(Path("episodes").glob("E*"))
           assert episodes, "Godot render episode workspace was not created"
           folder = episodes[-1]
           manifest = json.loads((folder / "episode.json").read_text())
@@ -122,7 +126,27 @@ jobs:
           assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
+          assert qa["technical_status"] == "PASSED", qa
+          assert qa["creator_review_status"] == "REQUIRED", qa
+          assert qa["human_review_required"] is True, qa
+          assert qa["release_blocked"] is True, qa
           assert "Godot 4 original 3D hero" in render["visual_source"], render["visual_source"]
+          story = json.loads((folder / "story/story.json").read_text())
+          script = json.loads((folder / "script/script.json").read_text())
+          world_profile = json.loads((folder / "assets/godot_project/episode_world_profile.json").read_text())
+          renderer_source = (folder / "assets/godot_project/hero_factory.gd").read_text()
+          assert story["title"] == "THE LAST WIND BEACON: SKY ISLAND RESCUE", story["title"]
+          assert story["world_theme"] == "sky_fortress", story["world_theme"]
+          assert [beat["activity"] for beat in story["scene_beats"]] == [
+              "explore", "collect_items", "solve_puzzle", "ride_lift", "discover_and_celebrate"
+          ]
+          assert "This sky island is losing its light" in script["scenes"][0]["narration"]
+          assert world_profile["theme"] == "sky_fortress"
+          for required_visual in [
+              "WindKeyRing_", "WindSymbolConsoleBase", "AnimatedWindLift",
+              "SecretSkyGardenDeck", "FriendlyCloudSprite_"
+          ]:
+              assert required_visual in renderer_source, f"Missing required Sky Island Rescue visual: {required_visual}"
           asset_manifest = json.loads((folder / "assets/asset_manifest.json").read_text())
           hero_profile = json.loads((folder / "assets/godot_project/episode_hero_profile.json").read_text())
           hero_instance = json.loads((folder / "assets/godot_project/hero_instance.json").read_text())
@@ -168,8 +192,8 @@ jobs:
         with:
           name: CI TEST PREVIEW - NOT RELEASE
           path: |
-            episodes/E*_can_you_beat_this_obby/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
-            episodes/E*_can_you_beat_this_obby/renders/render_manifest.json
-            episodes/E*_can_you_beat_this_obby/qa/qa_report.json
+            episodes/E*/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
+            episodes/E*/renders/render_manifest.json
+            episodes/E*/qa/qa_report.json
           if-no-files-found: error
           retention-days: 7
