@@ -85,6 +85,63 @@ jobs:
           FACTORY_RENDER_ENGINE: godot
           FACTORY_REQUIRE_APPROVED_HERO: "1"
         run: python -m factory run --max-tasks 12
+      - name: Verify source audio tracks and fully decode final mix
+        run: |
+          python - <<'PY'
+          import json
+          import math
+          import re
+          import subprocess
+          from pathlib import Path
+
+          folders = sorted(Path("episodes").glob("E*_sky_fortress_wind_citadel"))
+          assert folders, "Episode 3 workspace is missing"
+          folder = folders[-1]
+          video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
+          required = [
+              folder / "voice/narration.wav",
+              folder / "audio/music_bed.wav",
+              folder / "audio/jump_and_reveal_sfx.wav",
+          ]
+          scene_voice = sorted((folder / "voice").glob("scene_*.wav"))
+          assert scene_voice, "No per-scene narration WAV files were produced"
+          tracks = required + scene_voice
+
+          def probe_audio(path):
+              result = subprocess.run(
+                  ["ffprobe", "-v", "error", "-select_streams", "a:0",
+                   "-show_entries", "stream=codec_name,sample_rate,channels,duration",
+                   "-of", "json", str(path)],
+                  check=True, capture_output=True, text=True,
+              )
+              streams = json.loads(result.stdout).get("streams", [])
+              assert streams, f"No decodable audio stream: {path}"
+              stream = streams[0]
+              duration = float(stream.get("duration") or 0)
+              assert duration > 0, f"Audio duration is zero: {path}"
+              volume = subprocess.run(
+                  ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "volumedetect",
+                   "-f", "null", "-"],
+                  check=True, capture_output=True, text=True,
+              )
+              match = re.search(r"mean_volume:\\s*(-?inf|-?[0-9.]+) dB", volume.stderr)
+              assert match and match.group(1) != "-inf", f"Silent or unmeasurable audio: {path}"
+              print(f"PASS audio {path.name}: {duration:.2f}s, {stream.get('codec_name')}, "
+                    f"{stream.get('sample_rate')}Hz, {stream.get('channels')}ch, "
+                    f"mean={match.group(1)}dB")
+
+          for track in tracks:
+              assert track.is_file() and track.stat().st_size > 1000, f"Missing/empty source track: {track}"
+              probe_audio(track)
+
+          # Full container decode catches damaged packets in either video or audio.
+          subprocess.run(
+              ["ffmpeg", "-v", "error", "-i", str(video), "-f", "null", "-"],
+              check=True, capture_output=True, text=True,
+          )
+          probe_audio(video)
+          print("PASS: source narration/music/SFX and final MP4 audio are non-silent and decodable")
+          PY
       - name: Verify rendered Episode 3 package and fail-closed release state
         run: |
           python - <<'PY'
