@@ -35,7 +35,7 @@ class NeuralVoiceTests(unittest.TestCase):
                         wav.setnchannels(1)
                         wav.setsampwidth(2)
                         wav.setframerate(22050)
-                        wav.writeframes(bytes(22050 * 2))
+                        wav.writeframes(b"\x64\x00" * 22050)
                 else:
                     raise AssertionError(command)
                 return SimpleNamespace(stdout=b"", stderr=b"")
@@ -94,7 +94,7 @@ class NeuralVoiceTests(unittest.TestCase):
                         wav.setnchannels(1)
                         wav.setsampwidth(2)
                         wav.setframerate(22050)
-                        wav.writeframes(b"\x64\x00" * 22050)
+                        wav.writeframes(bytes(22050 * 2))
                 else:
                     raise AssertionError(command)
                 return SimpleNamespace(stdout=b"", stderr=b"")
