@@ -497,8 +497,7 @@ def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Create an editable SVG thumbnail concept, not a final platform export."""
-    import html
+    """Create an editable SVG thumbnail concept, not a final platform export."""    import html
 
     story_path = folder / "story" / "story.json"
     if not story_path.is_file():
@@ -957,6 +956,9 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 if not scene_caption:
                     raise ValueError(f"Godot scene {scene.get('scene')} is missing a fallback caption.")
                 godot_scenes.append({
+                    # Preserve the numeric scene index: the Godot choreography,
+                    # camera, and prop visibility all use it to select each beat.
+                    "scene": int(scene["scene"]),
                     "start_seconds": float(scene["start_seconds"]),
                     "end_seconds": float(scene["end_seconds"]),
                     "beat_id": str(scene.get("beat_id", "challenge")),
@@ -997,8 +999,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 subprocess.run(
                     capture_command, check=True, capture_output=True, text=True,
                     env=capture_env, timeout=timeout_seconds,
-                )
-            except subprocess.CalledProcessError as exc:
+                )            except subprocess.CalledProcessError as exc:
                 detail = (exc.stderr or exc.stdout or str(exc)).strip()
                 raise RuntimeError(
                     "Godot viewport frame-sequence capture failed. Command: "
