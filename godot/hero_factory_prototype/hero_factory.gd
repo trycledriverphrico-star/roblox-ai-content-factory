@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 		# The lift travels from the third key station to the beacon platform;
 		# it no longer just bobs in place while the narration claims it rises.
 		var lift_travel := _ease_in_out(clampf((lift_progress - 0.42) / 0.58, 0.0, 1.0))
-		var lift_offset := lerpf(0.9, 3.2, lift_travel)
+		var lift_offset := lerpf(0.9, 0.0, lift_travel)
 		animated_wind_lift.position = route[5].lerp(route[6], lift_travel) + Vector3(0.0, lift_offset, 0.0)
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 1))
@@ -659,7 +659,7 @@ func _update_camera(delta: float) -> void:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
 					# through the frame instead of the camera cancelling their movement.
 					var lift_focus := animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0)
-					var lift_anchor_y := route[5].y + 1.0 + progress * 0.12
+					var lift_anchor_y := route[5].y + 1.0
 					sky_focus = hero_focus.lerp(lift_focus, 0.30)
 					sky_focus.y = lift_anchor_y
 				offset = Vector3(0.0, 6.0, -8.0)
@@ -900,7 +900,7 @@ func _build_sky_fortress_course() -> void:
 		Vector3(9.8, 0.72, -2.3),
 		Vector3(13.1, 1.42, 2.4),
 		Vector3(16.5, 1.92, -1.8),
-		Vector3(20.0, 2.45, 0.0)
+		Vector3(20.0, 6.0, 0.0)
 	]
 	_box(self, "FortressEntryDeck", Vector3(3.8, 0.65, 3.8), Vector3(0.0, -0.32, 0.0), navy)
 	for index in range(1, route.size()):
