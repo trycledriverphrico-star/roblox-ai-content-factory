@@ -27,7 +27,7 @@ class MotionTimelineTests(unittest.TestCase):
             script = json.loads((folder / "script" / "script.json").read_text(encoding="utf-8"))
             self.assertEqual(
                 [scene["motion_state"] for scene in script["scenes"]],
-                ["idle", "walk", "stumble", "run", "victory"],
+                ["inspect", "collect", "interact", "climb", "dance"],
             )
             self.assertEqual(script["scenes"][0]["start_seconds"], 0)
             self.assertEqual(script["scenes"][-1]["end_seconds"], 35)
