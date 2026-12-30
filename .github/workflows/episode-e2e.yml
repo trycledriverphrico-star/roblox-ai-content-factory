@@ -192,8 +192,8 @@ jobs:
         with:
           name: CI TEST PREVIEW - NOT RELEASE
           path: |
-            episodes/E*_can_you_beat_this_obby/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
-            episodes/E*_can_you_beat_this_obby/renders/render_manifest.json
-            episodes/E*_can_you_beat_this_obby/qa/qa_report.json
+            episodes/E*/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
+            episodes/E*/renders/render_manifest.json
+            episodes/E*/qa/qa_report.json
           if-no-files-found: error
           retention-days: 7
