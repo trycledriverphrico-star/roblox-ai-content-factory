@@ -69,79 +69,28 @@ func _process(delta: float) -> void:
 	_update_hud()
 
 func _update_hero(delta: float) -> void:
-	# Clamp the completed cycle before indexing the next platform. This keeps
-	# the final landing safe even when a frame skips across a cycle boundary.
-	var cycle := int(floor(elapsed / JUMP_DURATION))
-	if cycle >= route.size() - 1:
-		jump_index = route.size() - 1
+	var scene := _scene_at_time(elapsed)
+	if scene.is_empty():
 		_play_victory(elapsed, delta)
 		return
-	if cycle > last_cycle:
-		last_cycle = cycle
-		jump_index = cycle
-
-	var t := fposmod(elapsed, JUMP_DURATION)
-	var p := clampf(t / JUMP_DURATION, 0.0, 1.0)
-	var start: Vector3 = route[jump_index]
-	var finish: Vector3 = route[jump_index + 1]
-	var flat_dir := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
-
-	hero.position = start.lerp(finish, _ease_in_out(p))
-	hero.position.y += sin(p * PI) * JUMP_HEIGHT
-
-	if flat_dir.length() > 0.01:
-		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-flat_dir.x, -flat_dir.z), minf(delta * 8.0, 1.0))
-
-	# Reusable motion states: takeoff, airborne, fall, landing, then idle.
-	if p < 0.16:
-		animation_state = "jump"
-		animation_phase = p / 0.16
-		_pose_jump(animation_phase)
-	elif p < 0.60:
-		animation_state = "airborne"
-		animation_phase = (p - 0.16) / 0.44
-		_pose_jump(1.0 - animation_phase * 0.25)
-	elif p < 0.76:
-		animation_state = "fall"
-		animation_phase = (p - 0.60) / 0.16
-		_pose_fall(animation_phase)
-	elif p < 0.94:
-		animation_state = "landing"
-		animation_phase = (p - 0.76) / 0.18
-		_pose_landing(animation_phase)
-	else:
-		animation_state = "idle"
-		animation_phase = (p - 0.94) / 0.06
-		_pose_idle(animation_phase)
-
-	# Scene cues enter during the final descent/landing window, so each story
-	# beat has a readable character accent instead of a near-invisible idle tail.
-	# The main takeoff and airborne poses remain dedicated jump animation.
-	if p >= 0.82:
-		var scene_cue := _scene_at_time(elapsed)
-		var cue_state := str(scene_cue.get("motion_state", "idle"))
-		if cue_state in ["idle", "walk", "run", "stumble", "victory"]:
-			var cue_start := float(scene_cue.get("start_seconds", elapsed))
-			var cue_end := float(scene_cue.get("end_seconds", elapsed + 1.0))
-			var cue_span := maxf(cue_end - cue_start, 0.001)
-			var cue_progress := clampf((elapsed - cue_start) / cue_span, 0.0, 1.0)
-			# Walk/run are cyclic gaits: derive phase from elapsed time so the
-			# legs keep moving instead of completing only one cycle per scene.
-			var pose_phase := cue_progress
-			if cue_state == "walk":
-				pose_phase = fposmod(elapsed * 1.8, 1.0)
-			elif cue_state == "run":
-				pose_phase = fposmod(elapsed * 2.8, 1.0)
-			play_motion(cue_state, pose_phase)
-
-	if p >= 0.94 and p < 0.98:
-		landing_hold = 0.12
-
-	if landing_hold > 0.0:
-		landing_hold = maxf(landing_hold - delta, 0.0)
-		torso.position.y = 1.25 - (landing_hold / 0.12) * 0.08
-	else:
-		torso.position.y = 1.25
+	var scene_number := int(scene.get("scene", 1))
+	var waypoint_index := clampi(scene_number - 1, 0, route.size() - 1)
+	var next_index := mini(waypoint_index + 1, route.size() - 1)
+	var scene_start := float(scene.get("start_seconds", 0.0))
+	var scene_end := maxf(float(scene.get("end_seconds", scene_start + 1.0)), scene_start + 0.001)
+	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
+	var start: Vector3 = route[waypoint_index]
+	var finish: Vector3 = route[next_index]
+	hero.position = start.lerp(finish, _ease_in_out(clampf(progress * 1.35, 0.0, 1.0)))
+	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
+	if direction.length() > 0.01:
+		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.0, 1.0))
+	var cue_state := str(scene.get("motion_state", "inspect"))
+	play_motion(cue_state, fposmod(elapsed * 0.75, 1.0))
+	if cue_state == "climb":
+		hero.position.y += sin(progress * PI * 2.0) * 0.12
+	elif cue_state == "dance":
+		hero.position.y += absf(sin(elapsed * 5.0)) * 0.08
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
