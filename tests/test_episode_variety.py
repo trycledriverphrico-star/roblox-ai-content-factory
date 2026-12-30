@@ -1,6 +1,8 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from factory.departments import _episode_hero_profile, _story_data
+from factory.departments import _episode_hero_profile, _story_data, run_script, run_story
 
 
 class EpisodeVarietyTests(unittest.TestCase):
@@ -29,6 +31,26 @@ class EpisodeVarietyTests(unittest.TestCase):
         )
         self.assertIn("three wind keys", story["premise"])
         self.assertIn("secret sky garden", story["ending"].lower())
+
+    def test_sky_rescue_script_has_the_selected_hook_and_all_story_actions(self):
+        manifest = {
+            "episode_id": "E_TEST_SKY_SCRIPT",
+            "title": "THE LAST WIND BEACON SKY ISLAND RESCUE",
+            "brief": {"duration_seconds": 40, "language": "English"},
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            run_story(folder, manifest)
+            run_script(folder, manifest)
+            import json
+            script = json.loads((folder / "script/script.json").read_text(encoding="utf-8"))
+        self.assertIn("This sky island is losing its light", script["scenes"][0]["narration"])
+        self.assertEqual(
+            [scene["activity"] for scene in script["scenes"]],
+            ["explore", "collect_items", "solve_puzzle", "ride_lift", "discover_and_celebrate"],
+        )
+        self.assertIn("three missing wind keys", script["full_narration"])
+        self.assertIn("secret sky garden", script["full_narration"].lower())
 
     def test_hero_identity_is_episode_scoped_and_has_real_accessory_design(self):
         base = {
