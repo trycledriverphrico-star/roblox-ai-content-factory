@@ -31,6 +31,14 @@ class ReleasePackageTests(unittest.TestCase):
             self.assertEqual(package["package_status"], "DRAFT_ONLY")
             self.assertTrue(package["requires_creator_approval"])
             self.assertEqual(set(package["platforms"]), {"youtube", "facebook", "tiktok"})
+            for platform, data in package["platforms"].items():
+                self.assertGreaterEqual(len(data["hashtags"]), 4)
+                self.assertLessEqual(len(data["hashtags"]), 5)
+                self.assertTrue(all(tag.startswith("#") for tag in data["hashtags"]))
+                self.assertIn("#RobloxChallengePH", data["hashtags"])
+            self.assertIn("#Shorts", package["platforms"]["youtube"]["hashtags"])
+            self.assertIn("#FacebookReels", package["platforms"]["facebook"]["hashtags"])
+            self.assertIn("#TikTokGaming", package["platforms"]["tiktok"]["hashtags"])
             self.assertTrue(all(p["status"] == "MANUAL_ACTION_REQUIRED"
                                 for p in package["platforms"].values()))
             self.assertTrue(all(p["destination"] is None
