@@ -1,7 +1,8 @@
-# Universal Project Workflow Standard
+# Roblox Content Workflow Standard
 
 Status: DRAFT / NOT RELEASED
-Applies to: every project onboarded to the project-workflow system.
+Applies only to: ROBLOX CHALLENGE PH and this Roblox AI Content Factory repository/workstation.
+Explicit exclusions: CORICH and every other unrelated project, repository, workspace, dataset, credential, and automation flow. Do not inspect, import, link, or modify them from this workstream.
 Release authority: project owner only.
 
 ## Mandatory pipeline
@@ -29,13 +30,18 @@ Release authority: project owner only.
 - Keep credentials and private data out of logs and generated artifacts.
 - Respect the project's budget, licensing, privacy, platform, and age/safety constraints.
 
-## Project-specific QA profiles
+## Roblox Content QA profile
 
-Each onboarded project must define its own profile before automation is enabled:
-- software/app: build, tests, dependency/security scan, data integrity, device/browser checks, backup/rollback;
-- video/content: originality, script/facts, render/decode, aspect ratio, audio, captions, watermark, metadata, platform compliance;
-- creative/design: source assets, dimensions, legibility, accessibility, originality, export integrity;
-- research/documentation: source quality, citations, factual checks, completeness, privacy.
+Before a Roblox episode can pass QA, verify:
+- episode identity: new original hero, distinct world/course/obstacles, and visible differences in the rendered MP4 across multiple scenes;
+- fixed channel branding and approved visual identity;
+- complete MP4 render, playable motion, correct 9:16 format, resolution, duration, and decode integrity;
+- narration, music, and sound effects exist, are audible, balanced, and synchronized; human listening is required;
+- captions are complete, readable, correctly timed, and synchronized;
+- watermark check, platform-specific title/description/hashtags, and age-appropriate content;
+- evidence is retained: artifact hash, render metadata, frame/contact-sheet review, audio QA notes, captions, and CI logs.
+
+Automation may verify file presence, technical metadata, hashes, and configured similarity thresholds. It cannot independently certify semantic originality, storytelling quality, or whether audio sounds good; those require human review.
 
 ## Required task ledger fields
 
@@ -43,7 +49,7 @@ Each onboarded project must define its own profile before automation is enabled:
 
 Allowed statuses: `PENDING`, `IN_PROGRESS`, `PASS`, `FAIL`, `BLOCKED`, `MANUAL_ACTION_REQUIRED`, `APPROVED`, `RELEASED`.
 
-## Rollout rules
+## Roblox-only rollout rules
 
 - This standard is a governance template, not proof that every external project is already connected or automated.
 - Onboard each project by locating its actual repository/workspace and defining its QA profile.
