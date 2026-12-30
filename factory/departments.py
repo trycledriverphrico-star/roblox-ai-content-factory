@@ -767,9 +767,10 @@ def _caption_chunks(line: str, max_chars: int = 42) -> list[str]:
             left = " ".join(words[:split_at])
             right = " ".join(words[split_at:])
             if len(left) <= max_chars and len(right) <= max_chars and len(left) >= 14 and len(right) >= 14:
-                candidates.append((abs(len(left) - len(right)), split_at, left))
+                punctuation_break = left.endswith((".", "!", "?", ";", ":", ","))
+                candidates.append((0 if punctuation_break else 1, abs(len(left) - len(right)), split_at, left))
         if candidates:
-            _, split_at, left = min(candidates, key=lambda item: (item[0], -item[1]))
+            _, _, split_at, left = min(candidates, key=lambda item: (item[0], item[1], -item[2]))
         else:
             valid = [i for i in range(1, len(words)) if len(" ".join(words[:i])) <= max_chars]
             if not valid:
