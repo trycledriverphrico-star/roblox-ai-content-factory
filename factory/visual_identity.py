@@ -76,9 +76,15 @@ def compare_episode_frames(
             reference_data = json.loads(reference_frames_dir.read_text(encoding="utf-8"))
             entries = reference_data.get("approved_references", [])
             for entry in entries:
+                reference_hash = int(entry["average_hash_hex"], 16)
+                if not 0 <= reference_hash < (1 << 64):
+                    return finish(
+                        "BLOCKED_INVALID_REFERENCE_MANIFEST",
+                        "Approved reference hash is outside the unsigned 64-bit range.",
+                    )
                 reference_hashes.append((
                     f"{entry.get('episode', 'unknown')}:{entry.get('frame_file', 'frame')}",
-                    int(entry["average_hash_hex"], 16),
+                    reference_hash,
                 ))
         except (OSError, ValueError, TypeError, KeyError) as exc:
             return finish("BLOCKED_INVALID_REFERENCE_MANIFEST", f"Could not read approved reference hashes: {exc}")
@@ -119,10 +125,15 @@ def compare_episode_frames(
                 if not frame_path.is_file() or frame_path.stat().st_size < 100:
                     raise RuntimeError(f"Could not extract candidate frame at {timestamp:.2f}s.")
                 candidate_hash = average_hash(frame_path)
-                nearest_name, nearest_distance = min(
+                nearest_name, nearest_hash = min(
                     reference_hashes,
                     key=lambda item: hamming_distance(candidate_hash, item[1]),
                 )
+                # min() returns the reference tuple, not the key value.
+                # Calculate the distance explicitly; never serialize the raw hash.
+                nearest_distance = hamming_distance(candidate_hash, nearest_hash)
+                if not 0 <= nearest_distance <= 64:
+                    raise ValueError(f"Invalid 64-bit Hamming distance: {nearest_distance}")
                 samples.append({
                     "timestamp_seconds": round(timestamp, 3),
                     "nearest_reference_frame": nearest_name,

@@ -116,6 +116,8 @@ class VisualIdentityComparisonTests(unittest.TestCase):
                 report = compare_episode_frames(video, manifest, "/usr/bin/ffmpeg", root / "qa/report.json")
             self.assertEqual(report["status"], "BLOCKED_POSSIBLE_VISUAL_REUSE")
             self.assertEqual(report["reference_frame_count"], 5)
+            self.assertTrue(all(sample["hamming_distance"] == 0 for sample in report["samples"]))
+            self.assertTrue(all(0 <= sample["hamming_distance"] <= 64 for sample in report["samples"]))
 
     def test_pixel_distinct_is_not_semantic_approval(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -136,6 +138,7 @@ class VisualIdentityComparisonTests(unittest.TestCase):
             self.assertEqual(report["status"], "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW")
             self.assertFalse(report["semantic_originality_verified"])
             self.assertTrue(report["human_semantic_review_required"])
+            self.assertTrue(all(0 <= sample["hamming_distance"] <= 64 for sample in report["samples"]))
 
 
 if __name__ == "__main__":
