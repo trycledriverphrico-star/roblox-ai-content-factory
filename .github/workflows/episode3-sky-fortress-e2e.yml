@@ -94,7 +94,7 @@ jobs:
           assert manifest["episode_number"] == 3
           assert manifest["world_theme"] == "sky_fortress"
           assert world["theme"] == "sky_fortress"
-          assert world["layout"] == "elevated_zigzag_sky_bridge_rotating_wind_gates"
+          assert world["layout"] == "floating_sky_island_wind_keys_symbol_console_animated_lift_secret_garden_cloud_sprites"
           assert hero["profile_id"] == f"episode_hero_{manifest['episode_id']}"
           assert hero["approval"]["scope"] == "episode_specific_original_design"
           assert hero["constraints"]["episode_specific_design"] is True
