@@ -36,6 +36,11 @@ var episode_title := "ROBLOX CHALLENGE PH"
 var hero_profile: Dictionary = {}
 var hero_instance: Dictionary = {}
 var world_profile: Dictionary = {}
+var animated_wind_lift: Node3D
+var animated_cloud_sprites: Array[Node3D] = []
+var rescue_beacon_material: StandardMaterial3D
+var garden_gate_left: Node3D
+var garden_gate_right: Node3D
 var hud_title: Label
 var hud_title_panel: ColorRect
 var hud_caption: Label
@@ -64,6 +69,19 @@ func _process(delta: float) -> void:
 	for rotor in get_tree().get_nodes_in_group("wind_gate_rotors"):
 		# Blades are built in the vertical XY plane, so rotate around their Z axis.
 		rotor.rotation.z += delta * 1.25
+	if animated_wind_lift != null:
+		animated_wind_lift.position.y = 0.9 + 1.05 * (0.5 + 0.5 * sin(elapsed * 1.15))
+	var active_scene := _scene_at_time(elapsed)
+	var reveal_garden := str(active_scene.get("beat_id", "")) == "twist" or elapsed >= 38.0
+	for sprite in animated_cloud_sprites:
+		sprite.visible = reveal_garden
+		sprite.position.y = sprite.get_meta("base_y", 4.0) + sin(elapsed * 2.2 + float(sprite.get_meta("phase", 0.0))) * 0.18
+	if rescue_beacon_material != null:
+		rescue_beacon_material.emission_energy_multiplier = 0.18 if not reveal_garden else 2.2 + sin(elapsed * 4.0) * 0.25
+	if garden_gate_left != null and garden_gate_right != null:
+		var reveal_progress := 1.0 if reveal_garden else 0.0
+		garden_gate_left.rotation.y = -reveal_progress * 0.95
+		garden_gate_right.rotation.y = reveal_progress * 0.95
 	_update_hero(delta)
 	_update_camera(delta)
 	_update_hud()
@@ -707,7 +725,115 @@ func _build_sky_fortress_course() -> void:
 	_box(self, "WindBeaconPostL", Vector3(0.22, 3.5, 0.22), finish + Vector3(0.5, 1.55, -1.75), gold)
 	_box(self, "WindBeaconPostR", Vector3(0.22, 3.5, 0.22), finish + Vector3(0.5, 1.55, 1.75), gold)
 	_box(self, "WindBeaconCrest", Vector3(0.28, 0.24, 3.7), finish + Vector3(0.5, 3.2, 0.0), cyan)
-	_scenic_sphere("CitadelVictoryBeacon", finish + Vector3(0.5, 2.1, 0.0), Vector3(0.52, 0.52, 0.52), gold)
+	rescue_beacon_material = _mat(Color(1.0, 0.72, 0.26), true)
+	rescue_beacon_material.emission_energy_multiplier = 0.18
+	_scenic_sphere("CitadelVictoryBeacon", finish + Vector3(0.5, 2.1, 0.0), Vector3(0.52, 0.52, 0.52), rescue_beacon_material)
+	_build_sky_rescue_props(route, finish, stone, stone_light, navy, cyan, gold, violet)
+
+
+func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, stone: Material, stone_light: Material, navy: Material, cyan: Material, gold: Material, violet: Material) -> void:
+	# Three collectible wind keys are placed at distinct route stations with visible pedestals.
+	var key_positions: Array[Vector3] = [
+		route_points[1] + Vector3(0.0, 0.85, 1.35),
+		route_points[3] + Vector3(0.0, 0.85, -1.35),
+		route_points[5] + Vector3(0.0, 0.85, 1.35)
+	]
+	for key_index in range(key_positions.size()):
+		var key_pos: Vector3 = key_positions[key_index]
+		_box(self, "WindKeyPedestal_%02d" % key_index, Vector3(0.92, 0.34, 0.92), key_pos + Vector3(0.0, -0.55, 0.0), stone_light)
+		var key_ring := _scenic_sphere("WindKeyRing_%02d" % key_index, key_pos, Vector3(0.30, 0.30, 0.12), gold)
+		key_ring.rotation.z = deg_to_rad(35.0 + float(key_index) * 18.0)
+		_box(self, "WindKeyStem_%02d" % key_index, Vector3(0.12, 0.62, 0.12), key_pos + Vector3(0.0, -0.30, 0.0), gold)
+		for tooth_index in range(2):
+			_box(self, "WindKeyTooth_%02d_%02d" % [key_index, tooth_index], Vector3(0.25, 0.10, 0.12), key_pos + Vector3(0.16, -0.48 - float(tooth_index) * 0.16, 0.0), gold)
+		var key_glow := OmniLight3D.new()
+		key_glow.name = "WindKeyGlow_%02d" % key_index
+		key_glow.position = key_pos + Vector3(0.0, 0.15, 0.0)
+		key_glow.light_color = Color(1.0, 0.72, 0.26)
+		key_glow.light_energy = 0.65
+		key_glow.omni_range = 2.2
+		add_child(key_glow)
+
+	# The symbol console has three independently visible rotating rune dials.
+	var console_pos: Vector3 = route_points[4] + Vector3(0.0, 0.0, -2.0)
+	_box(self, "WindSymbolConsoleBase", Vector3(2.6, 1.55, 0.48), console_pos + Vector3(0.0, 0.78, 0.0), navy)
+	_box(self, "WindSymbolConsoleScreen", Vector3(2.28, 0.92, 0.08), console_pos + Vector3(0.0, 0.90, -0.28), cyan)
+	for symbol_index in range(3):
+		var dial := Node3D.new()
+		dial.name = "WindSymbolDial_%02d" % symbol_index
+		dial.position = console_pos + Vector3(-0.72 + float(symbol_index) * 0.72, 1.02, -0.36)
+		add_child(dial)
+		var dial_ring := _scenic_sphere("RuneDialRing_%02d" % symbol_index, dial.position, Vector3(0.22, 0.22, 0.07), gold)
+		var rune := _box(self, "RuneDialMark_%02d" % symbol_index, Vector3(0.07, 0.32, 0.08), dial.position + Vector3(0.0, 0.0, -0.06), violet)
+		rune.rotation.z = deg_to_rad(float(symbol_index) * 45.0)
+
+	# A visible wind-lift platform rises beside the final approach; the hero's final route beat is aligned to its upper stop.
+	animated_wind_lift = Node3D.new()
+	animated_wind_lift.name = "AnimatedWindLift"
+	animated_wind_lift.position = route_points[5] + Vector3(0.0, 0.9, -2.0)
+	add_child(animated_wind_lift)
+	_box(animated_wind_lift, "WindLiftPlatform", Vector3(2.8, 0.28, 2.4), Vector3.ZERO, violet)
+	_box(animated_wind_lift, "WindLiftRailLeft", Vector3(0.12, 1.0, 0.12), Vector3(-1.2, 0.58, 0.0), cyan)
+	_box(animated_wind_lift, "WindLiftRailRight", Vector3(0.12, 1.0, 0.12), Vector3(1.2, 0.58, 0.0), cyan)
+	for lift_ring in range(3):
+		var ring := _scenic_sphere("WindLiftAirRing_%02d" % lift_ring, animated_wind_lift.position + Vector3(0.0, 0.35 + float(lift_ring) * 0.35, 0.0), Vector3(1.5 + float(lift_ring) * 0.25, 0.08, 1.5 + float(lift_ring) * 0.25), cyan)
+		ring.rotation.x = deg_to_rad(90.0)
+
+	# The beacon opens a garden deck with glowing flowers and friendly cloud sprites.
+	var garden_center := finish + Vector3(6.0, 0.0, 0.0)
+	_box(self, "SecretSkyGardenDeck", Vector3(7.2, 0.48, 6.0), garden_center + Vector3(0.0, -0.34, 0.0), stone_light)
+	for flower_index in range(9):
+		var fx := -2.4 + float(flower_index % 3) * 2.4
+		var fz := -1.7 + float(flower_index / 3) * 1.7
+		var flower_pos := garden_center + Vector3(fx, 0.25, fz)
+		var stem := _box(self, "SkyGardenFlowerStem_%02d" % flower_index, Vector3(0.08, 0.52, 0.08), flower_pos, cyan)
+		_scenic_sphere("SkyGardenFlowerBloom_%02d" % flower_index, flower_pos + Vector3(0.0, 0.32, 0.0), Vector3(0.30, 0.22, 0.30), gold if flower_index % 2 == 0 else violet)
+	garden_gate_left = Node3D.new()
+	garden_gate_left.name = "SkyGardenGateLeft"
+	garden_gate_left.position = garden_center + Vector3(-1.8, 1.0, -2.6)
+	add_child(garden_gate_left)
+	_box(garden_gate_left, "GardenGatePanelLeft", Vector3(0.18, 2.0, 0.9), Vector3.ZERO, gold)
+	garden_gate_right = Node3D.new()
+	garden_gate_right.name = "SkyGardenGateRight"
+	garden_gate_right.position = garden_center + Vector3(1.8, 1.0, -2.6)
+	add_child(garden_gate_right)
+	_box(garden_gate_right, "GardenGatePanelRight", Vector3(0.18, 2.0, 0.9), Vector3.ZERO, gold)
+	for sprite_index in range(3):
+		var sprite := _build_cloud_sprite("FriendlyCloudSprite_%02d" % sprite_index, garden_center + Vector3(-1.8 + float(sprite_index) * 1.8, 1.6 + float(sprite_index % 2) * 0.4, 0.9))
+		sprite.visible = false
+		sprite.set_meta("base_y", sprite.position.y)
+		sprite.set_meta("phase", float(sprite_index) * 1.7)
+		animated_cloud_sprites.append(sprite)
+
+
+func _build_cloud_sprite(sprite_name: String, at: Vector3) -> Node3D:
+	var sprite := Node3D.new()
+	sprite.name = sprite_name
+	sprite.position = at
+	add_child(sprite)
+	var cloud_material := _mat(Color(0.94, 0.98, 1.0), true)
+	var eye_material := _mat(Color(0.035, 0.075, 0.19))
+	_scenic_sphere_parent(sprite, "CloudSpriteBody", Vector3.ZERO, Vector3(0.68, 0.48, 0.42), cloud_material)
+	_scenic_sphere_parent(sprite, "CloudSpritePuffL", Vector3(-0.43, 0.02, 0.0), Vector3(0.40, 0.32, 0.36), cloud_material)
+	_scenic_sphere_parent(sprite, "CloudSpritePuffR", Vector3(0.43, 0.02, 0.0), Vector3(0.40, 0.32, 0.36), cloud_material)
+	_scenic_sphere_parent(sprite, "CloudSpriteEyeL", Vector3(-0.18, 0.06, -0.39), Vector3(0.055, 0.07, 0.04), eye_material)
+	_scenic_sphere_parent(sprite, "CloudSpriteEyeR", Vector3(0.18, 0.06, -0.39), Vector3(0.055, 0.07, 0.04), eye_material)
+	_scenic_sphere_parent(sprite, "CloudSpriteSmile", Vector3(0.0, -0.12, -0.40), Vector3(0.12, 0.045, 0.035), eye_material)
+	return sprite
+
+
+func _scenic_sphere_parent(parent: Node3D, label: String, position: Vector3, scale_value: Vector3, material: Material) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = label
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 14
+	mesh.rings = 7
+	instance.mesh = mesh
+	instance.position = position
+	instance.scale = scale_value
+	instance.material_override = material
+	parent.add_child(instance)
+	return instance
 
 
 func _build_underwater_temple_course() -> void:
