@@ -770,7 +770,7 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 	# A visible wind-lift platform rises beside the final approach; the hero's final route beat is aligned to its upper stop.
 	animated_wind_lift = Node3D.new()
 	animated_wind_lift.name = "AnimatedWindLift"
-	animated_wind_lift.position = route_points[5] + Vector3(0.0, 0.9, -2.0)
+	animated_wind_lift.position = route_points[5] + Vector3(0.0, 0.9, 0.0)
 	add_child(animated_wind_lift)
 	_box(animated_wind_lift, "WindLiftPlatform", Vector3(2.8, 0.28, 2.4), Vector3.ZERO, violet)
 	_box(animated_wind_lift, "WindLiftRailLeft", Vector3(0.12, 1.0, 0.12), Vector3(-1.2, 0.58, 0.0), cyan)
