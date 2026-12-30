@@ -246,7 +246,50 @@ func play_motion(state: String, phase: float = 0.0) -> void:
 		"landing": _pose_landing(phase)
 		"stumble": _pose_stumble(phase)
 		"victory": _pose_victory(phase)
+		"inspect": _pose_inspect(phase)
+		"collect": _pose_collect(phase)
+		"interact": _pose_interact(phase)
+		"climb": _pose_climb(phase)
+		"dance": _pose_dance(phase)
 		_: _pose_idle(phase)
+
+func _pose_inspect(phase: float) -> void:
+	_pose_idle(phase)
+	head.rotation.x = -0.12 + sin(phase * TAU) * 0.05
+	_set_pose(-0.18, 0.20, 0.0, 0.0)
+	right_elbow.rotation.x = -1.05
+	right_shoulder.rotation.z = -0.18
+
+func _pose_collect(phase: float) -> void:
+	torso.rotation.x = 0.10
+	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.035
+	_set_pose(-0.85, 0.08, 0.0, 0.0)
+	left_elbow.rotation.x = -0.72
+	right_elbow.rotation.x = -0.72
+
+func _pose_interact(phase: float) -> void:
+	torso.rotation.x = -0.08
+	torso.position.y = 1.25
+	head.rotation.y = sin(phase * TAU * 1.4) * 0.10
+	_set_pose(-0.25, 0.05, 0.0, 0.0)
+	left_elbow.rotation.x = -0.95
+	right_elbow.rotation.x = -0.95
+
+func _pose_climb(phase: float) -> void:
+	var swing := sin(phase * TAU) * 0.72
+	torso.rotation.x = -0.10
+	torso.position.y = 1.25 + absf(swing) * 0.07
+	_set_pose(-swing, 0.12, swing, -swing)
+	left_elbow.rotation.x = -0.55
+	right_elbow.rotation.x = -0.55
+
+func _pose_dance(phase: float) -> void:
+	var sway := sin(phase * TAU * 2.0) * 0.22
+	torso.rotation.z = sway
+	torso.position.y = 1.25 + absf(sway) * 0.12
+	_set_pose(-1.15 + sway, 0.32, sin(phase * TAU) * 0.28, -sin(phase * TAU) * 0.28)
+	left_elbow.rotation.x = -0.45
+	right_elbow.rotation.x = -0.45
 
 func _pose_idle(phase: float) -> void:
 	torso.rotation = Vector3.ZERO
