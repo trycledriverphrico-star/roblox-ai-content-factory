@@ -29,6 +29,8 @@ def test_sky_island_rescue_camera_frames_each_story_location():
     assert "sky_focus = hero_focus.lerp(key_focus, 0.24)" in source
     assert "sky_focus = hero_focus.lerp(console_focus, 0.30)" in source
     assert "sky_focus = hero_focus.lerp(lift_focus, 0.22)" in source
+    assert "var lift_anchor_y := route[5].y + 1.0 + progress * 0.35" in source
+    assert "sky_focus.y = lift_anchor_y" in source
     assert "sky_focus = hero_focus.lerp(garden_focus, 0.30)" in source
     assert "camera.fov = 52.0" in source
 
@@ -94,7 +96,7 @@ def test_sky_island_rescue_beacon_is_visible_in_opening_composition():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert 'Vector3(0.88, 0.88, 0.88), rescue_beacon_material' in source
     assert '"WindBeaconLightColumn"' in source
-    assert "sky_focus = hero_focus.lerp(map_focus, 0.18).lerp(beacon_focus, 0.24)" in source
+    assert "sky_focus = hero_focus.lerp(map_focus, 0.08).lerp(beacon_focus, 0.10)" in source
 
 def test_sky_island_rescue_keys_are_centered_distinct_torus_collectibles():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
