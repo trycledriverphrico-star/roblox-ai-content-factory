@@ -181,3 +181,15 @@ def test_episode3_workflow_uploads_complete_creator_review_evidence():
     assert 'qa_report["release_blocked"] is True' in workflow
     assert 'qa_report["publishing_state"] == "NOT_PUBLISHED"' in workflow
     assert 'manifest["creator_review_status"]' not in workflow
+
+def test_sky_island_rescue_beacon_fades_then_restores_after_console_puzzle():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert 'beacon_energy = 0.08 + (0.10 * (0.5 + 0.5 * sin(elapsed * 8.0)))' in source
+    assert 'beacon_energy = lerpf(0.18, 1.65, restore_progress)' in source
+    assert 'beacon_energy = 2.2 + sin(elapsed * 4.0) * 0.25' in source
+
+
+def test_sky_island_rescue_ends_with_visible_hero_dance():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert 'cue_state = "dance"' in source
+    assert 'elif cue_state == "dance":' in source
