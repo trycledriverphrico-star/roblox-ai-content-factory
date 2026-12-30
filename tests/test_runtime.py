@@ -64,7 +64,7 @@ class RuntimeTests(unittest.TestCase):
             log = (folder / "logs" / "command-center.log").read_text(encoding="utf-8")
             self.assertEqual(result["failed"], ["first"])
             self.assertIn("FAIL first error=RuntimeError: diagnostic marker\\nTraceback", log)
-            self.assertNotIn("\\\\nTraceback", log)
+            self.assertNotIn("\\nTraceback", log)
 
     def test_failure_stops_pipeline_and_marks_workspace_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
