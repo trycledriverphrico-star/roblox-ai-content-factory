@@ -558,6 +558,7 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
     import shutil
     import subprocess
     import wave
+    import struct
 
     script_path = folder / "script" / "script.json"
     if not script_path.is_file():
@@ -613,6 +614,11 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 f"Unexpected neural TTS WAV format for scene {segment_number}: "
                 f"{params.nchannels}ch/{params.sampwidth * 8}bit/{params.framerate}Hz"
             )
+        if not frames or max(abs(sample[0]) for sample in struct.iter_unpack("<h", frames)) < 32:
+            raise ValueError(
+                f"Neural TTS produced silent or near-silent audio for scene {segment_number}; "
+                "refusing to package an empty narration segment."
+            )
         start_frame = int(float(item["start_seconds"]) * sample_rate)
         end_frame = int(float(item["end_seconds"]) * sample_rate)
         segment_frames = len(frames) // 2
@@ -633,6 +639,8 @@ def run_voice(folder: Path, manifest: dict[str, Any]) -> list[str]:
         })
 
     narration_path = voice_dir / "narration.wav"
+    if not mixed_frames or max(abs(sample[0]) for sample in struct.iter_unpack("<h", mixed_frames)) < 32:
+        raise ValueError("Combined narration is silent or near-silent; refusing to write a silent voice track.")
     with wave.open(str(narration_path), "wb") as output:
         output.setnchannels(1)
         output.setsampwidth(2)
