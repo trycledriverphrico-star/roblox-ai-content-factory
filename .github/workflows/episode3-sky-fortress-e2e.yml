@@ -135,9 +135,11 @@ jobs:
           release_task = next(t for t in manifest["tasks"] if t["id"] == "release")
           assert qa_task["status"] == "passed", "Automated QA report must be generated before packaging."
           assert release_task["status"] == "passed", "Release packaging must complete while remaining blocked from publication."
-          assert manifest["creator_review_status"] == "REQUIRED"
-          assert manifest["human_review_required"] is True
-          assert manifest["release_blocked"] is True
+          qa_report = json.loads((folder / "qa/qa_report.json").read_text())
+          assert qa_report["creator_review_status"] == "REQUIRED"
+          assert qa_report["human_review_required"] is True
+          assert qa_report["release_blocked"] is True
+          assert qa_report["publishing_state"] == "NOT_PUBLISHED"
           assert manifest["release"]["state"] == "NOT_PUBLISHED"
           required_review_files = [
               "qa/qa_report.json", "qa/qa_report.md",
