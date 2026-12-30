@@ -20,7 +20,7 @@ def _append_log(folder: Path, message: str) -> None:
     log_path = folder / "logs" / "command-center.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("a", encoding="utf-8") as handle:
-        handle.write(f"[{_now()}] {message}\\n")
+        handle.write(f"[{_now()}] {message}\n")
 
 
 def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
@@ -133,8 +133,8 @@ def run_available_tasks(
                 task["error"] = f"{type(error).__name__}: {error}"
                 task["diagnostic_traceback"] = detail
                 task["failed_at"] = _now()
-                _append_log(folder, f"FAIL {task_id} error={task['error']}\\n{detail}")
-                print(f"DEPARTMENT FAILURE [{task_id}]\\n{detail}")
+                _append_log(folder, f"FAIL {task_id} error={task['error']}\n{detail}")
+                print(f"DEPARTMENT FAILURE [{task_id}]\n{detail}")
                 failures.append(task_id)
         manifest["updated_at"] = _now()
         _write_json(manifest_path, manifest)
