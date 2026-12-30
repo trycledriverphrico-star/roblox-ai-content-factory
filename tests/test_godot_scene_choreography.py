@@ -156,3 +156,19 @@ def test_episode3_thumbnail_concept_uses_sky_fortress_story_not_lava_copy():
     assert 'headline = "SAVE THE SKY ISLAND" if sky_fortress else "THE LAVA OBBY"' in source
     assert 'subline = "FIND 3 WIND KEYS" if sky_fortress else "THE FINISH IS A TRAP?"' in source
     assert '"Original sky explorer above a floating island with a glowing wind beacon and three wind keys"' in source
+
+
+def test_episode3_workflow_uploads_complete_creator_review_evidence():
+    workflow = Path(".github/workflows/episode3-sky-fortress-e2e.yml").read_text()
+    required_artifacts = [
+        "story/story.json", "script/script.json", "captions/captions.srt",
+        "captions/captions.vtt", "release/release_package.json",
+        "release/CREATOR_REVIEW_CHECKLIST.md", "thumbnail/thumbnail_concept.svg",
+        "thumbnail/thumbnail_spec.json", "qa/qa_report.json",
+        "qa/visual_identity_comparison.json", "audio/audio_manifest.json",
+        "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav",
+        "voice/narration.wav",
+    ]
+    for artifact in required_artifacts:
+        assert artifact in workflow, f"Missing creator-review artifact path: {artifact}"
+    assert "if-no-files-found: warn" in workflow
