@@ -2,9 +2,9 @@ name: Tests
 
 on:
   push:
-    branches: [main, "feature/**", "qa/**"]
+    branches: [main, "feature/**", "qa/**", "governance/**"]
   pull_request:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "governance/**"]
   workflow_dispatch:
 
 permissions:
