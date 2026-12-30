@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, "feature/**", "governance/**", "automation/**"]
   pull_request:
-    branches: [main]
+    branches: [main, "governance/fix-sky-island-rescue-beat-choreography"]
   workflow_dispatch:
 
 # Avoid duplicate end-to-end runs for the same branch; cancel superseded work.
