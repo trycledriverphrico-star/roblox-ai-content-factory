@@ -195,5 +195,18 @@ jobs:
             episodes/E*/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
             episodes/E*/renders/render_manifest.json
             episodes/E*/qa/qa_report.json
+            episodes/E*/qa/qa_report.md
+            episodes/E*/qa/visual_identity_comparison.json
+            episodes/E*/captions/captions.srt
+            episodes/E*/captions/captions.vtt
+            episodes/E*/captions/caption_manifest.json
+            episodes/E*/release/release_package.json
+            episodes/E*/release/CREATOR_REVIEW_CHECKLIST.md
+            episodes/E*/thumbnail/thumbnail_concept.svg
+            episodes/E*/thumbnail/thumbnail_spec.json
+            episodes/E*/story/story.json
+            episodes/E*/script/script.json
+            episodes/E*/voice/voice_manifest.json
+            episodes/E*/audio/audio_manifest.json
           if-no-files-found: error
           retention-days: 7
