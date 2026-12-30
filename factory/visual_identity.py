@@ -119,10 +119,11 @@ def compare_episode_frames(
                 if not frame_path.is_file() or frame_path.stat().st_size < 100:
                     raise RuntimeError(f"Could not extract candidate frame at {timestamp:.2f}s.")
                 candidate_hash = average_hash(frame_path)
-                nearest_name, nearest_distance = min(
+                nearest_name, nearest_hash = min(
                     reference_hashes,
                     key=lambda item: hamming_distance(candidate_hash, item[1]),
                 )
+                nearest_distance = hamming_distance(candidate_hash, nearest_hash)
                 samples.append({
                     "timestamp_seconds": round(timestamp, 3),
                     "nearest_reference_frame": nearest_name,
