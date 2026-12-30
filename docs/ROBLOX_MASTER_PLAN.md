@@ -188,3 +188,248 @@ The selected episode has moved from storyboard-only planning into a renderer imp
 **Verification status:** code and workflow updates are committed, but no Actions run has yet been returned for the latest implementation commit. Do not call the new render tested, visually verified, or ready. Next gate is a fresh successful Godot E2E run, then inspection of the actual MP4 across all five beats, hero/world originality, audio, captions, and QA evidence.
 
 All outputs remain DRAFT_ONLY / NOT_PUBLISHED. No merge, schedule, upload, or release is authorized by this checkpoint.
+
+## 13. Complete workstation worker organization and responsibilities
+
+The workstation must operate as a coordinated production team, not as a loose collection of scripts. A worker is a bounded software/AI role with a defined input contract, output contract, dependencies, validation rules, retry policy, and evidence trail. A worker must never claim work is complete merely because it ran.
+
+### 13.1 Command Center / Executive Producer
+- Own the episode task ledger and dispatch work to the correct specialist workers.
+- Convert the approved episode brief into small, independently verifiable tasks.
+- Assign each task an owner, inputs, dependencies, expected files/data, acceptance criteria, timeout, retry budget, and evidence location.
+- Track queued, ready, running, passed, failed, blocked, awaiting-human-review, and changes-requested states.
+- Prevent downstream workers from running when required inputs are missing, stale, invalid, or failed.
+- Re-plan only affected downstream tasks after a safe fix; do not unnecessarily rerun successful expensive work.
+- Produce a concise workstation report showing completed work, blockers, evidence, and next action.
+
+### 13.2 Research and Trend Intelligence Worker
+- Collect dated, source-linked Roblox and short-form audience signals as defined in the demand-intelligence section.
+- Separate verified facts, observations, assumptions, and creative proposals.
+- Score candidate concepts and flag originality/IP risk.
+- Never invent trend evidence, audience metrics, or platform guidance.
+
+### 13.3 Creative Producer / Story Architect
+- Turn the selected evidence-backed idea into an original, family-friendly episode brief.
+- Define the hook, story problem, escalating beats, activity variety, emotional payoff, runtime, and platform adaptation.
+- Check that every promised hook payoff is present in the scene plan.
+- Reject repetitive or unsupported concepts before asset production.
+
+### 13.4 Script and Continuity Worker
+- Create narration, dialogue, scene descriptions, action cues, timing, caption text, and sound cues from the approved story.
+- Maintain continuity of character, props, locations, objective, and cause/effect between scenes.
+- Produce a structured scene manifest that downstream workers can parse; avoid ambiguous prose-only directions.
+- Check narration length against target runtime and flag timing conflicts early.
+
+### 13.5 Hero Designer / Hero Builder
+- Design a genuinely new episode-specific 3D hero, not a recolored prior character.
+- Produce a character specification: silhouette, proportions, face/expression, hair/headwear, outfit shape, palette, accessories, materials, rig requirements, and allowed animation states.
+- Build or assemble the actual usable character model/scene assets through the configured renderer or asset pipeline.
+- Verify the hero is visible, readable at phone size, friendly, consistent across scenes, and distinguishable from approved prior heroes.
+- Deliver model/scene files, identity manifest, preview renders, and evidence; if the current toolchain cannot build a required feature, report a blocker rather than substituting a placeholder.
+
+### 13.6 World and Level Builder
+- Design and construct a new episode-specific environment, course layout, landmarks, lighting, background, playable route, and scene transitions.
+- Ensure locations are spatially distinct and navigable, with clear foreground/midground/background composition.
+- Build the actual renderable world, not just a concept image or text description.
+- Deliver scene files, world/route manifest, landmark list, collision/navigation evidence, and preview frames.
+- Compare against previous approved worlds and flag visual or semantic reuse.
+
+### 13.7 Prop, Puzzle, and Obstacle Builder
+- Create the episode's unique collectibles, mechanisms, interactive props, puzzles, gates, lifts, obstacles, and payoff objects.
+- Specify interaction states (idle, approached, activated, solved, collected, opened, completed) and visible feedback for each.
+- Ensure every story-critical prop is large and clear enough to read in a vertical mobile frame.
+- Provide asset files, interaction/state definitions, and evidence that the props appear and respond in the actual render.
+
+### 13.8 Animation Director / Animation Editor
+- Convert each scene action into explicit character, prop, camera, and environment animation tracks.
+- Define key poses, transitions, timing, easing, motion paths, anticipation, action, and follow-through.
+- Ensure actions are visibly different between beats: exploration, pickup, interaction, puzzle solving, riding/climbing/gliding, reveal, and celebration as appropriate.
+- Check foot/hand contact, object attachment, lift/vehicle movement, pose continuity, and camera readability.
+- Validate animation in rendered frame sequences and motion previews; source code or animation keyframes alone do not prove visible motion.
+- Flag static, jittery, clipped, occluded, or physically confusing movement.
+
+### 13.9 Camera and Cinematography Director
+- Set portrait-safe framing, camera targets, shot sizes, movement, focus, transitions, and safe areas.
+- Keep the hero and story-critical object visible together when the action requires it.
+- Avoid camera drift, empty opening frames, overly tight tracking, obstructed props, unreadable scale, and abrupt cuts.
+- Verify shots using representative frames and a full-motion review.
+
+### 13.10 Voice and Narration Worker
+- Generate or prepare the approved consistent English female narration voice.
+- Validate that the actual audio file exists, is decodable, intelligible, correctly ordered, and within the target duration.
+- Record voice model/engine, voice identity, generation settings, segment timing, and provenance.
+- Do not silently substitute a different voice or leave a text-only/silent render.
+
+### 13.11 Music and Sound Design Worker
+- Add original or properly licensed music, ambience, and action-specific sound effects.
+- Align sound effects to visible actions and transitions.
+- Check loudness, clipping, silence, masking, balance, and ending fade.
+- Keep source/provenance and license evidence for every non-original audio asset.
+- Signal-level checks are necessary but do not replace listening review.
+
+### 13.12 Caption and Localization Worker
+- Generate captions from the final approved narration/script and measured audio timing.
+- Deliver SRT, VTT, and machine-readable cue manifest where supported.
+- Check cue bounds, reading speed, line length, spelling, contrast, safe areas, and synchronization.
+- Do not claim word-level sync unless it has been measured and verified.
+
+### 13.13 Video Editor / Compositor
+- Assemble the actual rendered scenes, narration, music, SFX, captions, transitions, and channel branding into the final vertical MP4.
+- Enforce 9:16 output, target resolution/frame rate, consistent visual treatment, and platform-safe margins.
+- Verify the encoded file with media probing and decode/playback checks.
+- Ensure no placeholder cards, unintended black frames, missing scenes, watermark, or silent narration track remains.
+- Produce a new artifact hash and build manifest for every changed render.
+
+### 13.14 Thumbnail and Platform Packaging Worker
+- Create a finished thumbnail asset, not merely a design brief or SVG concept, when the target platform requires a raster image.
+- Prepare platform-specific title, description, hashtags, cover/thumbnail, captions, and comment prompt for YouTube Shorts, Facebook Reels, and TikTok.
+- Ensure all copy truthfully describes the actual rendered episode and respects each platform's format and current rules.
+- Keep metadata drafts separate; never connect these tasks to an automatic publish action.
+
+### 13.15 QA Auditor / Review Producer
+- Independently audit outputs from all production workers against the approved brief and acceptance criteria.
+- Check file integrity, scene count/order, hero/world identity, prop presence, animation/motion, camera framing, audio, captions, branding, platform package, and provenance.
+- Inspect the actual rendered MP4 at opening, every beat, transitions, and ending; sample frames are evidence but do not replace full playback.
+- Listen to the complete audio mix; report machine checks separately from human listening requirements.
+- Compare multiple frames and semantic features against approved prior episodes; pixel hashes alone cannot establish originality.
+- Issue a structured pass/fail report with exact evidence, timestamps/frame references, failed criteria, severity, and recommended owner for remediation.
+- QA must be independent of the worker whose output it audits. No self-certification for critical creative gates.
+
+### 13.16 Godot / Render Engineer
+- Own scene assembly, renderer integration, materials, lighting, rig compatibility, camera binding, animation playback, and final render configuration.
+- Run parser/import preflight and a short smoke render before a full episode render.
+- Confirm all expected scene identifiers and activity cues map to the intended renderer scenes.
+- Preserve render logs, engine version, configuration, output metadata, and artifact hash.
+
+### 13.17 Preflight Validator
+- Run before expensive rendering: Python syntax/tests, GDScript parse checks, asset existence/import checks, scene/beat mapping checks, missing dependency checks, and output-path validation.
+- Fail early with a precise diagnostic and responsible file/worker.
+- Validate that each required beat has at least one renderable action, prop, camera instruction, and evidence probe.
+- Block full render when parser or structural checks fail.
+
+### 13.18 Safe Code Patcher / Repair Worker
+- Diagnose failures from actual logs and reproduce them with the smallest relevant test.
+- Apply narrow, structured patches that preserve file boundaries and newline/indentation; do not concatenate independently fetched source chunks.
+- Fetch the complete current file before whole-file replacement and verify the expected branch/head/blob SHA to avoid stale writes.
+- Add a regression test for every repaired deterministic defect.
+- Run targeted tests, parser/preflight, then the affected workflow.
+- Never make broad creative or architectural changes without escalation. Do not modify the protected base branch when work belongs on an existing draft feature branch.
+- Keep a patch log: root cause, changed files, test evidence, commit, and rerun result.
+
+### 13.19 Release Gatekeeper and Artifact Librarian
+- Verify exact artifact identity, hash, review evidence, approval record, and destination before any release-related action.
+- Default to DRAFT_ONLY / NOT_PUBLISHED and block all public actions without separate explicit creator authorization for the exact artifact and destination.
+- Maintain immutable links/records for draft previews, QA reports, metadata, captions, and review decisions.
+- A new render invalidates approval of a previous render unless the creator explicitly reviews and approves the new exact artifact.
+
+## 14. Worker task contracts and handoff rules
+
+Every task must use a structured contract containing:
+- task_id, episode_id, worker_role, task_goal, priority, status, attempt_count, max_attempts;
+- input references and input hashes;
+- dependency task_ids and dependency states;
+- required output paths/types and output hashes;
+- acceptance criteria written as testable statements;
+- validation command/check and result;
+- logs, timestamps, tool/engine versions, and evidence references;
+- blocker reason, severity, remediation owner, and next allowed action.
+
+Handoff rules:
+1. A worker starts only when all required dependencies are PASSED and inputs are current.
+2. A worker returns its outputs plus a machine-readable completion report.
+3. The orchestrator validates output existence, nonzero size, schema, hash, and task-specific acceptance criteria; file existence alone is insufficient.
+4. A failed task blocks its dependents and records the exact reason.
+5. Only deterministic, low-risk failures may enter the bounded repair loop.
+6. Subjective creative choices, semantic originality, licensing ambiguity, and approval decisions require human escalation.
+7. Any upstream change invalidates dependent outputs whose inputs changed; unaffected tasks remain reusable.
+8. The final review bundle must identify which checks are machine verified and which still require human review.
+
+## 15. Command Center task graph and production stages
+
+The default task graph should be configurable per episode, but normally follow this order:
+
+1. Research intelligence → concept selection.
+2. Creative producer → story brief and beat map.
+3. Script/continuity → timed script and scene manifest.
+4. Hero designer/builder + world/level builder + prop/puzzle builder (parallel after approved brief).
+5. Animation director/editor + camera director (after models, world, and props are available).
+6. Voice/narration + music/SFX + caption preparation (parallel where dependencies permit; final caption timing must use measured voice).
+7. Render engineer → preflight → scene assembly and test render.
+8. Video editor/compositor → final MP4 and platform variants.
+9. Thumbnail/metadata worker → platform-specific review package.
+10. QA auditor → independent technical, visual, audio, caption, identity, and package audit.
+11. Safe repair worker → bounded remediation and rerun of affected tasks.
+12. Creator review → changes requested or approval for the exact artifact.
+13. Release gatekeeper → remains blocked unless a separate explicit release authorization is recorded.
+14. Analytics worker → only after an approved and verified release, using real platform data.
+
+The Command Center must display each specialist as a distinct worker lane, show queued/running/blocked/passed states, and make dependencies and blockers visible. If the current implementation is not yet capable of a specialist role, mark it PLANNED or NOT_IMPLEMENTED; do not pretend a worker exists because its name appears in documentation.
+
+## 16. Worker quality scorecards and production acceptance
+
+Each worker must have:
+- clear role instructions and a versioned task template;
+- input/output schemas and examples;
+- deterministic validation where possible;
+- unit/integration tests for its contract;
+- observable logs and evidence;
+- explicit failure modes and bounded retry rules;
+- a named downstream consumer;
+- a clear distinction between automated pass and human approval.
+
+Episode-level acceptance requires all of the following:
+- A genuinely new hero model and readable silhouette.
+- A distinct world/course with original landmarks and props.
+- Every required story beat visibly rendered with clear cause/effect.
+- Distinct, readable character animation and camera direction.
+- Complete narration, original/licensed music, and synchronized SFX.
+- Accurate, readable, synchronized captions.
+- Finished 9:16 MP4, platform-ready thumbnail assets, and platform-specific metadata.
+- Full technical validation and independent QA evidence.
+- Actual full video playback and full audio listening by a human reviewer.
+- Creator approval of the exact artifact before any release action.
+
+## 17. Implementation roadmap for the expanded workstation
+
+Implement in small, testable increments, prioritizing correctness and faster feedback over adding empty worker labels.
+
+### Phase A — Reliability foundation
+1. Structured task contracts and dependency-aware dispatch in Command Center.
+2. Preflight Validator for Python, GDScript, assets, scene mapping, and short smoke render.
+3. Safe Code Patcher with full-file/structured edits, newline preservation, stale-SHA protection, regression tests, and bounded reruns.
+4. Separate automated QA status from the human-review/release hold.
+5. Accurate worker registry: implemented, partial, planned, blocked, with real capability evidence.
+
+### Phase B — Creative production workers
+6. Hero Designer/Builder with 3D silhouette and identity acceptance checks.
+7. World/Level Builder and Prop/Puzzle/Obstacle Builder with scene manifests.
+8. Animation Director/Editor with action tracks, motion previews, and occlusion checks.
+9. Camera Director with portrait framing and story-object visibility tests.
+10. Render Engineer with parser/import preflight and low-cost preview render.
+
+### Phase C — Finishing and independent QA
+11. Voice, Music/SFX, and Caption workers with timing and provenance evidence.
+12. Video Editor/Compositor for final MP4 assembly and platform-safe outputs.
+13. Thumbnail and platform-specific packaging worker.
+14. Independent QA Auditor that inspects actual media and produces timestamped findings.
+15. Review-bundle packaging with verified artifact hashes and creator checklist.
+
+### Phase D — Controlled operations and improvement
+16. Bounded repair/retry loop that re-runs only affected work.
+17. One-command episode production with live task ledger and clear blocker reporting.
+18. Creator review and exact-artifact approval gate.
+19. Post-release analytics feedback using verified platform metrics only.
+
+No phase is considered implemented until its code, tests, workflow integration, and actual output evidence exist. Documentation of a proposed worker is not proof that the worker has been built or connected.
+
+## 18. Resource efficiency and tool-selection policy
+
+- Prefer existing local/open-source tools and reusable assets when they meet quality requirements.
+- Avoid spending paid credits on repeated full renders when preflight, unit tests, parser checks, or low-resolution previews can catch the defect first.
+- Cache valid intermediate outputs by content hash; invalidate only when inputs change.
+- Use one shared episode manifest as the source of truth for story, hero, world, animation, camera, narration, captions, audio, render, and metadata.
+- Keep optional integrations behind replaceable adapters so a free/local tool can be substituted without redesigning the whole workstation.
+- Never assume a named external service, AI model, editor, or worker is installed, free, connected, or authorized. Verify availability and cost before use.
+- If a required capability is unavailable, report the limitation and offer a feasible implementation path; do not fabricate completed assets or claim the workstation can do work it cannot yet do.
+- Optimize for fewer manual steps, faster early error detection, and verified quality—not merely more parallel workers or more automation calls.
+
