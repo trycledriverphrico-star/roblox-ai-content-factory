@@ -39,6 +39,13 @@ class ReleasePackageTests(unittest.TestCase):
             self.assertIn("#Shorts", package["platforms"]["youtube"]["hashtags"])
             self.assertIn("#FacebookReels", package["platforms"]["facebook"]["hashtags"])
             self.assertIn("#TikTokGaming", package["platforms"]["tiktok"]["hashtags"])
+            youtube_tags = package["platforms"]["youtube"]["tags"]
+            self.assertGreaterEqual(len(youtube_tags), 5)
+            self.assertTrue(all(tag and not tag.startswith("#") for tag in youtube_tags))
+            self.assertIn("Roblox Challenge PH", youtube_tags)
+            self.assertIn("Sky Island Rescue", youtube_tags)
+            self.assertNotIn("tags", package["platforms"]["facebook"])
+            self.assertNotIn("tags", package["platforms"]["tiktok"])
             self.assertTrue(all(p["status"] == "MANUAL_ACTION_REQUIRED"
                                 for p in package["platforms"].values()))
             self.assertTrue(all(p["destination"] is None
