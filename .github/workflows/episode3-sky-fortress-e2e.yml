@@ -71,7 +71,7 @@ jobs:
         env:
           FACTORY_RENDER_ENGINE: godot
           FACTORY_REQUIRE_APPROVED_HERO: "1"
-        run: python -m factory run --max-tasks 9
+        run: python -m factory run --max-tasks 12
       - name: Verify rendered Episode 3 package and fail-closed release state
         run: |
           python - <<'PY'
@@ -132,8 +132,21 @@ jobs:
           assert audio_streams, "Rendered MP4 has no audio stream"
           assert manifest["release"]["state"] == "NOT_PUBLISHED"
           qa_task = next(t for t in manifest["tasks"] if t["id"] == "qa")
-          assert qa_task["status"] == "pending", "This CI job must stop before human QA approval."
-          print(f"PASS: {manifest['episode_id']} | Sky Fortress | 48s | 1440 frames | {video.stat().st_size} bytes | QA pending | NOT_PUBLISHED")
+          release_task = next(t for t in manifest["tasks"] if t["id"] == "release")
+          assert qa_task["status"] == "passed", "Automated QA report must be generated before packaging."
+          assert release_task["status"] == "passed", "Release packaging must complete while remaining blocked from publication."
+          assert manifest["creator_review_status"] == "REQUIRED"
+          assert manifest["human_review_required"] is True
+          assert manifest["release_blocked"] is True
+          assert manifest["release"]["state"] == "NOT_PUBLISHED"
+          required_review_files = [
+              "qa/qa_report.json", "qa/qa_report.md",
+              "qa/visual_identity_comparison.json",
+              "release/release_package.json", "release/CREATOR_REVIEW_CHECKLIST.md",
+          ]
+          missing = [name for name in required_review_files if not (folder / name).is_file()]
+          assert not missing, "Creator-review evidence is incomplete: " + str(missing)
+          print("PASS: automated QA and creator-review package complete; creator review still required; NOT_PUBLISHED")
           PY
       - name: Build multi-scene contact sheet
         run: |
@@ -167,5 +180,5 @@ jobs:
             episodes/E*_sky_fortress_wind_citadel/audio/jump_and_reveal_sfx.wav
             episodes/E*_sky_fortress_wind_citadel/voice/narration.wav
             episodes/E*_sky_fortress_wind_citadel/voice/scene_*.wav
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
