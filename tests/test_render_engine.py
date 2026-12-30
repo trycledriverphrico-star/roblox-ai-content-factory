@@ -31,11 +31,18 @@ class GodotRenderIntegrationTests(unittest.TestCase):
             for relative in (
                 "voice/narration.wav", "audio/music_bed.wav",
                 "audio/jump_and_reveal_sfx.wav",
-                "captions/caption_manifest.json",
             ):
                 path = folder / relative
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"placeholder")
+            (folder / "voice/voice_manifest.json").write_text(json.dumps({
+                "segments": [{"scene": 1, "start_seconds": 0, "audio_duration_seconds": 4}]
+            }), encoding="utf-8")
+            (folder / "captions/caption_manifest.json").write_text(json.dumps({
+                "episode_id": "E_RENDER_TEST",
+                "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+                "cues": [{"scene": 1, "start_seconds": 0, "end_seconds": 4.25, "text": "The challenge begins"}]
+            }), encoding="utf-8")
 
             probe = {
                 "format": {"duration": "35.0", "size": "150000"},
@@ -97,6 +104,8 @@ class GodotRenderIntegrationTests(unittest.TestCase):
             self.assertEqual(capture_call[1]["env"]["GODOT_CAPTURE_FPS"], "18")
             self.assertEqual(godot_episode_payloads[0]["scenes"][0]["caption"], "The challenge begins")
             self.assertEqual(godot_episode_payloads[0]["scenes"][0]["motion_state"], "idle")
+            self.assertEqual(godot_episode_payloads[0]["caption_cues"][0]["caption"], "The challenge begins")
+            self.assertEqual(godot_episode_payloads[0]["caption_cues"][0]["end_seconds"], 4.25)
             self.assertFalse(
                 (folder / "assets/godot_project/episode_script.json").exists(),
                 "Temporary episode-specific Godot input should be cleaned up after rendering.",

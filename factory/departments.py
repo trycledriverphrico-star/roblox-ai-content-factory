@@ -29,7 +29,54 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
     duration = int(manifest.get("brief", {}).get("duration_seconds", 35))
     # The Episode 2 production title is explicitly routed to a new underwater
     # temple world; the Godot renderer consumes this theme profile, not just text.
-    underwater = "can you beat this obby" in title.lower() or "episode 2" in title.lower()
+    # World selection must be explicit or semantically named; generic challenge
+    # titles must never silently replay the approved Episode 2 underwater world.
+    requested_theme = str(manifest.get("world_theme") or manifest.get("brief", {}).get("world_theme") or "").strip().lower()
+    title_key = title.lower()
+    episode_number_value = manifest.get("episode_number", manifest.get("brief", {}).get("episode_number"))
+    episode_number = int(episode_number_value) if episode_number_value is not None else None
+    # Legacy explicit IDs such as EPISODE_3 remain supported. Generated IDs
+    # like E20261230_123456_abcd are timestamps, not episode ordinals.
+    if episode_number is None:
+        import re
+        episode_match = re.fullmatch(r"(?:episode|ep)[_-]?(\d+)", str(manifest.get("episode_id", "")).lower())
+        episode_number = int(episode_match.group(1)) if episode_match else None
+    sky_fortress = requested_theme == "sky_fortress" or "sky fortress" in title_key or "wind citadel" in title_key
+    underwater = (
+        requested_theme == "underwater_temple"
+        or "underwater" in title_key
+        or "sunken temple" in title_key
+        or "tidal pearl" in title_key
+    )
+    if episode_number is not None and episode_number >= 4:
+        raise ValueError("New episode blocked: a new, separately validated world/course renderer is required for Episode 4 and later.")
+    if episode_number == 3 and not sky_fortress:
+        sky_fortress = True
+    if episode_number == 3 and underwater:
+        raise ValueError("Episode 3 cannot reuse the approved underwater temple world.")
+    if requested_theme and requested_theme not in {"lava_obby", "underwater_temple", "sky_fortress"}:
+        raise ValueError(f"Unsupported world theme: {requested_theme}")
+    if sky_fortress:
+        return {
+            "title": "SKY FORTRESS: WIND CITADEL",
+            "format": "3D Sky Fortress Wind-Gate Obby Story",
+            "world_theme": "sky_fortress",
+            "logline": "A bold sky runner crosses a chain of floating fortress platforms and rotating wind gates above the clouds.",
+            "premise": "High above the clouds, a new wind citadel hangs between distant towers. The hero follows an elevated zig-zag sky-bridge route, times rotating wind gates, and reaches a beacon-lit fortress finish.",
+            "characters": [
+                {"name": "Hero", "role": "An original cheerful sky runner with a distinct episode-specific face, hair silhouette and flight-ready outfit"},
+                {"name": "Wind Beacon", "role": "A cyan-gold fortress beacon marking the victory platform"},
+            ],
+            "ending": "The wind beacon ignites as the hero reaches the sky bridge and celebrates above the clouds.",
+            "duration_seconds": duration,
+            "scene_beats": [
+                {"id": "hook", "purpose": "Reveal the floating citadel", "visual": "A wide aerial reveal shows suspended fortress towers, layered clouds and a narrow zig-zag route high above the horizon.", "action": "The hero steps onto the first suspended stone platform and looks toward the distant wind beacon."},
+                {"id": "challenge", "purpose": "Cross the elevated route", "visual": "The hero jumps across offset cyan-inlaid stone platforms that rise and turn between floating towers.", "action": "The hero makes successive jumps across the elevated zig-zag platforms."},
+                {"id": "near_miss", "purpose": "Time the rotating wind gates", "visual": "Large cyan rotor blades turn between fortress pylons while suspended banners stream in the high-altitude wind.", "action": "The hero times a jump through the open space between the rotating wind-gate blades."},
+                {"id": "finish", "purpose": "Reach the sky-bridge finish", "visual": "A suspended bridge climbs toward a broad fortress deck framed by twin beacon pylons and a glowing wind crest.", "action": "The hero clears the final gap and runs onto the fortress victory deck."},
+                {"id": "twist", "purpose": "Celebrate above the clouds", "visual": "The wind beacon flares cyan and gold as distant floating towers emerge through the clouds behind the hero.", "action": "The hero raises both arms in a confident victory pose on the citadel platform."},
+            ],
+        }
     if underwater:
         return {
             "title": "THE SUNKEN TEMPLE OBBY",
@@ -107,9 +154,17 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
     # Keep each line concise enough for its evenly assigned scene window.
     # Short, conversational phrases reduce rushed delivery and prevent overlap.
-    underwater = story.get("world_theme") == "underwater_temple"
+    world_theme = story.get("world_theme", "lava_obby")
+    underwater = world_theme == "underwater_temple"
+    sky_fortress = world_theme == "sky_fortress"
     narration = (
         [
+            "A floating fortress! Can our sky runner reach the beacon?",
+            "Leap across the rising platforms above the clouds!",
+            "Time the spinning wind gates. Find the clear opening!",
+            "The sky bridge is ahead. Make the final jump!",
+            "The beacon is lit! Citadel conquered!",
+        ] if sky_fortress else [
             "A sunken temple! Can our explorer reach the pearl gate?",
             "Dive through the ruins and cross the ancient stone steps!",
             "Weave through the kelp maze. Watch those coral turns!",
@@ -198,8 +253,6 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
         ("comet_jumper", "swept_back", "goggles", "padded_vest", [0.18, 0.28, 0.52], [0.08, 0.055, 0.12]),
     ]
     archetype = archetypes[digest[0] % len(archetypes)]
-    if "can you beat this obby" in title.lower() or "episode 2" in title.lower():
-        archetype = ("deep_sea_explorer", "curly_top", "diving_helmet", "utility_vest", [0.035, 0.36, 0.42], [0.16, 0.075, 0.025])
     name, hair_style, headwear, outfit, shirt, hair_color = archetype
     result = json.loads(json.dumps(base_profile))
     result["profile_id"] = f"episode_hero_{episode_id}"
@@ -269,13 +322,20 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     # The positive smile, success aura, and channel identity remain consistent.
     import hashlib
     world_theme = str(story.get("world_theme", "lava_obby"))
-    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby"}
+    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby", "sky_fortress": "Sky Fortress: Wind Citadel"}
+    layouts = {
+        "underwater_temple": "stepped_ruins_kelp_maze_pearl_chamber",
+        "lava_obby": "floating_lava_platforms",
+        "sky_fortress": "elevated_zigzag_sky_bridge_rotating_wind_gates",
+    }
+    if world_theme not in layouts:
+        raise ValueError(f"No validated world profile layout exists for theme: {world_theme}")
     world_profile = {
         "profile_id": f"episode_world_{episode_id}",
         "episode_id": episode_id,
         "theme": world_theme,
-        "world_name": world_names.get(world_theme, "Original Obby World"),
-        "layout": "stepped_ruins_kelp_maze_pearl_chamber" if world_theme == "underwater_temple" else "floating_lava_platforms",
+        "world_name": world_names[world_theme],
+        "layout": layouts[world_theme],
         "reuse_previous_course": False,
     }
     _write_json(target / "episode_hero_profile.json", hero_profile)
@@ -694,6 +754,7 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
         sec, ms = divmod(ms, 1000)
         return f"{h:02d}:{m:02d}:{sec:02d}{sep}{ms:03d}"
     cues = []
+    used_scene_timing_fallback = False
     for scene in script.get("scenes", []):
         line = " ".join(str(scene.get("caption") or scene.get("narration") or "").split())
         if not line:
@@ -711,11 +772,28 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
         start, end = float(scene["start_seconds"]), float(scene["end_seconds"])
         if end <= start:
             raise ValueError("Invalid caption scene time range.")
+        scene_number = int(scene["scene"])
+        voice_segment = next(
+            (item for item in voice.get("segments", []) if int(item.get("scene", -1)) == scene_number),
+            None,
+        )
+        if voice_segment is None:
+            used_scene_timing_fallback = True
+            speech_end = end
+        else:
+            speech_duration = float(voice_segment.get("audio_duration_seconds", 0.0))
+            if speech_duration <= 0:
+                raise ValueError(f"Voice segment {scene_number} has no valid measured audio duration.")
+            # Keep captions on screen for a brief readability hold after the spoken line.
+            speech_end = min(end, start + speech_duration + 0.25)
+        if speech_end <= start:
+            raise ValueError(f"Caption speech window is empty for scene {scene_number}.")
         weights = [len(chunk.split()) for chunk in chunks]
         total, cursor = sum(weights), start
+        speech_window = speech_end - start
         for i, (chunk, weight) in enumerate(zip(chunks, weights)):
-            finish = end if i == len(chunks)-1 else cursor + (end-start)*weight/total
-            cues.append({"index": len(cues)+1, "scene": scene["scene"],
+            finish = speech_end if i == len(chunks)-1 else cursor + speech_window*weight/total
+            cues.append({"index": len(cues)+1, "scene": scene_number,
                          "start_seconds": round(cursor,3), "end_seconds": round(finish,3),
                          "text": chunk})
             cursor = finish
@@ -735,9 +813,49 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "episode_id": manifest.get("episode_id"), "language": script.get("language", "English"),
         "duration_seconds": script.get("duration_seconds"), "cue_count": len(cues),
         "max_line_characters": 42, "cues": cues, "review_required": True,
-        "timing_note": "Scene-aligned estimate; check against actual narration before release."
+        "timing_basis": (
+            "scene_duration_fallback_missing_voice_segment" if used_scene_timing_fallback
+            else "measured_neural_voice_segment_duration_plus_0.25s_readability_hold"
+        ),
+        "timing_note": (
+            "At least one scene used scene-duration fallback because its measured voice segment was missing; block release for review."
+            if used_scene_timing_fallback else
+            "Caption cue windows follow measured narration segment duration; verify word-level synchronization before release."
+        )
     })
     return ["captions/captions.srt", "captions/captions.vtt", "captions/caption_manifest.json"]
+
+
+def _build_godot_caption_timeline(script: dict[str, Any], caption_manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    """Build the exact timed HUD timeline from the caption cues and scene motion metadata."""
+    scenes_by_number = {int(item["scene"]): item for item in script.get("scenes", [])}
+    duration = float(script.get("duration_seconds", 0.0))
+    timeline: list[dict[str, Any]] = []
+    for cue in caption_manifest.get("cues", []):
+        scene_number = int(cue["scene"])
+        scene = scenes_by_number.get(scene_number)
+        if scene is None:
+            raise ValueError(f"Caption cue references unknown scene {scene_number}.")
+        start = float(cue["start_seconds"])
+        end = float(cue["end_seconds"])
+        caption = " ".join(str(cue.get("text", "")).split())
+        if not caption or start < 0 or end <= start or end > duration:
+            raise ValueError(f"Caption cue {cue.get('index')} has invalid text or timing.")
+        timeline.append({
+            "start_seconds": start,
+            "end_seconds": end,
+            "beat_id": str(scene.get("beat_id", "challenge")),
+            "motion_state": str(scene.get("motion_state", "idle")),
+            "caption": caption,
+            "narration": str(scene.get("narration", caption)),
+        })
+    timeline.sort(key=lambda item: (item["start_seconds"], item["end_seconds"]))
+    if not timeline:
+        raise ValueError("Godot rendering requires at least one validated caption cue.")
+    for previous, current in zip(timeline, timeline[1:]):
+        if current["start_seconds"] < previous["end_seconds"] - 0.001:
+            raise ValueError("Godot caption timeline contains overlapping cue windows.")
+    return timeline
 
 
 def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
@@ -816,26 +934,25 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             # Feed the actual episode timeline into the Godot scene. Without this
             # file, the prototype would render its generic fallback HUD rather than
             # the current episode's title, motion cues, and timed captions.
+            caption_manifest = json.loads(caption_path.read_text(encoding="utf-8"))
+            godot_caption_cues = _build_godot_caption_timeline(script, caption_manifest)
             godot_scenes = []
             for scene in scenes:
-                caption = str(scene.get("caption") or scene.get("narration") or "").strip()
-                if not caption:
-                    raise ValueError(
-                        f"Godot scene {scene.get('scene')} is missing a visible caption."
-                    )
+                scene_caption = str(scene.get("caption") or scene.get("narration") or "").strip()
+                if not scene_caption:
+                    raise ValueError(f"Godot scene {scene.get('scene')} is missing a fallback caption.")
                 godot_scenes.append({
                     "start_seconds": float(scene["start_seconds"]),
                     "end_seconds": float(scene["end_seconds"]),
                     "beat_id": str(scene.get("beat_id", "challenge")),
                     "motion_state": str(scene.get("motion_state", "idle")),
-                    "caption": caption,
-                    "narration": str(scene.get("narration", caption)),
+                    "caption": scene_caption,
+                    "narration": str(scene.get("narration", scene_caption)),
                 })
-            if not godot_scenes:
-                raise ValueError("Godot rendering requires at least one timed episode scene.")
             _write_json(godot_episode_script_path, {
                 "title": str(script.get("title", manifest.get("title", "ROBLOX CHALLENGE PH"))),
                 "scenes": godot_scenes,
+                "caption_cues": godot_caption_cues,
             })
             shutil.rmtree(capture_dir, ignore_errors=True)
             capture_dir.mkdir(parents=True, exist_ok=True)
@@ -1008,6 +1125,33 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
     ]
 
 
+def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_info: dict[str, Any]) -> bool:
+    """Require caption windows to track measured narration audio, not just scene durations."""
+    if caption_info.get("timing_basis") != "measured_neural_voice_segment_duration_plus_0.25s_readability_hold":
+        return False
+    cues = caption_info.get("cues", [])
+    voice_by_scene = {
+        int(item["scene"]): item
+        for item in voice_info.get("segments", [])
+        if isinstance(item, dict) and "scene" in item
+    }
+    if not cues:
+        return False
+    for cue in cues:
+        try:
+            scene_number = int(cue["scene"])
+            voice_segment = voice_by_scene[scene_number]
+            start = float(cue["start_seconds"])
+            end = float(cue["end_seconds"])
+            voice_start = float(voice_segment["start_seconds"])
+            voice_end = voice_start + float(voice_segment["audio_duration_seconds"]) + 0.251
+        except (KeyError, TypeError, ValueError):
+            return False
+        if start < voice_start - 0.001 or end > voice_end:
+            return False
+    return True
+
+
 def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Run a technical release-candidate gate; never approves or publishes content."""
     import shutil
@@ -1078,6 +1222,14 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     )
     record("caption_timing", cue_valid,
            f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
+    voice_manifest_path = folder / "voice" / "voice_manifest.json"
+    voice_info = json.loads(voice_manifest_path.read_text(encoding="utf-8")) if voice_manifest_path.is_file() else {}
+    caption_voice_aligned = _caption_cues_align_to_voice_segments(caption_info, voice_info)
+    record(
+        "caption_narration_alignment",
+        caption_voice_aligned,
+        "Caption cues must use measured voice-segment durations and remain within each spoken segment plus a 0.25s readability hold.",
+    )
     is_godot_render = "Godot 4" in str(render_info.get("visual_source", ""))
     expected_caption_validation = (
         "Godot capture probe verified every timed episode caption reached the visible HUD label."
@@ -1089,25 +1241,86 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         render_info.get("caption_capture_validation") == expected_caption_validation,
         "Render manifest must identify the caption compositing path used for this renderer.",
     )
-    passed = all(item["passed"] for item in checks)
+
+    # Pixel-level comparison is only a near-duplicate detector, not semantic
+    # proof that the hero, course, or world is original. Missing references,
+    # extraction failures, or suspiciously similar frames must block the gate.
+    from factory.visual_identity import compare_episode_frames
+    reference_dir = manifest.get("approved_reference_frames_dir")
+    if reference_dir:
+        reference_path = Path(reference_dir)
+        if not reference_path.is_absolute():
+            reference_path = folder / reference_path
+    else:
+        # Checked-in, provenance-tracked hashes from the two creator-approved
+        # preview artifacts. Missing file still fails closed in the comparator.
+        reference_path = Path(__file__).resolve().parents[1] / "data" / "approved_episode_visual_references.json"
+    comparison = compare_episode_frames(
+        video_path=video,
+        reference_frames_dir=reference_path,
+        ffmpeg_path=shutil.which("ffmpeg"),
+        report_path=folder / "qa" / "visual_identity_comparison.json",
+    )
+    record(
+        "visual_pixel_comparison",
+        comparison.get("status") == "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
+        comparison.get("summary", "Visual comparison did not complete."),
+    )
+    technical_passed = all(item["passed"] for item in checks)
+    # Automated metadata checks are not a creative or human playback approval.
+    # Fail closed until a separate, explicit reviewer record is supplied.
+    human_review = manifest.get("human_review", {})
+    required_review_items = (
+        "semantic_hero_originality",
+        "semantic_world_and_course_originality",
+        "full_video_playback_and_motion",
+        "narration_music_and_sfx_quality",
+        "caption_readability_and_sync",
+        "platform_metadata_and_hashtags",
+        "watermark_and_branding_check",
+    )
+    review_items = human_review.get("checks", {}) if isinstance(human_review, dict) else {}
+    missing_review_items = [
+        item for item in required_review_items
+        if not isinstance(review_items, dict) or review_items.get(item) is not True
+    ]
+    reviewer_approved = (
+        isinstance(human_review, dict)
+        and human_review.get("status") == "APPROVED"
+        and bool(str(human_review.get("reviewer", "")).strip())
+        and bool(str(human_review.get("reviewed_at", "")).strip())
+        and human_review.get("episode_id") == manifest.get("episode_id")
+        and not missing_review_items
+    )
+    status = (
+        "FAILED" if not technical_passed
+        else "PASSED" if reviewer_approved
+        else "BLOCKED_FOR_CREATOR_REVIEW"
+    )
     report = {
         "episode_id": manifest.get("episode_id"),
-        "status": "PASSED" if passed else "FAILED",
+        "status": status,
+        "technical_status": "PASSED" if technical_passed else "FAILED",
         "checks": checks,
-        "automated_scope": "File presence, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, and caption cue timing.",
-        "not_automated": ["Full human playback review", "Visual continuity and motion quality", "Narration pronunciation and mix quality", "Creator approval"],
-        "human_review_required": True,
+        "automated_scope": "File presence, episode identity, render metadata, actual ffprobe streams/dimensions/duration/size, and caption cue timing only.",
+        "not_automated": ["Semantic originality of hero, course, obstacles, and world (pixel comparison cannot prove this)", "Full human playback review", "Visual continuity and motion quality", "Narration pronunciation and mix quality", "Caption readability and synchronization", "Creator approval"],
+        "human_review_required": not reviewer_approved,
+        "required_human_review_checks": list(required_review_items),
+        "missing_human_review_checks": missing_review_items,
+        "reviewer_approval": human_review if reviewer_approved else None,
         "publishing_state": "NOT_PUBLISHED",
+        "release_blocked": status != "PASSED",
     }
     _write_json(folder / "qa" / "qa_report.json", report)
     lines = [f"# QA Report — {report['status']}", "",
              f"Episode: {report['episode_id']}", "",
              *[f"- [{'x' if item['passed'] else ' '}] **{item['name']}** — {item['detail']}" for item in checks],
              "", "**Human playback and creator approval are still required.**",
-             "**Publishing state: NOT_PUBLISHED.**"]
+             "**Publishing state: NOT_PUBLISHED.**",
+             "**Missing human-review checks:** " + (", ".join(missing_review_items) if missing_review_items else "None")]
     _write_text(folder / "qa" / "qa_report.md", "\n".join(lines))
-    if not passed:
-        raise RuntimeError("QA failed; inspect qa/qa_report.json for failed checks.")
+    if status != "PASSED":
+        raise RuntimeError(f"QA release gate is {status}; inspect qa/qa_report.json. No creator-review package was released.")
     return ["qa/qa_report.json", "qa/qa_report.md"]
 
 

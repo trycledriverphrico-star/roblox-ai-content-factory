@@ -18,7 +18,7 @@ The create command should build a project workspace, execute available stages in
 | 00 Command Center / Orchestrator | Parse brief, create episode ID, schedule tasks, track dependencies and status | episode manifest, task graph, run report |
 | 01 Story Room | Audience promise, hook, objective, escalation, twist/payoff, sequel teaser | story outline and beat sheet |
 | 02 Script Room | Narration, dialogue, scene-by-scene action, timing and continuity | timed script and scene JSON |
-| 03 Hero & World Department | Reuse hero identity, rig, animation library, obby pieces, hazards and environment | Godot scene/config and asset manifest |
+| 03 Hero & World Department | Create a genuinely new episode-specific hero, course geometry, obstacles and world; reuse only approved technical rigs/tools where they do not copy visual identity | Godot scene/config, character sheet, world profile and asset manifest |
 | 04 Cinematography | Shot list, camera framing, motion, focus and transitions | camera/shot plan |
 | 05 Voice Studio | Generate or import narration, normalize audio, align segments to scene timing | voice files and audio timing manifest |
 | 06 Caption Studio | Create readable captions from approved script/audio, split by phrase, synchronize and check safe margins | SRT/VTT and burned-in caption render |
@@ -33,13 +33,13 @@ The create command should build a project workspace, execute available stages in
 1. **Brief intake:** topic, episode length, target platform(s), language, story constraints, character/world continuity, and any supplied media.
 2. **Story lock:** story module creates hook → setup → escalating challenge → suspense/payoff → ending/teaser. Human approval is required for major story direction when requested.
 3. **Script + scene breakdown:** each scene receives a stable ID, duration target, hero action, camera shot, narration, caption, music/SFX cues, and required assets.
-4. **Asset preparation:** reuse approved hero, rig, materials, animations, environment kits and audio palette; generate only missing assets.
+4. **Asset preparation:** keep the channel brand fixed, but design a genuinely new hero, course, obstacle sequence, environment composition, camera language and victory area for every new episode. Reuse only non-identity technical infrastructure (e.g. renderer code, rig tooling, animation utilities) where the result remains visibly original. Compare against all relevant approved episode references before rendering.
 5. **Parallel tasks:** thumbnail concept, metadata draft, narration preparation, caption preparation, and audio cue planning may run concurrently once their source material is stable.
 6. **Visual production:** Godot scene/render stage produces scene footage; existing Python/FFmpeg path remains available as a fallback or assembly route until the Godot route passes its tests.
 7. **Edit and mix:** assemble clips in scene order, fit narration, add captions, music/SFX, transitions, and ending teaser.
-8. **Automated QA:** run file, duration, resolution, aspect ratio, frame-rate, audio-stream, black-frame, missing-file, caption-boundary and manifest checks. Use visual/audio spot checks where automation cannot judge quality reliably.
-9. **Human review gate:** creator watches the complete export and approves or requests revisions. Failed checks return only the affected stage to the queue.
-10. **Publishing and scheduling:** the Release Desk prepares platform-specific versions for YouTube, Facebook and TikTok, checks each connected account and destination, previews the final post details, then uploads immediately or schedules for the creator-approved date/time. It records a receipt for each platform and reports failures separately. The creator must explicitly approve the final video, thumbnail, text, destination, privacy and schedule before any public action.
+8. **Automated QA:** run file, duration, resolution, aspect ratio, frame-rate, audio-stream, black/blank/frozen-frame, missing-file, caption-boundary, watermark and manifest checks. Generate a contact sheet and timestamped full-resolution frame samples. Check camera-path clearance for towers, banners, rotors, foreground platforms and other scenery; any screen-filling obstruction or hidden hero blocks the render. Compare the actual encoded frames against approved episodes for visual reuse. Use full playback and audio listening for qualities automation cannot reliably judge.
+9. **Human review gate:** the QA reviewer inspects the complete export, all scenes, timestamped frames, narration/music/SFX, caption sync/readability, branding, watermark and platform package. The creator then watches the complete export and approves or requests revisions. Failed or unverified checks return to the responsible stage; no preview is described as ready while any blocker remains.
+10. **Release preparation only:** prepare platform-specific packages for YouTube, Facebook and TikTok, check account/destination availability and produce a release checklist. Keep every output DRAFT_ONLY / NOT_PUBLISHED. Do not automatically upload, publish, schedule or merge. Any future release action requires a separate explicit creator instruction for the exact asset and destination; record platform receipts only after a separately authorized action.
 11. **Learning loop:** when platform analytics are available, use retention/drop-off, comments and engagement to improve future hooks, pacing and story choices without treating one result as a guarantee.
 
 ### 10.4 Shared episode data contract
@@ -207,3 +207,48 @@ The workstation's intended finish line includes distribution—not just renderin
 - Green CI is technical evidence only; it is not human visual approval, exact ~97% hero-reference verification, merge approval, or publishing authorization.
 - The connected GitHub tools available during this update do not expose a branch-protection/ruleset write operation. The owner must still configure repository Settings to require PR review and status checks, block force pushes/deletion, and restrict direct pushes. Workflow-file actor checks alone are not tamper-proof if another contributor can change the workflow.
 - PR #1 remains open/unmerged; `main` is not changed. No video was approved or published by this configuration update.
+
+
+### 10.13 Permanent pre-handoff visual and audio QA protocol — 2026-12-30
+
+The workstation must run the following sequence before handing any episode to the creator:
+
+1. **Render integrity:** FFprobe and fully decode the final MP4; record duration, resolution, 9:16 aspect ratio, FPS, video/audio codecs, audio channels/sample rate and decode result.
+2. **Frame evidence:** create a contact sheet and timestamped full-resolution samples from every scene and every camera transition. Add targeted samples around any suspected obstruction or defect; do not rely on a single thumbnail.
+3. **Camera clearance:** confirm towers, banners, turbines, rotor blades, foreground platforms and decorative props do not intersect or fill the portrait camera view. Any solid-color/screen-filling object or materially hidden hero is a hard FAIL. Keep scene-graph corridor assertions and encoded-frame visual inspection as separate required checks.
+4. **Hero/world identity:** compare the actual candidate frames and episode plan against all approved episodes. Confirm a genuinely new hero, route geometry, obstacle sequence, environment, landmarks, atmosphere, camera composition and victory area. Pixel-difference success is not semantic originality approval.
+5. **Motion and readability:** verify visible takeoff, airtime, landing, obstacle traversal, course progression and victory. Text-only output, static hero, obscured action or repeated/frozen frames block release.
+6. **Audio:** listen to the complete encoded video. Verify the consistent female narrator, intelligibility, pronunciation, continuity, natural pacing, music level and SFX balance. Audio-stream presence or peak/mean measurements alone are insufficient.
+7. **Captions:** compare actual burned-in captions with narration at cue start/end and sampled midpoints. Check spelling, word accuracy, timing, safe margins, contrast, clipping, readability and absence of stale/late cues.
+8. **Brand/package:** verify ROBLOX CHALLENGE PH brand, watermark absence, hook/title accuracy, description, relevant non-spam hashtags, YouTube tags and per-platform copy/settings.
+9. **Evidence report:** every item must be PASS, FAIL or BLOCKED with evidence paths/timestamps. Missing evidence is BLOCKED, never PASS. Any critical FAIL blocks creator handoff.
+10. **Release boundary:** default status is DRAFT_ONLY / NOT_PUBLISHED. No automatic publishing, scheduling, upload, PR merge or release. A separate explicit creator instruction is required for each release action.
+
+**Sky Fortress defect log (2026-12-30):** artifact `18203902784`, run `52661435781`, passed CI and MP4 decoding (48 seconds, 720×1280, 30 FPS, H.264/AAC), but full-resolution inspection found a large yellow obstruction at 22–24 seconds. It is BLOCKED and not creator-approved. A follow-up source change moved the towers/banners and turbines farther outside the camera corridor and added a Godot smoke-test placement guard. This correction is not considered verified until a new successful render is inspected at the same timestamps and across the complete contact sheet.
+
+
+
+### Verified follow-up — corrected Episode 3 artifact (2026-12-30)
+
+- Corrected source commit: `b5c8caa24b90b1947d8bf674f99d22cc7a9bbaa3`.
+- Python tests, Godot smoke tests and Episode 3 render workflow completed successfully (runs `52662627647`, `52662627693`, `52662627657`).
+- Draft artifact: `18204507545`, 5,733,480 bytes; episode workspace `E20261230_022618_65aa_sky_fortress_wind_citadel`.
+- The new actual MP4 was downloaded, fully decoded and inspected. It is 48 seconds, 720×1280 (9:16), 30 FPS, H.264 + AAC mono 22.05 kHz. Full FFmpeg decode completed without errors.
+- Targeted full-resolution checks at 22 and 24 seconds show the prior screen-filling yellow obstruction is gone; the hero, wind-gate course and platform route remain visible. The yellow frame visible later at 38–42 seconds is the intended finish/beacon gate geometry, not the former screen-filling rotor blade.
+- The 38-second victory caption is visible; the 42-second frame correctly has no stale victory caption after the cue ends at 40.642 seconds. The full contact sheet was also inspected.
+- This confirms the camera-corridor correction for the previously observed 22–24 second defect. It does **not** constitute full release QA or creator approval.
+
+### Remaining blockers before creator-ready handoff
+
+1. The sky environment is visually sparse and dominated by a large flat blue background; distant fortress depth, cloud coverage and atmospheric landmarks need improvement.
+2. Human listening to the complete encoded narration/music/SFX mix is still required. Manifest lists the female `en-US-AriaNeural` narrator and mixed music/SFX, but metadata and stream presence cannot prove naturalness, intelligibility or mix balance.
+3. Verify every caption cue against spoken words and timing across the full video, not only the sampled 22/24/38/42 second frames.
+4. Verify watermark absence and the fixed channel branding across the full MP4.
+5. Platform package (title, description, non-spam hashtags, YouTube tags and per-platform settings) is not present in this artifact and remains BLOCKED until separately generated and reviewed.
+6. Semantic originality of the hero and world still requires human review against approved Episodes 1 and 2.
+
+Status remains `DRAFT_ONLY / NOT_PUBLISHED / NOT_CREATOR_APPROVED`. No merge, upload, scheduling or public release.
+
+
+### Next corrective work item
+GitHub Issue [#8 — Episode 3 Sky Fortress: improve environmental depth and visual richness](https://github.com/trycledriverphrico-star/roblox-ai-content-factory/issues/8) records the remaining visual polish task: layered clouds, stronger distant fortress silhouettes, atmospheric depth, multi-scene visibility, and automated camera-clearance regressions. This is a blocking visual-quality task before creator-ready handoff. Do not weaken the no-obstruction checks or release boundary.

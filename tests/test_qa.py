@@ -32,17 +32,77 @@ class QualityGateTests(unittest.TestCase):
             probe = {"format": {"duration": "35.0", "size": "120000"},
                      "streams": [{"codec_type": "video", "width": 720, "height": 1280},
                                  {"codec_type": "audio"}]}
-            with patch("shutil.which", return_value="/usr/bin/ffprobe"), patch(
+            with patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}"), patch(
                 "subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(probe))
             ):
-                outputs = run_qa(folder, {
-                    "episode_id": episode_id, "brief": {"duration_seconds": 35}
-                })
-            self.assertEqual(outputs, ["qa/qa_report.json", "qa/qa_report.md"])
-            report = json.loads((folder / outputs[0]).read_text(encoding="utf-8"))
-            self.assertEqual(report["status"], "PASSED")
-            self.assertTrue(all(item["passed"] for item in report["checks"]))
+                with self.assertRaises(RuntimeError):
+                    run_qa(folder, {
+                        "episode_id": episode_id, "brief": {"duration_seconds": 35}
+                    })
+            report = json.loads((folder / "qa/qa_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["status"], "FAILED")
+            self.assertEqual(report["technical_status"], "FAILED")
+            self.assertTrue(report["release_blocked"])
+            visual_check = next(item for item in report["checks"]
+                                if item["name"] == "visual_pixel_comparison")
+            self.assertFalse(visual_check["passed"])
             self.assertTrue(report["human_review_required"])
+            self.assertEqual(report["publishing_state"], "NOT_PUBLISHED")
+
+
+    def test_qa_requires_every_itemized_human_review_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "renders/final").mkdir(parents=True)
+            (folder / "captions").mkdir()
+            (folder / "qa").mkdir()
+            (folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4").write_bytes(b"x" * 120_000)
+            (folder / "renders/render_manifest.json").write_text(json.dumps({
+                "episode_id": "E_REVIEW", "resolution": "720x1280",
+                "duration_seconds": 35, "verification": "ffprobe passed",
+                "caption_capture_validation": "Software renderer composites each timed script caption into its corresponding frame."
+            }), encoding="utf-8")
+            (folder / "captions/caption_manifest.json").write_text(json.dumps({
+                "episode_id": "E_REVIEW", "cues": [
+                    {"start_seconds": 0, "end_seconds": 5, "text": "Opening"},
+                    {"start_seconds": 5, "end_seconds": 35, "text": "Finish"}
+                ]
+            }), encoding="utf-8")
+            (folder / "voice").mkdir()
+            (folder / "voice/voice_manifest.json").write_text(json.dumps({
+                "segments": [{"scene": 1, "start_seconds": 0, "audio_duration_seconds": 35}]
+            }), encoding="utf-8")
+            (folder / "captions/caption_manifest.json").write_text(json.dumps({
+                "episode_id": "E_REVIEW",
+                "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+                "cues": [
+                    {"scene": 1, "start_seconds": 0, "end_seconds": 5, "text": "Opening"},
+                    {"scene": 1, "start_seconds": 5, "end_seconds": 35, "text": "Finish"}
+                ]
+            }), encoding="utf-8")
+            probe = {"format": {"duration": "35.0", "size": "120000"},
+                     "streams": [{"codec_type": "video", "width": 720, "height": 1280},
+                                 {"codec_type": "audio"}]}
+            with patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}"), patch(
+                "subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(probe))
+            ), patch("factory.visual_identity.compare_episode_frames", return_value={
+                "status": "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
+                "summary": "Pixel-distinct only; semantic review required."
+            }):
+                with self.assertRaises(RuntimeError):
+                    run_qa(folder, {
+                        "episode_id": "E_REVIEW", "brief": {"duration_seconds": 35},
+                        "human_review": {
+                            "status": "APPROVED", "reviewer": "Reviewer",
+                            "reviewed_at": "2026-12-30T00:00:00Z",
+                            "episode_id": "E_REVIEW",
+                            "checks": {"semantic_hero_originality": True}
+                        }
+                    })
+            report = json.loads((folder / "qa/qa_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["technical_status"], "PASSED")
+            self.assertEqual(report["status"], "BLOCKED_FOR_CREATOR_REVIEW")
+            self.assertIn("semantic_world_and_course_originality", report["missing_human_review_checks"])
             self.assertEqual(report["publishing_state"], "NOT_PUBLISHED")
 
     def test_qa_rejects_caption_outside_episode_duration(self):

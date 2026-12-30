@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "description": "64-bit grayscale average hashes sampled from creator-approved Episode 1 and Episode 2 preview MP4s. Near-duplicate detector only; not semantic originality approval.",
+  "approved_references": [
+    {
+      "episode": "episode_1",
+      "artifact_id": 18147140674,
+      "sample_fraction": 0.1,
+      "frame_file": "frame_1.jpg",
+      "average_hash_hex": "ffff7fefef380000"
+    },
+    {
+      "episode": "episode_1",
+      "artifact_id": 18147140674,
+      "sample_fraction": 0.3,
+      "frame_file": "frame_2.jpg",
+      "average_hash_hex": "ffffe7e7e5fc0000"
+    },
+    {
+      "episode": "episode_1",
+      "artifact_id": 18147140674,
+      "sample_fraction": 0.5,
+      "frame_file": "frame_3.jpg",
+      "average_hash_hex": "99ffe7c5c7fe0000"
+    },
+    {
+      "episode": "episode_1",
+      "artifact_id": 18147140674,
+      "sample_fraction": 0.7,
+      "frame_file": "frame_4.jpg",
+      "average_hash_hex": "bfffc7e7e7b70000"
+    },
+    {
+      "episode": "episode_1",
+      "artifact_id": 18147140674,
+      "sample_fraction": 0.9,
+      "frame_file": "frame_5.jpg",
+      "average_hash_hex": "ffffffffff800000"
+    },
+    {
+      "episode": "episode_2",
+      "artifact_id": 18158822051,
+      "sample_fraction": 0.1,
+      "frame_file": "frame_1.jpg",
+      "average_hash_hex": "000000fcffff8f00"
+    },
+    {
+      "episode": "episode_2",
+      "artifact_id": 18158822051,
+      "sample_fraction": 0.3,
+      "frame_file": "frame_2.jpg",
+      "average_hash_hex": "0000001effff1900"
+    },
+    {
+      "episode": "episode_2",
+      "artifact_id": 18158822051,
+      "sample_fraction": 0.5,
+      "frame_file": "frame_3.jpg",
+      "average_hash_hex": "00ff00082fffff00"
+    },
+    {
+      "episode": "episode_2",
+      "artifact_id": 18158822051,
+      "sample_fraction": 0.7,
+      "frame_file": "frame_4.jpg",
+      "average_hash_hex": "003f001827fff100"
+    },
+    {
+      "episode": "episode_2",
+      "artifact_id": 18158822051,
+      "sample_fraction": 0.9,
+      "frame_file": "frame_5.jpg",
+      "average_hash_hex": "00000000ffffff00"
+    }
+  ]
+}

@@ -2,9 +2,9 @@ name: Godot Smoke Tests
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "qa/**"]
   pull_request:
-    branches: [main]
+    branches: [main, "feature/**", "qa/**"]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,8 @@ jobs:
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Run reusable hero prototype smoke test
         run: godot --headless --fixed-fps 18 --path godot/hero_factory_prototype --quit-after 540
+      - name: Exercise the Episode 3 Sky Fortress course in Godot
+        run: godot --headless --path godot/hero_factory_prototype --script res://sky_fortress_smoke_test.gd
       - name: Exercise every reusable hero motion state
         shell: bash
         run: |
@@ -63,6 +65,30 @@ jobs:
           sudo apt-get install -y xvfb libgl1-mesa-dri ffmpeg
       - name: Import the hero prototype
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
+      - name: Configure Episode 3 Sky Fortress capture fixture
+        run: |
+          cat > godot/hero_factory_prototype/episode_world_profile.json <<'EOF'
+          {
+            "profile_id": "episode_world_ci_sky_fortress_capture",
+            "episode_id": "EPISODE_3",
+            "theme": "sky_fortress",
+            "world_name": "Sky Fortress: Wind Citadel",
+            "layout": "elevated_zigzag_sky_bridge_rotating_wind_gates",
+            "reuse_previous_course": false
+          }
+          EOF
+          cat > godot/hero_factory_prototype/episode_script.json <<'EOF'
+          {
+            "title": "SKY FORTRESS: WIND CITADEL",
+            "scenes": [
+              {"start_seconds": 0, "end_seconds": 2, "beat_id": "hook", "motion_state": "idle", "caption": "A FLOATING FORTRESS!"},
+              {"start_seconds": 2, "end_seconds": 8, "beat_id": "challenge", "motion_state": "jump", "caption": "JUMP ABOVE THE CLOUDS!"},
+              {"start_seconds": 8, "end_seconds": 18, "beat_id": "near_miss", "motion_state": "stumble", "caption": "TIME THE WIND GATES!"},
+              {"start_seconds": 18, "end_seconds": 30, "beat_id": "finish", "motion_state": "run", "caption": "THE SKY BRIDGE IS AHEAD!"},
+              {"start_seconds": 30, "end_seconds": 48, "beat_id": "twist", "motion_state": "victory", "caption": "CITADEL CONQUERED!"}
+            ]
+          }
+          EOF
       - name: Capture a real rendered Godot viewport frame
         shell: bash
         env:
@@ -79,3 +105,14 @@ jobs:
           printf 'Godot MP4 probe: %s\n' "$probe"
           test "$probe" = "720,1280,12"
           test -s /tmp/godot-capture-probe.mp4
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/godot-capture-probe.mp4 -vf "select='not(mod(n,1))',scale=180:320,tile=4x3" -frames:v 1 /tmp/sky-fortress-contact-sheet.jpg
+      - name: Upload Sky Fortress renderer smoke evidence (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SKY FORTRESS GODOT SMOKE - NOT RELEASE
+          path: |
+            /tmp/godot-capture-probe.mp4
+            /tmp/sky-fortress-contact-sheet.jpg
+            /tmp/godot-capture-frames/frame_*.jpg
+          if-no-files-found: error
+          retention-days: 7

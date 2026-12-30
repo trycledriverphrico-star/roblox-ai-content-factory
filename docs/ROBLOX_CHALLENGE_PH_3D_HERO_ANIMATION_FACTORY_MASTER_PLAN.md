@@ -1337,3 +1337,53 @@ Manual owner-only GitHub Settings still required:
 2. Require pull requests and the relevant CI checks before merge; block force pushes and deletion.
 3. Restrict who may push/merge and keep public release credentials unavailable to CI.
 
+
+
+## 11. Episode identity, visual obstruction and evidence-based release gates — 2026-12-30
+
+This section is a binding update to the earlier reusable-factory architecture. The channel brand remains reusable and fixed, but **hero identity, course geometry and world composition are episode-specific and must be newly designed for each episode**. Do not interpret Stage 5's reusable-template wording as permission to reuse a previous episode's hero or world. The current creator-directed contract in `docs/WORKSTATION_EPISODE_IDENTITY_RULES.md` takes precedence.
+
+### 11.1 Mandatory visual review sequence
+1. Decode the complete candidate MP4 and verify duration, portrait dimensions, frame rate, codecs, audio stream and absence of decode errors.
+2. Generate a contact sheet plus timestamped frames covering every scene, camera transition, obstacle, finish and caption window. Always inspect suspected defect timestamps at full resolution.
+3. Confirm the new hero is clearly visible and performs the required actions across multiple shots; confirm the new course and environment are visibly distinct from every approved episode.
+4. Check camera clearance and occlusion: scenery, banners, towers, rotors, foreground platforms and decorative planes must never fill or materially obscure the portrait frame. A single screen-filling obstruction, blank/solid-color frame or hidden hero blocks the episode.
+5. Verify captions against the encoded video at cue boundaries and representative midpoints; verify the spoken narration, not only the caption manifest. Late, missing, clipped, unreadable or out-of-sync captions block release.
+6. Listen to the full narration/music/SFX mix. Stream presence and loudness statistics do not prove intelligibility, natural pacing, pronunciation or good balance.
+7. Verify branding, watermark absence, platform metadata, hashtags and title/description promise. Keep each item independently evidenced in the QA report.
+8. Any failed or unverified item remains FAIL or BLOCKED. Do not average away a critical defect or promote a workflow success into creator approval.
+
+### 11.2 Camera-corridor regression
+- Keep tall scenery, gold banners, turbine blades and other large decorative planes outside the active camera path for every shot.
+- Add automated scene-graph checks for scenery placement relative to the portrait-camera corridor and inspect the actual encoded frames; scene-graph checks alone do not prove that the final composition is clear.
+- For Sky Fortress, the latest candidate artifact `18203902784` from run `52661435781` is **BLOCKED**: full-resolution inspection found a large yellow obstruction across most of the frame at approximately 22–24 seconds. The candidate is not approved.
+- A corrective source change moved fortress towers/banners farther from the camera corridor and moved wind turbines farther outward; the new smoke-test guard checks these placements. This is a proposed correction only until the next CI render and its actual MP4/contact sheet pass inspection.
+
+### 11.3 Permanent release status
+All renders remain `DRAFT_ONLY / NOT_PUBLISHED`. CI success, artifact creation, pixel-difference checks and automated smoke tests are supporting evidence only. Human playback, semantic originality review, audio review, caption review, metadata review and the creator's separate approval are still required. No merge, upload, scheduling or public release is authorized by this quality workflow.
+
+
+### Verified follow-up — corrected Episode 3 artifact (2026-12-30)
+
+- Corrected source commit: `b5c8caa24b90b1947d8bf674f99d22cc7a9bbaa3`.
+- Python tests, Godot smoke tests and Episode 3 render workflow completed successfully (runs `52662627647`, `52662627693`, `52662627657`).
+- Draft artifact: `18204507545`, 5,733,480 bytes; episode workspace `E20261230_022618_65aa_sky_fortress_wind_citadel`.
+- The new actual MP4 was downloaded, fully decoded and inspected. It is 48 seconds, 720×1280 (9:16), 30 FPS, H.264 + AAC mono 22.05 kHz. Full FFmpeg decode completed without errors.
+- Targeted full-resolution checks at 22 and 24 seconds show the prior screen-filling yellow obstruction is gone; the hero, wind-gate course and platform route remain visible. The yellow frame visible later at 38–42 seconds is the intended finish/beacon gate geometry, not the former screen-filling rotor blade.
+- The 38-second victory caption is visible; the 42-second frame correctly has no stale victory caption after the cue ends at 40.642 seconds. The full contact sheet was also inspected.
+- This confirms the camera-corridor correction for the previously observed 22–24 second defect. It does **not** constitute full release QA or creator approval.
+
+### Remaining blockers before creator-ready handoff
+
+1. The sky environment is visually sparse and dominated by a large flat blue background; distant fortress depth, cloud coverage and atmospheric landmarks need improvement.
+2. Human listening to the complete encoded narration/music/SFX mix is still required. Manifest lists the female `en-US-AriaNeural` narrator and mixed music/SFX, but metadata and stream presence cannot prove naturalness, intelligibility or mix balance.
+3. Verify every caption cue against spoken words and timing across the full video, not only the sampled 22/24/38/42 second frames.
+4. Verify watermark absence and the fixed channel branding across the full MP4.
+5. Platform package (title, description, non-spam hashtags, YouTube tags and per-platform settings) is not present in this artifact and remains BLOCKED until separately generated and reviewed.
+6. Semantic originality of the hero and world still requires human review against approved Episodes 1 and 2.
+
+Status remains `DRAFT_ONLY / NOT_PUBLISHED / NOT_CREATOR_APPROVED`. No merge, upload, scheduling or public release.
+
+
+### Next corrective work item
+GitHub Issue [#8 — Episode 3 Sky Fortress: improve environmental depth and visual richness](https://github.com/trycledriverphrico-star/roblox-ai-content-factory/issues/8) records the remaining visual polish task: layered clouds, stronger distant fortress silhouettes, atmospheric depth, multi-scene visibility, and automated camera-clearance regressions. This is a blocking visual-quality task before creator-ready handoff. Do not weaken the no-obstruction checks or release boundary.

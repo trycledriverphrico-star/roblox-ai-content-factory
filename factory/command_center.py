@@ -61,6 +61,7 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     if not platforms or any(p not in allowed for p in platforms):
         raise ValueError("Platforms must be one or more of: youtube, facebook, tiktok.")
     episode_id = "E" + datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:4]
+    episode_number = len(_episode_dirs()) + 1
     folder = ROOT / f"{episode_id}_{_slug(title)}"
     folder.mkdir(parents=True, exist_ok=False)
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
@@ -70,7 +71,7 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
               "status": "pending", "attempts": 0, "outputs": [], "error": None}
              for key, name, deps in TASKS]
     manifest = {
-        "schema_version": 1, "episode_id": episode_id, "title": title,
+        "schema_version": 1, "episode_id": episode_id, "episode_number": episode_number, "title": title,
         "created_at": _now(), "updated_at": _now(), "status": "IN_PROGRESS",
         "brief": {"duration_seconds": duration, "language": language,
                   "platforms": platforms, "aspect_ratio": "9:16",
@@ -81,7 +82,7 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
         "human_review": {"required": True, "approved": False, "notes": []},
     }
     _write_json(folder / "episode.json", manifest)
-    brief = {"episode_id": episode_id, "title": title, "duration_seconds": duration,
+    brief = {"episode_id": episode_id, "episode_number": episode_number, "title": title, "duration_seconds": duration,
              "language": language, "platforms": platforms, "created_at": manifest["created_at"]}
     _write_json(folder / "brief.json", brief)
     log = folder / "logs" / "command-center.log"

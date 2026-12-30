@@ -1,0 +1,149 @@
+name: Episode 3 Sky Fortress Draft Render
+
+on:
+  push:
+    branches: ["qa/**"]
+  pull_request:
+    branches: ["feature/**", "qa/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sky-fortress-draft-render:
+    if: github.actor == 'trycledriverphrico-star'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+      - name: Install media and virtual-display tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core xvfb libgl1-mesa-dri
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+      - name: Create Episode 3 workspace
+        run: python -m factory create --episode "Sky Fortress Wind Citadel" --duration 48 --platforms youtube facebook tiktok
+      - name: Set explicit Episode 3 identity and world theme
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          folders = sorted(Path("episodes").glob("E*_sky_fortress_wind_citadel"))
+          assert folders, "Sky Fortress workspace was not created"
+          folder = folders[-1]
+          manifest_path = folder / "episode.json"
+          manifest = json.loads(manifest_path.read_text())
+          manifest["episode_number"] = 3
+          manifest["title"] = "Sky Fortress: Wind Citadel"
+          manifest["world_theme"] = "sky_fortress"
+          manifest["brief"]["episode_number"] = 3
+          manifest["brief"]["world_theme"] = "sky_fortress"
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+          brief_path = folder / "brief.json"
+          brief = json.loads(brief_path.read_text())
+          brief["episode_number"] = 3
+          brief["title"] = "Sky Fortress: Wind Citadel"
+          brief["world_theme"] = "sky_fortress"
+          brief_path.write_text(json.dumps(brief, indent=2) + "\n")
+          print(f"Configured Episode 3 Sky Fortress workspace: {folder}")
+          PY
+      - name: Run production departments through final MP4 render only
+        env:
+          FACTORY_RENDER_ENGINE: godot
+          FACTORY_REQUIRE_APPROVED_HERO: "1"
+        run: python -m factory run --max-tasks 9
+      - name: Verify rendered Episode 3 package and fail-closed release state
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          folders = sorted(Path("episodes").glob("E*_sky_fortress_wind_citadel"))
+          assert folders, "Episode 3 workspace is missing"
+          folder = folders[-1]
+          manifest = json.loads((folder / "episode.json").read_text())
+          render = json.loads((folder / "renders/render_manifest.json").read_text())
+          voice = json.loads((folder / "voice/voice_manifest.json").read_text())
+          captions = json.loads((folder / "captions/caption_manifest.json").read_text())
+          assets = json.loads((folder / "assets/asset_manifest.json").read_text())
+          hero = json.loads((folder / "assets/godot_project/episode_hero_profile.json").read_text())
+          world = json.loads((folder / "assets/godot_project/episode_world_profile.json").read_text())
+          video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
+
+          assert manifest["episode_number"] == 3
+          assert manifest["world_theme"] == "sky_fortress"
+          assert world["theme"] == "sky_fortress"
+          assert world["layout"] == "elevated_zigzag_sky_bridge_rotating_wind_gates"
+          assert hero["profile_id"] == f"episode_hero_{manifest['episode_id']}"
+          assert hero["approval"]["scope"] == "episode_specific_original_design"
+          assert hero["constraints"]["episode_specific_design"] is True
+          assert hero["constraints"]["palette_only_variation_forbidden"] is True
+          assert hero["design"]["hair_style"] and hero["design"]["outfit_silhouette"]
+          assert assets["environment"]["type"] == "sky_fortress"
+          assert render["duration_seconds"] == 48
+          assert render["frame_rate"] == 30
+          assert render["audio_tracks_mixed"] == [
+              "voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"
+          ]
+          assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
+          assert voice["voice"] == "en-US-AriaNeural", voice
+          assert voice["offline"] is False, voice
+          assert captions["cue_count"] > 0
+          assert captions["timing_basis"] == "measured_neural_voice_segment_duration_plus_0.25s_readability_hold"
+          voice_by_scene = {int(segment["scene"]): segment for segment in voice["segments"]}
+          for scene_number in {int(cue["scene"]) for cue in captions["cues"]}:
+              scene_cues = [cue for cue in captions["cues"] if int(cue["scene"]) == scene_number]
+              measured = voice_by_scene[scene_number]
+              latest_caption_end = max(float(cue["end_seconds"]) for cue in scene_cues)
+              assert latest_caption_end <= float(measured["start_seconds"]) + float(measured["audio_duration_seconds"]) + 0.251
+          assert video.is_file() and video.stat().st_size > 100_000
+
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-count_frames", "-show_streams",
+               "-of", "json", str(video)],
+              check=True, capture_output=True, text=True,
+          )
+          streams = json.loads(probe.stdout)["streams"]
+          video_stream = next(s for s in streams if s["codec_type"] == "video")
+          audio_streams = [s for s in streams if s["codec_type"] == "audio"]
+          assert (video_stream["width"], video_stream["height"]) == (720, 1280), video_stream
+          assert int(video_stream["nb_read_frames"]) == 1440, video_stream
+          assert audio_streams, "Rendered MP4 has no audio stream"
+          assert manifest["release"]["state"] == "NOT_PUBLISHED"
+          qa_task = next(t for t in manifest["tasks"] if t["id"] == "qa")
+          assert qa_task["status"] == "pending", "This CI job must stop before human QA approval."
+          print(f"PASS: {manifest['episode_id']} | Sky Fortress | 48s | 1440 frames | {video.stat().st_size} bytes | QA pending | NOT_PUBLISHED")
+          PY
+      - name: Build multi-scene contact sheet
+        run: |
+          folder="$(find episodes -maxdepth 1 -type d -name 'E*_sky_fortress_wind_citadel' | sort | tail -n 1)"
+          ffmpeg -hide_banner -loglevel error -y -i "$folder/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4" -vf "fps=1/4,scale=180:320,tile=4x3" -frames:v 1 "$folder/renders/previews/sky-fortress-contact-sheet.jpg"
+      - name: Upload Episode 3 draft render evidence (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: EPISODE 3 SKY FORTRESS - DRAFT ONLY - NOT RELEASE
+          path: |
+            episodes/E*_sky_fortress_wind_citadel/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
+            episodes/E*_sky_fortress_wind_citadel/renders/render_manifest.json
+            episodes/E*_sky_fortress_wind_citadel/renders/previews/sky-fortress-contact-sheet.jpg
+            episodes/E*_sky_fortress_wind_citadel/voice/voice_manifest.json
+            episodes/E*_sky_fortress_wind_citadel/captions/caption_manifest.json
+            episodes/E*_sky_fortress_wind_citadel/assets/asset_manifest.json
+          if-no-files-found: error
+          retention-days: 7
