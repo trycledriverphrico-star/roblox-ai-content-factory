@@ -87,13 +87,18 @@ func _process(delta: float) -> void:
 		animated_wind_lift.position = route[5].lerp(route[6], lift_travel) + Vector3(0.0, lift_offset, 0.0)
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 1))
+	var collection_scene := _scene_at_time(elapsed)
+	var collection_start := float(collection_scene.get("start_seconds", 0.0))
+	var collection_end := maxf(float(collection_scene.get("end_seconds", collection_start + 1.0)), collection_start + 1.0)
+	var collection_progress := clampf((elapsed - collection_start) / (collection_end - collection_start), 0.0, 1.0)
 	for key_index in range(animated_wind_key_rings.size()):
 		var key_ring: MeshInstance3D = animated_wind_key_rings[key_index]
 		key_ring.rotation.y += delta * (1.8 + float(key_index) * 0.25)
 		key_ring.scale = Vector3.ONE * (1.0 + sin(elapsed * 3.2 + float(key_index)) * 0.08)
-		# All three collectibles stay visible throughout the collection beat.
-		# Their stations lie along the hero's route from waypoint 1 through 3.
-		key_ring.visible = active_scene_number <= 2
+		# Show each wind key at its own station, then visibly remove it as the
+		# hero reaches that station during the collection beat.
+		var collected := active_scene_number > 2 or (active_scene_number == 2 and collection_progress >= (float(key_index + 1) / 3.0 - 0.05))
+		key_ring.visible = active_scene_number == 1 or (active_scene_number == 2 and not collected)
 	var reveal_garden := str(active_scene.get("beat_id", "")) == "twist" or elapsed >= 38.0
 	for sprite in animated_cloud_sprites:
 		sprite.visible = reveal_garden
@@ -474,32 +479,41 @@ func _camera_offset_for_scene() -> Vector3:
 
 
 func _update_camera(delta: float) -> void:
-	if camera == null:
+	if camera == null or route.size() < 7:
 		return
 	var scene := _scene_at_time(elapsed)
 	var scene_number := int(scene.get("scene", 1))
 	var offset := _camera_offset_for_scene()
-	var focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
-	var sky_world := str(world_profile.get("theme", "")) == "sky_fortress"
-	if sky_world:
-		# Track the actual hero across every station. Fixed route anchors made
-		# the hero and props appear almost stationary in the portrait render.
-		# A small look-ahead keeps the next collectible/console/lift in view.
-		var look_ahead := Vector3.ZERO
-		match scene_number:
-			1: look_ahead = Vector3(0.8, 0.15, 0.0)
-			2: look_ahead = Vector3(0.9, 0.15, 0.0)
-			3: look_ahead = Vector3(0.0, 0.25, -0.8)
-			4: look_ahead = Vector3(0.0, 0.35, 0.0)
-			5: look_ahead = Vector3(1.4, 0.45, 0.0)
-		focus += look_ahead
-		var smoothing := 1.0 - exp(-4.8 * maxf(delta, 0.0))
-		camera.global_position = camera.global_position.lerp(focus + offset, smoothing)
-		camera.look_at(focus, Vector3.UP)
-		return
-	var target := hero.global_position + offset
-	var smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
-	camera.global_position = camera.global_position.lerp(target, smoothing)
+	var focus := route[0] + Vector3(0.0, 1.0, 0.0)
+	var scene_start := float(scene.get("start_seconds", 0.0))
+	var scene_end := maxf(float(scene.get("end_seconds", scene_start + 1.0)), scene_start + 0.001)
+	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
+	# Cinematic station framing: the camera holds on the action area while the
+	# hero crosses the frame. Following the hero 1:1 cancels visible world motion
+	# (especially the wind-lift ride) and makes every beat look like one still shot.
+	match scene_number:
+		1:
+			focus = route[0].lerp(route[1], 0.45) + Vector3(0.0, 1.0, 0.0)
+		2:
+			var station_index := 1
+			if progress >= 0.30 and progress < 0.64:
+				station_index = 2
+			elif progress >= 0.64:
+				station_index = 3
+			focus = route[station_index] + Vector3(0.0, 1.0, 0.0)
+		3:
+			# Keep the symbol console in the shot while the hero approaches and
+			# activates its three rune dials.
+			focus = route[4] + Vector3(0.0, 1.0, -1.4)
+		4:
+			# A fixed midpoint makes the hero and lift visibly travel upward/across
+			# the shot instead of the camera cancelling their movement.
+			focus = route[5].lerp(route[6], 0.52) + Vector3(0.0, 1.0, 0.0)
+		5:
+			# Hold the camera over the garden entrance as the hero walks into it.
+			focus = route[6] + Vector3(3.4, 1.2, 0.0)
+	var smoothing := 1.0 - exp(-2.6 * maxf(delta, 0.0))
+	camera.global_position = camera.global_position.lerp(focus + offset, smoothing)
 	camera.look_at(focus, Vector3.UP)
 
 func _mat(color: Color, emission := false) -> StandardMaterial3D:
