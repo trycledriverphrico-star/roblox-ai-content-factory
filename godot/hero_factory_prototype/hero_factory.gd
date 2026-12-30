@@ -350,7 +350,8 @@ func play_motion(state: String, phase: float = 0.0) -> void:
 	animation_state = state
 	animation_phase = phase
 	match state:
-		"idle": _pose_idle(phase)		"walk": _pose_walk(phase)
+		"idle": _pose_idle(phase)
+		"walk": _pose_walk(phase)
 		"run": _pose_run(phase)
 		"jump", "airborne": _pose_jump(phase)
 		"fall": _pose_fall(phase)
