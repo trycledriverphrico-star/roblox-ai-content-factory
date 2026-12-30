@@ -882,14 +882,17 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 		# Use compact torus rings parented to the moving lift. The old flattened
 		# spheres were oversized static discs that obscured the puzzle and hero.
 		var ring_mesh := TorusMesh.new()
-		ring_mesh.inner_radius = 0.055
-		ring_mesh.outer_radius = 0.72 + float(lift_ring) * 0.12
+		ring_mesh.inner_radius = 0.025
+		# Keep the animated lift airflow as three slim, separated accents.
+		# Larger stacked horizontal rings collapsed into a solid cyan orb in
+		# the portrait camera and obscured the rider and platform.
+		ring_mesh.outer_radius = 0.32 + float(lift_ring) * 0.10
 		ring_mesh.rings = 24
 		ring_mesh.ring_segments = 8
 		var ring := MeshInstance3D.new()
 		ring.name = "WindLiftAirRing_%02d" % lift_ring
 		ring.mesh = ring_mesh
-		ring.position = Vector3(0.0, 0.42 + float(lift_ring) * 0.24, 0.0)
+		ring.position = Vector3(0.0, 0.24 + float(lift_ring) * 0.34, 0.0)
 		ring.material_override = cyan
 		animated_wind_lift.add_child(ring)
 		animated_wind_lift_rings.append(ring)
