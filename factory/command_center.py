@@ -8,7 +8,6 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from .orchestrator import build_plan, retry_failed
-from .preflight import preflight_manifest
 
 TASKS = [
     ("story", "Story Room", []),
@@ -107,10 +106,6 @@ def validate(folder: Path) -> list[str]:
         m = _read_json(manifest_path)
     except (OSError, json.JSONDecodeError) as exc:
         return [f"Cannot read episode.json: {exc}"]
-    try:
-        preflight_manifest(m)
-    except ValueError as exc:
-        errors.extend(str(exc).splitlines())
     for key in ("schema_version", "episode_id", "title", "brief", "tasks", "release"):
         if key not in m: errors.append(f"Missing manifest field: {key}")
     if not isinstance(m.get("tasks"), list) or not m.get("tasks"):
@@ -158,7 +153,6 @@ def main(argv: list[str] | None = None) -> int:
     p_run = sub.add_parser("run", help="Execute registered local departments whose dependencies are passed.")
     p_run.add_argument("--episode-dir", type=Path)
     p_run.add_argument("--max-tasks", type=int, default=12)
-    p_run.add_argument("--max-workers", type=int, default=3, help="Parallel independent departments (1-3); heavy render remains isolated.")
     p_workers = sub.add_parser("workers", help="Show honest specialist worker implementation status.")
     p_validate = sub.add_parser("validate", help="Validate the latest or selected episode manifest.")
     p_validate.add_argument("--episode-dir", type=Path)
@@ -210,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.max_tasks < 1:
                 raise ValueError("--max-tasks must be at least 1.")
             from .runtime import run_available_tasks
-            result = run_available_tasks(folder, max_tasks=args.max_tasks, max_workers=args.max_workers)
+            result = run_available_tasks(folder, max_tasks=args.max_tasks)
             run_manifest = _read_json(folder / "episode.json")
             print(f"WORKSTATION RUN — {run_manifest['episode_id']}")
             print("Completed: " + (", ".join(result["completed"]) if result["completed"] else "none"))
