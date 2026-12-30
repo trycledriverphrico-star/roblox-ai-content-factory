@@ -220,3 +220,9 @@ def test_creator_review_metadata_is_adapted_per_platform():
     assert '"#FacebookReels"' in source
     assert '"#TikTokGaming"' in source
     assert 'copy = platform_copy[platform]' in source
+
+
+def test_final_audio_mix_keeps_true_peak_headroom_for_aac_encode():
+    source = Path("factory/departments.py").read_text()
+    assert "loudnorm=I=-16:LRA=11:TP=-3.0" in source
+    assert "alimiter=limit=0.85[aout]" in source
