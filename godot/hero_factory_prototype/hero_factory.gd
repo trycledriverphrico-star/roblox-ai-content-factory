@@ -1065,7 +1065,8 @@ func _build_underwater_temple_course() -> void:
 		Vector3(6.0, 0.72, -3.4), Vector3(9.1, 0.35, -0.6),
 		Vector3(12.2, 0.82, 2.4), Vector3(15.4, 1.05, 0.4),
 		Vector3(18.7, 1.35, -2.0)
-	]	_box(self, "TempleEntryLanding", Vector3(3.3, 0.62, 3.1), Vector3(-0.1, -0.30, 0.0), stone)
+	]
+	_box(self, "TempleEntryLanding", Vector3(3.3, 0.62, 3.1), Vector3(-0.1, -0.30, 0.0), stone)
 	for i in range(1, route.size()):
 		var p: Vector3 = route[i]
 		_box(self, "AncientSteppedStone_%02d" % i, Vector3(2.35, 0.48, 2.2), p + Vector3(0.0, -0.24, 0.0), stone_light if i % 2 == 0 else stone)
