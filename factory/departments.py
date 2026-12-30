@@ -753,6 +753,35 @@ def run_audio(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 
+def _caption_chunks(line: str, max_chars: int = 42) -> list[str]:
+    """Split captions at balanced word boundaries instead of leaving short orphan phrases."""
+    words = line.split()
+    chunks: list[str] = []
+    while words:
+        remaining = " ".join(words)
+        if len(remaining) <= max_chars:
+            chunks.append(remaining)
+            break
+        candidates = []
+        for split_at in range(1, len(words)):
+            left = " ".join(words[:split_at])
+            right = " ".join(words[split_at:])
+            if len(left) <= max_chars and len(right) <= max_chars and len(left) >= 14 and len(right) >= 14:
+                candidates.append((abs(len(left) - len(right)), split_at, left))
+        if candidates:
+            _, split_at, left = min(candidates, key=lambda item: (item[0], -item[1]))
+        else:
+            valid = [i for i in range(1, len(words)) if len(" ".join(words[:i])) <= max_chars]
+            if not valid:
+                chunks.append(words.pop(0))
+                continue
+            split_at = max(valid)
+            left = " ".join(words[:split_at])
+        chunks.append(left)
+        words = words[split_at:]
+    return chunks
+
+
 def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Generate scene-synchronized SRT and WebVTT caption files."""
     script_path = folder / "script" / "script.json"
@@ -775,16 +804,7 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
         line = " ".join(str(scene.get("caption") or scene.get("narration") or "").split())
         if not line:
             continue
-        chunks, current = [], ""
-        for word in line.split():
-            candidate = (current + " " + word).strip()
-            if current and len(candidate) > 42:
-                chunks.append(current)
-                current = word
-            else:
-                current = candidate
-        if current:
-            chunks.append(current)
+        chunks = _caption_chunks(line, max_chars=42)
         start, end = float(scene["start_seconds"]), float(scene["end_seconds"])
         if end <= start:
             raise ValueError("Invalid caption scene time range.")
