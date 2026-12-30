@@ -30,7 +30,7 @@ class EpisodeVarietyTests(unittest.TestCase):
             ["explore", "collect_items", "solve_puzzle", "ride_lift", "discover_and_celebrate"],
         )
         self.assertIn("three wind keys", story["premise"])
-        self.assertIn("secret sky garden", story["ending"].lower())
+        self.assertIn("hidden sky garden", story["ending"].lower())
 
     def test_sky_rescue_script_has_the_selected_hook_and_all_story_actions(self):
         manifest = {
