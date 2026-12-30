@@ -655,7 +655,7 @@ func _build_sky_fortress_course() -> void:
 	# Floating fortress towers, turbine silhouettes and wind-streaming banners.
 	for tower_index in range(6):
 		var tx := -2.0 + float(tower_index) * 5.2
-		var tz := -13.0 if tower_index % 2 == 0 else 13.0
+		var tz := -24.0 if tower_index % 2 == 0 else 24.0
 		var height := 5.2 + float(tower_index % 3) * 1.4
 		_box(self, "DistantFloatingFortressTower_%02d" % tower_index, Vector3(2.0, height, 2.0), Vector3(tx, height * 0.5 - 0.6, tz), stone)
 		_box(self, "TowerCrown_%02d" % tower_index, Vector3(2.8, 0.42, 2.8), Vector3(tx, height + 0.15, tz), stone_light)
@@ -675,7 +675,7 @@ func _build_sky_fortress_course() -> void:
 		banner.rotation.z = deg_to_rad(-8.0 if tower_index % 2 == 0 else 8.0)
 	# Wind turbines sit on the outer towers as recognizable sky-world landmarks.
 	for turbine_index in range(3):
-		var turbine_pos := Vector3(4.0 + float(turbine_index) * 7.0, 5.5, -15.5)
+		var turbine_pos := Vector3(4.0 + float(turbine_index) * 7.0, 5.5, -27.0)
 		_box(self, "WindTurbineMast_%02d" % turbine_index, Vector3(0.22, 4.0, 0.22), turbine_pos, stone_light)
 		var turbine_hub := _scenic_sphere("WindTurbineHub_%02d" % turbine_index, turbine_pos + Vector3(0.0, 2.1, 0.0), Vector3(0.42, 0.42, 0.42), gold)
 		for blade_index in range(3):
