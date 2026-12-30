@@ -72,8 +72,11 @@ jobs:
           PY
 
 
+  # Heavy Godot rendering is handled by the dedicated Episode 3 workflow on pushes.
+  # Keep this end-to-end Godot render available for explicit manual validation only,
+  # avoiding two expensive full renders competing on the same workstation/runner cycle.
   godot-render-e2e:
-    if: github.actor == 'trycledriverphrico-star'
+    if: github.actor == 'trycledriverphrico-star' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
