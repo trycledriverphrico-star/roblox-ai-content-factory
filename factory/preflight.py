@@ -71,7 +71,7 @@ def preflight_manifest(manifest: dict[str, Any]) -> None:
     """Raise a precise error before any worker runs when the graph is unsafe."""
     errors = validate_task_graph(manifest)
     if errors:
-        raise ValueError("WORKSTATION PREFLIGHT FAILED:\\n- " + "\\n- ".join(errors))
+        raise ValueError("WORKSTATION PREFLIGHT FAILED:\n- " + "\n- ".join(errors))
     release = manifest.get("release", {})
     if isinstance(release, dict) and release.get("state") not in (None, "NOT_PUBLISHED", "DRAFT_ONLY"):
         raise ValueError("WORKSTATION PREFLIGHT FAILED: release state must remain DRAFT_ONLY / NOT_PUBLISHED.")
