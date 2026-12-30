@@ -105,3 +105,10 @@ def test_sky_island_rescue_keys_are_centered_distinct_torus_collectibles():
     assert "var ring_mesh := TorusMesh.new()" in source
     assert 'key_ring.name = "WindKeyRing_%02d" % key_index' in source
     assert "ring_mesh.outer_radius = 0.34" in source
+
+def test_creator_review_package_covers_all_three_channel_destinations():
+    source = Path("factory/departments.py").read_text()
+    assert 'platforms = ["youtube", "facebook", "tiktok"]' in source
+    assert '"youtube", "facebook", "tiktok"' in source
+    assert '"status": "MANUAL_ACTION_REQUIRED"' in source
+    assert '"publish_at": None' in source
