@@ -130,3 +130,9 @@ def test_sky_island_rescue_lift_ascent_is_readable_against_camera_anchor():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "var lift_offset := lerpf(0.9, 3.2, lift_travel)" in source
     assert "var lift_anchor_y := route[5].y + 1.0 + progress * 0.12" in source
+
+
+def test_godot_motion_match_cases_are_separate_statements():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert '"idle": _pose_idle(phase)\n\t\t"walk": _pose_walk(phase)' in source
+    assert '"idle": _pose_idle(phase)\t\t"walk":' not in source
