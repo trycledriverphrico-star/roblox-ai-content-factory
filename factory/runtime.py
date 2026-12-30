@@ -19,6 +19,15 @@ def _append_log(folder: Path, message: str) -> None:
         handle.write(f"[{_now()}] {message}\n")
 
 
+def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    """Hash large render artifacts with bounded memory instead of loading them whole."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(chunk_size), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _verify_outputs(folder: Path, outputs: list[str]) -> list[dict[str, Any]]:
     if not outputs:
         raise ValueError("Department returned no output files.")
@@ -35,7 +44,7 @@ def _verify_outputs(folder: Path, outputs: list[str]) -> list[dict[str, Any]]:
         verified.append({
             "path": candidate.relative_to(root).as_posix(),
             "size_bytes": candidate.stat().st_size,
-            "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(),
+            "sha256": _sha256_file(candidate),
         })
     return verified
 
