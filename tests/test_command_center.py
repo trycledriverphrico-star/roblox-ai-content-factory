@@ -214,6 +214,7 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertTrue(any("Duplicate task id" in error for error in errors))
 
                 manifest = json.loads(path.read_text(encoding="utf-8"))
+                manifest["tasks"][1]["id"] = "script"
                 manifest["tasks"][0]["depends_on"] = ["script"]
                 path.write_text(json.dumps(manifest), encoding="utf-8")
                 errors = validate(folder)
