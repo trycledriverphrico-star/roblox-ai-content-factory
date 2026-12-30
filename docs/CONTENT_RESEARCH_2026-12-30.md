@@ -114,3 +114,30 @@ Once a creator-approved video is actually released, capture available metrics at
 - The selected concept remains THE LAST WIND BEACON: SKY ISLAND RESCUE, as a researched draft concept.
 - This file does not establish that the renderer has already produced every described prop, cloud sprite, interaction, or animation. Those are verified only after inspecting the actual rendered MP4.
 - All content remains DRAFT_ONLY / NOT_PUBLISHED. Research does not approve merging, scheduling, uploading, or public release.
+
+
+## 9. Viewer-first creative rules and selected episode lock
+
+### First frame and retention
+The first frame must show the fading sky island/beacon problem or a compelling action immediately. Avoid a logo-only intro. The spoken hook, first-frame visual, and ending payoff must match; never promise a reveal that the actual episode does not deliver. Evaluate the opening by whether viewers choose to watch, then use average view duration, average percentage viewed, completion/retention, and audience feedback where each platform makes them available.
+
+### Platform-specific guidance, not generic hacks
+- Check current account-specific Best Practices or native creator guidance before packaging each batch, including Instagram's Professional Dashboard where accessible.
+- Record the date checked and the relevant recommendation. If account-specific guidance or analytics are inaccessible, mark it unavailable rather than inventing personalization.
+- Adapt titles, captions, opening text, and genuine comment prompts to each platform while keeping one original master video.
+- Use only a small number of accurate, relevant hashtags. Do not treat hashtag count as a growth strategy.
+- Do not force daily uploads. No daily quota is required; choose a sustainable cadence based on quality and verified audience interest.
+
+### Selected next episode — THE LAST WIND BEACON: SKY ISLAND RESCUE
+Hook: "This sky island is losing its light… can one explorer save it?"
+
+1. **Explore:** reveal the island fading into darkness; the hero discovers and inspects a glowing map.
+2. **Collect:** search three distinct locations and visibly collect the three missing wind keys.
+3. **Solve:** interact with the symbol console; show the symbols changing and the beacon mechanism responding.
+4. **Ride:** board and ride the wind lift to the beacon platform; avoid replacing this with repetitive jumping.
+5. **Reveal:** restore the beacon, open the secret sky garden, introduce friendly cloud sprites, and finish with a clear celebratory payoff.
+
+The hero, island, key stations, puzzle console, lift, garden, and cloud sprites must be visibly present and animated in the rendered MP4. If any element is not supported by the current renderer, log it as a blocking implementation gap. A written storyboard is not evidence of a finished visual.
+
+### Success criteria
+Success is not "many hashtags" or "posted every day." It is a truthful first-frame promise, viewers choosing to watch, strong story progression/payoff, audience retention, meaningful feedback, and original creative work. Compare metrics at equivalent video ages and use small samples cautiously. No view or virality outcome is guaranteed.
