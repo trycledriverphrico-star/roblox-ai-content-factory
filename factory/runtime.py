@@ -7,7 +7,7 @@ from typing import Any
 
 from .command_center import _now, _read_json, _write_json
 from .departments import HANDLERS
-from .orchestrator import build_plan
+from .orchestrator import build_plan\nfrom .preflight import preflight_manifest
 
 
 def _append_log(folder: Path, message: str) -> None:
