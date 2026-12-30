@@ -101,3 +101,12 @@ This is a real integration issue to refine: automated technical QA should report
 ## 8. Definition of done
 
 The automation target is met only when a fresh episode can run from approved brief to a complete, technically verified creator-review bundle with one controlled workflow, reproducible evidence, bounded automatic fixes, and a clear human approval gate. No episode is called ready until its actual video/audio and required review evidence have been inspected. Public release remains separately controlled by the creator.
+
+
+## 9. Episode-to-episode creative variety (mandatory)
+
+- Every new episode must generate a fresh hero identity and visible 3D silhouette changes, not merely a palette swap. Vary face proportions, hair shape, headwear, outfit silhouette, skin tone, and a visible accessory set (for example a crystal pack, short cape, shoulder companion, or tool belt) while retaining a friendly smile and channel identity.
+- Story beats must contain at least four distinct activity types when the runtime permits. Examples include exploring, collecting objects, interacting with machinery, solving a puzzle, climbing, riding a lift, sliding, gliding, helping a character, or discovering a secret.
+- Repeated platform jumping is optional and must not be the default action loop. The renderer must follow the scene's activity/motion cues and visibly change the hero's pose and action between scenes.
+- QA must fail if the script's scene list is effectively a repeated jump sequence or if the generated hero profile lacks episode-specific identity and accessory geometry. Human review still confirms semantic originality from the actual rendered preview.
+- A new story template is not proof of a completed visual result. Rerun the full Godot render, inspect multiple frames, and compare against previous approved episodes before presenting the new preview as ready.
