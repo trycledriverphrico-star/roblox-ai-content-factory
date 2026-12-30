@@ -11,7 +11,7 @@ def test_sky_island_rescue_traverses_all_five_story_beats():
 def test_sky_island_rescue_lift_travels_to_beacon_platform():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "var lift_travel := _ease_in_out(clampf((lift_progress - 0.42) / 0.58, 0.0, 1.0))" in source
-    assert "var lift_offset := lerpf(0.9, 2.5, lift_travel)" in source
+    assert "var lift_offset := lerpf(0.9, 3.2, lift_travel)" in source
     assert "animated_wind_lift.position = route[5].lerp(route[6], lift_travel)" in source
 
 
@@ -29,7 +29,7 @@ def test_sky_island_rescue_camera_frames_each_story_location():
     assert "sky_focus = hero_focus.lerp(key_focus, 0.24)" in source
     assert "sky_focus = hero_focus.lerp(console_focus, 0.30)" in source
     assert "sky_focus = hero_focus.lerp(lift_focus, 0.22)" in source
-    assert "var lift_anchor_y := route[5].y + 1.0 + progress * 0.35" in source
+    assert "var lift_anchor_y := route[5].y + 1.0 + progress * 0.12" in source
     assert "sky_focus.y = lift_anchor_y" in source
     assert "sky_focus = hero_focus.lerp(garden_focus, 0.30)" in source
     assert "camera.fov = 52.0" in source
@@ -114,3 +114,19 @@ def test_creator_review_package_covers_all_three_channel_destinations():
     assert '"youtube", "facebook", "tiktok"' in source
     assert '"status": "MANUAL_ACTION_REQUIRED"' in source
     assert '"publish_at": None' in source
+
+
+def test_sky_island_rescue_opens_on_hero_and_map_without_camera_drift():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "# Snap the first frame to the opening composition" in source
+    assert "_update_camera(10.0)" in source
+    assert '"WindMapFrame"' in source
+    assert '"WindMapScreen"' in source
+    assert '"WindMapKeyMarker_%02d"' in source
+    assert '"WindMapRouteLine"' in source
+
+
+def test_sky_island_rescue_lift_ascent_is_readable_against_camera_anchor():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "var lift_offset := lerpf(0.9, 3.2, lift_travel)" in source
+    assert "var lift_anchor_y := route[5].y + 1.0 + progress * 0.12" in source
