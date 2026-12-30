@@ -37,6 +37,7 @@ var hero_profile: Dictionary = {}
 var hero_instance: Dictionary = {}
 var world_profile: Dictionary = {}
 var animated_wind_lift: Node3D
+var animated_wind_key_rings: Array[MeshInstance3D] = []
 var animated_cloud_sprites: Array[Node3D] = []
 var rescue_beacon_material: StandardMaterial3D
 var garden_gate_left: Node3D
@@ -72,6 +73,12 @@ func _process(delta: float) -> void:
 	if animated_wind_lift != null:
 		animated_wind_lift.position.y = 0.9 + 1.05 * (0.5 + 0.5 * sin(elapsed * 1.15))
 	var active_scene := _scene_at_time(elapsed)
+	var active_scene_number := int(active_scene.get("scene", 1))
+	for key_index in range(animated_wind_key_rings.size()):
+		var key_ring: MeshInstance3D = animated_wind_key_rings[key_index]
+		key_ring.rotation.y += delta * (1.8 + float(key_index) * 0.25)
+		key_ring.scale = Vector3.ONE * (1.0 + sin(elapsed * 3.2 + float(key_index)) * 0.08)
+		key_ring.visible = active_scene_number <= (2 if key_index < 2 else 3)
 	var reveal_garden := str(active_scene.get("beat_id", "")) == "twist" or elapsed >= 38.0
 	for sprite in animated_cloud_sprites:
 		sprite.visible = reveal_garden
@@ -418,12 +425,15 @@ func _camera_offset_for_scene() -> Vector3:
 	var scene := _scene_at_time(elapsed)
 	if str(world_profile.get("theme", "")) == "sky_fortress":
 		match str(scene.get("beat_id", "challenge")):
-			"hook": return Vector3(9.5, 6.2, -12.0)
-			"challenge": return Vector3(9.5, 5.6, -10.5)
-			"near_miss": return Vector3(11.0, 5.8, -11.5)
-			"finish": return Vector3(11.5, 6.2, -12.0)
-			"twist": return Vector3(13.0, 7.8, -16.0)
-		return Vector3(10.0, 5.8, -11.5)
+			# Bring the portrait camera closer so the hero, collectibles and puzzle
+			# occupy readable screen space instead of shrinking into the skyline.
+			"hook": return Vector3(7.0, 4.8, -8.5)
+			"challenge": return Vector3(6.4, 4.2, -7.8)
+			"near_miss": return Vector3(6.8, 4.0, -7.5)
+			"finish": return Vector3(6.0, 4.0, -7.2)
+			# Pull back only for the garden reveal, not for the whole episode.
+			"twist": return Vector3(8.5, 5.5, -10.5)
+		return Vector3(6.4, 4.2, -7.8)
 	if str(world_profile.get("theme", "")) == "underwater_temple":
 		match str(scene.get("beat_id", "challenge")):
 			"hook": return Vector3(8.8, 5.8, -10.5)
@@ -453,7 +463,17 @@ func _update_camera(delta: float) -> void:
 	var smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
 	camera.global_position = camera.global_position.lerp(target, smoothing)
 	var look_target := hero.global_position + Vector3(0.0, 1.15, 0.0)
-	if str(_scene_at_time(elapsed).get("beat_id", "")) == "twist":
+	var active_beat := str(_scene_at_time(elapsed).get("beat_id", ""))
+	if str(world_profile.get("theme", "")) == "sky_fortress":
+		match active_beat:
+			"hook": look_target += Vector3(1.5, 0.9, 0.0)
+			"challenge": look_target += Vector3(1.8, 0.6, 0.0)
+			"near_miss": look_target += Vector3(1.3, 0.9, 0.0)
+			"finish": look_target += Vector3(1.6, 0.8, 0.0)
+			# The garden is six units beyond the final landing; aim toward it
+			# so the gate opening and cloud sprites enter the actual portrait frame.
+			"twist": look_target += Vector3(3.8, 1.3, 0.0)
+	elif active_beat == "twist":
 		look_target += Vector3(1.2, 0.65, 0.0)
 	camera.look_at(look_target, Vector3.UP)
 
@@ -768,6 +788,7 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 		_box(self, "WindKeyPedestal_%02d" % key_index, Vector3(0.92, 0.34, 0.92), key_pos + Vector3(0.0, -0.55, 0.0), stone_light)
 		var key_ring := _scenic_sphere("WindKeyRing_%02d" % key_index, key_pos, Vector3(0.30, 0.30, 0.12), gold)
 		key_ring.rotation.z = deg_to_rad(35.0 + float(key_index) * 18.0)
+		animated_wind_key_rings.append(key_ring)
 		_box(self, "WindKeyStem_%02d" % key_index, Vector3(0.12, 0.62, 0.12), key_pos + Vector3(0.0, -0.30, 0.0), gold)
 		for tooth_index in range(2):
 			_box(self, "WindKeyTooth_%02d_%02d" % [key_index, tooth_index], Vector3(0.25, 0.10, 0.12), key_pos + Vector3(0.16, -0.48 - float(tooth_index) * 0.16, 0.0), gold)
