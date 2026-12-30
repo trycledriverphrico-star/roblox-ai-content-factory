@@ -115,7 +115,20 @@ func _process(delta: float) -> void:
 		sprite.visible = reveal_garden
 		sprite.position.y = sprite.get_meta("base_y", 4.0) + sin(elapsed * 2.2 + float(sprite.get_meta("phase", 0.0))) * 0.18
 	if rescue_beacon_material != null:
-		rescue_beacon_material.emission_energy_multiplier = 0.18 if not reveal_garden else 2.2 + sin(elapsed * 4.0) * 0.25
+		# The opening beacon visibly flickers weakly to establish the island's
+		# failing light; matching the console then restores its glow before the
+		# garden reveal, rather than leaving it dark until the final scene.
+		var beacon_energy := 0.18
+		if active_scene_number == 1:
+			beacon_energy = 0.08 + (0.10 * (0.5 + 0.5 * sin(elapsed * 8.0)))
+		elif active_scene_number == 3:
+			var beacon_start := float(active_scene.get("start_seconds", 18.0))
+			var beacon_end := maxf(float(active_scene.get("end_seconds", 27.0)), beacon_start + 0.001)
+			var restore_progress := clampf((elapsed - beacon_start) / (beacon_end - beacon_start), 0.0, 1.0)
+			beacon_energy = lerpf(0.18, 1.65, restore_progress)
+		elif reveal_garden:
+			beacon_energy = 2.2 + sin(elapsed * 4.0) * 0.25
+		rescue_beacon_material.emission_energy_multiplier = beacon_energy
 	if garden_gate_left != null and garden_gate_right != null:
 		var reveal_progress := 1.0 if reveal_garden else 0.0
 		garden_gate_left.rotation.y = -reveal_progress * 0.95
@@ -169,7 +182,8 @@ func _update_hero(delta: float) -> void:
 	elif beat_index == 3:
 		cue_state = "climb"
 	elif beat_index == 4:
-		cue_state = "victory"
+		# The final story beat is an expressive dance/celebration, not a static victory pose.
+		cue_state = "dance"
 	play_motion(cue_state, fposmod(elapsed * 0.75, 1.0))
 	if cue_state == "climb" and not (beat_index == 3 and progress >= 0.42):
 		hero.position.y += sin(progress * PI * 2.0) * 0.12
