@@ -40,7 +40,7 @@ class WorkstationPreflightTests(unittest.TestCase):
     def test_release_guard_cannot_be_disabled(self):
         manifest = {"tasks": [{"id": "story", "status": "pending", "depends_on": []}],
                     "release": {"state": "NOT_PUBLISHED", "approval_required": False}}
-        with self.assertRaisesRegex(ValueError, "approval gate cannot be disabled"):
+        with self.assertRaisesRegex(ValueError, "explicit creator approval must be required"):
             preflight_manifest(manifest)
 
     def test_registry_does_not_claim_planned_specialists_are_active(self):
