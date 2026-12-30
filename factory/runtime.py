@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
 import traceback
 from typing import Any
 
@@ -31,7 +32,11 @@ def _verify_outputs(folder: Path, outputs: list[str]) -> list[str]:
             raise FileNotFoundError(f"Declared output was not created: {item}")
         if candidate.stat().st_size == 0:
             raise ValueError(f"Output file is empty: {item}")
-        verified.append(candidate.relative_to(root).as_posix())
+        verified.append({
+            "path": candidate.relative_to(root).as_posix(),
+            "size_bytes": candidate.stat().st_size,
+            "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(),
+        })
     return verified
 
 
@@ -67,7 +72,8 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             manifest = _read_json(manifest_path)
             task = next(item for item in manifest["tasks"] if item.get("id") == task_id)
             task["status"] = "passed"
-            task["outputs"] = verified
+            task["outputs"] = [item["path"] for item in verified]
+            task["output_evidence"] = verified
             task["completed_at"] = _now()
             task["error"] = None
             manifest["updated_at"] = _now()
