@@ -15,6 +15,7 @@ class RuntimeTests(unittest.TestCase):
         manifest = {
             "episode_id": "E_TEST",
             "status": "IN_PROGRESS",
+            "release": {"state": "NOT_PUBLISHED", "approval_required": True, "approved": False},
             "tasks": [
                 {"id": "first", "depends_on": [], "status": "pending", "attempts": 0},
                 {"id": "second", "depends_on": ["first"], "status": "pending", "attempts": 0},
@@ -100,6 +101,51 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(called, [])
             after = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
             self.assertEqual(after["tasks"][0]["status"], "pending")
+
+
+    def test_preflight_requires_explicit_unapproved_release_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._workspace(Path(tmp))
+            manifest_path = folder / "episode.json"
+            saved = json.loads(manifest_path.read_text(encoding="utf-8"))
+            saved.pop("release")
+            manifest_path.write_text(json.dumps(saved), encoding="utf-8")
+            called = []
+
+            def should_not_run(workspace, manifest):
+                called.append(True)
+                return ["never.txt"]
+
+            with patch.dict(HANDLERS, {"first": should_not_run}, clear=True):
+                with self.assertRaisesRegex(ValueError, "release guard is missing"):
+                    run_available_tasks(folder)
+            self.assertEqual(called, [])
+
+    def test_preflight_rejects_disabled_or_preapproved_release_guard(self):
+        for release, expected in (
+            ({"state": "NOT_PUBLISHED", "approval_required": False, "approved": False},
+             "creator approval must be required"),
+            ({"state": "NOT_PUBLISHED", "approval_required": True, "approved": True},
+             "must remain unapproved"),
+            ({"state": "PUBLISHED", "approval_required": True, "approved": False},
+             "release state must remain"),
+        ):
+            with self.subTest(release=release), tempfile.TemporaryDirectory() as tmp:
+                folder = self._workspace(Path(tmp))
+                manifest_path = folder / "episode.json"
+                saved = json.loads(manifest_path.read_text(encoding="utf-8"))
+                saved["release"] = release
+                manifest_path.write_text(json.dumps(saved), encoding="utf-8")
+                called = []
+
+                def should_not_run(workspace, manifest):
+                    called.append(True)
+                    return ["never.txt"]
+
+                with patch.dict(HANDLERS, {"first": should_not_run}, clear=True):
+                    with self.assertRaisesRegex(ValueError, expected):
+                        run_available_tasks(folder)
+                self.assertEqual(called, [])
 
     def test_rejects_outputs_outside_episode_workspace(self):
         with tempfile.TemporaryDirectory() as tmp:
