@@ -609,6 +609,33 @@ func _build_sky_fortress_course() -> void:
 		_scenic_sphere("SkyCloudBank_%02d" % cloud_index, cloud_center, Vector3(2.1, 0.62, 1.45), cloud)
 		_scenic_sphere("SkyCloudPuffA_%02d" % cloud_index, cloud_center + Vector3(-0.92, 0.12, 0.15), Vector3(1.18, 0.50, 1.0), cloud)
 		_scenic_sphere("SkyCloudPuffB_%02d" % cloud_index, cloud_center + Vector3(0.88, 0.10, -0.12), Vector3(1.10, 0.46, 0.92), cloud)
+	# Distant atmospheric layers create visible depth without entering the active camera corridor.
+	# Three cloud banks sit at different heights and far z-depths for clear parallax.
+	for layer_index in range(3):
+		var depth_z := -36.0 if layer_index == 0 else (36.0 if layer_index == 1 else -48.0)
+		var depth_y := 1.8 + float(layer_index) * 2.7
+		for puff_index in range(5):
+			var depth_x := -8.0 + float(puff_index) * 7.2
+			var depth_center := Vector3(depth_x, depth_y + float(puff_index % 2) * 0.65, depth_z)
+			_scenic_sphere("SkyDepthCloudLayer_%d_%d" % [layer_index, puff_index], depth_center, Vector3(3.5, 0.92, 2.2), cloud)
+			_scenic_sphere("SkyDepthCloudPuff_%d_%d" % [layer_index, puff_index], depth_center + Vector3(1.55, 0.35, 0.25), Vector3(2.0, 0.72, 1.7), cloud)
+	# Distant floating citadel silhouettes, elevated bridges and spires establish a skyline.
+	var skyline_stone := _mat(Color(0.22, 0.34, 0.58))
+	var skyline_light := _mat(Color(0.48, 0.63, 0.84))
+	var skyline_glow := _mat(Color(0.12, 0.72, 1.0), true)
+	for skyline_index in range(4):
+		var skyline_x := -7.0 + float(skyline_index) * 10.0
+		var skyline_z := 42.0 if skyline_index % 2 == 0 else -42.0
+		var skyline_height := 7.0 + float(skyline_index % 3) * 2.0
+		_box(self, "SkylineCitadelSpire_%d" % skyline_index, Vector3(1.45, skyline_height, 1.45), Vector3(skyline_x, skyline_height * 0.5 + 1.0, skyline_z), skyline_stone)
+		_box(self, "SkylineCitadelCrown_%d" % skyline_index, Vector3(2.3, 0.42, 2.3), Vector3(skyline_x, skyline_height + 1.15, skyline_z), skyline_light)
+		_box(self, "SkylineCitadelBeacon_%d" % skyline_index, Vector3(0.16, 1.6, 0.16), Vector3(skyline_x, skyline_height + 2.1, skyline_z), skyline_glow)
+	# A few distant cross-spans visually connect the floating structures into a citadel.
+	for span_index in range(3):
+		var span_x := -2.0 + float(span_index) * 10.0
+		var span_z := 46.0 if span_index % 2 == 0 else -46.0
+		var skyline_span := _box(self, "SkylineCitadelBridge_%d" % span_index, Vector3(8.0, 0.32, 0.72), Vector3(span_x, 4.2 + float(span_index % 2) * 1.5, span_z), skyline_light)
+		skyline_span.rotation.z = deg_to_rad(5.0 if span_index % 2 == 0 else -5.0)
 	# The route zig-zags across changing elevations and lateral offsets.
 	route = [
 		Vector3(0.0, 0.0, 0.0),
