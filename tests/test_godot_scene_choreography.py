@@ -19,3 +19,11 @@ def test_sky_island_rescue_hero_rides_the_animated_wind_lift():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "hero.position = animated_wind_lift.global_position + Vector3(0.0, 0.24, 0.0)" in source
     assert "if progress >= 0.42:" in source
+
+
+def test_sky_island_rescue_camera_frames_each_story_location():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "Anchor the camera to each story location" in source
+    assert "focus = route[1].lerp(route[3], 0.55)" in source
+    assert "focus = animated_wind_lift.global_position" in source
+    assert "focus = route[6] + Vector3(3.0, 1.2, 0.0)" in source
