@@ -95,3 +95,13 @@ def test_sky_island_rescue_beacon_is_visible_in_opening_composition():
     assert 'Vector3(0.88, 0.88, 0.88), rescue_beacon_material' in source
     assert '"WindBeaconLightColumn"' in source
     assert "sky_focus = hero_focus.lerp(map_focus, 0.18).lerp(beacon_focus, 0.24)" in source
+
+def test_sky_island_rescue_keys_are_centered_distinct_torus_collectibles():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "route_points[1] + Vector3(0.0, 1.38, 0.0)" in source
+    assert "route_points[2] + Vector3(0.0, 1.38, 0.0)" in source
+    assert "route_points[3] + Vector3(0.0, 1.38, 0.0)" in source
+    assert "var key_colors: Array[Color]" in source
+    assert "var ring_mesh := TorusMesh.new()" in source
+    assert 'key_ring.name = "WindKeyRing_%02d" % key_index' in source
+    assert "ring_mesh.outer_radius = 0.34" in source
