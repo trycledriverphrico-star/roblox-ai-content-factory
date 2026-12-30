@@ -100,8 +100,8 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             task["failed_at"] = _now()
             manifest["updated_at"] = _now()
             _write_json(manifest_path, manifest)
-            _append_log(folder, f"FAIL {task_id} error={task['error']}\\n{detail}")
-            print(f"DEPARTMENT FAILURE [{task_id}]\\n{detail}")
+            _append_log(folder, f"FAIL {task_id} error={task['error']}\n{detail}")
+            print(f"DEPARTMENT FAILURE [{task_id}]\n{detail}")
             failures.append(task_id)
             break
 
