@@ -7,7 +7,8 @@ from typing import Any
 
 from .command_center import _now, _read_json, _write_json
 from .departments import HANDLERS
-from .orchestrator import build_plan\nfrom .preflight import preflight_manifest
+from .orchestrator import build_plan
+from .preflight import preflight_manifest
 
 
 def _append_log(folder: Path, message: str) -> None:
@@ -38,6 +39,9 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     """Execute only registered handlers whose dependencies have passed."""
     completed: list[str] = []
     failures: list[str] = []
+
+    # Validate the dependency graph and immutable release guard before workers run.
+    preflight_manifest(_read_json(folder / "episode.json"))
 
     for _ in range(max_tasks):
         manifest_path = folder / "episode.json"
