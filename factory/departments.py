@@ -497,7 +497,8 @@ def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Create an editable SVG thumbnail concept, not a final platform export."""    import html
+    """Create an editable SVG thumbnail concept, not a final platform export."""
+    import html
 
     story_path = folder / "story" / "story.json"
     if not story_path.is_file():
@@ -999,7 +1000,8 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 subprocess.run(
                     capture_command, check=True, capture_output=True, text=True,
                     env=capture_env, timeout=timeout_seconds,
-                )            except subprocess.CalledProcessError as exc:
+                )
+            except subprocess.CalledProcessError as exc:
                 detail = (exc.stderr or exc.stdout or str(exc)).strip()
                 raise RuntimeError(
                     "Godot viewport frame-sequence capture failed. Command: "
