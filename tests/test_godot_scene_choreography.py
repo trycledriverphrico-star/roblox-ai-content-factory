@@ -142,3 +142,11 @@ def test_godot_route_array_closes_before_temple_entry_geometry():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "]\n\t_box(self, \"TempleEntryLanding\"" in source
     assert "]\t_box(self, \"TempleEntryLanding\"" not in source
+
+
+def test_episode3_workflow_layout_gate_matches_generated_sky_fortress_profile():
+    source = Path("factory/departments.py").read_text()
+    workflow = Path(".github/workflows/episode3-sky-fortress-e2e.yml").read_text()
+    expected = "floating_sky_island_wind_keys_symbol_console_animated_lift_secret_garden_cloud_sprites"
+    assert f'"sky_fortress": "{expected}"' in source
+    assert f'world["layout"] == "{expected}"' in workflow
