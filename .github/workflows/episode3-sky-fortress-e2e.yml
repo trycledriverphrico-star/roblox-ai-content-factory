@@ -18,6 +18,10 @@ permissions:
 jobs:
   sky-fortress-draft-render:
     if: github.actor == 'trycledriverphrico-star'
+    # One repository-wide slot for expensive Godot production renders.
+    concurrency:
+      group: godot-heavy-render-${{ github.repository }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -32,6 +36,16 @@ jobs:
           version: 4.8.0
           use-dotnet: false
           include-templates: false
+      - name: Restore Godot import cache
+        uses: actions/cache@v4
+        with:
+          path: godot/hero_factory_prototype/.godot/imported
+          key: godot-import-${{ runner.os }}-4.8-${{ hashFiles('godot/hero_factory_prototype/**/*') }}
+      - name: Cache downloaded apt packages
+        uses: actions/cache@v4
+        with:
+          path: /var/cache/apt/archives
+          key: ${{ runner.os }}-apt-godot-render-v1
       - name: Install media and virtual-display tools
         run: |
           sudo apt-get update
