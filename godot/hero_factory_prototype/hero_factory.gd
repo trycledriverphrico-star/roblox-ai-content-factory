@@ -560,17 +560,16 @@ func _update_camera(delta: float) -> void:
 		# Fixed route-only targets previously let the hero leave frame between stations.
 		var hero_focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
 		var sky_focus := hero_focus
-		var offset := Vector3(0.0, 4.8, -9.0)
+		var offset := Vector3(5.0, 4.2, -8.4)
 		match scene_number:
 			1:
-				# Include the distant beacon in the opening composition while keeping
-				# the explorer large enough to read in the portrait frame.
+				# Establishing three-quarter shot: map, explorer and distant beacon.
 				var map_focus := route[0] + Vector3(1.0, 1.35, -0.5)
 				var beacon_focus := route[6] + Vector3(0.5, 3.0, 0.0)
-				# Give the glowing map a readable share of the portrait frame while
-				# retaining the explorer and distant beacon as clear story anchors.
-				sky_focus = hero_focus.lerp(map_focus, 0.30).lerp(beacon_focus, 0.06)
+				sky_focus = hero_focus.lerp(map_focus, 0.38).lerp(beacon_focus, 0.06)
+				offset = Vector3(5.8, 4.4, -9.0)
 			2:
+				# Close side-angle pickup shot; reframe each key as the hero reaches it.
 				var key_index := 0
 				if progress >= 0.30 and progress < 0.64:
 					key_index = 1
@@ -579,22 +578,28 @@ func _update_camera(delta: float) -> void:
 				var key_route_index := key_index + 1
 				var key_side_z := 1.35 if key_index != 1 else -1.35
 				var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
-				sky_focus = hero_focus.lerp(key_focus, 0.24)
+				sky_focus = hero_focus.lerp(key_focus, 0.52)
+				offset = Vector3(4.4, 3.2, -5.8)
 			3:
+				# Reverse angle on the console makes the hero's interaction distinct
+				# from the collection shot and keeps the three rune dials central.
 				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
-				sky_focus = hero_focus.lerp(console_focus, 0.30)
+				sky_focus = hero_focus.lerp(console_focus, 0.62)
+				offset = Vector3(-4.8, 3.4, -5.8)
 			4:
 				if animated_wind_lift != null:
-					# Let the rider rise within the portrait frame instead of locking the camera to the lift's vertical motion.
+					# Keep a stable vertical anchor so the lift and rider visibly climb
+					# through the frame instead of the camera cancelling their movement.
 					var lift_focus := animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0)
 					var lift_anchor_y := route[5].y + 1.0 + progress * 0.12
-					sky_focus = hero_focus.lerp(lift_focus, 0.22)
+					sky_focus = hero_focus.lerp(lift_focus, 0.30)
 					sky_focus.y = lift_anchor_y
-				offset = Vector3(0.0, 4.6, -8.8)
+				offset = Vector3(0.0, 6.0, -8.0)
 			5:
+				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
 				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
-				sky_focus = hero_focus.lerp(garden_focus, 0.58)
-				offset = Vector3(0.0, 4.5, -8.0)
+				sky_focus = hero_focus.lerp(garden_focus, 0.72)
+				offset = Vector3(7.0, 4.8, -8.4)
 		camera.fov = 56.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
@@ -1598,126 +1603,3 @@ func _build_character() -> void:
 	_joint_sphere(head, "EyeLeft", Vector3(-0.145, 0.355, -0.302), 0.038, eye)
 	_joint_sphere(head, "EyeRight", Vector3(0.145, 0.355, -0.302), 0.038, eye)
 	success_brow_left = _box(head, "BrowLeft", Vector3(0.095, 0.022, 0.018), Vector3(-0.145, 0.425, -0.267), hair)
-	success_brow_left.rotation.z = deg_to_rad(-7.0)
-	success_brow_right = _box(head, "BrowRight", Vector3(0.095, 0.022, 0.018), Vector3(0.145, 0.425, -0.267), hair)
-	success_brow_right.rotation.z = deg_to_rad(7.0)
-	# Open cheerful mouth with visible upper teeth and a small rounded nose.
-	var nose_mat := skin
-	var nose := _joint_sphere(head, "Nose", Vector3(0.0, 0.275, -0.315), 0.030, nose_mat)
-	nose.scale = Vector3(1.18, 0.82, 0.82)
-	var mouth_mat := _mat(Color(0.16, 0.035, 0.045))
-	success_mouth = _joint_sphere(head, "OpenSmileMouth", Vector3(0.0, 0.175, -0.292), 0.072, mouth_mat)
-	success_mouth.scale = Vector3(1.18, 0.72, 0.22)
-	var teeth_mat := _mat(Color(1.0, 0.985, 0.90), true)
-	success_teeth = _box(head, "VisibleUpperTeeth", Vector3(0.105, 0.026, 0.014), Vector3(0.0, 0.198, -0.323), teeth_mat)
-	success_teeth.rotation.z = 0.0
-
-	left_shoulder = _pivot(torso, "LeftShoulder", Vector3(-0.51, 0.30, 0.0))
-	_box(left_shoulder, "LeftUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
-	left_elbow = _pivot(left_shoulder, "LeftElbow", Vector3(0.0, -0.46, 0.0))
-	_joint_sphere(left_shoulder, "LeftShoulderJoint", Vector3.ZERO, 0.145, skin)
-	_box(left_elbow, "LeftLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
-	_joint_sphere(left_elbow, "LeftElbowJoint", Vector3.ZERO, 0.125, skin)
-	_box(left_elbow, "LeftWristBand", Vector3(0.27, 0.09, 0.30), Vector3(0.0, -0.39, 0.0), cyan)
-	_build_block_hand(left_elbow, "LeftHand", skin, -1.0)
-
-	right_shoulder = _pivot(torso, "RightShoulder", Vector3(0.51, 0.30, 0.0))
-	_box(right_shoulder, "RightUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
-	_joint_sphere(right_shoulder, "RightShoulderJoint", Vector3.ZERO, 0.145, skin)
-	right_elbow = _pivot(right_shoulder, "RightElbow", Vector3(0.0, -0.46, 0.0))
-	_box(right_elbow, "RightLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
-	_joint_sphere(right_elbow, "RightElbowJoint", Vector3.ZERO, 0.125, skin)
-	_box(right_elbow, "RightWristBand", Vector3(0.27, 0.09, 0.30), Vector3(0.0, -0.39, 0.0), cyan)
-	_build_block_hand(right_elbow, "RightHand", skin, 1.0)
-
-	left_hip = _pivot(rig, "LeftHip", Vector3(-0.22, 0.84, 0.0))
-	_box(left_hip, "LeftShortsLeg", Vector3(0.34, 0.34, 0.36), Vector3(0.0, -0.16, 0.0), shorts)
-	left_knee = _pivot(left_hip, "LeftKnee", Vector3(0.0, -0.46, 0.0))
-	_box(left_knee, "LeftLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), leg_skin)
-	if str(design.get("headwear", "")) == "diving_helmet":
-		var flipper := _mat(Color(0.04, 0.82, 0.78), true)
-		_box(left_knee, "LeftDiveBoot", Vector3(0.34, 0.15, 0.38), Vector3(0.0, -0.425, -0.055), shoe_upper)
-		_box(left_knee, "LeftFlipper", Vector3(0.48, 0.10, 0.82), Vector3(0.0, -0.49, -0.28), flipper)
-	else:
-		_box(left_knee, "LeftSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
-		_box(left_knee, "LeftSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
-
-	right_hip = _pivot(rig, "RightHip", Vector3(0.22, 0.84, 0.0))
-	_box(right_hip, "RightShortsLeg", Vector3(0.34, 0.34, 0.36), Vector3(0.0, -0.16, 0.0), shorts)
-	right_knee = _pivot(right_hip, "RightKnee", Vector3(0.0, -0.46, 0.0))
-	_box(right_knee, "RightLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), leg_skin)
-	if str(design.get("headwear", "")) == "diving_helmet":
-		var flipper_right := _mat(Color(0.04, 0.82, 0.78), true)
-		_box(right_knee, "RightDiveBoot", Vector3(0.34, 0.15, 0.38), Vector3(0.0, -0.425, -0.055), shoe_upper)
-		_box(right_knee, "RightFlipper", Vector3(0.48, 0.10, 0.82), Vector3(0.0, -0.49, -0.28), flipper_right)
-	else:
-		_box(right_knee, "RightSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
-		_box(right_knee, "RightSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
-
-func _build_lighting_and_camera() -> void:
-	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
-	var sky_fortress := str(world_profile.get("theme", "")) == "sky_fortress"
-	var environment_node := WorldEnvironment.new()
-	var environment := Environment.new()
-	# Procedural gradient sky replaces the flat background color with a richer
-	# twilight horizon while keeping the project fully offline and asset-free.
-	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.015, 0.075, 0.19) if underwater else (Color(0.035, 0.12, 0.34) if sky_fortress else Color(0.10, 0.48, 0.96))
-	sky_material.sky_horizon_color = Color(0.025, 0.34, 0.43) if underwater else (Color(0.72, 0.84, 1.0) if sky_fortress else Color(0.58, 0.84, 1.0))
-	sky_material.ground_bottom_color = Color(0.01, 0.09, 0.16) if underwater else (Color(0.18, 0.34, 0.62) if sky_fortress else Color(0.34, 0.66, 0.88))
-	sky_material.ground_horizon_color = Color(0.025, 0.22, 0.30) if underwater else (Color(0.58, 0.76, 0.96) if sky_fortress else Color(0.52, 0.78, 0.94))
-	sky_material.sun_angle_max = 18.0
-	sky_material.sun_curve = 0.18
-	sky.sky_material = sky_material
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
-	environment.ambient_light_energy = 1.55 if underwater else (1.05 if sky_fortress else 0.88)
-	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
-	# and the finish gate a more cinematic highlight without washing out skin.
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.glow_enabled = true
-	environment.glow_intensity = 0.28
-	environment.glow_bloom = 0.12
-	environment.glow_hdr_threshold = 1.15
-	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 1.18 if underwater else (1.10 if sky_fortress else 1.04)
-	environment.adjustment_contrast = 1.08
-	environment.adjustment_saturation = 1.16
-	environment_node.environment = environment
-	add_child(environment_node)
-
-	var key_light := DirectionalLight3D.new()
-	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else 1.35)
-	key_light.shadow_enabled = not underwater
-	key_light.directional_shadow_max_distance = 48.0
-	add_child(key_light)
-
-	# Soft cyan fill and purple rim separate the hero from the dark world.
-	var fill_light := OmniLight3D.new()
-	fill_light.position = Vector3(0.0, 4.2, 3.0)
-	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else (Color(0.22, 0.68, 1.0) if sky_fortress else Color(0.12, 0.72, 1.0))
-	fill_light.light_energy = 1.9 if underwater else 1.1
-	fill_light.omni_range = 15.0 if underwater else 10.0
-	add_child(fill_light)
-
-	var rim_light := OmniLight3D.new()
-	rim_light.position = Vector3(1.5, 3.6, -2.8)
-	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else (Color(1.0, 0.62, 0.22) if sky_fortress else Color(0.58, 0.22, 1.0))
-	rim_light.light_energy = 1.65 if underwater else 1.35
-	rim_light.omni_range = 9.0
-	add_child(rim_light)
-
-	camera = Camera3D.new()
-	camera.name = "HeroFollowCamera"
-	camera.current = true
-	# Tighter portrait framing keeps the approved hero large and readable on phones.
-	camera.fov = 50.0
-	camera.near = 0.05
-	camera.far = 120.0
-	camera.position = CAMERA_OFFSET
-	add_child(camera)
-	camera.look_at(hero.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)
