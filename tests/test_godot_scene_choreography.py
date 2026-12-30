@@ -23,10 +23,10 @@ def test_sky_island_rescue_hero_rides_the_animated_wind_lift():
 
 def test_sky_island_rescue_camera_frames_each_story_location():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
-    assert "Anchor the camera to each story location" in source
-    assert "focus = route[1].lerp(route[3], 0.55)" in source
+    assert "Cinematic station framing" in source
+    assert "focus = route[0].lerp(route[1], 0.45)" in source
     assert "focus = animated_wind_lift.global_position" in source
-    assert "focus = route[6] + Vector3(3.0, 1.2, 0.0)" in source
+    assert "focus = route[6] + Vector3(3.4, 1.2, 0.0)" in source
 
 
 def test_sky_island_rescue_places_all_three_keys_on_collection_route():
@@ -34,7 +34,7 @@ def test_sky_island_rescue_places_all_three_keys_on_collection_route():
     assert "route_points[1] + Vector3(0.0, 0.85, 1.35)" in source
     assert "route_points[2] + Vector3(0.0, 0.85, -1.35)" in source
     assert "route_points[3] + Vector3(0.0, 0.85, 1.35)" in source
-    assert "key_ring.visible = active_scene_number <= 2" in source
+    assert "key_ring.visible = active_scene_number == 1 or (active_scene_number == 2 and not collected)" in source
 
 
 def test_sky_island_rescue_camera_holds_action_stations_so_motion_remains_visible():
