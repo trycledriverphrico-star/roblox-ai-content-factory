@@ -209,3 +209,14 @@ def test_sky_island_rescue_final_garden_frames_hero_and_sprites_for_celebration(
     assert "sky_focus = hero_focus.lerp(garden_focus, 0.58)" in source
     assert "hero.rotation.y = 0.0" in source
     assert 'cue_state = "dance"' in source
+
+
+def test_creator_review_metadata_is_adapted_per_platform():
+    source = Path("factory/departments.py").read_text()
+    assert '"youtube": {' in source
+    assert '"facebook": {' in source
+    assert '"tiktok": {' in source
+    assert '"#Shorts"' in source
+    assert '"#FacebookReels"' in source
+    assert '"#TikTokGaming"' in source
+    assert 'copy = platform_copy[platform]' in source
