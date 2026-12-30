@@ -33,7 +33,7 @@ class QualityGateTests(unittest.TestCase):
                      "streams": [{"codec_type": "video", "width": 720, "height": 1280},
                                  {"codec_type": "audio"}]}
             with patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}"), patch(
-                "subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(probe), stderr=b"")
+                "subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(probe), stderr="True peak:\n Peak: -2.0 dBFS")
             ):
                 with self.assertRaises(RuntimeError):
                     run_qa(folder, {
@@ -84,7 +84,7 @@ class QualityGateTests(unittest.TestCase):
                      "streams": [{"codec_type": "video", "width": 720, "height": 1280},
                                  {"codec_type": "audio"}]}
             with patch("shutil.which", side_effect=lambda name: f"/usr/bin/{name}"), patch(
-                "subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(probe), stderr=b"")
+                "subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(probe), stderr="True peak:\n Peak: -2.0 dBFS")
             ), patch("factory.visual_identity.compare_episode_frames", return_value={
                 "status": "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
                 "summary": "Pixel-distinct only; semantic review required."
@@ -128,7 +128,7 @@ class QualityGateTests(unittest.TestCase):
                      "streams": [{"codec_type": "video", "width": 720, "height": 1280},
                                  {"codec_type": "audio"}]}
             with patch("shutil.which", return_value="/usr/bin/ffprobe"), patch(
-                "subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(probe), stderr=b"")
+                "subprocess.run", return_value=SimpleNamespace(stdout=json.dumps(probe), stderr="True peak:\n Peak: -2.0 dBFS")
             ):
                 with self.assertRaises(RuntimeError):
                     run_qa(folder, {
