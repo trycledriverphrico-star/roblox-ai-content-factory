@@ -46,6 +46,7 @@ var garden_gate_right: Node3D
 var hud_title: Label
 var hud_title_panel: ColorRect
 var hud_caption: Label
+var hud_key_progress: Label
 var success_mouth: MeshInstance3D
 var success_teeth: MeshInstance3D
 var success_brow_left: MeshInstance3D
@@ -71,6 +72,9 @@ func _process(delta: float) -> void:
 	for rotor in get_tree().get_nodes_in_group("wind_gate_rotors"):
 		# Blades are built in the vertical XY plane, so rotate around their Z axis.
 		rotor.rotation.z += delta * 1.25
+	for rune in get_tree().get_nodes_in_group("wind_symbol_runes"):
+		rune.rotation.y += delta * 0.55
+		rune.rotation.z += delta * 0.22
 	if animated_wind_lift != null and route.size() >= 7:
 		var lift_scene := _scene_at_time(elapsed)
 		var lift_scene_number := int(lift_scene.get("scene", 0))
@@ -225,6 +229,19 @@ func _build_hud() -> void:
 	hud_caption.add_theme_font_size_override("font_size", 23)
 	root.add_child(hud_caption)
 
+	hud_key_progress = Label.new()
+	hud_key_progress.position = Vector2(28.0, 166.0)
+	hud_key_progress.size = Vector2(300.0, 48.0)
+	hud_key_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hud_key_progress.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hud_key_progress.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
+	hud_key_progress.add_theme_font_size_override("font_size", 25)
+	hud_key_progress.add_theme_color_override("font_shadow_color", Color(0.02, 0.03, 0.08, 1.0))
+	hud_key_progress.add_theme_constant_override("shadow_offset_x", 2)
+	hud_key_progress.add_theme_constant_override("shadow_offset_y", 2)
+	hud_key_progress.visible = false
+	root.add_child(hud_key_progress)
+
 
 func _load_episode_script() -> void:
 	var script_path := "res://episode_script.json"
@@ -263,6 +280,21 @@ func _update_hud() -> void:
 	# The brand banner already identifies the channel; show only the episode title here.
 	# Show the episode title only during the opening hook; keep the brand banner throughout.
 	var show_episode_title := elapsed < 2.5
+	var active_scene := _scene_at_time(elapsed)
+	var active_scene_number := int(active_scene.get("scene", 0))
+	if hud_key_progress != null:
+		var key_count := 0
+		if active_scene_number == 2:
+			var key_start := float(active_scene.get("start_seconds", 0.0))
+			var key_end := maxf(float(active_scene.get("end_seconds", key_start + 1.0)), key_start + 1.0)
+			var key_progress := clampf((elapsed - key_start) / (key_end - key_start), 0.0, 1.0)
+			for key_index in range(3):
+				if key_progress >= (float(key_index + 1) / 3.0 - 0.05):
+					key_count += 1
+		elif active_scene_number > 2:
+			key_count = 3
+		hud_key_progress.visible = active_scene_number >= 2 and active_scene_number <= 4
+		hud_key_progress.text = "WIND KEYS: %d / 3" % key_count
 	hud_title_panel.visible = show_episode_title
 	hud_title.visible = show_episode_title
 	hud_title.text = episode_title if show_episode_title else ""
@@ -499,8 +531,11 @@ func _update_camera(delta: float) -> void:
 		var offset := Vector3(0.0, 4.8, -9.0)
 		match scene_number:
 			1:
+				# Include the distant beacon in the opening composition while keeping
+				# the explorer large enough to read in the portrait frame.
 				var map_focus := route[0].lerp(route[1], 0.35) + Vector3(0.0, 1.0, 0.0)
-				sky_focus = hero_focus.lerp(map_focus, 0.22)
+				var beacon_focus := route[6] + Vector3(0.5, 3.0, 0.0)
+				sky_focus = hero_focus.lerp(map_focus, 0.18).lerp(beacon_focus, 0.24)
 			2:
 				var key_index := 0
 				if progress >= 0.30 and progress < 0.64:
@@ -829,7 +864,10 @@ func _build_sky_fortress_course() -> void:
 	_box(self, "WindBeaconCrest", Vector3(0.28, 0.24, 3.7), finish + Vector3(0.5, 3.2, 0.0), cyan)
 	rescue_beacon_material = _mat(Color(1.0, 0.72, 0.26), true)
 	rescue_beacon_material.emission_energy_multiplier = 0.18
-	_scenic_sphere("CitadelVictoryBeacon", finish + Vector3(0.5, 2.1, 0.0), Vector3(0.52, 0.52, 0.52), rescue_beacon_material)
+	# Oversize the beacon core and raise a slim light column so its failing state
+	# reads from the opening island reveal, not only from the finish platform.
+	_scenic_sphere("CitadelVictoryBeacon", finish + Vector3(0.5, 2.1, 0.0), Vector3(0.88, 0.88, 0.88), rescue_beacon_material)
+	_box(self, "WindBeaconLightColumn", Vector3(0.22, 5.2, 0.22), finish + Vector3(0.5, 4.7, 0.0), rescue_beacon_material)
 	_build_sky_rescue_props(route, finish, stone, stone_light, navy, cyan, gold, violet)
 
 
@@ -869,6 +907,7 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 		var dial_ring := _scenic_sphere("RuneDialRing_%02d" % symbol_index, dial.position, Vector3(0.22, 0.22, 0.07), gold)
 		var rune := _box(self, "RuneDialMark_%02d" % symbol_index, Vector3(0.07, 0.32, 0.08), dial.position + Vector3(0.0, 0.0, -0.06), violet)
 		rune.rotation.z = deg_to_rad(float(symbol_index) * 45.0)
+		rune.add_to_group("wind_symbol_runes")
 
 	# A visible wind-lift platform rises beside the final approach; the hero's final route beat is aligned to its upper stop.
 	animated_wind_lift = Node3D.new()
