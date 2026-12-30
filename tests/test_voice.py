@@ -72,5 +72,41 @@ class NeuralVoiceTests(unittest.TestCase):
                     run_voice(folder, {"episode_id": "E_VOICE_TEST"})
 
 
+    def test_rejects_silent_neural_tts_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "script").mkdir()
+            (folder / "script/script.json").write_text(json.dumps({
+                "duration_seconds": 5,
+                "scenes": [{
+                    "scene": 1, "start_seconds": 0, "end_seconds": 5,
+                    "narration": "The challenge begins now."
+                }]
+            }), encoding="utf-8")
+
+            def fake_run(command, **kwargs):
+                output = Path(command[-1])
+                output.parent.mkdir(parents=True, exist_ok=True)
+                if command[0] == "/usr/bin/edge-tts":
+                    output.write_bytes(b"mock-mp3")
+                elif command[0] == "/usr/bin/ffmpeg":
+                    with wave.open(str(output), "wb") as wav:
+                        wav.setnchannels(1)
+                        wav.setsampwidth(2)
+                        wav.setframerate(22050)
+                        wav.writeframes(b"\\x00\\x00" * 22050)
+                else:
+                    raise AssertionError(command)
+                return SimpleNamespace(stdout=b"", stderr=b"")
+
+            with patch("shutil.which", side_effect=lambda name: {
+                "edge-tts": "/usr/bin/edge-tts",
+                "ffmpeg": "/usr/bin/ffmpeg",
+            }.get(name)), patch("subprocess.run", side_effect=fake_run):
+                with self.assertRaisesRegex(ValueError, "silent or near-silent"):
+                    run_voice(folder, {"episode_id": "E_VOICE_SILENCE"})
+            self.assertFalse((folder / "voice/voice_manifest.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
