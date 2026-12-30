@@ -98,8 +98,8 @@ func _update_hero(delta: float) -> void:
 	var route_starts := [0, 1, 3, 4, 5]
 	var route_ends := [1, 3, 4, 5, 6]
 	var beat_index := clampi(scene_number - 1, 0, route_starts.size() - 1)
-	var waypoint_index := route_starts[beat_index]
-	var next_index := route_ends[beat_index]
+	var waypoint_index: int = route_starts[beat_index]
+	var next_index: int = route_ends[beat_index]
 	var scene_start := float(scene.get("start_seconds", 0.0))
 	var scene_end := maxf(float(scene.get("end_seconds", scene_start + 1.0)), scene_start + 0.001)
 	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
