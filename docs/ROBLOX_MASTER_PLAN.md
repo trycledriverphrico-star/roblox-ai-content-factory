@@ -188,3 +188,32 @@ The selected episode has moved from storyboard-only planning into a renderer imp
 **Verification status:** code and workflow updates are committed, but no Actions run has yet been returned for the latest implementation commit. Do not call the new render tested, visually verified, or ready. Next gate is a fresh successful Godot E2E run, then inspection of the actual MP4 across all five beats, hero/world originality, audio, captions, and QA evidence.
 
 All outputs remain DRAFT_ONLY / NOT_PUBLISHED. No merge, schedule, upload, or release is authorized by this checkpoint.
+
+## 13. Mandatory incident response and rapid repair protocol
+
+**This protocol applies every time any production, automation, CI, renderer, QA, artifact, or release-safety component encounters a problem.** The objective is to resolve deterministic software defects quickly, prevent repeat failures, and preserve the creator-approval and no-publication safeguards.
+
+### Required response sequence
+
+1. **Detect and record immediately.** Create or update an incident/task-ledger entry with a unique incident ID, timestamp (Asia/Manila), affected component, failing run/job, exact error and log excerpt, current commit, affected artifact IDs, severity, and whether any output may be stale or unsafe. Never rely on a chat-only note.
+2. **Classify the failure.** Use at least: CODE_DEFECT, CONFIGURATION, DEPENDENCY/ENVIRONMENT, RESOURCE/TIMEOUT, STALE_ARTIFACT, TEST_GAP, CREATIVE/SEMANTIC_REVIEW, or RELEASE_SAFETY. Separate machine-detectable defects from subjective human-review findings.
+3. **Trace root cause before patching.** Inspect the failing log and relevant source, dependency chain, recent commits, and related tests. Group related failures into one repair batch; do not make speculative changes or repeatedly patch symptoms.
+4. **Choose the safest repair owner/action.** The workstation automation/engineering role owns deterministic, reversible, in-scope code/config/test repairs. Use the existing draft PR branch. Do not change the base branch, merge, publish, schedule, upload publicly, or disable any gate. Escalate ambiguous, destructive, security-sensitive, cost-incurring, or scope-changing decisions to the creator.
+5. **Patch once as a coherent batch.** Fix all confirmed related root causes together. Add or update a regression test for every reproducible defect. Keep changes small, reviewable, and episode-independent where practical; prefer reusable modules and configuration over duplicated one-off fixes.
+6. **Run targeted checks first.** Execute the narrow tests for each changed component and relevant dependency checks. Run independent safe tests in parallel when possible. Do not start an expensive full render while prerequisite tests are failing.
+7. **Run one integrated verification after targeted checks pass.** Trigger the required end-to-end workflow/render once on the exact latest commit. Confirm the run SHA matches the branch head, inspect all jobs and logs, and retrieve the resulting artifact. Do not treat a queued or running job as a pass.
+8. **Verify actual outputs, not just exit codes.** Check artifact existence, non-zero size, SHA-256, media streams/duration/dimensions, QA report, captions and metadata. For visual/audio/semantic requirements, inspect the actual rendered video and listen to the audio; automated checks or contact sheets alone cannot prove full motion, intelligibility, originality, or creative quality.
+9. **Bound automatic retries and remediation.** Default to no more than two attempts per task/incident unless a documented component-specific limit is stricter. Never loop indefinitely. A retry must follow a new diagnosis or a verified correction; do not rerun an unchanged failing job repeatedly. When the limit is reached, mark BLOCKED, preserve evidence, and state the exact next action/owner.
+10. **Close with evidence and prevent recurrence.** Record root cause, files/commits changed, regression tests, targeted-test results, integrated run IDs and conclusions, artifact IDs/hashes, remaining human checks, and prevention action in the task ledger and PR. Update the Master Plan only when the new capability is implemented and verified.
+
+### Automation and efficiency requirements
+
+- Maintain a single incident/task ledger with statuses DETECTED, TRIAGED, REPAIRING, TARGETED_TESTING, INTEGRATION_VERIFYING, HUMAN_REVIEW, RESOLVED, or BLOCKED.
+- Every incident must have an owner, severity, root cause, repair plan, retry count/limit, evidence links, and next action. Do not silently discard failed tasks.
+- Batch related fixes; reuse tested components; cache only immutable, content-addressed outputs whose full input/dependency hashes match. Never reuse stale or unverified media as a current episode output.
+- Parallelize only independent tests/tasks. Respect dependency order for production and render jobs. Prefer one integrated render after all relevant targeted tests pass.
+- Distinguish software/system readiness from episode creative approval. A technical pass does not approve visual storytelling, audio quality, originality, captions, or creator release.
+- Preserve fail-closed behavior: any missing evidence, stale artifact, failed required check, unresolved blocking defect, or absent creator approval keeps the episode DRAFT_ONLY / NOT_PUBLISHED.
+- Do not claim an incident is fixed until the exact repaired commit has passed its required tests and the resulting outputs have been verified. Report uncertainty and blocked checks explicitly.
+- The workstation automation must follow this protocol on every scheduled or manually triggered run; it must not merely report an error and stop when a safe, deterministic repair is available.
+
