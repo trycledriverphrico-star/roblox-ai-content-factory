@@ -150,3 +150,9 @@ def test_episode3_workflow_layout_gate_matches_generated_sky_fortress_profile():
     expected = "floating_sky_island_wind_keys_symbol_console_animated_lift_secret_garden_cloud_sprites"
     assert f'"sky_fortress": "{expected}"' in source
     assert f'world["layout"] == "{expected}"' in workflow
+
+def test_episode3_thumbnail_concept_uses_sky_fortress_story_not_lava_copy():
+    source = Path("factory/departments.py").read_text()
+    assert 'headline = "SAVE THE SKY ISLAND" if sky_fortress else "THE LAVA OBBY"' in source
+    assert 'subline = "FIND 3 WIND KEYS" if sky_fortress else "THE FINISH IS A TRAP?"' in source
+    assert '"Original sky explorer above a floating island with a glowing wind beacon and three wind keys"' in source
