@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
 import traceback
 from typing import Any
 
 from .command_center import _now, _read_json, _write_json
 from .departments import HANDLERS
 from .orchestrator import build_plan
+from .preflight import preflight_manifest
 
 
 def _append_log(folder: Path, message: str) -> None:
@@ -30,7 +32,11 @@ def _verify_outputs(folder: Path, outputs: list[str]) -> list[str]:
             raise FileNotFoundError(f"Declared output was not created: {item}")
         if candidate.stat().st_size == 0:
             raise ValueError(f"Output file is empty: {item}")
-        verified.append(candidate.relative_to(root).as_posix())
+        verified.append({
+            "path": candidate.relative_to(root).as_posix(),
+            "size_bytes": candidate.stat().st_size,
+            "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(),
+        })
     return verified
 
 
@@ -38,6 +44,9 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     """Execute only registered handlers whose dependencies have passed."""
     completed: list[str] = []
     failures: list[str] = []
+
+    # Validate the dependency graph and immutable release guard before workers run.
+    preflight_manifest(_read_json(folder / "episode.json"))
 
     for _ in range(max_tasks):
         manifest_path = folder / "episode.json"
@@ -63,7 +72,8 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             manifest = _read_json(manifest_path)
             task = next(item for item in manifest["tasks"] if item.get("id") == task_id)
             task["status"] = "passed"
-            task["outputs"] = verified
+            task["outputs"] = [item["path"] for item in verified]
+            task["output_evidence"] = verified
             task["completed_at"] = _now()
             task["error"] = None
             manifest["updated_at"] = _now()

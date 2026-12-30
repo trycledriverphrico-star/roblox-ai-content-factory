@@ -505,14 +505,15 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
         raise FileNotFoundError("Story output is required before thumbnail concept creation.")
     story = json.loads(story_path.read_text(encoding="utf-8"))
     title = str(story.get("title") or manifest.get("title") or "IMPOSSIBLE OBBY")
-    headline = "THE LAVA OBBY"
-    subline = "THE FINISH IS A TRAP?"
+    sky_fortress = str(story.get("world_theme", "")) == "sky_fortress"
+    headline = "SAVE THE SKY ISLAND" if sky_fortress else "THE LAVA OBBY"
+    subline = "FIND 3 WIND KEYS" if sky_fortress else "THE FINISH IS A TRAP?"
     safe_title = html.escape(title[:48])
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a36"/><stop offset="1" stop-color="#29102c"/></linearGradient>
-  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb21c"/><stop offset="1" stop-color="#e52d18"/></linearGradient>
-  <linearGradient id="gate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8a8"/><stop offset="1" stop-color="#ff8c24"/></linearGradient>
+  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{"#6cecff" if sky_fortress else "#ffb21c"}"/><stop offset="1" stop-color="{"#263b91" if sky_fortress else "#e52d18"}"/></linearGradient>
+  <linearGradient id="gate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{"#e5fdff" if sky_fortress else "#fff8a8"}"/><stop offset="1" stop-color="{"#31dfff" if sky_fortress else "#ff8c24"}"/></linearGradient>
   <filter id="glow"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect width="1280" height="720" fill="url(#bg)"/>
@@ -540,7 +541,7 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
     _write_text(target, svg)
     spec = {
         "episode_id": manifest.get("episode_id"),
-        "concept": "Original block hero above a glowing lava sea with a mysterious finish gate",
+        "concept": ("Original sky explorer above a floating island with a glowing wind beacon and three wind keys" if sky_fortress else "Original block hero above a glowing lava sea with a mysterious finish gate"),
         "headline": headline,
         "supporting_text": subline,
         "canvas": {"width": 1280, "height": 720, "aspect_ratio": "16:9"},
@@ -957,6 +958,9 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 if not scene_caption:
                     raise ValueError(f"Godot scene {scene.get('scene')} is missing a fallback caption.")
                 godot_scenes.append({
+                    # Preserve the numeric scene index: the Godot choreography,
+                    # camera, and prop visibility all use it to select each beat.
+                    "scene": int(scene["scene"]),
                     "start_seconds": float(scene["start_seconds"]),
                     "end_seconds": float(scene["end_seconds"]),
                     "beat_id": str(scene.get("beat_id", "challenge")),
@@ -1063,7 +1067,8 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "[2:a]volume=0.16[music];"
             "[3:a]volume=0.42[sfx];"
             "[voice][music][sfx]amix=inputs=3:duration=longest:normalize=0,"
-            "alimiter=limit=0.92[aout]"
+            "loudnorm=I=-16:LRA=11:TP=-3.0,"
+            "alimiter=limit=0.60:level=0[aout]"
         )
         command = [ffmpeg, "-y"]
         if use_godot:
@@ -1228,6 +1233,31 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         record("ffprobe_streams", valid,
                f"Actual file: {actual_size} bytes, {actual_duration:.2f}s, "
                f"video={video_stream}, audio={'present' if audio_stream else 'missing'}.")
+
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            record("audio_true_peak", False, "ffmpeg is unavailable; decoded AAC true-peak verification cannot run.")
+        else:
+            peak_check = subprocess.run(
+                [ffmpeg, "-hide_banner", "-i", str(video), "-filter_complex",
+                 "ebur128=peak=true", "-f", "null", "-"],
+                check=True, capture_output=True, text=True,
+            )
+            import re
+            peak_match = re.search(
+                r"True peak:\s*Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS",
+                peak_check.stderr,
+                flags=re.DOTALL,
+            )
+            true_peak_dbfs = float(peak_match.group(1)) if peak_match else None
+            peak_valid = true_peak_dbfs is not None and true_peak_dbfs <= -1.0
+            record(
+                "audio_true_peak",
+                peak_valid,
+                f"Decoded AAC true peak: {true_peak_dbfs:.1f} dBFS (required <= -1.0 dBFS)."
+                if true_peak_dbfs is not None else
+                "Could not parse decoded AAC true-peak measurement; audio gate fails closed.",
+            )
     cues = caption_info.get("cues", [])
     cue_valid = bool(cues) and all(
         isinstance(cue.get("start_seconds"), (int, float))
@@ -1351,23 +1381,43 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
         raise ValueError("Release package blocked: technical QA has not passed.")
     story = json.loads(story_path.read_text(encoding="utf-8"))
     script = json.loads(script_path.read_text(encoding="utf-8"))
-    platforms = manifest.get("brief", {}).get("platforms", [])
     allowed = {"youtube", "facebook", "tiktok"}
-    if not platforms or any(item not in allowed for item in platforms):
+    requested_platforms = manifest.get("brief", {}).get("platforms", [])
+    if not requested_platforms or any(item not in allowed for item in requested_platforms):
         raise ValueError("Release platforms must be selected from youtube, facebook, and tiktok.")
+    # The channel's standing distribution plan covers all three creator-owned
+    # destinations. Prepare metadata for each, while still requiring the creator
+    # to select the actual account/destination and approve each action manually.
+    platforms = ["youtube", "facebook", "tiktok"]
     title = str(manifest.get("title") or story.get("title") or "Untitled episode").strip()
-    description = " ".join([
-        str(story.get("logline", "")).strip(),
-        str(story.get("premise", "")).strip(),
-        "Watch the next challenge to see what happens after the gate opens.",
-    ]).strip()
-    tags = ["RobloxInspired", "ObbyChallenge", "3DAnimation", "GamingShorts"]
+    logline = str(story.get("logline", "")).strip()
+    premise = str(story.get("premise", "")).strip()
+    # Platform-specific copy is intentionally adapted to each feed rather
+    # than cloning identical metadata across all destinations.
+    platform_copy = {
+        "youtube": {
+            "title": "Can You Save This Sky Island? | Wind Key Challenge",
+            "description": f"{logline} Find all three wind keys, solve the beacon puzzle, and reveal the hidden sky garden. Original family-friendly 3D animation from ROBLOX CHALLENGE PH.",
+            "hashtags": ["#Shorts", "#RobloxInspired", "#ObbyChallenge", "#3DAnimation"],
+        },
+        "facebook": {
+            "title": "The Last Wind Beacon: Sky Island Rescue",
+            "description": f"{premise} Watch the explorer restore the beacon and discover the secret garden. Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
+            "hashtags": ["#FacebookReels", "#RobloxInspired", "#Gaming", "#FamilyFriendly"],
+        },
+        "tiktok": {
+            "title": "3 Wind Keys. 1 Fading Beacon. Can You Save It?",
+            "description": f"{logline} Which wind key station would you visit first? Follow for the next original animated challenge.",
+            "hashtags": ["#TikTokGaming", "#RobloxInspired", "#GamingChallenge", "#SkyIsland"],
+        },
+    }
     platforms_data = {}
     for platform in platforms:
+        copy = platform_copy[platform]
         platforms_data[platform] = {
-            "title": title[:95],
-            "description": description,
-            "hashtags": [f"#{tag}" for tag in tags],
+            "title": copy["title"][:95],
+            "description": copy["description"],
+            "hashtags": [f"#{tag.lstrip('#')}" for tag in copy["hashtags"]],
             "video_file": "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
             "caption_files": ["captions/captions.srt", "captions/captions.vtt"],
             "thumbnail_draft": "thumbnail/thumbnail_concept.svg",

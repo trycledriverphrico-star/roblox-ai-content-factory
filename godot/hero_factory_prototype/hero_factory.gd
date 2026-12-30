@@ -37,13 +37,17 @@ var hero_profile: Dictionary = {}
 var hero_instance: Dictionary = {}
 var world_profile: Dictionary = {}
 var animated_wind_lift: Node3D
+var animated_wind_key_rings: Array[MeshInstance3D] = []
+var animated_wind_lift_rings: Array[MeshInstance3D] = []
 var animated_cloud_sprites: Array[Node3D] = []
 var rescue_beacon_material: StandardMaterial3D
+var opening_fade_overlay: ColorRect
 var garden_gate_left: Node3D
 var garden_gate_right: Node3D
 var hud_title: Label
 var hud_title_panel: ColorRect
 var hud_caption: Label
+var hud_key_progress: Label
 var success_mouth: MeshInstance3D
 var success_teeth: MeshInstance3D
 var success_brow_left: MeshInstance3D
@@ -63,21 +67,72 @@ func _ready() -> void:
 	_load_episode_script()
 	hero_origin = route[0]
 	hero.position = hero_origin
+	# Snap the first frame to the opening composition; do not spend the hook
+	# panning in from an empty sky while the story's hero is off-screen.
+	_update_camera(10.0)
 
 func _process(delta: float) -> void:
 	elapsed += delta
 	for rotor in get_tree().get_nodes_in_group("wind_gate_rotors"):
 		# Blades are built in the vertical XY plane, so rotate around their Z axis.
 		rotor.rotation.z += delta * 1.25
-	if animated_wind_lift != null:
-		animated_wind_lift.position.y = 0.9 + 1.05 * (0.5 + 0.5 * sin(elapsed * 1.15))
+	for rune in get_tree().get_nodes_in_group("wind_symbol_runes"):
+		rune.rotation.y += delta * 0.55
+		rune.rotation.z += delta * 0.22
+	if animated_wind_lift != null and route.size() >= 7:
+		var lift_scene := _scene_at_time(elapsed)
+		var lift_scene_number := int(lift_scene.get("scene", 0))
+		var lift_progress := 0.0
+		if lift_scene_number == 4:
+			var lift_start := float(lift_scene.get("start_seconds", 0.0))
+			var lift_end := maxf(float(lift_scene.get("end_seconds", lift_start + 1.0)), lift_start + 0.001)
+			lift_progress = clampf((elapsed - lift_start) / (lift_end - lift_start), 0.0, 1.0)
+		elif lift_scene_number > 4:
+			lift_progress = 1.0
+		# The lift travels from the third key station to the beacon platform;
+		# it no longer just bobs in place while the narration claims it rises.
+		var lift_travel := _ease_in_out(clampf((lift_progress - 0.42) / 0.58, 0.0, 1.0))
+		var lift_offset := lerpf(0.9, 3.2, lift_travel)
+		animated_wind_lift.position = route[5].lerp(route[6], lift_travel) + Vector3(0.0, lift_offset, 0.0)
 	var active_scene := _scene_at_time(elapsed)
+	var active_scene_number := int(active_scene.get("scene", 1))
+	for ring in animated_wind_lift_rings:
+		ring.visible = active_scene_number == 4
+		ring.rotation.y += delta * 0.7
+	var collection_scene := _scene_at_time(elapsed)
+	var collection_start := float(collection_scene.get("start_seconds", 0.0))
+	var collection_end := maxf(float(collection_scene.get("end_seconds", collection_start + 1.0)), collection_start + 1.0)
+	var collection_progress := clampf((elapsed - collection_start) / (collection_end - collection_start), 0.0, 1.0)
+	for key_index in range(animated_wind_key_rings.size()):
+		var key_ring: MeshInstance3D = animated_wind_key_rings[key_index]
+		key_ring.rotation.y += delta * (1.8 + float(key_index) * 0.25)
+		key_ring.scale = Vector3.ONE * (1.0 + sin(elapsed * 3.2 + float(key_index)) * 0.08)
+		# Show each wind key at its own station, then visibly remove it as the
+		# hero reaches that station during the collection beat.
+		var collected := active_scene_number > 2 or (active_scene_number == 2 and collection_progress >= (float(key_index + 1) / 3.0 - 0.05))
+		key_ring.visible = active_scene_number == 1 or (active_scene_number == 2 and not collected)
 	var reveal_garden := str(active_scene.get("beat_id", "")) == "twist" or elapsed >= 38.0
 	for sprite in animated_cloud_sprites:
 		sprite.visible = reveal_garden
 		sprite.position.y = sprite.get_meta("base_y", 4.0) + sin(elapsed * 2.2 + float(sprite.get_meta("phase", 0.0))) * 0.18
+	if opening_fade_overlay != null:
+		var fade_amount := 1.0 - clampf(elapsed / 8.0, 0.0, 1.0)
+		opening_fade_overlay.color = Color(0.015, 0.025, 0.09, 0.24 * fade_amount)
 	if rescue_beacon_material != null:
-		rescue_beacon_material.emission_energy_multiplier = 0.18 if not reveal_garden else 2.2 + sin(elapsed * 4.0) * 0.25
+		# The opening beacon visibly flickers weakly to establish the island's
+		# failing light; matching the console then restores its glow before the
+		# garden reveal, rather than leaving it dark until the final scene.
+		var beacon_energy := 0.18
+		if active_scene_number == 1:
+			beacon_energy = 0.08 + (0.10 * (0.5 + 0.5 * sin(elapsed * 8.0)))
+		elif active_scene_number == 3:
+			var beacon_start := float(active_scene.get("start_seconds", 18.0))
+			var beacon_end := maxf(float(active_scene.get("end_seconds", 27.0)), beacon_start + 0.001)
+			var restore_progress := clampf((elapsed - beacon_start) / (beacon_end - beacon_start), 0.0, 1.0)
+			beacon_energy = lerpf(0.18, 1.65, restore_progress)
+		elif reveal_garden:
+			beacon_energy = 2.2 + sin(elapsed * 4.0) * 0.25
+		rescue_beacon_material.emission_energy_multiplier = beacon_energy
 	if garden_gate_left != null and garden_gate_right != null:
 		var reveal_progress := 1.0 if reveal_garden else 0.0
 		garden_gate_left.rotation.y = -reveal_progress * 0.95
@@ -92,23 +147,122 @@ func _update_hero(delta: float) -> void:
 		_play_victory(elapsed, delta)
 		return
 	var scene_number := int(scene.get("scene", 1))
-	var waypoint_index := clampi(scene_number - 1, 0, route.size() - 1)
-	var next_index := mini(waypoint_index + 1, route.size() - 1)
+	# The five story beats must traverse the full seven-point route. The former
+	# scene_number - 1 mapping advanced only one waypoint per beat, leaving the
+	# last key, lift, beacon and garden out of the hero's actual journey.
+	var route_starts := [0, 1, 3, 4, 6]
+	var route_ends := [1, 3, 4, 5, 6]
+	var beat_index := clampi(scene_number - 1, 0, route_starts.size() - 1)
+	var waypoint_index: int = route_starts[beat_index]
+	var next_index: int = route_ends[beat_index]
 	var scene_start := float(scene.get("start_seconds", 0.0))
 	var scene_end := maxf(float(scene.get("end_seconds", scene_start + 1.0)), scene_start + 0.001)
 	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
 	var start: Vector3 = route[waypoint_index]
 	var finish: Vector3 = route[next_index]
-	hero.position = start.lerp(finish, _ease_in_out(clampf(progress * 1.35, 0.0, 1.0)))
+	var travel_progress := _ease_in_out(progress)
+	hero.position = start.lerp(finish, travel_progress)
+	# During beat four, board and visibly ride the moving lift. The character's
+	# world position follows the lift platform instead of merely passing beside it.
+	if beat_index == 3 and animated_wind_lift != null:
+		if progress >= 0.42:
+			hero.position = animated_wind_lift.global_position + Vector3(0.0, 0.24, 0.0)
+		else:
+			var approach := clampf(progress / 0.42, 0.0, 1.0)
+			hero.position = start.lerp(animated_wind_lift.global_position, _ease_in_out(approach))
+	elif beat_index == 4:
+		# Leave the beacon landing and enter the garden instead of stopping
+		# on the same small platform beside the reveal props.
+		var garden_destination := route[6] + Vector3(4.6, 0.0, 0.0)
+		hero.position = start.lerp(garden_destination, travel_progress)
+		# Turn the hero toward the audience for the final welcome/celebration shot.
+		hero.rotation.y = 0.0
 	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
 	if direction.length() > 0.01:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.0, 1.0))
 	var cue_state := str(scene.get("motion_state", "inspect"))
+	if beat_index == 1:
+		cue_state = "collect"
+	elif beat_index == 2:
+		cue_state = "interact"
+	elif beat_index == 3:
+		cue_state = "climb"
+	elif beat_index == 4:
+		# The final story beat is an expressive dance/celebration, not a static victory pose.
+		cue_state = "dance"
 	play_motion(cue_state, fposmod(elapsed * 0.75, 1.0))
-	if cue_state == "climb":
+	if cue_state == "climb" and not (beat_index == 3 and progress >= 0.42):
 		hero.position.y += sin(progress * PI * 2.0) * 0.12
 	elif cue_state == "dance":
 		hero.position.y += absf(sin(elapsed * 5.0)) * 0.08
+
+func _build_lighting_and_camera() -> void:
+	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
+	var sky_fortress := str(world_profile.get("theme", "")) == "sky_fortress"
+	var environment_node := WorldEnvironment.new()
+	var environment := Environment.new()
+	# Procedural gradient sky replaces the flat background color with a richer
+	# twilight horizon while keeping the project fully offline and asset-free.
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.015, 0.075, 0.19) if underwater else (Color(0.035, 0.12, 0.34) if sky_fortress else Color(0.10, 0.48, 0.96))
+	sky_material.sky_horizon_color = Color(0.025, 0.34, 0.43) if underwater else (Color(0.72, 0.84, 1.0) if sky_fortress else Color(0.58, 0.84, 1.0))
+	sky_material.ground_bottom_color = Color(0.01, 0.09, 0.16) if underwater else (Color(0.18, 0.34, 0.62) if sky_fortress else Color(0.34, 0.66, 0.88))
+	sky_material.ground_horizon_color = Color(0.025, 0.22, 0.30) if underwater else (Color(0.58, 0.76, 0.96) if sky_fortress else Color(0.52, 0.78, 0.94))
+	sky_material.sun_angle_max = 18.0
+	sky_material.sun_curve = 0.18
+	sky.sky_material = sky_material
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
+	environment.ambient_light_energy = 1.55 if underwater else (1.05 if sky_fortress else 0.88)
+	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
+	# and the finish gate a more cinematic highlight without washing out skin.
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.28
+	environment.glow_bloom = 0.12
+	environment.glow_hdr_threshold = 1.15
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.18 if underwater else (1.10 if sky_fortress else 1.04)
+	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = 1.16
+	environment_node.environment = environment
+	add_child(environment_node)
+
+	var key_light := DirectionalLight3D.new()
+	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
+	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else 1.35)
+	key_light.shadow_enabled = not underwater
+	key_light.directional_shadow_max_distance = 48.0
+	add_child(key_light)
+
+	# Soft cyan fill and purple rim separate the hero from the dark world.
+	var fill_light := OmniLight3D.new()
+	fill_light.position = Vector3(0.0, 4.2, 3.0)
+	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else (Color(0.22, 0.68, 1.0) if sky_fortress else Color(0.12, 0.72, 1.0))
+	fill_light.light_energy = 1.9 if underwater else 1.1
+	fill_light.omni_range = 15.0 if underwater else 10.0
+	add_child(fill_light)
+
+	var rim_light := OmniLight3D.new()
+	rim_light.position = Vector3(1.5, 3.6, -2.8)
+	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else (Color(1.0, 0.62, 0.22) if sky_fortress else Color(0.58, 0.22, 1.0))
+	rim_light.light_energy = 1.65 if underwater else 1.35
+	rim_light.omni_range = 9.0
+	add_child(rim_light)
+
+	camera = Camera3D.new()
+	camera.name = "HeroFollowCamera"
+	camera.current = true
+	# Tighter portrait framing keeps the approved hero large and readable on phones.
+	camera.fov = 50.0
+	camera.near = 0.05
+	camera.far = 120.0
+	camera.position = CAMERA_OFFSET
+	add_child(camera)
+	camera.look_at(hero.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -118,6 +272,15 @@ func _build_hud() -> void:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(root)
+
+	# A brief navy fade overlay makes the failing-light hook visible. It is
+	# placed beneath the HUD and fades away during the opening eight seconds.
+	opening_fade_overlay = ColorRect.new()
+	opening_fade_overlay.name = "OpeningBeaconFadeOverlay"
+	opening_fade_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	opening_fade_overlay.color = Color(0.015, 0.025, 0.09, 0.24)
+	opening_fade_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(opening_fade_overlay)
 
 	var brand_panel := ColorRect.new()
 	brand_panel.position = Vector2(16.0, 16.0)
@@ -166,6 +329,19 @@ func _build_hud() -> void:
 	hud_caption.add_theme_font_size_override("font_size", 23)
 	root.add_child(hud_caption)
 
+	hud_key_progress = Label.new()
+	hud_key_progress.position = Vector2(28.0, 166.0)
+	hud_key_progress.size = Vector2(300.0, 48.0)
+	hud_key_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	hud_key_progress.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hud_key_progress.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
+	hud_key_progress.add_theme_font_size_override("font_size", 25)
+	hud_key_progress.add_theme_color_override("font_shadow_color", Color(0.02, 0.03, 0.08, 1.0))
+	hud_key_progress.add_theme_constant_override("shadow_offset_x", 2)
+	hud_key_progress.add_theme_constant_override("shadow_offset_y", 2)
+	hud_key_progress.visible = false
+	root.add_child(hud_key_progress)
+
 
 func _load_episode_script() -> void:
 	var script_path := "res://episode_script.json"
@@ -204,6 +380,21 @@ func _update_hud() -> void:
 	# The brand banner already identifies the channel; show only the episode title here.
 	# Show the episode title only during the opening hook; keep the brand banner throughout.
 	var show_episode_title := elapsed < 2.5
+	var active_scene := _scene_at_time(elapsed)
+	var active_scene_number := int(active_scene.get("scene", 0))
+	if hud_key_progress != null:
+		var key_count := 0
+		if active_scene_number == 2:
+			var key_start := float(active_scene.get("start_seconds", 0.0))
+			var key_end := maxf(float(active_scene.get("end_seconds", key_start + 1.0)), key_start + 1.0)
+			var key_progress := clampf((elapsed - key_start) / (key_end - key_start), 0.0, 1.0)
+			for key_index in range(3):
+				if key_progress >= (float(key_index + 1) / 3.0 - 0.05):
+					key_count += 1
+		elif active_scene_number > 2:
+			key_count = 3
+		hud_key_progress.visible = active_scene_number >= 2 and active_scene_number <= 4
+		hud_key_progress.text = "WIND KEYS: %d / 3" % key_count
 	hud_title_panel.visible = show_episode_title
 	hud_title.visible = show_episode_title
 	hud_title.text = episode_title if show_episode_title else ""
@@ -393,12 +584,15 @@ func _camera_offset_for_scene() -> Vector3:
 	var scene := _scene_at_time(elapsed)
 	if str(world_profile.get("theme", "")) == "sky_fortress":
 		match str(scene.get("beat_id", "challenge")):
-			"hook": return Vector3(9.5, 6.2, -12.0)
-			"challenge": return Vector3(9.5, 5.6, -10.5)
-			"near_miss": return Vector3(11.0, 5.8, -11.5)
-			"finish": return Vector3(11.5, 6.2, -12.0)
-			"twist": return Vector3(13.0, 7.8, -16.0)
-		return Vector3(10.0, 5.8, -11.5)
+			# Bring the portrait camera closer so the hero, collectibles and puzzle
+			# occupy readable screen space instead of shrinking into the skyline.
+			"hook": return Vector3(7.0, 4.8, -8.5)
+			"challenge": return Vector3(6.4, 4.2, -7.8)
+			"near_miss": return Vector3(6.8, 4.0, -7.5)
+			"finish": return Vector3(5.2, 3.4, -6.2)
+			# Pull back only for the garden reveal, not for the whole episode.
+			"twist": return Vector3(8.5, 5.5, -10.5)
+		return Vector3(6.4, 4.2, -7.8)
 	if str(world_profile.get("theme", "")) == "underwater_temple":
 		match str(scene.get("beat_id", "challenge")):
 			"hook": return Vector3(8.8, 5.8, -10.5)
@@ -421,16 +615,69 @@ func _camera_offset_for_scene() -> Vector3:
 
 
 func _update_camera(delta: float) -> void:
-	if camera == null:
+	if camera == null or route.size() < 7:
 		return
-	var offset := _camera_offset_for_scene()
-	var target := hero.global_position + offset
-	var smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
-	camera.global_position = camera.global_position.lerp(target, smoothing)
-	var look_target := hero.global_position + Vector3(0.0, 1.15, 0.0)
-	if str(_scene_at_time(elapsed).get("beat_id", "")) == "twist":
-		look_target += Vector3(1.2, 0.65, 0.0)
-	camera.look_at(look_target, Vector3.UP)
+	var scene := _scene_at_time(elapsed)
+	var scene_number := int(scene.get("scene", 1))
+	var scene_start := float(scene.get("start_seconds", 0.0))
+	var scene_end := maxf(float(scene.get("end_seconds", scene_start + 1.0)), scene_start + 0.001)
+	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
+	var sky_world := str(world_profile.get("theme", "")) == "sky_fortress"
+	if sky_world:
+		# Keep the hero in frame while biasing each shot toward its active story prop.
+		# Fixed route-only targets previously let the hero leave frame between stations.
+		var hero_focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
+		var sky_focus := hero_focus
+		var offset := Vector3(5.0, 4.2, -8.4)
+		match scene_number:
+			1:
+				# Establishing three-quarter shot: map, explorer and distant beacon.
+				var map_focus := route[0] + Vector3(1.0, 1.35, -0.5)
+				var beacon_focus := route[6] + Vector3(0.5, 3.0, 0.0)
+				sky_focus = hero_focus.lerp(map_focus, 0.38).lerp(beacon_focus, 0.06)
+				offset = Vector3(5.8, 4.4, -9.0)
+			2:
+				# Close side-angle pickup shot; reframe each key as the hero reaches it.
+				var key_index := 0
+				if progress >= 0.30 and progress < 0.64:
+					key_index = 1
+				elif progress >= 0.64:
+					key_index = 2
+				var key_route_index := key_index + 1
+				var key_side_z := 1.35 if key_index != 1 else -1.35
+				var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
+				sky_focus = hero_focus.lerp(key_focus, 0.52)
+				offset = Vector3(4.4, 3.2, -5.8)
+			3:
+				# Reverse angle on the console makes the hero's interaction distinct
+				# from the collection shot and keeps the three rune dials central.
+				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
+				sky_focus = hero_focus.lerp(console_focus, 0.62)
+				offset = Vector3(-4.8, 3.4, -5.8)
+			4:
+				if animated_wind_lift != null:
+					# Keep a stable vertical anchor so the lift and rider visibly climb
+					# through the frame instead of the camera cancelling their movement.
+					var lift_focus := animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0)
+					var lift_anchor_y := route[5].y + 1.0 + progress * 0.12
+					sky_focus = hero_focus.lerp(lift_focus, 0.30)
+					sky_focus.y = lift_anchor_y
+				offset = Vector3(0.0, 6.0, -8.0)
+			5:
+				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
+				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
+				sky_focus = hero_focus.lerp(garden_focus, 0.72)
+				offset = Vector3(7.0, 4.8, -8.4)
+		camera.fov = 56.0
+		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
+		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
+		camera.look_at(sky_focus, Vector3.UP)
+		return
+	var hero_focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
+	var target := hero_focus + _camera_offset_for_scene()
+	var hero_smoothing := 1.0 - exp(-3.2 * maxf(delta, 0.0))
+	camera.global_position = camera.global_position.lerp(target, hero_smoothing)
+	camera.look_at(hero_focus, Vector3.UP)
 
 func _mat(color: Color, emission := false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -556,8 +803,7 @@ func _build_course() -> void:
 	var lava_mat := _make_animated_lava_material()
 	var platform_mats: Array[Material] = [
 		_mat(Color(0.08, 0.62, 0.95)),
-		_mat(Color(0.48, 0.28, 0.92)),
-		_mat(Color(1.0, 0.32, 0.08)),
+		_mat(Color(0.48, 0.28, 0.92)),		_mat(Color(1.0, 0.32, 0.08)),
 		_mat(Color(0.05, 0.78, 0.52)),
 		_mat(Color(0.08, 0.62, 0.95))
 	]
@@ -727,32 +973,73 @@ func _build_sky_fortress_course() -> void:
 	_box(self, "WindBeaconCrest", Vector3(0.28, 0.24, 3.7), finish + Vector3(0.5, 3.2, 0.0), cyan)
 	rescue_beacon_material = _mat(Color(1.0, 0.72, 0.26), true)
 	rescue_beacon_material.emission_energy_multiplier = 0.18
-	_scenic_sphere("CitadelVictoryBeacon", finish + Vector3(0.5, 2.1, 0.0), Vector3(0.52, 0.52, 0.52), rescue_beacon_material)
+	# Oversize the beacon core and raise a slim light column so its failing state
+	# reads from the opening island reveal, not only from the finish platform.
+	_scenic_sphere("CitadelVictoryBeacon", finish + Vector3(0.5, 2.1, 0.0), Vector3(0.88, 0.88, 0.88), rescue_beacon_material)
+	_box(self, "WindBeaconLightColumn", Vector3(0.22, 5.2, 0.22), finish + Vector3(0.5, 4.7, 0.0), rescue_beacon_material)
 	_build_sky_rescue_props(route, finish, stone, stone_light, navy, cyan, gold, violet)
 
 
 func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, stone: Material, stone_light: Material, navy: Material, cyan: Material, gold: Material, violet: Material) -> void:
 	# Three collectible wind keys are placed at distinct route stations with visible pedestals.
+	# Keep the three collectibles on the centerline of their own route platforms
+	# so the hero-camera can frame each pickup instead of hiding it beyond an edge.
 	var key_positions: Array[Vector3] = [
-		route_points[1] + Vector3(0.0, 0.85, 1.35),
-		route_points[3] + Vector3(0.0, 0.85, -1.35),
-		route_points[5] + Vector3(0.0, 0.85, 1.35)
+		route_points[1] + Vector3(0.0, 1.38, 0.0),
+		route_points[2] + Vector3(0.0, 1.38, 0.0),
+		route_points[3] + Vector3(0.0, 1.38, 0.0)
+	]
+	var key_colors: Array[Color] = [
+		Color(1.0, 0.78, 0.20),
+		Color(0.20, 0.94, 1.0),
+		Color(0.82, 0.48, 1.0)
 	]
 	for key_index in range(key_positions.size()):
 		var key_pos: Vector3 = key_positions[key_index]
-		_box(self, "WindKeyPedestal_%02d" % key_index, Vector3(0.92, 0.34, 0.92), key_pos + Vector3(0.0, -0.55, 0.0), stone_light)
-		var key_ring := _scenic_sphere("WindKeyRing_%02d" % key_index, key_pos, Vector3(0.30, 0.30, 0.12), gold)
+		var key_material := _mat(key_colors[key_index], true)
+		_box(self, "WindKeyPedestal_%02d" % key_index, Vector3(1.12, 0.34, 1.12), key_pos + Vector3(0.0, -1.12, 0.0), stone_light)
+		# A real torus ring, long stem and two teeth make the collectible read as
+		# a key silhouette at phone scale rather than a small glowing sphere.
+		var ring_mesh := TorusMesh.new()
+		ring_mesh.inner_radius = 0.16
+		ring_mesh.outer_radius = 0.34
+		ring_mesh.rings = 24
+		ring_mesh.ring_segments = 12
+		var key_ring := MeshInstance3D.new()
+		key_ring.name = "WindKeyRing_%02d" % key_index
+		key_ring.mesh = ring_mesh
+		key_ring.position = key_pos
+		key_ring.material_override = key_material
+		key_ring.rotation.x = deg_to_rad(90.0)
 		key_ring.rotation.z = deg_to_rad(35.0 + float(key_index) * 18.0)
-		_box(self, "WindKeyStem_%02d" % key_index, Vector3(0.12, 0.62, 0.12), key_pos + Vector3(0.0, -0.30, 0.0), gold)
+		add_child(key_ring)
+		animated_wind_key_rings.append(key_ring)
+		_box(self, "WindKeyStem_%02d" % key_index, Vector3(0.14, 0.72, 0.14), key_pos + Vector3(0.28, -0.42, 0.0), key_material)
 		for tooth_index in range(2):
-			_box(self, "WindKeyTooth_%02d_%02d" % [key_index, tooth_index], Vector3(0.25, 0.10, 0.12), key_pos + Vector3(0.16, -0.48 - float(tooth_index) * 0.16, 0.0), gold)
+			_box(self, "WindKeyTooth_%02d_%02d" % [key_index, tooth_index], Vector3(0.28, 0.12, 0.14), key_pos + Vector3(0.42, -0.58 - float(tooth_index) * 0.18, 0.0), key_material)
 		var key_glow := OmniLight3D.new()
 		key_glow.name = "WindKeyGlow_%02d" % key_index
-		key_glow.position = key_pos + Vector3(0.0, 0.15, 0.0)
-		key_glow.light_color = Color(1.0, 0.72, 0.26)
-		key_glow.light_energy = 0.65
-		key_glow.omni_range = 2.2
+		key_glow.position = key_pos + Vector3(0.0, 0.25, 0.0)
+		key_glow.light_color = key_colors[key_index]
+		key_glow.light_energy = 0.9
+		key_glow.omni_range = 2.8
 		add_child(key_glow)
+
+	# Opening map prop: place a readable, glowing route map beside the explorer
+	# so the hook shows an actual inspection action, not an empty establishing shot.
+	var map_position := route_points[0] + Vector3(1.25, 1.28, -0.72)
+	var map_frame := _box(self, "WindMapFrame", Vector3(1.72, 1.22, 0.16), map_position, navy)
+	map_frame.rotation.y = deg_to_rad(-8.0)
+	var map_screen := _box(self, "WindMapScreen", Vector3(1.48, 0.98, 0.035), map_position + Vector3(0.0, 0.0, -0.10), cyan)
+	map_screen.rotation.y = deg_to_rad(-8.0)
+	var map_island := _scenic_sphere("WindMapIslandDiagram", map_position + Vector3(0.0, 0.03, -0.135), Vector3(0.78, 0.13, 0.06), stone_light)
+	map_island.rotation.z = deg_to_rad(-12.0)
+	for map_marker in range(3):
+		var marker_x := -0.43 + float(map_marker) * 0.43
+		var marker := _scenic_sphere("WindMapKeyMarker_%02d" % map_marker, map_position + Vector3(marker_x, 0.20 if map_marker == 1 else -0.18, -0.19), Vector3(0.13, 0.13, 0.08), gold if map_marker == 0 else (cyan if map_marker == 1 else violet))
+		marker.set_meta("map_marker_index", map_marker)
+	var map_route := _box(self, "WindMapRouteLine", Vector3(0.78, 0.045, 0.035), map_position + Vector3(0.0, -0.02, -0.205), gold)
+	map_route.rotation.z = deg_to_rad(24.0)
 
 	# The symbol console has three independently visible rotating rune dials.
 	var console_pos: Vector3 = route_points[4] + Vector3(0.0, 0.0, -2.0)
@@ -766,6 +1053,7 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 		var dial_ring := _scenic_sphere("RuneDialRing_%02d" % symbol_index, dial.position, Vector3(0.22, 0.22, 0.07), gold)
 		var rune := _box(self, "RuneDialMark_%02d" % symbol_index, Vector3(0.07, 0.32, 0.08), dial.position + Vector3(0.0, 0.0, -0.06), violet)
 		rune.rotation.z = deg_to_rad(float(symbol_index) * 45.0)
+		rune.add_to_group("wind_symbol_runes")
 
 	# A visible wind-lift platform rises beside the final approach; the hero's final route beat is aligned to its upper stop.
 	animated_wind_lift = Node3D.new()
@@ -776,8 +1064,23 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 	_box(animated_wind_lift, "WindLiftRailLeft", Vector3(0.12, 1.0, 0.12), Vector3(-1.2, 0.58, 0.0), cyan)
 	_box(animated_wind_lift, "WindLiftRailRight", Vector3(0.12, 1.0, 0.12), Vector3(1.2, 0.58, 0.0), cyan)
 	for lift_ring in range(3):
-		var ring := _scenic_sphere("WindLiftAirRing_%02d" % lift_ring, animated_wind_lift.position + Vector3(0.0, 0.35 + float(lift_ring) * 0.35, 0.0), Vector3(1.5 + float(lift_ring) * 0.25, 0.08, 1.5 + float(lift_ring) * 0.25), cyan)
-		ring.rotation.x = deg_to_rad(90.0)
+		# Use compact torus rings parented to the moving lift. The old flattened
+		# spheres were oversized static discs that obscured the puzzle and hero.
+		var ring_mesh := TorusMesh.new()
+		ring_mesh.inner_radius = 0.025
+		# Keep the animated lift airflow as three slim, separated accents.
+		# Larger stacked horizontal rings collapsed into a solid cyan orb in
+		# the portrait camera and obscured the rider and platform.
+		ring_mesh.outer_radius = 0.32 + float(lift_ring) * 0.10
+		ring_mesh.rings = 24
+		ring_mesh.ring_segments = 8
+		var ring := MeshInstance3D.new()
+		ring.name = "WindLiftAirRing_%02d" % lift_ring
+		ring.mesh = ring_mesh
+		ring.position = Vector3(0.0, 0.24 + float(lift_ring) * 0.34, 0.0)
+		ring.material_override = cyan
+		animated_wind_lift.add_child(ring)
+		animated_wind_lift_rings.append(ring)
 
 	# The beacon opens a garden deck with glowing flowers and friendly cloud sprites.
 	var garden_center := finish + Vector3(6.0, 0.0, 0.0)
@@ -1215,8 +1518,7 @@ func _build_character() -> void:
 	_box(head, "HairSideLeft", Vector3(0.12, 0.30, 0.60), Vector3(-0.29, 0.48, 0.0), hair)
 	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
 	# Approved dark backward cap, refined to a softer rounded baseball-cap shape.
-	# Keep the crown matte navy and the curved brim behind the head (+Z),
-	# opposite the face/camera (-Z); preserve the established cap placement.
+	# Keep the crown matte navy and the curved brim behind the head (+Z),	# opposite the face/camera (-Z); preserve the established cap placement.
 	var cap_mat := _mat(Color(0.018, 0.025, 0.055))
 	var cap_crown := MeshInstance3D.new()
 	cap_crown.name = "BackwardCapCrown"
@@ -1363,132 +1665,3 @@ func _build_character() -> void:
 	permanent_channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	permanent_channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	torso.add_child(permanent_channel_logo)
-
-	# Minimalist friendly face: two small dark eyes, without oversized white sclera
-	# or bright catchlights that change the approved simple face identity.
-	_joint_sphere(head, "EyeLeft", Vector3(-0.145, 0.355, -0.302), 0.038, eye)
-	_joint_sphere(head, "EyeRight", Vector3(0.145, 0.355, -0.302), 0.038, eye)
-	success_brow_left = _box(head, "BrowLeft", Vector3(0.095, 0.022, 0.018), Vector3(-0.145, 0.425, -0.267), hair)
-	success_brow_left.rotation.z = deg_to_rad(-7.0)
-	success_brow_right = _box(head, "BrowRight", Vector3(0.095, 0.022, 0.018), Vector3(0.145, 0.425, -0.267), hair)
-	success_brow_right.rotation.z = deg_to_rad(7.0)
-	# Open cheerful mouth with visible upper teeth and a small rounded nose.
-	var nose_mat := skin
-	var nose := _joint_sphere(head, "Nose", Vector3(0.0, 0.275, -0.315), 0.030, nose_mat)
-	nose.scale = Vector3(1.18, 0.82, 0.82)
-	var mouth_mat := _mat(Color(0.16, 0.035, 0.045))
-	success_mouth = _joint_sphere(head, "OpenSmileMouth", Vector3(0.0, 0.175, -0.292), 0.072, mouth_mat)
-	success_mouth.scale = Vector3(1.18, 0.72, 0.22)
-	var teeth_mat := _mat(Color(1.0, 0.985, 0.90), true)
-	success_teeth = _box(head, "VisibleUpperTeeth", Vector3(0.105, 0.026, 0.014), Vector3(0.0, 0.198, -0.323), teeth_mat)
-	success_teeth.rotation.z = 0.0
-
-	left_shoulder = _pivot(torso, "LeftShoulder", Vector3(-0.51, 0.30, 0.0))
-	_box(left_shoulder, "LeftUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
-	left_elbow = _pivot(left_shoulder, "LeftElbow", Vector3(0.0, -0.46, 0.0))
-	_joint_sphere(left_shoulder, "LeftShoulderJoint", Vector3.ZERO, 0.145, skin)
-	_box(left_elbow, "LeftLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
-	_joint_sphere(left_elbow, "LeftElbowJoint", Vector3.ZERO, 0.125, skin)
-	_box(left_elbow, "LeftWristBand", Vector3(0.27, 0.09, 0.30), Vector3(0.0, -0.39, 0.0), cyan)
-	_build_block_hand(left_elbow, "LeftHand", skin, -1.0)
-
-	right_shoulder = _pivot(torso, "RightShoulder", Vector3(0.51, 0.30, 0.0))
-	_box(right_shoulder, "RightUpperArm", Vector3(0.27, 0.48, 0.30), Vector3(0.0, -0.24, 0.0), skin)
-	_joint_sphere(right_shoulder, "RightShoulderJoint", Vector3.ZERO, 0.145, skin)
-	right_elbow = _pivot(right_shoulder, "RightElbow", Vector3(0.0, -0.46, 0.0))
-	_box(right_elbow, "RightLowerArm", Vector3(0.25, 0.43, 0.28), Vector3(0.0, -0.21, 0.0), skin)
-	_joint_sphere(right_elbow, "RightElbowJoint", Vector3.ZERO, 0.125, skin)
-	_box(right_elbow, "RightWristBand", Vector3(0.27, 0.09, 0.30), Vector3(0.0, -0.39, 0.0), cyan)
-	_build_block_hand(right_elbow, "RightHand", skin, 1.0)
-
-	left_hip = _pivot(rig, "LeftHip", Vector3(-0.22, 0.84, 0.0))
-	_box(left_hip, "LeftShortsLeg", Vector3(0.34, 0.34, 0.36), Vector3(0.0, -0.16, 0.0), shorts)
-	left_knee = _pivot(left_hip, "LeftKnee", Vector3(0.0, -0.46, 0.0))
-	_box(left_knee, "LeftLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), leg_skin)
-	if str(design.get("headwear", "")) == "diving_helmet":
-		var flipper := _mat(Color(0.04, 0.82, 0.78), true)
-		_box(left_knee, "LeftDiveBoot", Vector3(0.34, 0.15, 0.38), Vector3(0.0, -0.425, -0.055), shoe_upper)
-		_box(left_knee, "LeftFlipper", Vector3(0.48, 0.10, 0.82), Vector3(0.0, -0.49, -0.28), flipper)
-	else:
-		_box(left_knee, "LeftSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
-		_box(left_knee, "LeftSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
-
-	right_hip = _pivot(rig, "RightHip", Vector3(0.22, 0.84, 0.0))
-	_box(right_hip, "RightShortsLeg", Vector3(0.34, 0.34, 0.36), Vector3(0.0, -0.16, 0.0), shorts)
-	right_knee = _pivot(right_hip, "RightKnee", Vector3(0.0, -0.46, 0.0))
-	_box(right_knee, "RightLowerLeg", Vector3(0.30, 0.43, 0.32), Vector3(0.0, -0.21, 0.0), leg_skin)
-	if str(design.get("headwear", "")) == "diving_helmet":
-		var flipper_right := _mat(Color(0.04, 0.82, 0.78), true)
-		_box(right_knee, "RightDiveBoot", Vector3(0.34, 0.15, 0.38), Vector3(0.0, -0.425, -0.055), shoe_upper)
-		_box(right_knee, "RightFlipper", Vector3(0.48, 0.10, 0.82), Vector3(0.0, -0.49, -0.28), flipper_right)
-	else:
-		_box(right_knee, "RightSneakerUpper", Vector3(0.35, 0.13, 0.43), Vector3(0.0, -0.425, -0.055), shoe_upper)
-		_box(right_knee, "RightSneakerSole", Vector3(0.36, 0.045, 0.45), Vector3(0.0, -0.505, -0.055), shoe_sole)
-
-func _build_lighting_and_camera() -> void:
-	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
-	var sky_fortress := str(world_profile.get("theme", "")) == "sky_fortress"
-	var environment_node := WorldEnvironment.new()
-	var environment := Environment.new()
-	# Procedural gradient sky replaces the flat background color with a richer
-	# twilight horizon while keeping the project fully offline and asset-free.
-	var sky := Sky.new()
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.015, 0.075, 0.19) if underwater else (Color(0.035, 0.12, 0.34) if sky_fortress else Color(0.10, 0.48, 0.96))
-	sky_material.sky_horizon_color = Color(0.025, 0.34, 0.43) if underwater else (Color(0.72, 0.84, 1.0) if sky_fortress else Color(0.58, 0.84, 1.0))
-	sky_material.ground_bottom_color = Color(0.01, 0.09, 0.16) if underwater else (Color(0.18, 0.34, 0.62) if sky_fortress else Color(0.34, 0.66, 0.88))
-	sky_material.ground_horizon_color = Color(0.025, 0.22, 0.30) if underwater else (Color(0.58, 0.76, 0.96) if sky_fortress else Color(0.52, 0.78, 0.94))
-	sky_material.sun_angle_max = 18.0
-	sky_material.sun_curve = 0.18
-	sky.sky_material = sky_material
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
-	environment.ambient_light_energy = 1.55 if underwater else (1.05 if sky_fortress else 0.88)
-	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
-	# and the finish gate a more cinematic highlight without washing out skin.
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.glow_enabled = true
-	environment.glow_intensity = 0.28
-	environment.glow_bloom = 0.12
-	environment.glow_hdr_threshold = 1.15
-	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 1.18 if underwater else (1.10 if sky_fortress else 1.04)
-	environment.adjustment_contrast = 1.08
-	environment.adjustment_saturation = 1.16
-	environment_node.environment = environment
-	add_child(environment_node)
-
-	var key_light := DirectionalLight3D.new()
-	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else 1.35)
-	key_light.shadow_enabled = not underwater
-	key_light.directional_shadow_max_distance = 48.0
-	add_child(key_light)
-
-	# Soft cyan fill and purple rim separate the hero from the dark world.
-	var fill_light := OmniLight3D.new()
-	fill_light.position = Vector3(0.0, 4.2, 3.0)
-	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else (Color(0.22, 0.68, 1.0) if sky_fortress else Color(0.12, 0.72, 1.0))
-	fill_light.light_energy = 1.9 if underwater else 1.1
-	fill_light.omni_range = 15.0 if underwater else 10.0
-	add_child(fill_light)
-
-	var rim_light := OmniLight3D.new()
-	rim_light.position = Vector3(1.5, 3.6, -2.8)
-	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else (Color(1.0, 0.62, 0.22) if sky_fortress else Color(0.58, 0.22, 1.0))
-	rim_light.light_energy = 1.65 if underwater else 1.35
-	rim_light.omni_range = 9.0
-	add_child(rim_light)
-
-	camera = Camera3D.new()
-	camera.name = "HeroFollowCamera"
-	camera.current = true
-	# Tighter portrait framing keeps the approved hero large and readable on phones.
-	camera.fov = 50.0
-	camera.near = 0.05
-	camera.far = 120.0
-	camera.position = CAMERA_OFFSET
-	add_child(camera)
-	camera.look_at(hero.global_position + Vector3(0.0, 1.15, 0.0), Vector3.UP)

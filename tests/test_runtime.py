@@ -43,6 +43,10 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(result["failed"], [])
             self.assertEqual([task["status"] for task in saved["tasks"]], ["passed", "passed"])
             self.assertEqual(saved["status"], "AWAITING_CREATOR_REVIEW")
+            evidence = saved["tasks"][0]["output_evidence"][0]
+            self.assertEqual(evidence["path"], "first.txt")
+            self.assertEqual(evidence["size_bytes"], 5)
+            self.assertEqual(len(evidence["sha256"]), 64)
 
     def test_failure_stops_pipeline_and_marks_workspace_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -59,6 +63,23 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(saved["tasks"][0]["status"], "failed")
             self.assertEqual(saved["tasks"][1]["status"], "pending")
             self.assertEqual(saved["status"], "BLOCKED")
+
+    def test_preflight_blocks_dependency_cycle_before_any_worker_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._workspace(Path(tmp))
+            saved = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            saved["tasks"][0]["depends_on"] = ["second"]
+            (folder / "episode.json").write_text(json.dumps(saved), encoding="utf-8")
+            called = []
+            def should_not_run(workspace, manifest):
+                called.append(True)
+                return ["never.txt"]
+            with patch.dict(HANDLERS, {"first": should_not_run}, clear=True):
+                with self.assertRaisesRegex(ValueError, "cycle detected"):
+                    run_available_tasks(folder)
+            self.assertEqual(called, [])
+            after = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            self.assertEqual(after["tasks"][0]["status"], "pending")
 
     def test_rejects_outputs_outside_episode_workspace(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -77,3 +98,24 @@ class RuntimeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_failed_task_stops_retrying_after_bounded_attempts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._workspace(Path(tmp))
+            manifest_path = folder / "episode.json"
+            saved = json.loads(manifest_path.read_text(encoding="utf-8"))
+            saved["tasks"][0]["status"] = "failed"
+            saved["tasks"][0]["attempts"] = 2
+            saved["tasks"][0]["max_attempts"] = 2
+            manifest_path.write_text(json.dumps(saved), encoding="utf-8")
+
+            called = []
+            with patch.dict(HANDLERS, {"first": lambda *_: called.append(True) or ["first.txt"]}, clear=True):
+                result = run_available_tasks(folder)
+
+            after = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(called, [])
+            self.assertEqual(result["completed"], [])
+            self.assertEqual(after["tasks"][0]["status"], "failed")
+            self.assertEqual(after["tasks"][0]["attempts"], 2)
+            self.assertIn("retry_limit_exhausted", result["blocked"]["first"])
