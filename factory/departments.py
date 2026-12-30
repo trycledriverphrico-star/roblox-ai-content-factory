@@ -1068,7 +1068,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "[3:a]volume=0.42[sfx];"
             "[voice][music][sfx]amix=inputs=3:duration=longest:normalize=0,"
             "loudnorm=I=-16:LRA=11:TP=-3.0,"
-            "alimiter=limit=0.85[aout]"
+            "alimiter=limit=0.60:level=0[aout]"
         )
         command = [ffmpeg, "-y"]
         if use_godot:
@@ -1233,6 +1233,31 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         record("ffprobe_streams", valid,
                f"Actual file: {actual_size} bytes, {actual_duration:.2f}s, "
                f"video={video_stream}, audio={'present' if audio_stream else 'missing'}.")
+
+        ffmpeg = shutil.which("ffmpeg")
+        if not ffmpeg:
+            record("audio_true_peak", False, "ffmpeg is unavailable; decoded AAC true-peak verification cannot run.")
+        else:
+            peak_check = subprocess.run(
+                [ffmpeg, "-hide_banner", "-i", str(video), "-filter_complex",
+                 "ebur128=peak=true", "-f", "null", "-"],
+                check=True, capture_output=True, text=True,
+            )
+            import re
+            peak_match = re.search(
+                r"True peak:\s*Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS",
+                peak_check.stderr,
+                flags=re.DOTALL,
+            )
+            true_peak_dbfs = float(peak_match.group(1)) if peak_match else None
+            peak_valid = true_peak_dbfs is not None and true_peak_dbfs <= -1.0
+            record(
+                "audio_true_peak",
+                peak_valid,
+                f"Decoded AAC true peak: {true_peak_dbfs:.1f} dBFS (required <= -1.0 dBFS)."
+                if true_peak_dbfs is not None else
+                "Could not parse decoded AAC true-peak measurement; audio gate fails closed.",
+            )
     cues = caption_info.get("cues", [])
     cue_valid = bool(cues) and all(
         isinstance(cue.get("start_seconds"), (int, float))
