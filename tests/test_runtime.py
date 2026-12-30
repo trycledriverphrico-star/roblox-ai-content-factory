@@ -60,6 +60,23 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(saved["tasks"][1]["status"], "pending")
             self.assertEqual(saved["status"], "BLOCKED")
 
+    def test_preflight_blocks_dependency_cycle_before_any_worker_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._workspace(Path(tmp))
+            saved = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            saved["tasks"][0]["depends_on"] = ["second"]
+            (folder / "episode.json").write_text(json.dumps(saved), encoding="utf-8")
+            called = []
+            def should_not_run(workspace, manifest):
+                called.append(True)
+                return ["never.txt"]
+            with patch.dict(HANDLERS, {"first": should_not_run}, clear=True):
+                with self.assertRaisesRegex(ValueError, "cycle detected"):
+                    run_available_tasks(folder)
+            self.assertEqual(called, [])
+            after = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            self.assertEqual(after["tasks"][0]["status"], "pending")
+
     def test_rejects_outputs_outside_episode_workspace(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self._workspace(Path(tmp))
