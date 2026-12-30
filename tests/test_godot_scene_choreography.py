@@ -52,3 +52,9 @@ def test_sky_island_rescue_wind_keys_disappear_one_by_one_during_collection():
     assert "var collection_progress := clampf" in source
     assert "float(key_index + 1) / 3.0 - 0.05" in source
     assert "key_ring.visible = active_scene_number == 1 or (active_scene_number == 2 and not collected)" in source
+
+
+def test_godot_render_preserves_scene_numbers_for_choreography():
+    source = Path("factory/departments.py").read_text()
+    assert '"scene": int(scene["scene"])' in source
+    assert '"beat_id": str(scene.get("beat_id", "challenge"))' in source
