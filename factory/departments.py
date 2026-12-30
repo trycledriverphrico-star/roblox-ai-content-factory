@@ -1365,18 +1365,34 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
     # to select the actual account/destination and approve each action manually.
     platforms = ["youtube", "facebook", "tiktok"]
     title = str(manifest.get("title") or story.get("title") or "Untitled episode").strip()
-    description = " ".join([
-        str(story.get("logline", "")).strip(),
-        str(story.get("premise", "")).strip(),
-        "Watch the next challenge to see what happens after the gate opens.",
-    ]).strip()
-    tags = ["RobloxInspired", "ObbyChallenge", "3DAnimation", "GamingShorts"]
+    logline = str(story.get("logline", "")).strip()
+    premise = str(story.get("premise", "")).strip()
+    # Platform-specific copy is intentionally adapted to each feed rather
+    # than cloning identical metadata across all destinations.
+    platform_copy = {
+        "youtube": {
+            "title": "Can You Save This Sky Island? | Wind Key Challenge",
+            "description": f"{logline} Find all three wind keys, solve the beacon puzzle, and reveal the hidden sky garden. Original family-friendly 3D animation from ROBLOX CHALLENGE PH.",
+            "hashtags": ["#Shorts", "#RobloxInspired", "#ObbyChallenge", "#3DAnimation"],
+        },
+        "facebook": {
+            "title": "The Last Wind Beacon: Sky Island Rescue",
+            "description": f"{premise} Watch the explorer restore the beacon and discover the secret garden. Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
+            "hashtags": ["#FacebookReels", "#RobloxInspired", "#Gaming", "#FamilyFriendly"],
+        },
+        "tiktok": {
+            "title": "3 Wind Keys. 1 Fading Beacon. Can You Save It?",
+            "description": f"{logline} Which wind key station would you visit first? Follow for the next original animated challenge.",
+            "hashtags": ["#TikTokGaming", "#RobloxInspired", "#GamingChallenge", "#SkyIsland"],
+        },
+    }
     platforms_data = {}
     for platform in platforms:
+        copy = platform_copy[platform]
         platforms_data[platform] = {
-            "title": title[:95],
-            "description": description,
-            "hashtags": [f"#{tag}" for tag in tags],
+            "title": copy["title"][:95],
+            "description": copy["description"],
+            "hashtags": [f"#{tag.lstrip('#')}" for tag in copy["hashtags"]],
             "video_file": "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
             "caption_files": ["captions/captions.srt", "captions/captions.vtt"],
             "thumbnail_draft": "thumbnail/thumbnail_concept.svg",
