@@ -233,3 +233,13 @@ def test_final_audio_qa_measures_decoded_aac_true_peak_and_fails_closed():
     assert '"ebur128=peak=true"' in source
     assert 'true_peak_dbfs <= -1.0' in source
     assert '"audio_true_peak"' in source
+
+def test_sky_island_rescue_uses_distinct_camera_angles_for_each_action():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert 'sky_focus = hero_focus.lerp(key_focus, 0.52)' in source
+    assert 'offset = Vector3(4.4, 3.2, -5.8)' in source
+    assert 'sky_focus = hero_focus.lerp(console_focus, 0.62)' in source
+    assert 'offset = Vector3(-4.8, 3.4, -5.8)' in source
+    assert 'offset = Vector3(0.0, 6.0, -8.0)' in source
+    assert 'sky_focus = hero_focus.lerp(garden_focus, 0.72)' in source
+    assert 'offset = Vector3(7.0, 4.8, -8.4)' in source
