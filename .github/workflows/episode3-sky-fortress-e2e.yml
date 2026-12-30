@@ -3,14 +3,18 @@ name: Episode 3 Sky Fortress Draft Render
 on:
   push:
     branches: ["qa/**", "governance/**", "automation/**"]
+    paths-ignore:
+      - '.github/workflows/**'
   pull_request:
     branches: ["feature/**", "qa/**", "governance/universal-project-workflow", "governance/fix-sky-island-rescue-beat-choreography"]
+    paths-ignore:
+      - '.github/workflows/**'
   workflow_dispatch:
 
 # Push and pull_request events for the same PR head share one render slot.
 concurrency:
   group: episode3-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -157,6 +161,11 @@ jobs:
           voice = json.loads((folder / "voice/voice_manifest.json").read_text())
           captions = json.loads((folder / "captions/caption_manifest.json").read_text())
           assets = json.loads((folder / "assets/asset_manifest.json").read_text())
+          visual = json.loads((folder / "qa/visual_identity_comparison.json").read_text())
+          distances = [int(sample["hamming_distance"]) for sample in visual["samples"]]
+          assert distances and all(0 <= distance <= 64 for distance in distances), (
+              "Visual QA emitted invalid 64-bit Hamming distances; fail closed: " + str(distances)
+          )
           hero = json.loads((folder / "assets/godot_project/episode_hero_profile.json").read_text())
           world = json.loads((folder / "assets/godot_project/episode_world_profile.json").read_text())
           video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"

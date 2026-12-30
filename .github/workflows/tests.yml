@@ -3,8 +3,12 @@ name: Tests
 on:
   push:
     branches: [main, "feature/**", "qa/**", "governance/**", "automation/**"]
+    paths-ignore:
+      - '.github/workflows/**'
   pull_request:
     branches: [main, "feature/**", "governance/**"]
+    paths-ignore:
+      - '.github/workflows/**'
   workflow_dispatch:
 
 # Cancel obsolete test matrices when a newer commit supersedes the same branch.
