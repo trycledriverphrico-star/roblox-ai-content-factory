@@ -77,3 +77,40 @@ Do not label a concept "trending" without a dated source. Do not claim a video i
 - Instagram creator Best Practices hub (official): https://about.fb.com/news/2024/10/best-practices-education-hub-creators-instagram/amp/
 - Roblox Replay coverage in the Philippines (Interaksyon, Dec 29 2026): https://interaksyon.philstar.com/trends-spotlights/2026/12/29/323995/roblox-replay-2026-steal-an-egg-k-pop-horror-games-dominate-player-trends/
 
+
+
+## 8. Daily demand-monitoring blueprint
+
+This research snapshot is a starting baseline, not a permanent trend list. Refresh the evidence before every episode/batch so the channel follows current player interests rather than repeating December 30 findings.
+
+### What to check each day
+- Roblox Philippines charts and discovery lists: identify games, genres, and themes appearing across more than one discovery surface. Capture the date, region/device context, and exact URL because charts change.
+- Roblox official newsroom, event announcements, and creator/developer updates: look for new experiences, seasonal events, platform features, and topics that may create fresh audience curiosity.
+- YouTube Shorts: search current Roblox topic phrases and inspect the first-frame promise, story structure, viewer questions, and available channel analytics. Use chose-to-view and retention metrics from our own channel when available.
+- TikTok: inspect current Roblox searches/discovery and trend pages; note repeated audience questions and curiosity gaps, not just popular sounds.
+- Instagram and Facebook: review current creator guidance and native account insights when available. Keep the master video original; adapt packaging natively without watermarking or superficial duplicate edits.
+- Our own channel: review comments and comparable-age performance checkpoints. A 24-hour result should be compared with other videos at similar age, not with lifetime totals.
+
+### Evidence rules
+For each signal, save: checked_at (Asia/Manila), source, URL, platform, topic, evidence excerpt/summary, recurrence, confidence (HIGH/MEDIUM/LOW), and why the signal could matter to Roblox viewers. Prefer first-party sources. Use two independent sources/signals where practical. If only one weak signal exists, label it LOW CONFIDENCE and keep it as an experiment rather than a proven trend. Never describe a topic as "today's trend" unless it was actually checked today.
+
+### Concept selection rubric
+Score each candidate 0–5 for current demand, hook clarity, novelty versus our recent episodes, variety of actions, payoff, platform fit, and renderer feasibility. Record originality/IP risk separately. Block ideas that require copied maps, characters, branding, UI, dialogue, or audio. Select one primary idea and one backup; record why other candidates were rejected. Prefer evergreen audience needs (exploration, collecting, building, role-play, mystery, progression, cooperation, discovery) only when current signals support them.
+
+### Daily research output
+A concise research card for each candidate:
+- What players appear to be interested in and the dated evidence.
+- What question or curiosity the short will answer.
+- Our original story angle and why it is not a recreation.
+- A fresh hero/world/activity plan and visible final payoff.
+- The first two seconds, ending reveal, and a genuine comment question.
+- Platform-specific title/caption/description adaptations.
+- Production risks, unsupported renderer requirements, and QA gates.
+
+### Measurement and iteration
+Once a creator-approved video is actually released, capture available metrics at consistent 24-hour and 7-day checkpoints: views, chose-to-view where available, average view duration, average percentage viewed, comments, shares, saves, likes, and follows/subscribers. Keep unavailable metrics blank. Review comments for recurring requests and confusion. Use small-sample results cautiously; change one or two packaging/story variables at a time so the learning is interpretable. Do not promise viral reach or infer success from views alone.
+
+### Current status and boundaries
+- The selected concept remains THE LAST WIND BEACON: SKY ISLAND RESCUE, as a researched draft concept.
+- This file does not establish that the renderer has already produced every described prop, cloud sprite, interaction, or animation. Those are verified only after inspecting the actual rendered MP4.
+- All content remains DRAFT_ONLY / NOT_PUBLISHED. Research does not approve merging, scheduling, uploading, or public release.
