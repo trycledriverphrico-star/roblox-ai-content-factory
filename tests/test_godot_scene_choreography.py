@@ -25,21 +25,21 @@ def test_sky_island_rescue_camera_frames_each_story_location():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "Each story beat gets an object-led portrait shot" in source
     assert "var hero_focus := hero.global_position + Vector3(0.0, 1.0, 0.0)" in source
-    assert "sky_focus = hero_focus.lerp(map_focus, 0.22)" in source
+    assert "sky_focus = hero_focus.lerp(map_focus, 0.30)" in source
     assert "sky_focus = hero_focus.lerp(key_focus, 0.24)" in source
     assert "sky_focus = hero_focus.lerp(console_focus, 0.30)" in source
     assert "sky_focus = hero_focus.lerp(lift_focus, 0.22)" in source
     assert "var lift_anchor_y := route[5].y + 1.0 + progress * 0.12" in source
     assert "sky_focus.y = lift_anchor_y" in source
-    assert "sky_focus = hero_focus.lerp(garden_focus, 0.30)" in source
-    assert "camera.fov = 52.0" in source
+    assert "sky_focus = hero_focus.lerp(garden_focus, 0.58)" in source
+    assert "camera.fov = 56.0" in source
 
 
 def test_sky_island_rescue_places_all_three_keys_on_collection_route():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
-    assert "route_points[1] + Vector3(0.0, 0.85, 1.35)" in source
-    assert "route_points[2] + Vector3(0.0, 0.85, -1.35)" in source
-    assert "route_points[3] + Vector3(0.0, 0.85, 1.35)" in source
+    assert "route_points[1] + Vector3(0.0, 1.38, 0.0)" in source
+    assert "route_points[2] + Vector3(0.0, 1.38, 0.0)" in source
+    assert "route_points[3] + Vector3(0.0, 1.38, 0.0)" in source
     assert "key_ring.visible = active_scene_number == 1 or (active_scene_number == 2 and not collected)" in source
 
 
@@ -48,7 +48,7 @@ def test_sky_island_rescue_camera_uses_distinct_action_targets():
     assert "var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)" in source
     assert "var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)" in source
     assert "var lift_focus := animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0)" in source
-    assert "var garden_focus := route[6] + Vector3(3.8, 1.0, 0.0)" in source
+    assert "var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)" in source
     assert "camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)" in source
 
 
@@ -96,7 +96,7 @@ def test_sky_island_rescue_beacon_is_visible_in_opening_composition():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert 'Vector3(0.88, 0.88, 0.88), rescue_beacon_material' in source
     assert '"WindBeaconLightColumn"' in source
-    assert "sky_focus = hero_focus.lerp(map_focus, 0.08).lerp(beacon_focus, 0.10)" in source
+    assert "sky_focus = hero_focus.lerp(map_focus, 0.30).lerp(beacon_focus, 0.06)" in source
 
 def test_sky_island_rescue_keys_are_centered_distinct_torus_collectibles():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
@@ -193,3 +193,19 @@ def test_sky_island_rescue_ends_with_visible_hero_dance():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert 'cue_state = "dance"' in source
     assert 'elif cue_state == "dance":' in source
+
+
+def test_sky_island_rescue_opening_beacon_fades_with_readable_map_focus():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "var opening_fade_overlay: ColorRect" in source
+    assert '"OpeningBeaconFadeOverlay"' in source
+    assert "var fade_amount := 1.0 - clampf(elapsed / 8.0, 0.0, 1.0)" in source
+    assert "opening_fade_overlay.color = Color(0.015, 0.025, 0.09, 0.24 * fade_amount)" in source
+    assert "sky_focus = hero_focus.lerp(map_focus, 0.30).lerp(beacon_focus, 0.06)" in source
+
+
+def test_sky_island_rescue_final_garden_frames_hero_and_sprites_for_celebration():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "sky_focus = hero_focus.lerp(garden_focus, 0.58)" in source
+    assert "hero.rotation.y = 0.0" in source
+    assert 'cue_state = "dance"' in source
