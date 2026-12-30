@@ -636,17 +636,20 @@ func _build_sky_fortress_course() -> void:
 	# Three rotating wind gates: paired pylons and animated cross-blade rotors.
 	for gate_index in range(3):
 		var gate_point: Vector3 = route[gate_index + 2].lerp(route[gate_index + 3], 0.5)
-		var gate_mat := cyan if gate_index % 2 == 0 else gold
-		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.22, 2.8, 0.28), gate_point + Vector3(0.0, 0.95, -1.55), stone)
-		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.22, 2.8, 0.28), gate_point + Vector3(0.0, 0.95, 1.55), stone)
+		# Keep the moving gate compact and cyan. Oversized luminous gold blades
+		# can fill the portrait camera when the tracking shot passes close by.
+		# The smaller rotor remains a readable timing obstacle without hiding the hero.
+		var gate_mat := cyan
+		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.18, 2.35, 0.22), gate_point + Vector3(0.0, 1.05, -1.85), stone)
+		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.18, 2.35, 0.22), gate_point + Vector3(0.0, 1.05, 1.85), stone)
 		var rotor := Node3D.new()
 		rotor.name = "AnimatedWindGateRotor_%02d" % gate_index
-		rotor.position = gate_point + Vector3(0.0, 1.25, 0.0)
+		rotor.position = gate_point + Vector3(0.0, 1.85, 0.0)
 		rotor.add_to_group("wind_gate_rotors")
 		add_child(rotor)
-		_box(rotor, "RotorHub_%02d" % gate_index, Vector3(0.34, 0.34, 0.34), Vector3.ZERO, gold)
-		var blade_a := _box(rotor, "RotorBladeA_%02d" % gate_index, Vector3(1.65, 0.14, 0.18), Vector3.ZERO, gate_mat)
-		var blade_b := _box(rotor, "RotorBladeB_%02d" % gate_index, Vector3(0.14, 1.65, 0.18), Vector3.ZERO, gate_mat)
+		_box(rotor, "RotorHub_%02d" % gate_index, Vector3(0.22, 0.22, 0.22), Vector3.ZERO, stone_light)
+		_box(rotor, "RotorBladeA_%02d" % gate_index, Vector3(0.92, 0.075, 0.10), Vector3.ZERO, gate_mat)
+		_box(rotor, "RotorBladeB_%02d" % gate_index, Vector3(0.075, 0.92, 0.10), Vector3.ZERO, gate_mat)
 		blade_a.position = Vector3.ZERO
 		blade_b.position = Vector3.ZERO
 	# Floating fortress towers, turbine silhouettes and wind-streaming banners.
