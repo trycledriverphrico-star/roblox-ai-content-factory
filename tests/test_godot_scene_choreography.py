@@ -27,3 +27,18 @@ def test_sky_island_rescue_camera_frames_each_story_location():
     assert "focus = route[1].lerp(route[3], 0.55)" in source
     assert "focus = animated_wind_lift.global_position" in source
     assert "focus = route[6] + Vector3(3.0, 1.2, 0.0)" in source
+
+
+def test_sky_island_rescue_places_all_three_keys_on_collection_route():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "route_points[1] + Vector3(0.0, 0.85, 1.35)" in source
+    assert "route_points[2] + Vector3(0.0, 0.85, -1.35)" in source
+    assert "route_points[3] + Vector3(0.0, 0.85, 1.35)" in source
+    assert "key_ring.visible = active_scene_number <= 2" in source
+
+
+def test_sky_island_rescue_camera_tracks_hero_between_story_stations():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "Track the actual hero across every station" in source
+    assert "var focus := hero.global_position + Vector3(0.0, 1.0, 0.0)" in source
+    assert "camera.global_position = camera.global_position.lerp(focus + offset, smoothing)" in source
