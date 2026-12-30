@@ -19,11 +19,11 @@ def _append_log(folder: Path, message: str) -> None:
         handle.write(f"[{_now()}] {message}\n")
 
 
-def _verify_outputs(folder: Path, outputs: list[str]) -> list[str]:
+def _verify_outputs(folder: Path, outputs: list[str]) -> list[dict[str, Any]]:
     if not outputs:
         raise ValueError("Department returned no output files.")
     root = folder.resolve()
-    verified = []
+    verified: list[dict[str, Any]] = []
     for item in outputs:
         candidate = (folder / item).resolve()
         if root not in candidate.parents:
@@ -78,7 +78,8 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             task["error"] = None
             manifest["updated_at"] = _now()
             _write_json(manifest_path, manifest)
-            _append_log(folder, f"PASS {task_id} outputs={','.join(verified)}")
+            output_paths = ",".join(item["path"] for item in verified)
+            _append_log(folder, f"PASS {task_id} outputs={output_paths}")
             completed.append(task_id)
         except Exception as exc:
             manifest = _read_json(manifest_path)
