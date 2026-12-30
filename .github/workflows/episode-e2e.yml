@@ -2,7 +2,7 @@ name: Episode End-to-End
 
 on:
   push:
-    branches: [main, "feature/**", "governance/**"]
+    branches: [main, "feature/**", "governance/**", "automation/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
