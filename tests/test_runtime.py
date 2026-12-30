@@ -52,6 +52,72 @@ class RuntimeTests(unittest.TestCase):
             self.assertIn("PASS first outputs=first.txt", log)
             self.assertIn("PASS second outputs=second.txt", log)
 
+    def test_independent_ready_departments_run_in_parallel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._workspace(Path(tmp))
+            saved = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            saved["tasks"].append({
+                "id": "parallel", "depends_on": [], "status": "pending", "attempts": 0
+            })
+            (folder / "episode.json").write_text(json.dumps(saved), encoding="utf-8")
+            rendezvous = threading.Barrier(2)
+
+            def make_handler(filename):
+                def handler(workspace, manifest):
+                    rendezvous.wait(timeout=3)
+                    (workspace / filename).write_text(filename, encoding="utf-8")
+                    return [filename]
+                return handler
+
+            with patch.dict(HANDLERS, {
+                "first": make_handler("first.txt"),
+                "parallel": make_handler("parallel.txt"),
+                "second": lambda workspace, manifest: (
+                    (workspace / "second.txt").write_text("second", encoding="utf-8") and ["second.txt"]
+                ),
+            }, clear=True):
+                result = run_available_tasks(folder, max_workers=2)
+
+            saved = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            self.assertEqual(result["failed"], [])
+            self.assertIn("first", result["completed"])
+            self.assertIn("parallel", result["completed"])
+            states = {task["id"]: task["status"] for task in saved["tasks"]}
+            self.assertEqual(states["first"], "passed")
+            self.assertEqual(states["parallel"], "passed")
+            self.assertEqual(states["second"], "passed")
+
+    def test_render_is_always_isolated_from_parallel_department_batch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._workspace(Path(tmp))
+            saved = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            saved["tasks"] = [
+                {"id": "render", "depends_on": [], "status": "pending", "attempts": 0},
+                {"id": "other", "depends_on": [], "status": "pending", "attempts": 0},
+            ]
+            (folder / "episode.json").write_text(json.dumps(saved), encoding="utf-8")
+            active = 0
+            peak = 0
+            lock = threading.Lock()
+
+            def handler(filename):
+                def run(workspace, manifest):
+                    nonlocal active, peak
+                    with lock:
+                        active += 1
+                        peak = max(peak, active)
+                    (workspace / filename).write_text(filename, encoding="utf-8")
+                    with lock:
+                        active -= 1
+                    return [filename]
+                return run
+
+            with patch.dict(HANDLERS, {"render": handler("render.txt"), "other": handler("other.txt")}, clear=True):
+                result = run_available_tasks(folder, max_workers=2, max_tasks=1)
+
+            self.assertEqual(result["completed"], ["render"])
+            self.assertEqual(peak, 1)
+
     def test_failure_log_contains_real_multiline_traceback(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self._workspace(Path(tmp))
