@@ -83,7 +83,8 @@ func _process(delta: float) -> void:
 		# The lift travels from the third key station to the beacon platform;
 		# it no longer just bobs in place while the narration claims it rises.
 		var lift_travel := _ease_in_out(clampf((lift_progress - 0.42) / 0.58, 0.0, 1.0))
-		animated_wind_lift.position = route[5].lerp(route[6], lift_travel) + Vector3(0.0, 0.9, 0.0)
+		var lift_offset := lerpf(0.9, -0.24, lift_travel)
+		animated_wind_lift.position = route[5].lerp(route[6], lift_travel) + Vector3(0.0, lift_offset, 0.0)
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 1))
 	for key_index in range(animated_wind_key_rings.size()):
