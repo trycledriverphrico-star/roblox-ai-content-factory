@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 		# The lift travels from the third key station to the beacon platform;
 		# it no longer just bobs in place while the narration claims it rises.
 		var lift_travel := _ease_in_out(clampf((lift_progress - 0.42) / 0.58, 0.0, 1.0))
-		var lift_offset := lerpf(0.9, -0.24, lift_travel)
+		var lift_offset := lerpf(0.9, 2.5, lift_travel)
 		animated_wind_lift.position = route[5].lerp(route[6], lift_travel) + Vector3(0.0, lift_offset, 0.0)
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 1))
@@ -511,7 +511,7 @@ func _update_camera(delta: float) -> void:
 				sky_focus = route[4] + Vector3(0.0, 1.0, -1.4)
 			4:
 				if animated_wind_lift != null:
-					sky_focus = animated_wind_lift.global_position + Vector3(0.0, 0.7, 0.0)
+					sky_focus = route[5].lerp(route[6], 0.18) + Vector3(0.0, 1.0, 0.0)
 			5:
 				sky_focus = route[6] + Vector3(3.8, 1.0, 0.0)
 				offset = Vector3(0.0, 5.0, -9.0)
