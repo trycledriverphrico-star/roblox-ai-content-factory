@@ -873,26 +873,47 @@ func _build_sky_fortress_course() -> void:
 
 func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, stone: Material, stone_light: Material, navy: Material, cyan: Material, gold: Material, violet: Material) -> void:
 	# Three collectible wind keys are placed at distinct route stations with visible pedestals.
+	# Keep the three collectibles on the centerline of their own route platforms
+	# so the hero-camera can frame each pickup instead of hiding it beyond an edge.
 	var key_positions: Array[Vector3] = [
-		route_points[1] + Vector3(0.0, 0.85, 1.35),
-		route_points[2] + Vector3(0.0, 0.85, -1.35),
-		route_points[3] + Vector3(0.0, 0.85, 1.35)
+		route_points[1] + Vector3(0.0, 1.38, 0.0),
+		route_points[2] + Vector3(0.0, 1.38, 0.0),
+		route_points[3] + Vector3(0.0, 1.38, 0.0)
+	]
+	var key_colors: Array[Color] = [
+		Color(1.0, 0.78, 0.20),
+		Color(0.20, 0.94, 1.0),
+		Color(0.82, 0.48, 1.0)
 	]
 	for key_index in range(key_positions.size()):
 		var key_pos: Vector3 = key_positions[key_index]
-		_box(self, "WindKeyPedestal_%02d" % key_index, Vector3(0.92, 0.34, 0.92), key_pos + Vector3(0.0, -0.55, 0.0), stone_light)
-		var key_ring := _scenic_sphere("WindKeyRing_%02d" % key_index, key_pos, Vector3(0.30, 0.30, 0.12), gold)
+		var key_material := _mat(key_colors[key_index], true)
+		_box(self, "WindKeyPedestal_%02d" % key_index, Vector3(1.12, 0.34, 1.12), key_pos + Vector3(0.0, -1.12, 0.0), stone_light)
+		# A real torus ring, long stem and two teeth make the collectible read as
+		# a key silhouette at phone scale rather than a small glowing sphere.
+		var ring_mesh := TorusMesh.new()
+		ring_mesh.inner_radius = 0.16
+		ring_mesh.outer_radius = 0.34
+		ring_mesh.rings = 24
+		ring_mesh.ring_segments = 12
+		var key_ring := MeshInstance3D.new()
+		key_ring.name = "WindKeyRing_%02d" % key_index
+		key_ring.mesh = ring_mesh
+		key_ring.position = key_pos
+		key_ring.material_override = key_material
+		key_ring.rotation.x = deg_to_rad(90.0)
 		key_ring.rotation.z = deg_to_rad(35.0 + float(key_index) * 18.0)
+		add_child(key_ring)
 		animated_wind_key_rings.append(key_ring)
-		_box(self, "WindKeyStem_%02d" % key_index, Vector3(0.12, 0.62, 0.12), key_pos + Vector3(0.0, -0.30, 0.0), gold)
+		_box(self, "WindKeyStem_%02d" % key_index, Vector3(0.14, 0.72, 0.14), key_pos + Vector3(0.28, -0.42, 0.0), key_material)
 		for tooth_index in range(2):
-			_box(self, "WindKeyTooth_%02d_%02d" % [key_index, tooth_index], Vector3(0.25, 0.10, 0.12), key_pos + Vector3(0.16, -0.48 - float(tooth_index) * 0.16, 0.0), gold)
+			_box(self, "WindKeyTooth_%02d_%02d" % [key_index, tooth_index], Vector3(0.28, 0.12, 0.14), key_pos + Vector3(0.42, -0.58 - float(tooth_index) * 0.18, 0.0), key_material)
 		var key_glow := OmniLight3D.new()
 		key_glow.name = "WindKeyGlow_%02d" % key_index
-		key_glow.position = key_pos + Vector3(0.0, 0.15, 0.0)
-		key_glow.light_color = Color(1.0, 0.72, 0.26)
-		key_glow.light_energy = 0.65
-		key_glow.omni_range = 2.2
+		key_glow.position = key_pos + Vector3(0.0, 0.25, 0.0)
+		key_glow.light_color = key_colors[key_index]
+		key_glow.light_energy = 0.9
+		key_glow.omni_range = 2.8
 		add_child(key_glow)
 
 	# The symbol console has three independently visible rotating rune dials.
