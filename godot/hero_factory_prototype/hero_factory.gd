@@ -1199,6 +1199,24 @@ func _build_character() -> void:
 		_box(torso, "DiveRegulatorHose", Vector3(0.07, 0.58, 0.07), Vector3(-0.42, 0.22, -0.24), hose_mat)
 		_box(torso, "DiveWaistUtilityBelt", Vector3(0.86, 0.12, 0.48), Vector3(0.0, -0.42, 0.0), tank_mat)
 
+	# Episode-specific silhouette accessory: this changes the actual 3D outline, not only its palette.
+	var accessory_set := str(design.get("accessory_set", "crystal_backpack"))
+	if accessory_set == "crystal_backpack":
+		var pack_mat := _mat(Color(0.12, 0.20, 0.42), true)
+		_box(torso, "EpisodeCrystalPack", Vector3(0.48, 0.56, 0.24), Vector3(0.0, 0.06, 0.34), pack_mat)
+		_joint_sphere(torso, "PackCrystal", Vector3(0.0, 0.18, 0.49), 0.15, cyan)
+	elif accessory_set == "short_cape":
+		var cape_mat := _mat(Color(0.30, 0.12, 0.62))
+		_box(torso, "EpisodeShortCape", Vector3(0.72, 0.66, 0.10), Vector3(0.0, -0.04, 0.31), cape_mat)
+	elif accessory_set == "shoulder_bot":
+		var bot_mat := _mat(Color(0.78, 0.88, 0.96), true)
+		_joint_sphere(torso, "EpisodeShoulderBot", Vector3(-0.48, 0.48, 0.05), 0.20, bot_mat)
+		_joint_sphere(torso, "EpisodeShoulderBotEye", Vector3(-0.48, 0.49, -0.12), 0.055, cyan)
+	elif accessory_set == "tool_belt":
+		var belt_mat := _mat(Color(0.95, 0.48, 0.12))
+		_box(torso, "EpisodeToolBelt", Vector3(0.92, 0.16, 0.50), Vector3(0.0, -0.42, 0.0), belt_mat)
+		_box(torso, "EpisodeToolPouch", Vector3(0.22, 0.26, 0.20), Vector3(0.34, -0.34, -0.29), cyan)
+
 	# Permanent channel identity patch: place this AFTER every episode outfit layer
 	# so vests, harnesses, and diving gear cannot cover the ROBLOX CHALLENGE PH mark.
 	# The raised navy patch keeps the logo readable against every episode palette.
