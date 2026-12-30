@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from .orchestrator import build_plan, retry_failed
+from .preflight import preflight_manifest
 
 TASKS = [
     ("story", "Story Room", []),
@@ -106,6 +107,10 @@ def validate(folder: Path) -> list[str]:
         m = _read_json(manifest_path)
     except (OSError, json.JSONDecodeError) as exc:
         return [f"Cannot read episode.json: {exc}"]
+    try:
+        preflight_manifest(m)
+    except ValueError as exc:
+        errors.extend(str(exc).splitlines())
     for key in ("schema_version", "episode_id", "title", "brief", "tasks", "release"):
         if key not in m: errors.append(f"Missing manifest field: {key}")
     if not isinstance(m.get("tasks"), list) or not m.get("tasks"):
