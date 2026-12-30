@@ -110,3 +110,47 @@ The automation target is met only when a fresh episode can run from approved bri
 - Repeated platform jumping is optional and must not be the default action loop. The renderer must follow the scene's activity/motion cues and visibly change the hero's pose and action between scenes.
 - QA must fail if the script's scene list is effectively a repeated jump sequence or if the generated hero profile lacks episode-specific identity and accessory geometry. Human review still confirms semantic originality from the actual rendered preview.
 - A new story template is not proof of a completed visual result. Rerun the full Godot render, inspect multiple frames, and compare against previous approved episodes before presenting the new preview as ready.
+
+
+## 10. Daily Roblox demand intelligence (core operating blueprint)
+
+The channel must be guided by what Roblox players are actively exploring now, not by a fixed loop of generic obby templates. Run a dated research pass before selecting each episode or weekly batch.
+
+### Daily signal collection
+1. **Roblox-native demand:** inspect Roblox Philippines charts and discovery surfaces (Trending, Most Engaging, Top Playing Now, and relevant genre/category lists where available). Record the exact date, device/region context, game/topic, visible movement or recurrence, and source URL. Check official Roblox newsroom, event announcements, and creator/developer updates for new features or seasonal moments.
+2. **Short-form demand:** inspect public YouTube Shorts search/results and creator/topic signals, TikTok search/discovery and current trend pages, Instagram Reels/Professional Dashboard guidance when available, and Facebook Reels/original-creator guidance. Record recurring questions, story formats, audience comments, and visible topic momentum. Do not assume a trend on one platform transfers to another.
+3. **Freshness and corroboration:** prefer current first-party sources and dated evidence. A topic is not labelled "daily demand" or "trending" based on one undated post, a single creator's claim, or an old chart snapshot. Seek at least two independent signals when practical; mark thin evidence as LOW CONFIDENCE.
+4. **Audience feedback:** after actual releases, include the channel's own comments, retention, average view duration/percentage viewed, chose-to-view where available, shares, saves, and follows/subscribers. Separate platform reach from audience satisfaction. Never fabricate missing metrics.
+
+### Research ledger and decision
+For every candidate, store source URL, platform, date/time checked (Asia/Manila), evidence summary, audience question/need, confidence, possible originality risks, and a short concept pitch. Score each candidate 0–5 for:
+- current Roblox/audience signal;
+- clarity and strength of the first-two-second hook;
+- visual/story novelty against our own recent episodes;
+- activity variety and payoff;
+- fit for short-form retention and comments;
+- production feasibility with the current renderer.
+Record originality/IP risk separately as LOW / REVIEW / BLOCK. Reject copied game assets, characters, logos, UI, maps, dialogue, music, or near-identical story beats. A high score never overrides an originality or safety block.
+
+### Daily-to-episode workflow
+1. Collect and timestamp signals.
+2. Compare candidates and select one strongest concept plus one backup; explain why rejected candidates lost.
+3. Convert the selected signal into an original Roblox-inspired story, not a recreation of a trending game.
+4. Define a new hero silhouette, distinct world, props, interactions, and a clear story payoff. Include at least four different activity types where runtime permits; jumping is optional, not the default.
+5. Create platform-specific opening hooks, captions, titles, descriptions, and comment prompts from the same original master episode. Keep claims accurate to what the rendered video actually shows.
+6. Run production and fail-closed QA. If a required visual or action is unsupported by the renderer, mark it as a render gap and implement/test it before approval.
+7. Present the actual preview and evidence bundle for creator review. Remain DRAFT_ONLY / NOT_PUBLISHED until separate approval for the exact artifact and destination.
+8. After release approval and verified publication, feed real platform analytics and comment themes into the next research pass.
+
+### Demand-to-content guardrails
+- Do not chase every trend. Prefer durable player needs—discovery, collection, building, role-play, mystery, progression, cooperation, and surprising reveals—when supported by current evidence.
+- Avoid repetitive obby-only stories, recycled heroes/worlds, misleading hooks, engagement bait, unsafe real-world challenges, and unlicensed trending audio.
+- Keep the channel family-friendly and make the creative work visibly original.
+- Treat charts and trend reports as directional evidence, not view guarantees. No system can promise a "viral" result.
+- If current public signals cannot be checked, label the research snapshot STALE or UNVERIFIED and do not pretend the topic reflects today's demand.
+
+### Operating cadence and deliverables
+- **Before each production batch:** refresh the research ledger; do not rely on a stale trend snapshot.
+- **For each selected episode:** retain a one-page concept brief, source evidence, rejected alternatives, scene/activity map, hero/world identity, platform packaging, and QA report.
+- **After each approved release:** record available platform metrics at consistent age checkpoints (for example 24 hours and 7 days); compare like with like and avoid conclusions from tiny samples.
+- **Weekly:** summarize which audience needs, hooks, story formats, and platform adaptations earned evidence-backed attention, and propose the next batch. No minimum daily posting quota is required; quality and verified demand take priority.
