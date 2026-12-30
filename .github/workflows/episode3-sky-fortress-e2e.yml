@@ -4,7 +4,7 @@ on:
   push:
     branches: ["qa/**", "governance/**", "automation/**"]
   pull_request:
-    branches: ["feature/**", "qa/**", "governance/universal-project-workflow"]
+    branches: ["feature/**", "qa/**", "governance/universal-project-workflow", "governance/fix-sky-island-rescue-beat-choreography"]
   workflow_dispatch:
 
 # Push and pull_request events for the same PR head share one render slot.
