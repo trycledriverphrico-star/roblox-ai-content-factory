@@ -107,15 +107,21 @@ func _run_sky_fortress_checks() -> void:
 	# Regression guard: portrait-scale wind-gate blades must stay compact so
 	# a close tracking shot cannot turn a blade into a screen-filling yellow panel.
 	for rotor in rotors:
-		for blade_name in ["RotorBladeA_0", "RotorBladeB_0"]:
-			var blade := rotor.get_node_or_null(blade_name) as MeshInstance3D
-			if blade == null:
+		var checked_blades := 0
+		for child in rotor.get_children():
+			if not str(child.name).begins_with("RotorBlade"):
 				continue
-			var blade_mesh := blade.mesh as BoxMesh
+			var blade := child as MeshInstance3D
+			var blade_mesh := blade.mesh as BoxMesh if blade != null else null
 			if blade_mesh == null or blade_mesh.size.x > 1.0 or blade_mesh.size.y > 1.0 or blade_mesh.size.z > 0.12:
 				push_error("Wind-gate rotor blade exceeds portrait-safe dimensions.")
 				quit(1)
 				return
+			checked_blades += 1
+		if checked_blades != 2:
+			push_error("Each wind gate must expose exactly two compact rotor blades.")
+			quit(1)
+			return
 
 	var rotor_before: float = rotors[0].rotation.z
 	await create_timer(0.15).timeout
