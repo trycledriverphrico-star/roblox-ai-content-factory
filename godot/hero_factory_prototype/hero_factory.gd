@@ -38,6 +38,7 @@ var hero_instance: Dictionary = {}
 var world_profile: Dictionary = {}
 var animated_wind_lift: Node3D
 var animated_wind_key_rings: Array[MeshInstance3D] = []
+var animated_wind_lift_rings: Array[MeshInstance3D] = []
 var animated_cloud_sprites: Array[Node3D] = []
 var rescue_beacon_material: StandardMaterial3D
 var garden_gate_left: Node3D
@@ -87,6 +88,9 @@ func _process(delta: float) -> void:
 		animated_wind_lift.position = route[5].lerp(route[6], lift_travel) + Vector3(0.0, lift_offset, 0.0)
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 1))
+	for ring in animated_wind_lift_rings:
+		ring.visible = active_scene_number == 4
+		ring.rotation.y += delta * 0.7
 	var collection_scene := _scene_at_time(elapsed)
 	var collection_start := float(collection_scene.get("start_seconds", 0.0))
 	var collection_end := maxf(float(collection_scene.get("end_seconds", collection_start + 1.0)), collection_start + 1.0)
@@ -453,7 +457,7 @@ func _camera_offset_for_scene() -> Vector3:
 			"hook": return Vector3(7.0, 4.8, -8.5)
 			"challenge": return Vector3(6.4, 4.2, -7.8)
 			"near_miss": return Vector3(6.8, 4.0, -7.5)
-			"finish": return Vector3(6.0, 4.0, -7.2)
+			"finish": return Vector3(5.2, 3.4, -6.2)
 			# Pull back only for the garden reveal, not for the whole episode.
 			"twist": return Vector3(8.5, 5.5, -10.5)
 		return Vector3(6.4, 4.2, -7.8)
@@ -861,8 +865,20 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 	_box(animated_wind_lift, "WindLiftRailLeft", Vector3(0.12, 1.0, 0.12), Vector3(-1.2, 0.58, 0.0), cyan)
 	_box(animated_wind_lift, "WindLiftRailRight", Vector3(0.12, 1.0, 0.12), Vector3(1.2, 0.58, 0.0), cyan)
 	for lift_ring in range(3):
-		var ring := _scenic_sphere("WindLiftAirRing_%02d" % lift_ring, animated_wind_lift.position + Vector3(0.0, 0.35 + float(lift_ring) * 0.35, 0.0), Vector3(1.5 + float(lift_ring) * 0.25, 0.08, 1.5 + float(lift_ring) * 0.25), cyan)
-		ring.rotation.x = deg_to_rad(90.0)
+		# Use compact torus rings parented to the moving lift. The old flattened
+		# spheres were oversized static discs that obscured the puzzle and hero.
+		var ring_mesh := TorusMesh.new()
+		ring_mesh.inner_radius = 0.055
+		ring_mesh.outer_radius = 0.72 + float(lift_ring) * 0.12
+		ring_mesh.rings = 24
+		ring_mesh.ring_segments = 8
+		var ring := MeshInstance3D.new()
+		ring.name = "WindLiftAirRing_%02d" % lift_ring
+		ring.mesh = ring_mesh
+		ring.position = Vector3(0.0, 0.42 + float(lift_ring) * 0.24, 0.0)
+		ring.material_override = cyan
+		animated_wind_lift.add_child(ring)
+		animated_wind_lift_rings.append(ring)
 
 	# The beacon opens a garden deck with glowing flowers and friendly cloud sprites.
 	var garden_center := finish + Vector3(6.0, 0.0, 0.0)
