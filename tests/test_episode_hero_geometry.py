@@ -3,7 +3,7 @@ from pathlib import Path
 
 import unittest
 
-from factory.departments import _episode_hero_profile, _story_data
+from factory.departments import _episode_hero_profile, _register_hero_identity, _story_data
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_PROFILE = json.loads(
@@ -162,3 +162,36 @@ def test_episode_four_remains_blocked_until_another_world_renderer_exists():
             "title": "A New Challenge",
             "brief": {"duration_seconds": 35},
         })
+
+
+def test_persistent_hero_registry_records_and_rejects_cross_episode_collisions(tmp_path):
+    a, b = tmp_path / "episode_a", tmp_path / "episode_b"
+    a.mkdir(); b.mkdir()
+    pa = _episode_hero_profile(BASE_PROFILE, "EP_A", "A New Obby")
+    pb = _episode_hero_profile(BASE_PROFILE, "EP_B", "Another Obby")
+    registry = _register_hero_identity(a, "EP_A", pa)
+    signature = pa["design"]["identity_signature"]
+    assert json.loads(registry.read_text())["identities"][signature]["episode_id"] == "EP_A"
+    _register_hero_identity(a, "EP_A", pa)
+    pb["design"]["identity_signature"] = signature
+    with unittest.TestCase().assertRaisesRegex(RuntimeError, "collision"):
+        _register_hero_identity(b, "EP_B", pb)
+
+
+def test_persistent_hero_registry_fails_closed_on_corrupt_data(tmp_path):
+    episode = tmp_path / "episode_a"; episode.mkdir()
+    (tmp_path / ".hero_identity_registry.json").write_text("{broken")
+    with unittest.TestCase().assertRaisesRegex(RuntimeError, "unreadable"):
+        _register_hero_identity(episode, "EP_A", _episode_hero_profile(BASE_PROFILE, "EP_A", "A New Obby"))
+
+
+def test_persistent_hero_registry_backfills_prior_episode_packages(tmp_path):
+    prior = tmp_path / "episode_prior" / "assets" / "godot_project"
+    current = tmp_path / "episode_current"
+    prior.mkdir(parents=True); current.mkdir()
+    pp = _episode_hero_profile(BASE_PROFILE, "EP_PRIOR", "Prior Obby")
+    (prior / "hero_instance.json").write_text(json.dumps({"episode_id":"EP_PRIOR",
+        "identity_signature":pp["design"]["identity_signature"]}))
+    registry = _register_hero_identity(current, "EP_CURRENT",
+        _episode_hero_profile(BASE_PROFILE, "EP_CURRENT", "Current Obby"))
+    assert json.loads(registry.read_text())["identities"][pp["design"]["identity_signature"]]["episode_id"] == "EP_PRIOR"

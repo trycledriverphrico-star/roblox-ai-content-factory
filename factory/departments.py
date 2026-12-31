@@ -252,10 +252,11 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 
-def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: str) -> dict[str, Any]:
+def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: str, identity_salt: int = 0) -> dict[str, Any]:
     """Create a deterministic, episode-scoped original hero design (not a recolor)."""
     import hashlib
-    digest = hashlib.sha256(f"{episode_id}:{title}".encode("utf-8")).digest()
+    seed_text = f"{episode_id}:{title}" if identity_salt == 0 else f"{episode_id}:{title}:identity-retry:{identity_salt}"
+    digest = hashlib.sha256(seed_text.encode("utf-8")).digest()
     archetypes = [
         ("sky_sprinter", "short_spiky", "visor", "sport_jacket", [0.10, 0.24, 0.62], [0.08, 0.08, 0.16]),
         ("neon_explorer", "side_swept", "headband", "utility_vest", [0.28, 0.12, 0.58], [0.045, 0.07, 0.14]),
@@ -310,6 +311,61 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
     return result
 
 
+
+
+def _register_hero_identity(folder: Path, episode_id: str, hero_profile: dict[str, Any]) -> Path:
+    """Persist visible hero signatures across runs and reject cross-episode collisions."""
+    registry_path = folder.parent / ".hero_identity_registry.json"
+    registry: dict[str, Any] = {"schema_version": 1, "identities": {}}
+    if registry_path.exists():
+        try:
+            registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"Hero identity registry is unreadable; refusing asset packaging: {exc}") from exc
+        if registry.get("schema_version") != 1 or not isinstance(registry.get("identities"), dict):
+            raise RuntimeError("Hero identity registry schema is invalid; refusing asset packaging.")
+    identities = registry["identities"]
+    if not identities:
+        for sibling in folder.parent.iterdir():
+            if not sibling.is_dir() or sibling.resolve() == folder.resolve():
+                continue
+            for candidate in (sibling / "assets/godot_project/hero_instance.json",
+                              sibling / "assets/godot_project/episode_hero_profile.json"):
+                if not candidate.is_file():
+                    continue
+                try:
+                    prior = json.loads(candidate.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError) as exc:
+                    raise RuntimeError(f"Cannot backfill hero identity from {candidate}: {exc}") from exc
+                prior_episode = str(prior.get("episode_id") or sibling.name)
+                signature = prior.get("identity_signature")
+                if not signature and isinstance(prior.get("design"), dict):
+                    signature = prior["design"].get("identity_signature")
+                if signature:
+                    existing = identities.get(str(signature))
+                    if existing and existing.get("episode_id") != prior_episode:
+                        raise RuntimeError("Historical hero identity collision found during registry initialization.")
+                    identities[str(signature)] = {"episode_id": prior_episode, "source": "historical_backfill"}
+                break
+    signature = str(hero_profile.get("design", {}).get("identity_signature", ""))
+    if len(signature) != 64:
+        raise RuntimeError("Hero identity signature is malformed; refusing asset packaging.")
+    existing = identities.get(signature)
+    if existing and existing.get("episode_id") != episode_id:
+        raise RuntimeError(f"Hero identity collision with episode {existing.get('episode_id')}; refusing asset packaging.")
+    if existing:
+        return registry_path
+    identities[signature] = {"episode_id": episode_id, "profile_id": hero_profile.get("profile_id"),
+                             "identity_axes": hero_profile.get("design", {}).get("identity_axes", []),
+                             "source": "generated"}
+    registry_path.parent.mkdir(parents=True, exist_ok=True)
+    temp = registry_path.with_suffix(registry_path.suffix + ".tmp")
+    temp.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    temp.replace(registry_path)
+    return registry_path
+
+
+
 def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Package the reusable, original Godot hero/world prototype for this episode."""
     import shutil
@@ -324,7 +380,24 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         )
     base_hero_profile = json.loads((source / "hero_profile.json").read_text(encoding="utf-8"))
     episode_id = str(manifest.get("episode_id") or folder.name)
-    hero_profile = _episode_hero_profile(base_hero_profile, episode_id, str(manifest.get("title") or "Obby Challenge"))
+    title = str(manifest.get("title") or "Obby Challenge")
+    registry_path = folder.parent / ".hero_identity_registry.json"
+    hero_profile = None
+    for identity_salt in range(33):
+        candidate = _episode_hero_profile(base_hero_profile, episode_id, title, identity_salt)
+        registry_data = {"identities": {}}
+        if registry_path.exists():
+            try:
+                registry_data = json.loads(registry_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise RuntimeError(f"Hero identity registry is unreadable; refusing asset packaging: {exc}") from exc
+        prior = registry_data.get("identities", {}).get(candidate["design"]["identity_signature"])
+        if prior and prior.get("episode_id") != episode_id:
+            continue
+        hero_profile = candidate
+        break
+    if hero_profile is None:
+        raise RuntimeError("Unable to generate a historically unique hero after 33 deterministic attempts.")
     if not str(hero_profile.get("profile_id", "")).startswith("episode_hero_") or int(hero_profile.get("version", 0)) < 2:
         raise RuntimeError("Approved ROBLOX CHALLENGE PH hero profile is invalid or has an unsupported identity.")
     required_identity = hero_profile.get("identity", {})
@@ -333,6 +406,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         raise RuntimeError("Approved hero profile is missing face, hair, or outfit identity.")
     if not all(key in required_colors for key in ("shirt", "skin", "pants", "hair", "face_details", "cyan_accent")):
         raise RuntimeError("Approved hero profile is missing required identity colors.")
+    _register_hero_identity(folder, episode_id, hero_profile)
 
     target = folder / "assets" / "godot_project"
     if target.exists():

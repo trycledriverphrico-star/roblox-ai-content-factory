@@ -1656,3 +1656,13 @@ The latest Sky Fortress E2E run completed all 16 registered production tasks and
 - The earlier QA note that tests.yml did not match this PR is stale: the current workflow includes `repair/**` push branches and `automation/**` pull-request base branches, matching this PR's source/base pattern. The successful Tests run above is the current evidence. Keep this trigger configuration under regression review.
 - A persistent cross-episode hero-signature registry and collision rejection are NOT implemented or verified yet. The current SHA-256 signature is deterministic per generated profile and a 40-profile test batch passed, but that is not historical archive collision prevention. Track this as an outstanding workstation upgrade before claiming cross-episode uniqueness.
 - Release remains `DRAFT_ONLY / NOT_PUBLISHED`; `release_blocked=true`; no upload, scheduling, publishing, merge, or release was performed. Creator approval and human review remain mandatory.
+
+
+## 2027-01-01 — Persistent hero identity registry implementation candidate
+
+- Added a persistent sibling-episode registry keyed by SHA-256 fingerprints of renderer-visible geometry axes, not palette colors.
+- Registry initialization backfills prior sibling episode packages. Corrupt or unsupported registry data fails closed.
+- Asset packaging retries up to 33 deterministic geometry seeds when a signature belongs to another episode; unresolved collisions block packaging. Re-running the same episode is idempotent.
+- Added tests for persistence, cross-episode collision rejection, same-episode idempotency, corrupt-registry handling, and historical backfill.
+- Candidate implementation pending CI verification and an actual E2E workspace check. Semantic originality still requires human visual review.
+- PR #12 remains OPEN / Draft / unmerged. Outputs remain DRAFT_ONLY / NOT_PUBLISHED.
