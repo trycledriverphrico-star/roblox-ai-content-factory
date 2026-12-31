@@ -220,6 +220,7 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
         })
 
     script = {
+        "episode_id": manifest.get("episode_id"),
         "title": story.get("title", manifest.get("title", "Episode")),
         "language": manifest.get("brief", {}).get("language", "English"),
         "duration_seconds": duration,
