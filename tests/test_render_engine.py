@@ -198,6 +198,13 @@ class GodotRenderIntegrationTests(unittest.TestCase):
         self.assertIn("FaceSmileCornerRight", source)
         self.assertIn("the only intentionally translucent part of the", source)
 
+    def test_godot_viewport_capture_normalizes_vertical_orientation(self):
+        source_path = Path(__file__).resolve().parents[1] / "godot/hero_factory_prototype/capture_probe.gd"
+        source = source_path.read_text(encoding="utf-8")
+        capture_line = "var captured := window.get_texture().get_image()"
+        self.assertIn(capture_line, source)
+        self.assertRegex(source, r"var captured := window\.get_texture\(\)\.get_image\(\)\\n\\s*#.*\\n\\s*captured\.flip_y\(\)")
+
 
 if __name__ == "__main__":
     unittest.main()
