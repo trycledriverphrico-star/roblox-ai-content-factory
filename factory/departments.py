@@ -1759,7 +1759,11 @@ def _release_platform_copy(
             "hashtags": ["#Shorts", *common, *theme_tags],
             "tags": [
                 "Roblox", "Roblox Challenge PH", "Gaming Challenge",
-                "Family Friendly Animation", *[tag.lstrip("#") for tag in theme_tags],
+                "Family Friendly Animation",
+                *({"lava_obby": ["Lava Obby Challenge"],
+                   "underwater_temple": ["Underwater Temple Adventure"],
+                   "sky_fortress": ["Sky Island Rescue"]}.get(theme, [])),
+                *[tag.lstrip("#") for tag in theme_tags],
             ],
         }
     if platform == "facebook":
