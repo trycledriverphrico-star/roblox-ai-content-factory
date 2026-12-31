@@ -128,6 +128,17 @@ class RuntimeTests(unittest.TestCase):
         captions["timing_basis"] = "scene_duration_estimate"
         self.assertFalse(_caption_cues_align_to_voice_segments(captions, voice))
 
+    def test_caption_voice_alignment_rejects_coerced_scene_ids(self):
+        captions = {
+            "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+            "cues": [{"scene": 1.9, "start_seconds": 0.0, "end_seconds": 0.5}],
+        }
+        voice = {"segments": [{"scene": 1, "start_seconds": 0.0, "audio_duration_seconds": 0.4}]}
+        self.assertFalse(_caption_cues_align_to_voice_segments(captions, voice))
+        captions["cues"][0]["scene"] = 1
+        voice["segments"][0]["scene"] = 1.9
+        self.assertFalse(_caption_cues_align_to_voice_segments(captions, voice))
+
     def test_caption_exports_must_match_manifest_exactly(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
