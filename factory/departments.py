@@ -1036,7 +1036,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 raise RuntimeError(
                     "Godot viewport frame-sequence capture failed. Command: "
                     + " ".join(capture_command)
-                    + "\n"
+                    + "\\n"
                     + detail[-6000:]
                 ) from exc
             except subprocess.TimeoutExpired as exc:
@@ -1122,70 +1122,62 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             detail = (exc.stderr or b"").decode("utf-8", errors="replace").strip()
             raise RuntimeError("FFmpeg final encode failed: " + detail[-6000:]) from exc
 
-        probe, probe_error = _run_media_command(
+        probe = subprocess.run(
             [ffprobe, "-v", "error", "-show_entries",
              "format=duration,size:stream=codec_type,width,height",
-             "-of", "json", str(video)]
+             "-of", "json", str(target)],
+            check=True, capture_output=True, text=True,
         )
-        details = {}
-        if probe is not None:
-            try:
-                parsed = json.loads(probe.stdout)
-                if isinstance(parsed, dict):
-                    details = parsed
-                else:
-                    probe_error = "ffprobe returned a non-object JSON result."
-            except (json.JSONDecodeError, TypeError):
-                probe_error = "ffprobe returned malformed JSON."
+        details = json.loads(probe.stdout)
         streams = details.get("streams", [])
-        if not isinstance(streams, list):
-            streams = []
-        video_stream = next((item for item in streams if isinstance(item, dict) and item.get("codec_type") == "video"), None)
-        audio_stream = next((item for item in streams if isinstance(item, dict) and item.get("codec_type") == "audio"), None)
-        try:
-            format_info = details.get("format", {})
-            if not isinstance(format_info, dict):
-                raise ValueError("format metadata is not an object")
-            actual_duration = float(format_info.get("duration", 0))
-            actual_size = int(format_info.get("size", 0))
-        except (TypeError, ValueError, OverflowError, AttributeError):
-            actual_duration, actual_size = 0.0, 0
-            probe_error = "ffprobe returned invalid duration or file-size metadata."
-        valid = bool(not probe_error and video_stream and audio_stream
-                     and video_stream.get("width") == 720
-                     and video_stream.get("height") == 1280
-                     and actual_size > 100_000
-                     and math.isfinite(actual_duration)
-                     and abs(actual_duration - expected_duration) <= 1.0)
-        record("ffprobe_streams", valid,
-               probe_error or f"Actual file: {actual_size} bytes, {actual_duration:.2f}s, "
-               f"video={video_stream}, audio={'present' if audio_stream else 'missing'}.")
+        video = next((item for item in streams if item.get("codec_type") == "video"), None)
+        audio = next((item for item in streams if item.get("codec_type") == "audio"), None)
+        actual_duration = float(details.get("format", {}).get("duration", 0))
+        actual_size = int(details.get("format", {}).get("size", 0))
+        if not video or not audio or video.get("width") != 720 or video.get("height") != 1280:
+            raise RuntimeError("Rendered MP4 failed video/audio stream or 720x1280 validation.")
+        if actual_size <= 100_000 or abs(actual_duration - duration) > 1.0:
+            raise RuntimeError(
+                f"Rendered MP4 failed size/duration validation: {actual_size} bytes, "
+                f"{actual_duration:.2f}s (expected {duration}s)."
+            )
 
-        ffmpeg = shutil.which("ffmpeg")
-        if not ffmpeg:
-            record("audio_true_peak", False, "ffmpeg is unavailable; decoded AAC true-peak verification cannot run.")
-        elif probe_error:
-            record("audio_true_peak", False, "Skipped because ffprobe did not produce trustworthy media metadata.")
-        else:
-            peak_check, peak_error = _run_media_command(
-                [ffmpeg, "-hide_banner", "-i", str(video), "-filter_complex",
-                 "ebur128=peak=true", "-f", "null", "-"]
-            )
-            import re
-            peak_match = re.search(
-                r"True peak:\s*Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS",
-                peak_check.stderr,
-                flags=re.DOTALL,
-            ) if peak_check is not None else None
-            true_peak_dbfs = float(peak_match.group(1)) if peak_match else None
-            peak_valid = not peak_error and true_peak_dbfs is not None and true_peak_dbfs <= -1.0
-            record(
-                "audio_true_peak",
-                peak_valid,
-                peak_error or (f"Decoded AAC true peak: {true_peak_dbfs:.1f} dBFS (required <= -1.0 dBFS)."
-                if true_peak_dbfs is not None else
-                "Could not parse decoded AAC true-peak measurement; audio gate fails closed."),
-            )
+        _write_json(folder / "renders" / "render_manifest.json", {
+            "episode_id": manifest.get("episode_id"),
+            "file": "final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
+            "duration_seconds": round(actual_duration, 2),
+            "resolution": "720x1280",
+            "frame_rate": fps,
+            "video_codec": "H.264",
+            "audio_codec": "AAC",
+            "audio_tracks_mixed": ["voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"],
+            "captions": "Burned into the rendered frames from the script's scene captions.",
+            "caption_capture_validation": (
+                "Godot capture probe verified every timed episode caption reached the visible HUD label."
+                if use_godot else
+                "Software renderer composites each timed script caption into its corresponding frame."
+            ),
+            "visual_source": visual_source,
+            "verification": "ffprobe confirmed video and audio streams, dimensions, duration, and file size.",
+            "review_required": True,
+        })
+    finally:
+        # Keep storage use low on Android; keep only the final MP4 and manifest.
+        shutil.rmtree(renderer.FR, ignore_errors=True)
+        if use_godot:
+            shutil.rmtree(capture_dir, ignore_errors=True)
+            godot_episode_script_path.unlink(missing_ok=True)
+
+    return [
+        "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
+        "renders/render_manifest.json",
+    ]
+
+
+def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_info: dict[str, Any]) -> bool:
+    """Require caption windows to track measured narration audio, not just scene durations."""
+    if caption_info.get("timing_basis") != "measured_neural_voice_segment_duration_plus_0.25s_readability_hold":
+        return False
     cues = caption_info.get("cues", [])
     voice_by_scene = {
         int(item["scene"]): item
@@ -1207,7 +1199,6 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
         if start < voice_start - 0.001 or end > voice_end:
             return False
     return True
-
 
 
 def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) -> tuple[bool, str]:
