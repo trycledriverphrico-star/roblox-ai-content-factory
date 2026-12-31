@@ -2,13 +2,9 @@ name: Episode End-to-End
 
 on:
   push:
-    branches: [main, "feature/**", "governance/**", "automation/**"]
-    paths-ignore:
-      - '.github/workflows/**'
+    branches: [main, "feature/**", "governance/**", "automation/**", "repair/**"]
   pull_request:
-    branches: [main, "governance/fix-sky-island-rescue-beat-choreography"]
-    paths-ignore:
-      - '.github/workflows/**'
+    branches: [main, "governance/**", "automation/**"]
   workflow_dispatch:
 
 # Avoid duplicate end-to-end runs for the same branch; cancel superseded work.
