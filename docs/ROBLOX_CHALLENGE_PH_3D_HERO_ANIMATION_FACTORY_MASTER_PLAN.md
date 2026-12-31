@@ -1472,3 +1472,13 @@ The production Godot render is no longer blocked solely by the absence of a work
 - Replaced the thin flat mouth mark with a friendly open smile, a clearly visible white upper-teeth strip, a subtle tongue and raised smile corners.
 - Added regression assertions for both eye catchlights and all smile/teeth geometry. Face details remain opaque and are created after headwear/hair.
 - This is a code-level expression enhancement, not visual approval. Fresh unit tests, Godot viewport capture and full production render must confirm the teeth and eyes remain readable at normal video scale, with no clipping or accessory/obstacle occlusion. Keep DRAFT_ONLY / NOT_PUBLISHED pending creator review.
+
+## Production Godot render review and portrait-camera correction — 2026-12-31
+
+- One-shot Godot production run `52977382399` completed successfully at source head `d06973f6d1fc0dcbc5d1581407d9b83003e9bd46`. The generated episode `E20261231_135901_0790` produced a 48-second 720×1280, 30 FPS H.264/AAC MP4 with narration, music, SFX and 10 burned-in caption cues. Technical QA and the release gatekeeper passed; the package remained `DRAFT_ONLY / NOT_PUBLISHED`.
+- Full-resolution contact-sheet inspection found the hero was pushed toward or partly beyond the frame during the key-collection and console-interaction shots because the camera target weighted distant story props too heavily. This is a visual framing defect even though the machine QA passed.
+- Corrected the Godot portrait camera to retain a stronger hero anchor during key, console and final garden shots; added a regression test to guard the maximum prop-focus bias.
+- This camera correction is a new candidate change and requires fresh unit tests, Godot viewport smoke, and a new full production render plus contact-sheet inspection. Do not treat the prior successful render as proof that this correction works.
+- The prior render's eye details and teeth are visible in a close crop, but the complete encoded video still needs creator playback and listening. Caption device readability/synchronization, semantic originality, watermark/branding, thumbnail export and episode-specific platform copy remain review gates.
+- The downloaded production artifact contains a YouTube-only release package. The CI fixture separately proves YouTube/Facebook/TikTok metadata validation, but that does not prove this production episode has all three platform packages. Keep the production package blocked until all selected platform outputs are present and verified.
+- All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`. No merge, upload, scheduling or public release is authorized.
