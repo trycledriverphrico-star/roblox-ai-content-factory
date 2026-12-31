@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from factory.command_center import validate
-from factory.departments import HANDLERS, _caption_cues_align_to_voice_segments, _caption_exports_match_manifest, _caption_manifest_requires_human_review, _run_media_command, _safe_visual_comparison, _voice_manifest_is_complete
+from factory.departments import HANDLERS, _caption_cues_align_to_voice_segments, _caption_exports_match_manifest, _caption_manifest_requires_human_review, _run_media_command, _safe_visual_comparison, _voice_manifest_is_complete, run_captions
 from factory.runtime import run_available_tasks
 
 
@@ -240,6 +240,38 @@ class RuntimeTests(unittest.TestCase):
             result, error = _run_media_command(["ffmpeg"])
         self.assertIsNone(result)
         self.assertIn("CalledProcessError", error)
+
+    def test_run_captions_blocks_missing_measured_voice_segment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "script").mkdir()
+            (folder / "voice").mkdir()
+            (folder / "script" / "script.json").write_text(json.dumps({
+                "language": "English", "duration_seconds": 10,
+                "scenes": [{"scene": 1, "start_seconds": 0, "end_seconds": 3, "narration": "Jump now!"}],
+            }), encoding="utf-8")
+            (folder / "voice" / "voice_manifest.json").write_text(json.dumps({
+                "episode_id": "E_TEST", "segments": [],
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Measured voice segment is missing"):
+                run_captions(folder, {"episode_id": "E_TEST"})
+            self.assertFalse((folder / "captions" / "captions.srt").exists())
+
+    def test_run_captions_rejects_coerced_scene_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "script").mkdir()
+            (folder / "voice").mkdir()
+            (folder / "script" / "script.json").write_text(json.dumps({
+                "language": "English", "duration_seconds": 10,
+                "scenes": [{"scene": 1.5, "start_seconds": 0, "end_seconds": 3, "narration": "Jump now!"}],
+            }), encoding="utf-8")
+            (folder / "voice" / "voice_manifest.json").write_text(json.dumps({
+                "episode_id": "E_TEST", "segments": [{"scene": 1, "start_seconds": 0, "audio_duration_seconds": 1}],
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "invalid scene identity"):
+                run_captions(folder, {"episode_id": "E_TEST"})
+            self.assertFalse((folder / "captions" / "captions.srt").exists())
 
     def test_caption_voice_alignment_requires_measured_timing_basis(self):
         captions = {
