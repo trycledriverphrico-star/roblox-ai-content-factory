@@ -268,3 +268,19 @@ def test_sky_island_rescue_puzzle_camera_keeps_hero_inside_portrait_frame():
     assert "sky_focus = hero_focus.lerp(console_focus, 0.08)" in source
     assert "offset = Vector3(-3.8, 3.0, -7.0)" in source
     assert "The previous" in source and "reverse-angle prop bias pushed the hero beyond the right portrait edge." in source
+
+
+def test_toy_hero_pose_resets_rotations_to_prevent_bending_drift():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "torso.rotation = Vector3.ZERO\n\thead.rotation = Vector3.ZERO\n\tmatch state:" in source
+    assert "head.rotation.x = sin(gait_phase * TAU + 0.7) * 0.025" in source
+    assert "torso.rotation.z += sin(gait_phase * TAU)" not in source
+    assert "head.rotation.x += sin(gait_phase * TAU" not in source
+
+
+def test_toy_hero_face_has_clear_balanced_eyes_and_compact_smile():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "eye_sclera.scale = Vector3(0.125, 0.105, 0.05)" in source
+    assert "pupil.scale = Vector3(0.052, 0.062, 0.028)" in source
+    assert 'FaceSmileOpen", Vector3(0.225, 0.082, 0.045)' in source
+    assert 'FaceSmileTeeth", Vector3(0.178, 0.028, 0.018)' in source
