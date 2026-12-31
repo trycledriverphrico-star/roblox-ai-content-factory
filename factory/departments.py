@@ -1296,7 +1296,9 @@ def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) 
             if not path.is_file():
                 return False, f"Missing exported caption file: {filename}."
             exported_text = path.read_text(encoding="utf-8-sig")
-            if filename == "captions.vtt" and not exported_text.startswith("WEBVTT\n"):
+            if filename == "captions.vtt" and (
+                not exported_text.splitlines() or exported_text.splitlines()[0] != "WEBVTT"
+            ):
                 return False, "captions.vtt is missing its required WEBVTT header."
             matches = pattern.findall(exported_text)
             timing_lines = [line for line in exported_text.splitlines() if "-->" in line]
