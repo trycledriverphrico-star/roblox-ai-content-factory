@@ -59,6 +59,32 @@ def run_release_gatekeeper(folder: Path, manifest: dict[str, Any]) -> list[str]:
     record("human_playback_review_required", package.get("human_playback_review") == "REQUIRED",
            "Full creator playback/listening review must remain required.")
     platform_entries = list(platforms.values()) if isinstance(platforms, dict) else []
+    requested_platforms = manifest.get("brief", {}).get("platforms", [])
+    expected_platforms = {
+        str(item).strip().lower() for item in requested_platforms
+        if isinstance(item, str) and item.strip()
+    } if isinstance(requested_platforms, list) else set()
+    platform_keys_ok = (
+        isinstance(platforms, dict)
+        and bool(expected_platforms)
+        and set(platforms) == expected_platforms
+    )
+    record(
+        "platform_metadata_complete",
+        platform_keys_ok and all(
+            isinstance(item, dict)
+            and isinstance(item.get("title"), str) and bool(item["title"].strip())
+            and isinstance(item.get("description"), str) and bool(item["description"].strip())
+            and isinstance(item.get("hashtags"), list) and bool(item["hashtags"])
+            and all(isinstance(tag, str) and tag.startswith("#") and len(tag) > 1 for tag in item["hashtags"])
+            and (platform != "youtube" or (
+                isinstance(item.get("tags"), list) and bool(item["tags"])
+                and all(isinstance(tag, str) and bool(tag.strip()) for tag in item["tags"])
+            ))
+            for platform, item in platforms.items()
+        ) if isinstance(platforms, dict) else False,
+        "Selected platforms must match the release package and each needs a title, description, and valid hashtags; YouTube also needs video tags."
+    )
     platform_safe = bool(platform_entries) and all(
         isinstance(item, dict)
         and item.get("status") == "MANUAL_ACTION_REQUIRED"
