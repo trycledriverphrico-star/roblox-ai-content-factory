@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from factory.command_center import validate
-from factory.departments import HANDLERS, _caption_exports_match_manifest, _voice_manifest_is_complete
+from factory.departments import HANDLERS, _caption_exports_match_manifest, _run_media_command, _voice_manifest_is_complete
 from factory.runtime import run_available_tasks
 
 
@@ -58,6 +58,20 @@ class RuntimeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Episode manifest must be a JSON object"):
                     run_available_tasks(folder)
             self.assertEqual(called, [])
+
+    def test_media_command_failures_are_returned_for_fail_closed_qa(self):
+        import subprocess
+
+        with patch("subprocess.run", side_effect=OSError("missing executable")):
+            result, error = _run_media_command(["ffprobe"])
+        self.assertIsNone(result)
+        self.assertIn("OSError", error)
+
+        failure = subprocess.CalledProcessError(2, ["ffmpeg"], stderr="decode failed")
+        with patch("subprocess.run", side_effect=failure):
+            result, error = _run_media_command(["ffmpeg"])
+        self.assertIsNone(result)
+        self.assertIn("CalledProcessError", error)
 
     def test_caption_exports_must_match_manifest_exactly(self):
         with tempfile.TemporaryDirectory() as tmp:
