@@ -6,9 +6,29 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from factory.departments import run_render
+import importlib.util
+
+_RENDERER_PATH = Path(__file__).resolve().parents[1] / "scripts" / "render_3d_final.py"
+_RENDERER_SPEC = importlib.util.spec_from_file_location("render_3d_final_motion_test", _RENDERER_PATH)
+_RENDERER = importlib.util.module_from_spec(_RENDERER_SPEC)
+_RENDERER_SPEC.loader.exec_module(_RENDERER)
 
 
 class GodotRenderIntegrationTests(unittest.TestCase):
+    def test_software_renderer_hero_pose_changes_across_jump_phases(self):
+        samples = [_RENDERER.hero_pose(phase * 3.15, phase) for phase in (0.0, 0.25, 0.5, 0.75, 0.88)]
+        signatures = {
+            tuple(round(value, 3) for key in ("arm_left", "arm_right", "leg_left", "leg_right", "torso")
+                  for value in pose[key])
+            for pose in samples
+        }
+        self.assertGreaterEqual(
+            len(signatures), 4,
+            "The software renderer must show distinct takeoff, airborne, landing, and recovery poses.",
+        )
+        self.assertNotEqual(samples[0]["arm_left"], samples[2]["arm_left"])
+        self.assertNotEqual(samples[1]["leg_left"], samples[3]["leg_left"])
+
     def test_forced_godot_capture_is_mixed_and_recorded_as_visual_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
