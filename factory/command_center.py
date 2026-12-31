@@ -183,6 +183,8 @@ def validate(folder: Path) -> list[str]:
                     errors.append(f"Invalid release status for {platform}.")
                 elif platform_status.upper() in forbidden_states:
                     errors.append(f"{platform} cannot be uploaded, scheduled, or published by the workstation.")
+    graph_errors = validate_task_graph(m)
+    errors.extend(graph_errors)
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
                  "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         if not (folder / name).is_dir(): errors.append(f"Missing workspace folder: {name}")
