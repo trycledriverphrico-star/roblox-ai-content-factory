@@ -287,3 +287,8 @@ This is integrated software-render QA evidence, not a production Godot render. T
 ## One-shot production Godot render gate — 2026-12-31
 
 The production Godot render is no longer blocked solely by the absence of a workflow-dispatch action in the connected GitHub controls. The Episode End-to-End workflow now supports a one-shot pull_request label trigger for the repository owner using the exact existing enhancement label, while retaining the manual workflow_dispatch route. The trigger is limited to the labeled event, so normal PR updates do not repeatedly launch the heavy render. Remove the label after dispatch; the running job remains protected by the shared non-cancelling Godot render concurrency group. The full render and specialist QA remain mandatory, and all outputs stay DRAFT_ONLY / NOT_PUBLISHED. No merge or public action is authorized.
+
+
+## Hero face/opacity defect remediation — 2026-12-31
+
+The previous Godot hero builder did not create dedicated eye, pupil, nose or mouth meshes, which explains the unclear facial identity. The repair adds permanent opaque facial geometry after headwear/hair construction, and adds a regression test for the required facial nodes. Skin and facial details remain opaque; only the optional diving-helmet shell is intentionally translucent. The change must be validated by CI and a fresh full production render. Visual inspection must specifically check for block/prop occlusion, face visibility and unintended alpha effects. Automated pass is not creator approval; all deliverables remain DRAFT_ONLY / NOT_PUBLISHED.
