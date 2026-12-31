@@ -40,8 +40,8 @@ class CaptionTimingTests(unittest.TestCase):
             voice = {
                 "episode_id": "E_CAPTION_TEST",
                 "segments": [
-                    {"scene": 1, "audio_duration_seconds": 3.0},
-                    {"scene": 2, "audio_duration_seconds": 4.0},
+                    {"scene": 1, "start_seconds": 0.0, "audio_duration_seconds": 3.0},
+                    {"scene": 2, "start_seconds": 10.0, "audio_duration_seconds": 4.0},
                 ],
             }
             (folder / "script" / "script.json").write_text(json.dumps(script))
@@ -62,7 +62,7 @@ class CaptionTimingTests(unittest.TestCase):
                 "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
             )
 
-    def test_missing_voice_segment_is_labeled_as_scene_timing_fallback(self):
+    def test_missing_voice_segment_blocks_caption_generation(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
             (folder / "script").mkdir()
@@ -82,10 +82,9 @@ class CaptionTimingTests(unittest.TestCase):
             voice = {"episode_id": "E_CAPTION_FALLBACK", "segments": []}
             (folder / "script" / "script.json").write_text(json.dumps(script))
             (folder / "voice" / "voice_manifest.json").write_text(json.dumps(voice))
-            run_captions(folder, {"episode_id": "E_CAPTION_FALLBACK"})
-            manifest = json.loads((folder / "captions" / "caption_manifest.json").read_text())
-            self.assertEqual(manifest["timing_basis"], "scene_duration_fallback_missing_voice_segment")
-            self.assertIn("block release for review", manifest["timing_note"])
+            with self.assertRaisesRegex(ValueError, "Measured voice segment is missing"):
+                run_captions(folder, {"episode_id": "E_CAPTION_FALLBACK"})
+            self.assertFalse((folder / "captions" / "caption_manifest.json").exists())
 
     def test_qa_accepts_caption_cues_within_measured_voice_segments(self):
         captions = {
