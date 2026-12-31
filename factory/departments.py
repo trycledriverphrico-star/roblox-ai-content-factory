@@ -108,24 +108,24 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
         }
     return {
         "title": title,
-        "format": "3D Adventure Challenge Story",
+        "format": "3D Lava Obby Adventure",
         "world_theme": "lava_obby",
-        "logline": "A clever adventurer explores a volcanic workshop, gathers energy crystals, solves a control puzzle, rides a moving lift, and opens the finish gate.",
-        "premise": "Inside a volcanic adventure workshop, the hero must explore ancient machinery, collect three glowing crystals, restore a control console, cross a moving cargo lift, and unlock the exit. The challenge is about discovery, timing, and problem-solving—not a sequence of jumps.",
+        "logline": "A brave block-style explorer races across floating platforms, crosses an obstacle bridge above glowing lava, and reaches the finish gate.",
+        "premise": "A volcanic obby stretches over a glowing lava basin. The explorer must cross shifting floating platforms, navigate a narrow obstacle bridge, leap over the hottest lava gap, and reach the bright cyan finish gate. The challenge is a clear, action-led platform adventure.",
         "characters": [
-            {"name": "Hero", "role": "A fresh episode-specific adventurer with a distinct face, hair silhouette, headgear, outfit and gear"},
-            {"name": "Workshop Keeper", "role": "A friendly guide represented by a glowing hologram"},
+            {"name": "Hero", "role": "An original cheerful block-style explorer with an episode-specific face, hair silhouette, outfit and gear"},
+            {"name": "Finish Gate", "role": "A bright cyan portal marking the end of the lava obby"},
         ],
-        "ending": "The restored workshop powers the exit gate. The hero celebrates as the volcanic machinery lights up in cyan and gold.",
+        "ending": "The explorer lands safely on the final platform and celebrates at the glowing finish gate.",
         "duration_seconds": duration,
         "scene_beats": [
-            {"id": "hook", "purpose": "Explore a mysterious workshop", "visual": "A cinematic reveal shows a volcanic workshop with giant gears, suspended chains, crystal lamps and a sealed exit gate.", "action": "The hero walks in, studies a holographic map and points toward the crystal stations.", "activity": "explore", "motion_state": "inspect"},
-            {"id": "challenge", "purpose": "Collect energy crystals", "visual": "Three bright energy crystals glow in separate workshop alcoves beside turning machinery.", "action": "The hero searches the alcoves, picks up the crystals one by one and places them in a glowing carry case.", "activity": "collect_items", "motion_state": "collect"},
-            {"id": "near_miss", "purpose": "Solve the power-control puzzle", "visual": "A large mechanical console displays three rotating symbols while gears and indicator lights react to each selection.", "action": "The hero turns the console dials into the correct sequence, pauses as the mechanism rumbles, then celebrates when the power indicator turns green.", "activity": "solve_puzzle", "motion_state": "interact"},
-            {"id": "finish", "purpose": "Ride the cargo lift to the exit", "visual": "A sturdy moving cargo lift rises beside a giant gear wall toward the newly powered exit platform.", "action": "The hero steps onto the lift, holds the safety rail and rides upward before walking through the open gate.", "activity": "ride_lift", "motion_state": "climb"},
-            {"id": "twist", "purpose": "Reveal the workshop's secret", "visual": "The exit opens onto a hidden crystal garden glowing above the lava chamber, with tiny friendly helper bots switching on the lights.", "action": "The hero waves to the helper bots, does a short victory dance and gives a cheerful thumbs-up.", "activity": "discover_and_celebrate", "motion_state": "dance"},
+            {"id": "hook", "purpose": "Reveal the impossible lava obby", "visual": "A wide cinematic view shows a chain of colorful floating platforms suspended above a glowing orange lava basin, with a cyan finish gate in the distance.", "action": "The hero steps onto the first platform and looks across the dangerous route.", "activity": "explore", "motion_state": "inspect"},
+            {"id": "challenge", "purpose": "Cross the floating platform bridge", "visual": "The hero runs and jumps across alternating cyan and purple platforms as the camera follows the route.", "action": "The hero makes a sequence of controlled jumps, landing on each floating platform.", "activity": "platform_jumping", "motion_state": "jump"},
+            {"id": "near_miss", "purpose": "Clear the lava gap", "visual": "A wide lava gap opens beneath the final red and purple platforms; the hero is framed clearly during the leap.", "action": "The hero times one final leap over the lava and lands safely on the next platform.", "activity": "lava_leap", "motion_state": "jump"},
+            {"id": "finish", "purpose": "Reach the finish gate", "visual": "The cyan finish gate grows larger as the hero crosses the last platforms toward the goal.", "action": "The hero runs across the final platform and passes through the glowing gate.", "activity": "finish_run", "motion_state": "run"},
+            {"id": "twist", "purpose": "Celebrate the completed challenge", "visual": "The finish gate glows brightly above the lava basin while the hero celebrates on the final platform.", "action": "The hero raises both arms and performs a short victory dance.", "activity": "celebrate", "motion_state": "dance"},
         ],
-        "activity_variety": {"required_distinct_activities": 4, "jumping_is_optional_not_default": True},
+        "activity_variety": {"required_distinct_activities": 4, "jumping_is_required_for_this_lava_obby": True},
     }
 
 
@@ -168,11 +168,11 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     sky_fortress = world_theme == "sky_fortress"
     narration = (
         [
-            "A hidden volcanic workshop! What is behind that sealed gate?",
-            "Find the three energy crystals and bring them back!",
-            "Match the symbols. Can our explorer restore the power?",
-            "The cargo lift is moving! Ride it up to the exit!",
-            "A secret crystal garden! The workshop is saved!",
+            "An impossible lava obby! Can our hero reach the finish?",
+            "Jump across the floating platforms. Don't fall!",
+            "The lava gap is huge! Time the final leap!",
+            "The finish gate is ahead! Run for the goal!",
+            "We made it! The lava obby is complete!",
         ] if world_theme == "lava_obby" else [
             "This sky island is losing its light... can one explorer save it?",
             "Search the island and collect all three missing wind keys!",
@@ -447,8 +447,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
 def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Create a timed cinematography plan; this is not a rendered camera pass."""
     scene_path = folder / "scenes" / "scene_plan.json"
-    if not scene_path.is_file():
-        raise FileNotFoundError("Scene plan is required before cinematography planning.")
+    if not scene_path.is_file():        raise FileNotFoundError("Scene plan is required before cinematography planning.")
     scene_plan = json.loads(scene_path.read_text(encoding="utf-8"))
     scenes = scene_plan.get("scenes", [])
     if not scenes:
@@ -897,8 +896,7 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 def _build_godot_caption_timeline(script: dict[str, Any], caption_manifest: dict[str, Any]) -> list[dict[str, Any]]:
     """Build the exact timed HUD timeline from the caption cues and scene motion metadata."""
-    scenes_by_number = {int(item["scene"]): item for item in script.get("scenes", [])}
-    duration = float(script.get("duration_seconds", 0.0))
+    scenes_by_number = {int(item["scene"]): item for item in script.get("scenes", [])}    duration = float(script.get("duration_seconds", 0.0))
     timeline: list[dict[str, Any]] = []
     for cue in caption_manifest.get("cues", []):
         scene_number = int(cue["scene"])
@@ -1346,7 +1344,6 @@ def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) 
     except (OSError, KeyError, TypeError, ValueError, OverflowError):
         return False, "Caption manifest or exported caption file is malformed."
     return True, f"SRT and VTT both contain {len(expected)} cues matching the caption manifest."
-
 
 def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
                                 episode_id: str, script_info: dict[str, Any]) -> tuple[bool, str]:
@@ -1797,8 +1794,7 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
         except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise ValueError(f"Release package blocked: {label} is not valid readable JSON.") from exc
         if not isinstance(value, dict):
-            raise ValueError(f"Release package blocked: {label} must be a JSON object.")
-        return value
+            raise ValueError(f"Release package blocked: {label} must be a JSON object.")        return value
 
     qa = read_release_object(qa_path, "QA report")
     if qa.get("status") != "PASSED":
