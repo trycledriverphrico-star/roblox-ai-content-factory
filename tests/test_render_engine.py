@@ -58,7 +58,7 @@ class GodotRenderIntegrationTests(unittest.TestCase):
         source_path = Path(__file__).resolve().parents[1] / "godot/hero_factory_prototype/hero_factory.gd"
         source = source_path.read_text(encoding="utf-8")
         self.assertIn("sky_focus = hero_focus.lerp(key_focus, 0.24)", source)
-        self.assertIn("sky_focus = hero_focus.lerp(console_focus, 0.28)", source)
+        self.assertIn("sky_focus = hero_focus.lerp(console_focus, 0.08)", source)
         self.assertIn("sky_focus = hero_focus.lerp(garden_focus, 0.42)", source)
         self.assertNotIn("sky_focus = hero_focus.lerp(key_focus, 0.52)", source)
         self.assertNotIn("sky_focus = hero_focus.lerp(console_focus, 0.62)", source)
