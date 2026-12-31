@@ -49,6 +49,20 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn("Task at index 0 must be an object.", errors)
         self.assertIn("Episode brief must be an object.", errors)
 
+    def test_manifest_validation_reports_non_string_release_state_without_crashing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "episode.json").write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "E_TEST",
+                "title": "Test",
+                "brief": {"duration_seconds": 30, "aspect_ratio": "9:16"},
+                "tasks": [{"id": "story", "status": "pending", "depends_on": []}],
+                "release": {"state": ["NOT_PUBLISHED"], "approval_required": True, "approved": False},
+            }), encoding="utf-8")
+            errors = validate(folder)
+        self.assertTrue(any("Release state must remain" in error for error in errors))
+
     def test_manifest_validation_reports_non_string_task_status_without_crashing(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
