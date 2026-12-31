@@ -30,8 +30,8 @@ def project(p,cam,target):
     f=norm(sub(target,cam)); right=norm((f[2],0,-f[0])); up=norm((right[1]*f[2]-right[2]*f[1],right[2]*f[0]-right[0]*f[2],right[0]*f[1]-right[1]*f[0]))
     q=sub(p,cam); z=dot(q,f)
     if z<0.2: return None
-    x= W/2 + dot(q,right)*470/z
-    y= H*0.48 - dot(q,up)*470/z
+    x= W/2 + dot(q,right)*590/z
+    y= H*0.48 - dot(q,up)*590/z
     return (int(x),int(y),z)
 def box_faces(center,size,color,cam,target):
     x,y,z=center; sx,sy,sz=[v/2 for v in size]
@@ -60,7 +60,7 @@ def draw_frame(t):
     a,b=pts[seg],pts[seg+1]
     hx=a[0]+(b[0]-a[0])*u; hz=a[2]+(b[2]-a[2])*u
     hy=a[1]+(b[1]-a[1])*u+math.sin(u*math.pi)*1.75
-    cam=(hx-5.2,hy+4.0,hz+7.2); target=(hx,hy+0.62,hz)
+    cam=(hx-4.2,hy+3.3,hz+5.8); target=(hx,hy+0.72,hz)
     items=[]
     # lava basin
     items += box_faces((8,-1.05,-1.5),(24,.35,11),(255,65,18),cam,target)
