@@ -29,7 +29,8 @@ def validate_task_graph(manifest: dict[str, Any]) -> list[str]:
         if task_id in by_id:
             errors.append(f"Duplicate task id: {task_id}")
         by_id[task_id] = task
-        if task.get("status", "pending") not in ALLOWED_TASK_STATES:
+        task_status = task.get("status", "pending")
+        if not isinstance(task_status, str) or task_status not in ALLOWED_TASK_STATES:
             errors.append(f"Task {task_id} has invalid status: {task.get('status')}")
         deps = task.get("depends_on", [])
         if not isinstance(deps, list) or any(not isinstance(dep, str) for dep in deps):
