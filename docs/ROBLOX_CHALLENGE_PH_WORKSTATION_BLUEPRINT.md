@@ -452,3 +452,12 @@ The latest Sky Fortress E2E render and specialist QA reports completed successfu
 ## CI E2E path assertion correction — 2026-12-31
 
 The latest Sky Fortress E2E run completed all 16 registered production tasks and specialist QA successfully, but its final verifier failed on a stale file-path assertion that expected `assets/godot_project/episode_script.json`. The actual canonical script artifact is `script/script.json`, which is produced by the Script Room and included in the episode workspace. The workflow verifier now checks that canonical path. This is a path correction only: task-completion, originality/profile, technical QA, creator-review, and `DRAFT_ONLY / NOT_PUBLISHED` safeguards remain strict. Human semantic originality and full playback/listening review are still required; this CI fix does not certify those reviews.
+
+
+## 2027-01-01 — E2E artifact playback inspection and caption-panel correction
+
+- The 48-second Godot E2E render completed successfully and the artifact/task ledger, technical QA, audio-stem QA, caption metadata QA, and release gatekeeper evidence were inspected.
+- Manual contact-sheet inspection found that the subtitle background panel remained visible during gaps between timed caption cues, leaving an empty dark block on screen. The renderer now hides the caption panel when the active caption text is empty and shows it only while a caption is present.
+- This is a presentation correction only. It does not weaken task completion, technical QA, originality checks, human semantic review, playback/listening review, or creator approval.
+- The current CI artifact remains a test preview, not an approved Episode 1. Semantic hero/world originality and full human playback/listening review remain outstanding. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+- Automated CI success does not certify visual polish or human review. Re-run Godot smoke and E2E checks and inspect the next artifact before considering workstation acceptance.
