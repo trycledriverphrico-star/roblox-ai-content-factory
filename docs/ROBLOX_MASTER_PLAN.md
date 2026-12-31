@@ -273,3 +273,12 @@ This is integrated software-render QA evidence, not a production Godot render. T
 - Added a regression test in `tests/test_render_engine.py` requiring at least four distinct pose signatures across the jump phases. This test is a minimum animation-regression check, not semantic or human visual approval.
 - This implementation and its test are committed; **new CI and a fresh rendered artifact are still required** before claiming the visual motion blocker is resolved. Continue to prefer the approved Godot 3D hero renderer for final-quality output; never silently treat the software fallback as an equivalent production render.
 - All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; creator playback, semantic visual review, audio listening, caption readability/sync, branding/watermark and platform-copy review remain required. No merge, upload, schedule, or publication is authorized.
+
+
+## Post-fix CI and artifact verification — 2026-12-31
+
+- Latest branch head `1e4ca64591f8883472138cd831e19a6e6d238ac3`: Python Tests run `52972994488` PASSED; Episode End-to-End run `52972994586` PASSED; Godot Smoke Tests run `52972994557` PASSED (headless project/motion tests and 12-frame real viewport capture probe).
+- Fresh E2E artifact `18332488405` was downloaded and inspected after the articulated software-renderer change. MP4 is 48 seconds, 720×1280, H.264/AAC. Sampled frames at 2, 8, 14, 20, 26, 32, 38 and 44 seconds show visible torso/arm/leg angle variation compared with the pre-fix artifact. This supports the fallback animation regression fix; it does not certify production 3D fidelity or creator-ready quality.
+- Separate Godot smoke artifact `18332687725` contains a real 12-frame 720×1280 Godot viewport capture and contact sheet. It verifies the Sky Fortress scene starts and renders changing frames, but is not a full 48-second production render and does not replace a full motion/semantic review.
+- The E2E final artifact is explicitly labelled software-rendered, not live Godot capture. The full Godot production render job remains manual-dispatch-only and was skipped in the automated E2E run. Keep this as an open production-readiness gate.
+- Continue requiring creator playback and listening, detailed semantic hero/world review, mobile caption readability and sync, watermark/branding and thumbnail review, and episode-specific platform copy/hashtag review. Release remains `DRAFT_ONLY / NOT_PUBLISHED`; no public actions were invoked.
