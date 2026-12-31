@@ -1173,7 +1173,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
             )
             import re
             peak_match = re.search(
-                r"True peak:\\s*Peak:\\s*(-?\\d+(?:\\.\\d+)?)\\s*dBFS",
+                r"True peak:\s*Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS",
                 peak_check.stderr,
                 flags=re.DOTALL,
             ) if peak_check is not None else None
