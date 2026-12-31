@@ -1694,16 +1694,28 @@ def _release_platform_copy(
 
 def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Prepare episode-aware creator-review metadata; never upload, schedule, or publish."""
+    if not isinstance(manifest, dict):
+        raise ValueError("Release package blocked: episode manifest must be an object.")
     qa_path = folder / "qa" / "qa_report.json"
     story_path = folder / "story" / "story.json"
     script_path = folder / "script" / "script.json"
     if not all(path.is_file() for path in (qa_path, story_path, script_path)):
         raise FileNotFoundError("QA report, story, and script are required before release packaging.")
-    qa = json.loads(qa_path.read_text(encoding="utf-8"))
+
+    def read_release_object(path: Path, label: str) -> dict[str, Any]:
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise ValueError(f"Release package blocked: {label} is not valid readable JSON.") from exc
+        if not isinstance(value, dict):
+            raise ValueError(f"Release package blocked: {label} must be a JSON object.")
+        return value
+
+    qa = read_release_object(qa_path, "QA report")
     if qa.get("status") != "PASSED":
         raise ValueError("Release package blocked: technical QA has not passed.")
-    story = json.loads(story_path.read_text(encoding="utf-8"))
-    script = json.loads(script_path.read_text(encoding="utf-8"))
+    story = read_release_object(story_path, "story")
+    script = read_release_object(script_path, "script")
     allowed = {"youtube", "facebook", "tiktok"}
     brief = manifest.get("brief", {})
     requested_platforms = brief.get("platforms", []) if isinstance(brief, dict) else []
