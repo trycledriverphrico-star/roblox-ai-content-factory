@@ -1635,6 +1635,19 @@ func _build_character() -> void:
 		pupil.position = Vector3(eye_side * 0.16, 0.402, -0.611)
 		pupil.material_override = pupil_mat
 		head.add_child(pupil)
+		# Bright catchlights give the eyes a lively, focused expression.
+		var eye_glint := MeshInstance3D.new()
+		eye_glint.name = "FaceEyeCatchlightLeft" if eye_side < 0.0 else "FaceEyeCatchlightRight"
+		var glint_mesh := SphereMesh.new()
+		glint_mesh.radius = 0.5
+		glint_mesh.height = 1.0
+		glint_mesh.radial_segments = 12
+		glint_mesh.rings = 8
+		eye_glint.mesh = glint_mesh
+		eye_glint.scale = Vector3(0.022, 0.024, 0.014)
+		eye_glint.position = Vector3(eye_side * 0.16 - 0.018, 0.426, -0.635)
+		eye_glint.material_override = eye_white
+		head.add_child(eye_glint)
 	var nose := MeshInstance3D.new()
 	nose.name = "FaceNose"
 	var nose_mesh := SphereMesh.new()
@@ -1647,7 +1660,14 @@ func _build_character() -> void:
 	nose.position = Vector3(0.0, 0.285, -0.595)
 	nose.material_override = nose_mat
 	head.add_child(nose)
-	_box(head, "FaceMouth", Vector3(0.17, 0.032, 0.025), Vector3(0.0, 0.17, -0.575), mouth_mat)
+	# Friendly open smile with clearly visible upper teeth and a subtle tongue.
+	_box(head, "FaceSmileOpen", Vector3(0.235, 0.105, 0.045), Vector3(0.0, 0.155, -0.605), mouth_mat)
+	_box(head, "FaceSmileTeeth", Vector3(0.188, 0.036, 0.018), Vector3(0.0, 0.190, -0.635), eye_white)
+	_box(head, "FaceSmileTongue", Vector3(0.105, 0.018, 0.012), Vector3(0.0, 0.120, -0.635), _mat(Color(0.92, 0.28, 0.38)))
+	# Slight raised smile corners keep the expression readable at a distance.
+	for smile_side in [-1.0, 1.0]:
+		_joint_sphere(head, "FaceSmileCornerLeft" if smile_side < 0.0 else "FaceSmileCornerRight",
+			Vector3(smile_side * 0.112, 0.185, -0.612), 0.025, mouth_mat)
 	# Face details are opaque; the only intentionally translucent part of the
 	# head is the optional diving-helmet shell, never skin, eyes, or body parts.
 
