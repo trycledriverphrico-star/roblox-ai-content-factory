@@ -86,7 +86,7 @@ def preflight_manifest(manifest: dict[str, Any]) -> None:
     if not isinstance(release_state, str) or release_state not in {"NOT_PUBLISHED", "DRAFT_ONLY"}:
         raise ValueError("WORKSTATION PREFLIGHT FAILED: release state must remain DRAFT_ONLY / NOT_PUBLISHED.")
     if release.get("approval_required") is not True:
-        raise ValueError("WORKSTATION PREFLIGHT FAILED: explicit creator approval is required.")
+        raise ValueError("WORKSTATION PREFLIGHT FAILED: approval gate cannot be disabled; explicit creator approval is required.")
     if release.get("approved") is not False:
         raise ValueError("WORKSTATION PREFLIGHT FAILED: creator approval must remain false until explicit human review.")
     platform_states = release.get("platforms", {})
