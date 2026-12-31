@@ -1616,3 +1616,12 @@ The latest Sky Fortress E2E run completed all 16 registered production tasks and
 - The viewport/contact-sheet spot check confirms the block-style hero and floating-island scenes render. This is not a complete playback review. Pronunciation/mix, full-motion continuity, semantic hero/world originality, caption readability/synchronization, branding/watermark, and final platform copy still require creator review; automated pixel comparison explicitly does not prove semantic originality.
 - Release package remains `DRAFT_ONLY / NOT_PUBLISHED`; `episode.json` is `AWAITING_CREATOR_REVIEW`, approval is false, platform actions are manual-only, and no public action was invoked. PR #12 remains OPEN / Draft / unmerged.
 - Workstation CI/E2E verification is green, but production acceptance and new-episode production remain on hold until the creator completes the required human review and explicitly approves the next step. Do not weaken QA or release gates.
+
+
+## 2027-01-01 — Hero readability and lighting refinement
+
+- Refined the reusable Godot hero-render lighting for the sky-fortress/portrait workflow: lowered ambient/key/fill/rim intensity, glow/bloom, brightness and saturation to reduce clipped highlights and preserve readable face, outfit and world detail.
+- Tightened the sky-fortress camera field of view from 56° to 51° so the approved original hero reads more clearly on a phone while keeping the story props in frame.
+- Preserved the approved permanent hero identity, face, cap, outfit, proportions, episode-specific accessory rules, and animation-state system. No third-party Roblox avatar assets are copied.
+- Required re-verification: Godot import/parse, viewport capture, hero animation smoke tests, full Episode E2E render, audio/caption QA, visual contact-sheet review, and `DRAFT_ONLY / NOT_PUBLISHED` release gate.
+- This is a rendering/readability refinement only; no episode production expansion, merge, upload, schedule, or publication is authorized.
