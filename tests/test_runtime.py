@@ -49,6 +49,51 @@ class RuntimeTests(unittest.TestCase):
             errors = validate(folder)
         self.assertIn("Task IDs must be unique.", errors)
 
+    def test_command_center_rejects_malformed_task_ids_and_duplicate_dependencies(self):
+        required_dirs = (
+            "story", "script", "scenes", "assets", "voice", "captions", "audio",
+            "thumbnail", "renders/previews", "renders/final", "qa", "release",
+            "analytics", "logs",
+        )
+        cases = [
+            (
+                [
+                    {"id": " story", "status": "pending", "depends_on": []},
+                ],
+                "non-empty and trimmed",
+            ),
+            (
+                [
+                    {"id": "story", "status": "pending", "depends_on": []},
+                    {"id": "script", "status": "pending", "depends_on": ["story", "story"]},
+                ],
+                "Duplicate task dependencies",
+            ),
+            (
+                [
+                    {"id": "story", "status": "pending", "depends_on": []},
+                    {"id": "script", "status": "pending", "depends_on": [" story"]},
+                ],
+                "non-empty, trimmed IDs",
+            ),
+        ]
+        for tasks, expected_error in cases:
+            with self.subTest(expected_error=expected_error), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                for name in required_dirs:
+                    (folder / name).mkdir(parents=True, exist_ok=True)
+                manifest = {
+                    "schema_version": 1,
+                    "episode_id": "E_TEST",
+                    "title": "Test",
+                    "brief": {"duration_seconds": 30, "aspect_ratio": "9:16"},
+                    "tasks": tasks,
+                    "release": {"state": "NOT_PUBLISHED", "approval_required": True, "approved": False},
+                }
+                (folder / "episode.json").write_text(json.dumps(manifest), encoding="utf-8")
+                errors = validate(folder)
+                self.assertTrue(any(expected_error in error for error in errors), errors)
+
     def test_manifest_validation_reports_malformed_task_and_brief(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
