@@ -11,9 +11,11 @@ class EpisodeVarietyTests(unittest.TestCase):
         activities = [beat.get("activity") for beat in story["scene_beats"]]
         motion_states = [beat.get("motion_state") for beat in story["scene_beats"]]
         self.assertGreaterEqual(len(set(activities)), 4)
-        self.assertNotIn("jump", motion_states)
-        self.assertIn("collect_items", activities)
-        self.assertIn("solve_puzzle", activities)
+        self.assertIn("jump", motion_states)
+        self.assertIn("platform_jumping", activities)
+        self.assertIn("lava_leap", activities)
+        self.assertIn("finish_run", activities)
+        self.assertIn("glowing lava basin", story["premise"])
 
 
     def test_last_wind_beacon_story_is_selected_from_its_title(self):
