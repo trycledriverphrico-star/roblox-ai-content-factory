@@ -350,3 +350,13 @@ This is integrated software-render QA evidence, not a production Godot render. T
 - The prior render's eye details and teeth are visible in a close crop, but the complete encoded video still needs creator playback and listening. Caption device readability/synchronization, semantic originality, watermark/branding, thumbnail export and episode-specific platform copy remain review gates.
 - The downloaded production artifact contains a YouTube-only release package. The CI fixture separately proves YouTube/Facebook/TikTok metadata validation, but that does not prove this production episode has all three platform packages. Keep the production package blocked until all selected platform outputs are present and verified.
 - All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`. No merge, upload, scheduling or public release is authorized.
+
+
+## Critical facial-geometry placement correction — 2026-12-31
+
+- Creator playback/contact-sheet review showed the facial features were floating in front of the head rather than appearing attached: the rounded head's front surface is approximately Z=-0.29, while earlier eye/nose/mouth positions were placed around Z=-0.56 to -0.63.
+- Corrected eye whites, pupils, catchlights, nose, open smile, teeth, tongue and smile corners to sit just beyond the head's -Z surface. This is a geometry placement correction, not merely adding more facial objects.
+- Added a regression test asserting face feature depths remain close to the actual head surface and rejecting the prior detached eye/mouth coordinates.
+- The prior production MP4 is explicitly rejected for visual approval. The new facial placement and earlier camera-framing correction require fresh unit tests, Godot viewport capture, and a new full production render followed by close-up and full-frame inspection.
+- Acceptance criteria: two clearly attached expressive eyes with visible pupils/catchlights; recognizable nose; readable smiling mouth with visible upper teeth at normal phone playback size; no detached/floating facial pieces; hero remains in portrait frame during movement and prop interactions.
+- Technical QA alone is not visual acceptance. Keep all outputs `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload, schedule or public release.
