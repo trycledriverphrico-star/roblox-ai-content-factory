@@ -1,6 +1,8 @@
 import json
 import tempfile
-import unittest\nimport wave\nimport struct
+import unittest
+import wave
+import struct
 from pathlib import Path
 from unittest.mock import patch
 
@@ -78,6 +80,25 @@ class RuntimeTests(unittest.TestCase):
             self.assertFalse(valid)
             self.assertIn("do not exactly match", detail)
 
+    def test_caption_manifest_malformed_entries_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "captions").mkdir()
+            valid, detail = _caption_exports_match_manifest(folder, {"cues": [None]})
+            self.assertFalse(valid)
+            self.assertIn("invalid cue", detail)
+            valid, _ = _caption_exports_match_manifest(folder, {"cues": [{
+                "start_seconds": "not-a-time", "end_seconds": 1, "text": "Bad"
+            }]})
+            self.assertFalse(valid)
+
+    def test_voice_manifest_malformed_objects_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            valid, detail = _voice_manifest_is_complete(folder, [], "E_TEST", {})
+            self.assertFalse(valid)
+            self.assertIn("must both be objects", detail)
+
     def test_voice_manifest_requires_every_scene_audio_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
@@ -92,6 +113,11 @@ class RuntimeTests(unittest.TestCase):
 
             write_audible_wav(voice / "narration.wav")
             write_audible_wav(voice / "scene_01.wav")
+            with wave.open(str(voice / "silent.wav"), "wb") as output:
+                output.setnchannels(1)
+                output.setsampwidth(2)
+                output.setframerate(22050)
+                output.writeframes(struct.pack("<h", 0) * 2205)
             info = {
                 "episode_id": "E_TEST",
                 "narration_file": "narration.wav",
@@ -111,6 +137,10 @@ class RuntimeTests(unittest.TestCase):
             })
             valid, _ = _voice_manifest_is_complete(folder, info, "E_TEST", script)
             self.assertTrue(valid)
+            info["segments"][0]["file"] = "silent.wav"
+            valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
+            self.assertFalse(valid)
+            self.assertIn("near-silent", detail)
 
 
     def test_runs_ready_tasks_in_dependency_order_and_marks_review_state(self):
