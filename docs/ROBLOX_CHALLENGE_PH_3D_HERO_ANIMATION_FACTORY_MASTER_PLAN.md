@@ -1514,3 +1514,8 @@ Run #786 full Godot frames exposed route clipping through foreground props and s
 - Reduced the console focus blend to 0.08 and adjusted the puzzle-shot camera offset to retain the hero as the primary centered subject while keeping the console as secondary context. Added a source regression test for the focus weight and offset.
 - This is a targeted camera-composition correction, not visual acceptance. Run fresh Python tests, Godot headless/viewport checks, and another full Godot production render. Inspect the puzzle beat and all other route beats in the new MP4 before accepting framing. Do not reuse Run #804 as the repaired final.
 - Continue to require semantic hero/world review, full-video playback/listening, caption readability/synchronization, watermark/branding, thumbnail and platform-copy review. No merge, upload, scheduling, publishing, or release is authorized.
+
+
+### Regression-test alignment follow-up — 2026-12-31
+
+The first post-correction unit run correctly caught one legacy assertion in `tests/test_render_engine.py` that still expected the previous console-focus weight and camera offset. Updated that integration assertion to require the new 0.08 console bias and centered puzzle-shot offset. The camera correction remains unverified until the fresh unit/Godot checks and a new full Godot render pass.
