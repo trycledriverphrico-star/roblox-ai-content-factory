@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from factory.command_center import validate
-from factory.departments import HANDLERS
+from factory.departments import (\n    HANDLERS,\n    _caption_exports_match_manifest,\n    _voice_manifest_is_complete,\n)
 from factory.runtime import run_available_tasks
 
 
@@ -56,6 +56,55 @@ class RuntimeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Episode manifest must be a JSON object"):
                     run_available_tasks(folder)
             self.assertEqual(called, [])
+
+    def test_caption_exports_must_match_manifest_exactly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            captions = folder / "captions"
+            captions.mkdir()
+            info = {"cues": [{"start_seconds": 0.0, "end_seconds": 1.25, "text": "Hello world"}]}
+            (captions / "captions.srt").write_text(
+                "1\\n00:00:00,000 --> 00:00:01,250\\nHello world\\n", encoding="utf-8"
+            )
+            (captions / "captions.vtt").write_text(
+                "WEBVTT\\n\\n00:00:00.000 --> 00:00:01.250\\nHello world\\n", encoding="utf-8"
+            )
+            valid, _ = _caption_exports_match_manifest(folder, info)
+            self.assertTrue(valid)
+            (captions / "captions.vtt").write_text(
+                "WEBVTT\\n\\n00:00:00.000 --> 00:00:01.000\\nHello world\\n", encoding="utf-8"
+            )
+            valid, detail = _caption_exports_match_manifest(folder, info)
+            self.assertFalse(valid)
+            self.assertIn("do not exactly match", detail)
+
+    def test_voice_manifest_requires_every_scene_audio_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            voice = folder / "voice"
+            voice.mkdir()
+            (voice / "narration.wav").write_bytes(b"placeholder")
+            (voice / "scene_01.wav").write_bytes(b"placeholder")
+            info = {
+                "episode_id": "E_TEST",
+                "narration_file": "narration.wav",
+                "segments": [{
+                    "scene": 1, "file": "scene_01.wav",
+                    "start_seconds": 0, "audio_duration_seconds": 1.2,
+                }],
+            }
+            script = {"scenes": [{"scene": 1}, {"scene": 2}]}
+            valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
+            self.assertFalse(valid)
+            self.assertIn("exactly one measured voice segment", detail)
+            (voice / "scene_02.wav").write_bytes(b"placeholder")
+            info["segments"].append({
+                "scene": 2, "file": "scene_02.wav",
+                "start_seconds": 2, "audio_duration_seconds": 1.1,
+            })
+            valid, _ = _voice_manifest_is_complete(folder, info, "E_TEST", script)
+            self.assertTrue(valid)
+
 
     def test_runs_ready_tasks_in_dependency_order_and_marks_review_state(self):
         with tempfile.TemporaryDirectory() as tmp:
