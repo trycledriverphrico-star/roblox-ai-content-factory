@@ -42,8 +42,6 @@ def _verify_outputs(folder: Path, outputs: list[str]) -> list[dict[str, Any]]:
 
 def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     """Execute only registered handlers whose dependencies have passed."""
-    if not isinstance(max_tasks, int) or isinstance(max_tasks, bool) or max_tasks < 1:
-        raise ValueError("max_tasks must be a positive integer.")
     completed: list[str] = []
     failures: list[str] = []
 
