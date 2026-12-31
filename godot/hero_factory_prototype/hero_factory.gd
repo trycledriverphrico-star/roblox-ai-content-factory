@@ -651,13 +651,15 @@ func _update_camera(delta: float) -> void:
 				var key_route_index := key_index + 1
 				var key_side_z := 1.35 if key_index != 1 else -1.35
 				var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
-				sky_focus = hero_focus.lerp(key_focus, 0.52)
+				# Keep the explorer dominant in portrait framing; the key remains visible without pulling the hero off-screen.
+				sky_focus = hero_focus.lerp(key_focus, 0.24)
 				offset = Vector3(4.4, 3.2, -5.8)
 			3:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
 				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
-				sky_focus = hero_focus.lerp(console_focus, 0.62)
+				# The console is secondary context. A strong hero anchor prevents the reverse shot cropping the explorer.
+				sky_focus = hero_focus.lerp(console_focus, 0.28)
 				offset = Vector3(-4.8, 3.4, -5.8)
 			4:
 				if animated_wind_lift != null:
@@ -671,7 +673,8 @@ func _update_camera(delta: float) -> void:
 			5:
 				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
 				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
-				sky_focus = hero_focus.lerp(garden_focus, 0.72)
+				# Reveal the garden while retaining the hero as the visual subject in the portrait frame.
+				sky_focus = hero_focus.lerp(garden_focus, 0.42)
 				offset = Vector3(7.0, 4.8, -8.4)
 		camera.fov = 56.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
