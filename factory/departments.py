@@ -1274,17 +1274,26 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
     if not narration_path.is_file():
         return False, "Combined narration WAV is missing."
 
-    def wav_is_audible(path: Path) -> bool:
+    def wav_metrics(path: Path) -> tuple[bool, float]:
         try:
             with wave.open(str(path), "rb") as wav_file:
-                if wav_file.getnchannels() < 1 or wav_file.getsampwidth() != 2 or wav_file.getframerate() < 8000:
-                    return False
-                frames = wav_file.readframes(wav_file.getnframes())
-            return bool(frames) and max(abs(sample[0]) for sample in struct.iter_unpack("<h", frames)) >= 32
+                channels = wav_file.getnchannels()
+                sample_width = wav_file.getsampwidth()
+                sample_rate = wav_file.getframerate()
+                frame_count = wav_file.getnframes()
+                if channels < 1 or sample_width != 2 or sample_rate < 8000 or frame_count <= 0:
+                    return False, 0.0
+                duration = frame_count / sample_rate
+                frames = wav_file.readframes(frame_count)
+            audible = bool(frames) and max(
+                abs(sample[0]) for sample in struct.iter_unpack("<h", frames)
+            ) >= 32
+            return audible, duration
         except (OSError, wave.Error, EOFError, struct.error):
-            return False
+            return False, 0.0
 
-    if not wav_is_audible(narration_path):
+    narration_audible, _ = wav_metrics(narration_path)
+    if not narration_audible:
         return False, "Combined narration WAV is invalid, empty, or near-silent."
     by_scene = {}
     for segment in segments:
@@ -1302,8 +1311,11 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
         segment_path = folder / "voice" / filename
         if not segment_path.is_file():
             return False, f"Voice segment audio file is missing for scene {scene}."
-        if not wav_is_audible(segment_path):
+        audible, measured_duration = wav_metrics(segment_path)
+        if not audible:
             return False, f"Voice segment audio for scene {scene} is invalid, empty, or near-silent."
+        if abs(measured_duration - duration) > 0.25:
+            return False, f"Voice segment duration for scene {scene} does not match its measured WAV duration."
         by_scene[scene] = segment
     try:
         if any(not isinstance(scene, dict) or "scene" not in scene for scene in scenes):
