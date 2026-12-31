@@ -292,3 +292,10 @@ The production Godot render is no longer blocked solely by the absence of a work
 ## Hero face/opacity defect remediation — 2026-12-31
 
 The previous Godot hero builder did not create dedicated eye, pupil, nose or mouth meshes, which explains the unclear facial identity. The repair adds permanent opaque facial geometry after headwear/hair construction, and adds a regression test for the required facial nodes. Skin and facial details remain opaque; only the optional diving-helmet shell is intentionally translucent. The change must be validated by CI and a fresh full production render. Visual inspection must specifically check for block/prop occlusion, face visibility and unintended alpha effects. Automated pass is not creator approval; all deliverables remain DRAFT_ONLY / NOT_PUBLISHED.
+
+## Expressive hero face enhancement — 2026-12-31
+
+- The procedural Godot hero now has bright eye catchlights on both pupils for a lively, focused expression.
+- Replaced the thin flat mouth mark with a friendly open smile, a clearly visible white upper-teeth strip, a subtle tongue and raised smile corners.
+- Added regression assertions for both eye catchlights and all smile/teeth geometry. Face details remain opaque and are created after headwear/hair.
+- This is a code-level expression enhancement, not visual approval. Fresh unit tests, Godot viewport capture and full production render must confirm the teeth and eyes remain readable at normal video scale, with no clipping or accessory/obstacle occlusion. Keep DRAFT_ONLY / NOT_PUBLISHED pending creator review.
