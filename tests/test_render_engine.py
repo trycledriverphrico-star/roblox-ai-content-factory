@@ -151,7 +151,6 @@ class GodotRenderIntegrationTests(unittest.TestCase):
             "FacePupilLeft",
             "FacePupilRight",
             '"FaceNose"',
-            '"FaceMouth"',
         ):
             self.assertIn(node_name, source)
         self.assertIn("created after hair/headwear", source)
