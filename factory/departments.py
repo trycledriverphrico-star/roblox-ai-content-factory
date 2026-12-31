@@ -1335,6 +1335,20 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
         return False, "Every scripted scene must have exactly one measured voice segment."
     return True, f"Measured narration segments are present for all {len(expected_scenes)} scenes."
 
+def _safe_visual_comparison(compare_fn: Any, **kwargs: Any) -> dict[str, Any]:
+    """Convert visual-comparison crashes or malformed output into a blocking result."""
+    try:
+        result = compare_fn(**kwargs)
+    except Exception as exc:
+        return {
+            "status": "FAILED",
+            "summary": f"Visual comparison failed: {type(exc).__name__}: {exc}",
+        }
+    if not isinstance(result, dict):
+        return {"status": "FAILED", "summary": "Visual comparison returned malformed output."}
+    return result
+
+
 def _run_media_command(command: list[str]) -> tuple[Any | None, str]:
     """Run a media inspection command without letting tool failures bypass QA reporting."""
     import subprocess
@@ -1504,20 +1518,13 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         # Checked-in, provenance-tracked hashes from the two creator-approved
         # preview artifacts. Missing file still fails closed in the comparator.
         reference_path = Path(__file__).resolve().parents[1] / "data" / "approved_episode_visual_references.json"
-    try:
-        comparison = compare_episode_frames(
-            video_path=video,
-            reference_frames_dir=reference_path,
-            ffmpeg_path=shutil.which("ffmpeg"),
-            report_path=folder / "qa" / "visual_identity_comparison.json",
-        )
-        if not isinstance(comparison, dict):
-            comparison = {"status": "FAILED", "summary": "Visual comparison returned malformed output."}
-    except Exception as exc:
-        comparison = {
-            "status": "FAILED",
-            "summary": f"Visual comparison failed: {type(exc).__name__}: {exc}",
-        }
+    comparison = _safe_visual_comparison(
+        compare_episode_frames,
+        video_path=video,
+        reference_frames_dir=reference_path,
+        ffmpeg_path=shutil.which("ffmpeg"),
+        report_path=folder / "qa" / "visual_identity_comparison.json",
+    )
     record(
         "visual_pixel_comparison",
         comparison.get("status") == "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
