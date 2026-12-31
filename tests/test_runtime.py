@@ -281,6 +281,22 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(valid)
         self.assertIn("WEBVTT header", detail)
 
+    def test_caption_export_accepts_crlf_webvtt_header(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            captions = folder / "captions"
+            captions.mkdir()
+            info = {"cues": [{"start_seconds": 0.0, "end_seconds": 1.0, "text": "Hello"}]}
+            (captions / "captions.srt").write_text(
+                "1\\r\\n00:00:00,000 --> 00:00:01,000\\r\\nHello\\r\\n", encoding="utf-8"
+            )
+            (captions / "captions.vtt").write_text(
+                "WEBVTT\\r\\n\\r\\n00:00:00.000 --> 00:00:01.000\\r\\nHello\\r\\n",
+                encoding="utf-8",
+            )
+            valid, detail = _caption_exports_match_manifest(folder, info)
+        self.assertTrue(valid, detail)
+
     def test_caption_export_rejects_invalid_srt_cue_numbering(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
