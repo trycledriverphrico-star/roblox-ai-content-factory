@@ -29,6 +29,15 @@ class GodotRenderIntegrationTests(unittest.TestCase):
         self.assertNotEqual(samples[0]["arm_left"], samples[2]["arm_left"])
         self.assertNotEqual(samples[1]["leg_left"], samples[3]["leg_left"])
 
+    def test_godot_portrait_camera_keeps_hero_dominant_during_prop_shots(self):
+        source_path = Path(__file__).resolve().parents[1] / "godot/hero_factory_prototype/hero_factory.gd"
+        source = source_path.read_text(encoding="utf-8")
+        self.assertIn("sky_focus = hero_focus.lerp(key_focus, 0.24)", source)
+        self.assertIn("sky_focus = hero_focus.lerp(console_focus, 0.28)", source)
+        self.assertIn("sky_focus = hero_focus.lerp(garden_focus, 0.42)", source)
+        self.assertNotIn("sky_focus = hero_focus.lerp(key_focus, 0.52)", source)
+        self.assertNotIn("sky_focus = hero_focus.lerp(console_focus, 0.62)", source)
+
     def test_forced_godot_capture_is_mixed_and_recorded_as_visual_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
