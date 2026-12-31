@@ -26,6 +26,39 @@ class ReleaseMetadataTests(unittest.TestCase):
         return json.loads((root / "release" / "release_package.json").read_text(encoding="utf-8"))
 
 
+    def test_release_packaging_rejects_non_object_json_inputs(self):
+        for filename, payload, label in (
+            ("qa/qa_report.json", "[]", "QA report"),
+            ("story/story.json", "[]", "story"),
+            ("script/script.json", "[]", "script"),
+        ):
+            with self.subTest(filename=filename), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                for name in ("qa", "story", "script", "release"):
+                    (root / name).mkdir(parents=True, exist_ok=True)
+                (root / "qa" / "qa_report.json").write_text(
+                    json.dumps({"status": "PASSED"}), encoding="utf-8"
+                )
+                (root / "story" / "story.json").write_text(
+                    json.dumps({"title": "Test"}), encoding="utf-8"
+                )
+                (root / "script" / "script.json").write_text(
+                    json.dumps({"language": "English"}), encoding="utf-8"
+                )
+                target = root / filename
+                target.write_text(payload, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, label + " must be a JSON object"):
+                    run_release(root, {
+                        "episode_id": "E_TEST", "title": "Test",
+                        "brief": {"platforms": ["youtube"]},
+                    })
+
+    def test_release_packaging_rejects_non_object_episode_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with self.assertRaisesRegex(ValueError, "episode manifest must be an object"):
+                run_release(root, [])
+
     def test_manifest_title_is_used_for_platform_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             package = self._package(
