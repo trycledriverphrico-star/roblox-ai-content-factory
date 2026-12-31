@@ -156,6 +156,20 @@ def validate(folder: Path) -> list[str]:
             errors.append("Publishing approval gate must remain explicitly enabled.")
         if release.get("approved") is not False:
             errors.append("Creator approval must remain false until explicit human review.")
+        platform_states = release.get("platforms", {})
+        if not isinstance(platform_states, dict):
+            errors.append("Release platform states must be an object.")
+        else:
+            forbidden_states = {"UPLOADED", "SCHEDULED", "PUBLISHED", "RELEASED"}
+            for platform, details in platform_states.items():
+                if not isinstance(details, dict):
+                    errors.append(f"Invalid release state for {platform}.")
+                    continue
+                platform_status = details.get("status", "NOT_STARTED")
+                if not isinstance(platform_status, str):
+                    errors.append(f"Invalid release status for {platform}.")
+                elif platform_status.upper() in forbidden_states:
+                    errors.append(f"{platform} cannot be uploaded, scheduled, or published by the workstation.")
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
                  "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         if not (folder / name).is_dir(): errors.append(f"Missing workspace folder: {name}")
