@@ -50,7 +50,7 @@ class QualityGateTests(unittest.TestCase):
             self.assertEqual(report["publishing_state"], "NOT_PUBLISHED")
 
 
-    def test_qa_requires_every_itemized_human_review_check(self):
+    def test_qa_fails_closed_when_voice_and_caption_exports_are_missing(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             (folder / "renders/final").mkdir(parents=True)
@@ -89,23 +89,26 @@ class QualityGateTests(unittest.TestCase):
                 "status": "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
                 "summary": "Pixel-distinct only; semantic review required."
             }):
-                outputs = run_qa(folder, {
-                    "episode_id": "E_REVIEW", "brief": {"duration_seconds": 35},
-                    "human_review": {
-                        "status": "APPROVED", "reviewer": "Reviewer",
-                        "reviewed_at": "2026-12-30T00:00:00Z",
-                        "episode_id": "E_REVIEW",
-                        "checks": {"semantic_hero_originality": True}
-                    }
-                })
-                self.assertEqual(outputs, ["qa/qa_report.json", "qa/qa_report.md"])
+                with self.assertRaisesRegex(RuntimeError, "Automated technical QA failed"):
+                    run_qa(folder, {
+                        "episode_id": "E_REVIEW", "brief": {"duration_seconds": 35},
+                        "human_review": {
+                            "status": "APPROVED", "reviewer": "Reviewer",
+                            "reviewed_at": "2026-12-30T00:00:00Z",
+                            "episode_id": "E_REVIEW",
+                            "checks": {"semantic_hero_originality": True}
+                        }
+                    })
             report = json.loads((folder / "qa/qa_report.json").read_text(encoding="utf-8"))
-            self.assertEqual(report["technical_status"], "PASSED")
-            self.assertEqual(report["status"], "PASSED")
+            self.assertEqual(report["technical_status"], "FAILED")
+            self.assertEqual(report["status"], "FAILED")
             self.assertEqual(report["creator_review_status"], "REQUIRED")
             self.assertTrue(report["release_blocked"])
             self.assertIn("semantic_world_and_course_originality", report["missing_human_review_checks"])
             self.assertEqual(report["publishing_state"], "NOT_PUBLISHED")
+            failed_checks = {item["name"] for item in report["checks"] if not item["passed"]}
+            self.assertIn("voice_segment_completeness", failed_checks)
+            self.assertIn("caption_export_integrity", failed_checks)
 
     def test_qa_rejects_caption_outside_episode_duration(self):
         with tempfile.TemporaryDirectory() as tmp:
