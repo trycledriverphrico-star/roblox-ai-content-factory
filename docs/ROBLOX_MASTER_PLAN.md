@@ -394,3 +394,7 @@ The permanent distinction remains: channel branding and approved production stan
 
 ## E2E workspace-path correction — 2026-12-31
 The Sky Fortress test episode was generated successfully, but the verification and artifact-upload sections still matched the former `ci_end_to_end_obby` workspace suffix. The E2E workflow now uses `ci_end_to_end_sky_fortress` consistently for workspace discovery and preserved evidence. This is a test-path correction only: it does not certify semantic originality. The next CI run must pass the creator-review and anti-reuse checks, and the generated MP4/contact sheet plus hero/world profiles still require inspection. Keep `DRAFT_ONLY / NOT_PUBLISHED`, do not merge, and do not publish without explicit creator approval.
+
+
+## E2E frame-rate assertion correction — 2026-12-31
+The Sky Fortress render completed at 30 FPS, while the E2E verifier still asserted 18 FPS and failed with `AssertionError: 30`. The workflow now asserts 30 FPS, consistent with the intended production render setting. This is a verifier correction, not a relaxation of quality or originality checks. The render still requires inspection of its visual QA evidence and contact sheet, including semantic originality. Keep all generated media `DRAFT_ONLY / NOT_PUBLISHED`; PR remains Draft/unmerged until all checks and creator review are complete.
