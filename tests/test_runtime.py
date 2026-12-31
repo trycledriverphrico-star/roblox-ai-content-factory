@@ -155,6 +155,17 @@ class RuntimeTests(unittest.TestCase):
         captions["timing_basis"] = "scene_duration_estimate"
         self.assertFalse(_caption_cues_align_to_voice_segments(captions, voice))
 
+    def test_caption_voice_alignment_rejects_boolean_timing_values(self):
+        captions = {
+            "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+            "cues": [{"scene": 1, "start_seconds": False, "end_seconds": 0.5}],
+        }
+        voice = {"segments": [{"scene": 1, "start_seconds": 0.0, "audio_duration_seconds": 0.4}]}
+        self.assertFalse(_caption_cues_align_to_voice_segments(captions, voice))
+        captions["cues"][0]["start_seconds"] = 0.0
+        voice["segments"][0]["audio_duration_seconds"] = True
+        self.assertFalse(_caption_cues_align_to_voice_segments(captions, voice))
+
     def test_caption_voice_alignment_rejects_coerced_scene_ids(self):
         captions = {
             "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
@@ -253,6 +264,37 @@ class RuntimeTests(unittest.TestCase):
             valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
             self.assertFalse(valid)
             self.assertIn("near-silent", detail)
+
+    def test_voice_manifest_rejects_boolean_timing_and_non_string_filenames(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            voice = folder / "voice"
+            voice.mkdir()
+            def write_audible_wav(path):
+                with wave.open(str(path), "wb") as output:
+                    output.setnchannels(1)
+                    output.setsampwidth(2)
+                    output.setframerate(22050)
+                    output.writeframes(struct.pack("<h", 500) * 2205)
+            write_audible_wav(voice / "narration.wav")
+            write_audible_wav(voice / "scene_01.wav")
+            base = {
+                "episode_id": "E_TEST", "narration_file": "narration.wav",
+                "segments": [{
+                    "scene": 1, "file": "scene_01.wav",
+                    "start_seconds": 0.0, "audio_duration_seconds": 0.1,
+                }],
+            }
+            script = {"scenes": [{"scene": 1}]}
+            for field, invalid in (("start_seconds", True), ("audio_duration_seconds", False), ("file", None)):
+                info = json.loads(json.dumps(base))
+                info["segments"][0][field] = invalid
+                valid, _ = _voice_manifest_is_complete(folder, info, "E_TEST", script)
+                self.assertFalse(valid)
+            info = json.loads(json.dumps(base))
+            info["narration_file"] = None
+            valid, _ = _voice_manifest_is_complete(folder, info, "E_TEST", script)
+            self.assertFalse(valid)
 
     def test_voice_manifest_rejects_coerced_script_scene_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
