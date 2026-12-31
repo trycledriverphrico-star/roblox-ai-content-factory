@@ -338,12 +338,12 @@ func _build_hud() -> void:
 	hud_title.add_theme_font_size_override("font_size", 27)
 	root.add_child(hud_title)
 
-	hud_caption_panel = ColorRect.new()
-	hud_caption_panel.visible = false
-	hud_caption_panel.position = Vector2(20.0, 1060.0)
-	hud_caption_panel.size = Vector2(680.0, 190.0)
-	hud_caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
-	root.add_child(hud_caption_panel)
+	self.hud_caption_panel = ColorRect.new()
+	self.hud_caption_panel.set_visible(false)
+	self.hud_caption_panel.position = Vector2(20.0, 1060.0)
+	self.hud_caption_panel.size = Vector2(680.0, 190.0)
+	self.hud_caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
+	root.add_child(self.hud_caption_panel)
 
 	hud_caption = Label.new()
 	hud_caption.position = Vector2(42.0, 1075.0)
