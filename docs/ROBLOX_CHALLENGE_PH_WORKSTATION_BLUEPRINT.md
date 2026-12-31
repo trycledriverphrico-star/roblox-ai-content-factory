@@ -333,3 +333,10 @@ This is integrated software-render QA evidence, not a production Godot render. T
 - Skin, eyes, pupils and mouth use opaque materials. The optional diving-helmet shell remains the only intentionally translucent head component; no body part is assigned alpha transparency.
 - Added a regression test requiring both eyes, pupils, nose and mouth nodes and documenting the intended opaque-face/translucent-helmet boundary.
 - This is a code-level repair, not visual approval. Re-run unit tests, Godot smoke/viewport capture and the complete production render; inspect hero visibility, obstacle occlusion, face readability and unintended transparency across the full video. Keep DRAFT_ONLY / NOT_PUBLISHED until creator review.
+
+## Expressive hero face enhancement — 2026-12-31
+
+- The procedural Godot hero now has bright eye catchlights on both pupils for a lively, focused expression.
+- Replaced the thin flat mouth mark with a friendly open smile, a clearly visible white upper-teeth strip, a subtle tongue and raised smile corners.
+- Added regression assertions for both eye catchlights and all smile/teeth geometry. Face details remain opaque and are created after headwear/hair.
+- This is a code-level expression enhancement, not visual approval. Fresh unit tests, Godot viewport capture and full production render must confirm the teeth and eyes remain readable at normal video scale, with no clipping or accessory/obstacle occlusion. Keep DRAFT_ONLY / NOT_PUBLISHED pending creator review.
