@@ -34,7 +34,7 @@ jobs:
         run: |
           python -m pip install -e .
       - name: Create a test episode
-        run: python -m factory create --episode "CI End-to-End Obby" --duration 48 --platforms youtube
+        run: python -m factory create --episode "CI End-to-End Obby" --duration 48 --platforms youtube facebook tiktok
       - name: Run all registered production departments with stable software renderer
         env:
           FACTORY_RENDER_ENGINE: software
@@ -74,6 +74,15 @@ jobs:
               assert specialist["episode_id"] == manifest["episode_id"], specialist
           assert gatekeeper["public_actions_invoked"] is False, gatekeeper
           assert gatekeeper["release_state"] == "DRAFT_ONLY / NOT_PUBLISHED", gatekeeper
+          expected_platforms = {"youtube", "facebook", "tiktok"}
+          assert set(release["platforms"]) == expected_platforms, release["platforms"]
+          for platform, package in release["platforms"].items():
+              assert package["title"].strip(), (platform, package)
+              assert package["description"].strip(), (platform, package)
+              assert package["hashtags"] and all(tag.startswith("#") for tag in package["hashtags"]), (platform, package)
+              assert package["status"] == "MANUAL_ACTION_REQUIRED", (platform, package)
+              assert package["destination"] is None and package["privacy"] is None and package["publish_at"] is None, (platform, package)
+          assert release["platforms"]["youtube"]["tags"], release["platforms"]["youtube"]
           assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
