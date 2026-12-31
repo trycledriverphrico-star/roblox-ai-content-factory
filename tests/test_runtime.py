@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from factory.command_center import validate
-from factory.departments import HANDLERS, _caption_exports_match_manifest, _run_media_command, _safe_visual_comparison, _voice_manifest_is_complete
+from factory.departments import HANDLERS, _caption_cues_align_to_voice_segments, _caption_exports_match_manifest, _run_media_command, _safe_visual_comparison, _voice_manifest_is_complete
 from factory.runtime import run_available_tasks
 
 
@@ -117,6 +117,16 @@ class RuntimeTests(unittest.TestCase):
             result, error = _run_media_command(["ffmpeg"])
         self.assertIsNone(result)
         self.assertIn("CalledProcessError", error)
+
+    def test_caption_voice_alignment_requires_measured_timing_basis(self):
+        captions = {
+            "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+            "cues": [{"scene": 1, "start_seconds": 0.0, "end_seconds": 0.5}],
+        }
+        voice = {"segments": [{"scene": 1, "start_seconds": 0.0, "audio_duration_seconds": 0.4}]}
+        self.assertTrue(_caption_cues_align_to_voice_segments(captions, voice))
+        captions["timing_basis"] = "scene_duration_estimate"
+        self.assertFalse(_caption_cues_align_to_voice_segments(captions, voice))
 
     def test_caption_exports_must_match_manifest_exactly(self):
         with tempfile.TemporaryDirectory() as tmp:
