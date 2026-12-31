@@ -676,9 +676,11 @@ func _update_camera(delta: float) -> void:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
 				var console_focus := route[4] + Vector3(2.6, 1.0, 0.0)
-				# The console is secondary context. A strong hero anchor prevents the reverse shot cropping the explorer.
-				sky_focus = hero_focus.lerp(console_focus, 0.28)
-				offset = Vector3(-4.8, 3.4, -5.8)
+				# Keep the explorer centered during the puzzle interaction. The previous
+				# reverse-angle prop bias pushed the hero beyond the right portrait edge.
+				# The console remains in frame as secondary context, not as the camera anchor.
+				sky_focus = hero_focus.lerp(console_focus, 0.08)
+				offset = Vector3(-3.8, 3.0, -7.0)
 			4:
 				if animated_wind_lift != null:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
