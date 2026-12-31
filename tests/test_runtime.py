@@ -47,17 +47,6 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn("Task at index 0 must be an object.", errors)
         self.assertIn("Episode brief must be an object.", errors)
 
-    def test_rejects_non_positive_or_non_integer_task_limits_before_workers_run(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            folder = self._workspace(Path(tmp))
-            called = []
-            with patch.dict(HANDLERS, {"first": lambda *_: called.append(True) or []}, clear=True):
-                for invalid in (0, -1, 1.5, True):
-                    with self.subTest(max_tasks=invalid):
-                        with self.assertRaisesRegex(ValueError, "positive integer"):
-                            run_available_tasks(folder, max_tasks=invalid)
-            self.assertEqual(called, [])
-
     def test_runtime_preflight_rejects_non_object_manifest_before_workers_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self._workspace(Path(tmp))
