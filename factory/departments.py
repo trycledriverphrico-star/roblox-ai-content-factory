@@ -1363,6 +1363,7 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
     if not narration_audible:
         return False, "Combined narration WAV is invalid, empty, or near-silent."
     by_scene = {}
+    used_segment_files = set()
     for segment in segments:
         if not isinstance(segment, dict):
             return False, "Voice manifest contains an invalid segment."
@@ -1386,9 +1387,11 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
         except (KeyError, TypeError, ValueError, OverflowError):
             return False, "Voice segment is missing measured timing or file metadata."
         import math
-        if (scene in by_scene or not math.isfinite(duration) or not math.isfinite(start)
+        if (scene in by_scene or filename in used_segment_files
+                or not math.isfinite(duration) or not math.isfinite(start)
                 or duration <= 0 or start < 0 or not filename or Path(filename).name != filename):
             return False, f"Voice segment {scene} has duplicate or invalid metadata."
+        used_segment_files.add(filename)
         segment_path = folder / "voice" / filename
         if not segment_path.is_file():
             return False, f"Voice segment audio file is missing for scene {scene}."
