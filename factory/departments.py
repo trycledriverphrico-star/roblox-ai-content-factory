@@ -1180,6 +1180,8 @@ def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_in
 
     if not isinstance(caption_info, dict) or not isinstance(voice_info, dict):
         return False
+    if caption_info.get("timing_basis") != "measured_neural_voice_segment_duration_plus_0.25s_readability_hold":
+        return False
     cues = caption_info.get("cues")
     segments = voice_info.get("segments")
     if not isinstance(cues, list) or not cues or not isinstance(segments, list) or not segments:
