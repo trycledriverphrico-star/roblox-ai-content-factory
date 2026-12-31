@@ -1504,12 +1504,20 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         # Checked-in, provenance-tracked hashes from the two creator-approved
         # preview artifacts. Missing file still fails closed in the comparator.
         reference_path = Path(__file__).resolve().parents[1] / "data" / "approved_episode_visual_references.json"
-    comparison = compare_episode_frames(
-        video_path=video,
-        reference_frames_dir=reference_path,
-        ffmpeg_path=shutil.which("ffmpeg"),
-        report_path=folder / "qa" / "visual_identity_comparison.json",
-    )
+    try:
+        comparison = compare_episode_frames(
+            video_path=video,
+            reference_frames_dir=reference_path,
+            ffmpeg_path=shutil.which("ffmpeg"),
+            report_path=folder / "qa" / "visual_identity_comparison.json",
+        )
+        if not isinstance(comparison, dict):
+            comparison = {"status": "FAILED", "summary": "Visual comparison returned malformed output."}
+    except Exception as exc:
+        comparison = {
+            "status": "FAILED",
+            "summary": f"Visual comparison failed: {type(exc).__name__}: {exc}",
+        }
     record(
         "visual_pixel_comparison",
         comparison.get("status") == "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
