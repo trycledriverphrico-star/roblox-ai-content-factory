@@ -1253,8 +1253,28 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
     scenes = script_info.get("scenes", [])
     if voice_info.get("episode_id") != episode_id or not isinstance(segments, list) or not isinstance(scenes, list):
         return False, "Voice manifest identity or segment list is invalid."
-    if not (folder / "voice" / str(voice_info.get("narration_file", "narration.wav"))).is_file():
+    import struct
+    import wave
+
+    narration_name = str(voice_info.get("narration_file", "narration.wav"))
+    if not narration_name or Path(narration_name).name != narration_name:
+        return False, "Combined narration filename is invalid."
+    narration_path = folder / "voice" / narration_name
+    if not narration_path.is_file():
         return False, "Combined narration WAV is missing."
+
+    def wav_is_audible(path: Path) -> bool:
+        try:
+            with wave.open(str(path), "rb") as wav_file:
+                if wav_file.getnchannels() < 1 or wav_file.getsampwidth() != 2 or wav_file.getframerate() < 8000:
+                    return False
+                frames = wav_file.readframes(wav_file.getnframes())
+            return bool(frames) and max(abs(sample[0]) for sample in struct.iter_unpack("<h", frames)) >= 32
+        except (OSError, wave.Error, EOFError):
+            return False
+
+    if not wav_is_audible(narration_path):
+        return False, "Combined narration WAV is invalid, empty, or near-silent."
     by_scene = {}
     for segment in segments:
         if not isinstance(segment, dict):
@@ -1268,8 +1288,11 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
             return False, "Voice segment is missing measured timing or file metadata."
         if scene in by_scene or duration <= 0 or start < 0 or not filename or Path(filename).name != filename:
             return False, f"Voice segment {scene} has duplicate or invalid metadata."
-        if not (folder / "voice" / filename).is_file():
+        segment_path = folder / "voice" / filename
+        if not segment_path.is_file():
             return False, f"Voice segment audio file is missing for scene {scene}."
+        if not wav_is_audible(segment_path):
+            return False, f"Voice segment audio for scene {scene} is invalid, empty, or near-silent."
         by_scene[scene] = segment
     expected_scenes = {int(scene["scene"]) for scene in scenes if isinstance(scene, dict) and "scene" in scene}
     if not expected_scenes or set(by_scene) != expected_scenes:
