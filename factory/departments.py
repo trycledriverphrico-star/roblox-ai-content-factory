@@ -1795,7 +1795,8 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
         except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
             raise ValueError(f"Release package blocked: {label} is not valid readable JSON.") from exc
         if not isinstance(value, dict):
-            raise ValueError(f"Release package blocked: {label} must be a JSON object.")        return value
+            raise ValueError(f"Release package blocked: {label} must be a JSON object.")
+        return value
 
     qa = read_release_object(qa_path, "QA report")
     if qa.get("status") != "PASSED":
