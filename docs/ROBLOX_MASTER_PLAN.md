@@ -346,3 +346,14 @@ Run #786 full Godot frames exposed route clipping through foreground props and s
 ### Regression-test alignment follow-up — 2026-12-31
 
 The first post-correction unit run correctly caught one legacy assertion in `tests/test_render_engine.py` that still expected the previous console-focus weight and camera offset. Updated that integration assertion to require the new 0.08 console bias and centered puzzle-shot offset. The camera correction remains unverified until the fresh unit/Godot checks and a new full Godot render pass.
+
+
+## Toy hero identity and pose-stability correction — 2026-12-31
+
+- Creator feedback on Run #820: the hero must read clearly as a friendly collectible/toy-like 3D block avatar, not a rubbery or accidentally bending character.
+- Root cause identified in the animation update: secondary torso/head rotations were added after pose evaluation, allowing residual rotations to carry between states and accumulate.
+- The animation hook now resets torso and head rotations before each state pose. Secondary head motion is phase-assigned and tightly bounded; the previous additive torso lean is removed.
+- Facial readability refined with larger balanced sclera/pupils/catchlights and a more compact smile with visible upper teeth. Approved channel outfit, colors, cap and overall proportions remain protected.
+- Added regression tests for non-accumulating pose transforms and toy-face feature sizing.
+- Required verification: Python tests, Godot headless/smoke capture, full Godot production rerender, then inspect several frames and the complete MP4. This correction is not accepted until the new render is visually reviewed.
+- Release remains `DRAFT_ONLY / NOT_PUBLISHED`; PR stays Draft and unmerged. No new episode, upload, scheduling or publication is authorized.
