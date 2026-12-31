@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from factory.command_center import validate
-from factory.departments import HANDLERS, _caption_exports_match_manifest, _run_media_command, _voice_manifest_is_complete
+from factory.departments import HANDLERS, _caption_exports_match_manifest, _run_media_command, _safe_visual_comparison, _voice_manifest_is_complete
 from factory.runtime import run_available_tasks
 
 
@@ -58,6 +58,23 @@ class RuntimeTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Episode manifest must be a JSON object"):
                     run_available_tasks(folder)
             self.assertEqual(called, [])
+
+    def test_visual_comparison_crashes_and_malformed_output_fail_closed(self):
+        def crash(**kwargs):
+            raise RuntimeError("decoder crashed")
+
+        result = _safe_visual_comparison(crash, video_path="unused")
+        self.assertEqual(result["status"], "FAILED")
+        self.assertIn("decoder crashed", result["summary"])
+
+        result = _safe_visual_comparison(lambda **kwargs: [], video_path="unused")
+        self.assertEqual(result["status"], "FAILED")
+        self.assertIn("malformed output", result["summary"])
+
+        result = _safe_visual_comparison(
+            lambda **kwargs: {"status": "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW", "summary": "checked"},
+        )
+        self.assertEqual(result["status"], "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW")
 
     def test_media_command_failures_are_returned_for_fail_closed_qa(self):
         import subprocess
