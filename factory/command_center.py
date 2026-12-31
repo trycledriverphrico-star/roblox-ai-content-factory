@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from .orchestrator import build_plan, retry_failed
+from .preflight import validate_task_graph
 
 TASKS = [
     ("story", "Story Room", []),
@@ -64,6 +65,12 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     episode_number = len(_episode_dirs()) + 1
     folder = ROOT / f"{episode_id}_{_slug(title)}"
     folder.mkdir(parents=True, exist_ok=False)
+    graph_errors = validate_task_graph(m)
+    errors.extend(
+        error for error in graph_errors
+        if "dependency cycle detected" in error.lower()
+        or "cannot depend on itself" in error.lower()
+    )
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
                  "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         (folder / name).mkdir(parents=True, exist_ok=True)
