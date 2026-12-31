@@ -325,3 +325,11 @@ This is integrated software-render QA evidence, not a production Godot render. T
 - This label gate is intended for a single controlled production-render attempt. Remove the label after the dispatch event so later PR updates do not start another expensive Godot render. The heavy-render concurrency group remains shared and non-cancelling to prevent competing full renders.
 - The Godot job must still verify the complete 48-second 720×1280/30fps output, all 1,440 frames, narration/music/SFX, captions, specialist QA and draft-only release safeguards. Artifact creation or a green job alone does not waive full visual/audio/caption/branding/thumbnail/platform-copy review.
 - All output remains DRAFT_ONLY / NOT_PUBLISHED; this workflow change does not authorize merge, public upload, scheduling, publication, or new episode production.
+
+
+## Godot hero face visibility and opacity repair — 2026-12-31
+
+- The Godot procedural hero now receives permanent opaque left/right eye whites, pupils, a modeled nose and a mouth after all episode headwear/hair geometry is created, preventing accessories from being constructed over the face details.
+- Skin, eyes, pupils and mouth use opaque materials. The optional diving-helmet shell remains the only intentionally translucent head component; no body part is assigned alpha transparency.
+- Added a regression test requiring both eyes, pupils, nose and mouth nodes and documenting the intended opaque-face/translucent-helmet boundary.
+- This is a code-level repair, not visual approval. Re-run unit tests, Godot smoke/viewport capture and the complete production render; inspect hero visibility, obstacle occlusion, face readability and unintended transparency across the full video. Keep DRAFT_ONLY / NOT_PUBLISHED until creator review.
