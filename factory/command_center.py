@@ -20,7 +20,9 @@ TASKS = [
     ("audio", "Music & Sound", ["script"]),
     ("thumbnail", "Thumbnail & Packaging", ["story"]),
     ("render", "Video Render", ["assets", "camera", "voice", "captions", "audio"]),
-    ("qa", "Quality Assurance", ["render"]),
+    ("visual_qa", "Visual Continuity QA", ["render"]),
+    ("audio_qa", "Audio QA", ["render"]),
+    ("qa", "Final Technical & Caption QA", ["visual_qa", "audio_qa"]),
     ("release", "Publishing & Scheduling", ["qa"]),
     ("analytics", "Analytics & Learning", ["release"]),
 ]
