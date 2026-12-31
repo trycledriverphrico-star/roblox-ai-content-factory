@@ -364,3 +364,12 @@ This is integrated software-render QA evidence, not a production Godot render. T
 ## Godot visual clipping and robotic-motion correction — 2026-12-31
 
 Run #786 full Godot frames exposed route clipping through foreground props and stiff mannequin-like movement. Root cause: the hero root followed straight waypoint interpolation through set dressing, while timeline poses lacked secondary locomotion motion. The Godot route now adds a smooth clearance hop on route transfers, preserves moving-lift boarding, and layers subtle phase-driven torso/head/arm motion during travel. A regression test checks the clearance arc, lift exception, and secondary motion. This is a targeted visual correction, not proof of collision-physics simulation: semantic clipping, platform contact, and natural motion still require a fresh full Godot render and frame-by-frame human review. Keep all output DRAFT_ONLY / NOT_PUBLISHED; do not merge or publish.
+
+
+## Godot Run #796 visual-review correction — 2026-12-31
+
+- Full-resolution review of Run #796 exposed a composition defect not detected by automated QA: the console occupied the camera-to-hero corridor during the puzzle beat, and rotating wind-gate assemblies crossed the hero's projected travel lane.
+- Moved the symbol console laterally beside the hero's route endpoint and updated the camera's console focus to the new prop position. Shifted wind-gate rotor assemblies laterally off the route centerline and tightened their pylon span so the props remain visible without visually intersecting the hero.
+- Added source-regression assertions for the console position, camera focus, and wind-gate clearance offsets.
+- This is a layout/occlusion correction, not a physics-collision implementation. It requires fresh unit tests, Godot headless and viewport checks, and a new full 48-second Godot render followed by contact-sheet review of the puzzle and gate beats. Do not claim the overlap is fixed until the new render is inspected.
+- Keep the PR draft/unmerged and all artifacts `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload, scheduling, publishing, or release.
