@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from factory.command_center import validate
 from factory.departments import HANDLERS
 from factory.runtime import run_available_tasks
 
@@ -23,6 +24,28 @@ class RuntimeTests(unittest.TestCase):
         }
         (folder / "episode.json").write_text(json.dumps(manifest), encoding="utf-8")
         return folder
+
+    def test_manifest_validation_reports_non_object_json_without_crashing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "episode.json").write_text("[]", encoding="utf-8")
+            errors = validate(folder)
+        self.assertIn("Episode manifest must be a JSON object.", errors)
+
+    def test_manifest_validation_reports_malformed_task_and_brief(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "episode.json").write_text(json.dumps({
+                "schema_version": 1,
+                "episode_id": "E_TEST",
+                "title": "Test",
+                "brief": [],
+                "tasks": ["not-a-task"],
+                "release": {"state": "NOT_PUBLISHED", "approval_required": True, "approved": False},
+            }), encoding="utf-8")
+            errors = validate(folder)
+        self.assertIn("Task at index 0 must be an object.", errors)
+        self.assertIn("Episode brief must be an object.", errors)
 
     def test_runs_ready_tasks_in_dependency_order_and_marks_review_state(self):
         with tempfile.TemporaryDirectory() as tmp:
