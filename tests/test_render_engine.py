@@ -50,9 +50,9 @@ class GodotRenderIntegrationTests(unittest.TestCase):
         self.assertIn("sin(progress * PI) * route_hop_height", source)
         self.assertIn("var route_hop_height := 0.92 if beat_index < 3 else 0.72", source)
         self.assertIn("var riding_lift := beat_index == 3 and progress >= 0.42", source)
-        self.assertIn("sin(gait_phase * TAU) * 0.045", source)
-        self.assertIn("left_shoulder.rotation.x += sin(gait_phase * TAU) * 0.12", source)
-        self.assertIn("right_shoulder.rotation.x -= sin(gait_phase * TAU) * 0.12", source)
+        self.assertIn("sin(gait_phase * TAU) * 0.08", source)
+        self.assertIn("left_shoulder.rotation.x += sin(gait_phase * TAU) * 0.08", source)
+        self.assertIn("right_shoulder.rotation.x -= sin(gait_phase * TAU) * 0.08", source)
 
     def test_godot_portrait_camera_keeps_hero_dominant_during_prop_shots(self):
         source_path = Path(__file__).resolve().parents[1] / "godot/hero_factory_prototype/hero_factory.gd"
