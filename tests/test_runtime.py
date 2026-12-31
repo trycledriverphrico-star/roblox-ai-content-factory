@@ -258,6 +258,43 @@ class RuntimeTests(unittest.TestCase):
             self.assertFalse(valid)
             self.assertIn("do not exactly match", detail)
 
+    def test_caption_export_requires_webvtt_header(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            captions = folder / "captions"
+            captions.mkdir()
+            info = {"cues": [{"start_seconds": 0.0, "end_seconds": 1.0, "text": "Hello"}]}
+            (captions / "captions.srt").write_text(
+                "1\\n00:00:00,000 --> 00:00:01,000\\nHello\\n", encoding="utf-8"
+            )
+            (captions / "captions.vtt").write_text(
+                "00:00:00.000 --> 00:00:01.000\\nHello\\n", encoding="utf-8"
+            )
+            valid, detail = _caption_exports_match_manifest(folder, info)
+        self.assertFalse(valid)
+        self.assertIn("WEBVTT header", detail)
+
+    def test_caption_export_rejects_invalid_srt_cue_numbering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            captions = folder / "captions"
+            captions.mkdir()
+            info = {"cues": [
+                {"start_seconds": 0.0, "end_seconds": 1.0, "text": "First"},
+                {"start_seconds": 1.0, "end_seconds": 2.0, "text": "Second"},
+            ]}
+            (captions / "captions.srt").write_text(
+                "1\\n00:00:00,000 --> 00:00:01,000\\nFirst\\n\\n3\\n"
+                "00:00:01,000 --> 00:00:02,000\\nSecond\\n", encoding="utf-8"
+            )
+            (captions / "captions.vtt").write_text(
+                "WEBVTT\\n\\n00:00:00.000 --> 00:00:01.000\\nFirst\\n\\n"
+                "00:00:01.000 --> 00:00:02.000\\nSecond\\n", encoding="utf-8"
+            )
+            valid, detail = _caption_exports_match_manifest(folder, info)
+        self.assertFalse(valid)
+        self.assertIn("cue numbering", detail)
+
     def test_caption_manifest_rejects_boolean_and_non_string_fields(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
