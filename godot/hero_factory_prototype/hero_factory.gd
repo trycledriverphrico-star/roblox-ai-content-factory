@@ -588,7 +588,7 @@ func _camera_offset_for_scene() -> Vector3:
 			# occupy readable screen space instead of shrinking into the skyline.
 			"hook": return Vector3(7.0, 4.8, -8.5)
 			"challenge": return Vector3(6.4, 4.2, -7.8)
-			"near_miss": return Vector3(6.8, 4.0, -7.5)
+			"near_miss": return Vector3(10.4, 6.0, -11.0)
 			"finish": return Vector3(5.2, 3.4, -6.2)
 			# Pull back only for the garden reveal, not for the whole episode.
 			"twist": return Vector3(8.5, 5.5, -10.5)
@@ -1665,3 +1665,29 @@ func _build_character() -> void:
 	permanent_channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	permanent_channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	torso.add_child(permanent_channel_logo)
+
+
+	# Build the complete procedural limb rig before any animation state is applied.
+	# Each joint pivot owns its geometry so the shared motion functions never
+	# dereference an uninitialized arm/leg node.
+	left_shoulder = _pivot(torso, "LeftShoulderPivot", Vector3(-0.48, 0.30, 0.0))
+	right_shoulder = _pivot(torso, "RightShoulderPivot", Vector3(0.48, 0.30, 0.0))
+	_box(left_shoulder, "LeftUpperArm", Vector3(0.24, 0.56, 0.30), Vector3(0.0, -0.28, 0.0), skin)
+	_box(right_shoulder, "RightUpperArm", Vector3(0.24, 0.56, 0.30), Vector3(0.0, -0.28, 0.0), skin)
+	left_elbow = _pivot(left_shoulder, "LeftElbowPivot", Vector3(0.0, -0.54, 0.0))
+	right_elbow = _pivot(right_shoulder, "RightElbowPivot", Vector3(0.0, -0.54, 0.0))
+	_box(left_elbow, "LeftForearm", Vector3(0.21, 0.42, 0.26), Vector3(0.0, -0.21, 0.0), skin)
+	_box(right_elbow, "RightForearm", Vector3(0.21, 0.42, 0.26), Vector3(0.0, -0.21, 0.0), skin)
+	_joint_sphere(left_elbow, "LeftHand", Vector3(0.0, -0.45, 0.0), 0.13, skin)
+	_joint_sphere(right_elbow, "RightHand", Vector3(0.0, -0.45, 0.0), 0.13, skin)
+
+	left_hip = _pivot(rig, "LeftHipPivot", Vector3(-0.22, 0.82, 0.0))
+	right_hip = _pivot(rig, "RightHipPivot", Vector3(0.22, 0.82, 0.0))
+	_box(left_hip, "LeftUpperLeg", Vector3(0.30, 0.52, 0.34), Vector3(0.0, -0.26, 0.0), shorts)
+	_box(right_hip, "RightUpperLeg", Vector3(0.30, 0.52, 0.34), Vector3(0.0, -0.26, 0.0), shorts)
+	left_knee = _pivot(left_hip, "LeftKneePivot", Vector3(0.0, -0.52, 0.0))
+	right_knee = _pivot(right_hip, "RightKneePivot", Vector3(0.0, -0.52, 0.0))
+	_box(left_knee, "LeftLowerLeg", Vector3(0.25, 0.42, 0.28), Vector3(0.0, -0.21, 0.0), leg_skin)
+	_box(right_knee, "RightLowerLeg", Vector3(0.25, 0.42, 0.28), Vector3(0.0, -0.21, 0.0), leg_skin)
+	_box(left_knee, "LeftCyanSole", Vector3(0.34, 0.10, 0.48), Vector3(0.0, -0.44, -0.06), shoe_sole)
+	_box(right_knee, "RightCyanSole", Vector3(0.34, 0.10, 0.48), Vector3(0.0, -0.44, -0.06), shoe_sole)
