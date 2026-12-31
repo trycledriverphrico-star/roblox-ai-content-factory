@@ -360,7 +360,7 @@ def _register_hero_identity(folder: Path, episode_id: str, hero_profile: dict[st
                              "source": "generated"}
     registry_path.parent.mkdir(parents=True, exist_ok=True)
     temp = registry_path.with_suffix(registry_path.suffix + ".tmp")
-    temp.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    temp.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     temp.replace(registry_path)
     return registry_path
 

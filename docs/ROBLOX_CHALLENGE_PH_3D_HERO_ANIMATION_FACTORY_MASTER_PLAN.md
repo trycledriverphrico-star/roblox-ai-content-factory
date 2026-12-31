@@ -1666,3 +1666,9 @@ The latest Sky Fortress E2E run completed all 16 registered production tasks and
 - Added tests for persistence, cross-episode collision rejection, same-episode idempotency, corrupt-registry handling, and historical backfill.
 - Candidate implementation pending CI verification and an actual E2E workspace check. Semantic originality still requires human visual review.
 - PR #12 remains OPEN / Draft / unmerged. Outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+## 2027-01-01 — Hero registry JSON serialization repair
+
+- The first registry CI run exposed a serialization defect: the atomic registry writer appended a literal backslash-n sequence instead of a real newline, making the newly written JSON unreadable on the next episode in the same workspace.
+- Corrected the writer to append a real newline while preserving atomic replacement, schema validation, collision rejection, and fail-closed behavior. No QA or release safeguards were weakened.
+- Re-run unit tests and full Godot Episode E2E; verify the registry parses after the first episode and remains readable for a second episode in the same workspace. PR #12 remains OPEN / Draft / unmerged; outputs remain DRAFT_ONLY / NOT_PUBLISHED.
