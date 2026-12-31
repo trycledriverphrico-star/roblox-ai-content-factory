@@ -1198,8 +1198,13 @@ def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_in
             ):
                 return False
             scene_number = int(scene_value)
-            start = float(item["start_seconds"])
-            duration = float(item["audio_duration_seconds"])
+            raw_start = item["start_seconds"]
+            raw_duration = item["audio_duration_seconds"]
+            if (isinstance(raw_start, bool) or not isinstance(raw_start, (int, float))
+                    or isinstance(raw_duration, bool) or not isinstance(raw_duration, (int, float))):
+                return False
+            start = float(raw_start)
+            duration = float(raw_duration)
             if not math.isfinite(start) or not math.isfinite(duration) or start < 0 or duration <= 0:
                 return False
             if scene_number in voice_by_scene:
@@ -1215,8 +1220,13 @@ def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_in
             ):
                 return False
             scene_number = int(scene_value)
-            start = float(cue["start_seconds"])
-            end = float(cue["end_seconds"])
+            raw_start = cue["start_seconds"]
+            raw_end = cue["end_seconds"]
+            if (isinstance(raw_start, bool) or not isinstance(raw_start, (int, float))
+                    or isinstance(raw_end, bool) or not isinstance(raw_end, (int, float))):
+                return False
+            start = float(raw_start)
+            end = float(raw_end)
             if not math.isfinite(start) or not math.isfinite(end) or start < 0 or end <= start:
                 return False
             voice_start, voice_end = voice_by_scene[scene_number]
@@ -1291,8 +1301,8 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
     import struct
     import wave
 
-    narration_name = str(voice_info.get("narration_file", "narration.wav"))
-    if not narration_name or Path(narration_name).name != narration_name:
+    narration_name = voice_info.get("narration_file", "narration.wav")
+    if not isinstance(narration_name, str) or not narration_name or Path(narration_name).name != narration_name:
         return False, "Combined narration filename is invalid."
     narration_path = folder / "voice" / narration_name
     if not narration_path.is_file():
@@ -1331,9 +1341,15 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
             ):
                 return False, "Voice segment has an invalid scene identity."
             scene = int(scene_value)
-            duration = float(segment["audio_duration_seconds"])
-            start = float(segment["start_seconds"])
-            filename = str(segment["file"])
+            raw_duration = segment["audio_duration_seconds"]
+            raw_start = segment["start_seconds"]
+            filename = segment["file"]
+            if (isinstance(raw_duration, bool) or not isinstance(raw_duration, (int, float))
+                    or isinstance(raw_start, bool) or not isinstance(raw_start, (int, float))
+                    or not isinstance(filename, str)):
+                return False, "Voice segment has invalid timing or filename types."
+            duration = float(raw_duration)
+            start = float(raw_start)
         except (KeyError, TypeError, ValueError, OverflowError):
             return False, "Voice segment is missing measured timing or file metadata."
         import math
