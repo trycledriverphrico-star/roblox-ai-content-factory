@@ -118,10 +118,13 @@ def validate(folder: Path) -> list[str]:
         for index, task in enumerate(tasks):
             if not isinstance(task, dict):
                 errors.append(f"Task at index {index} must be an object.")
-        ids = {
+        task_ids = [
             task.get("id") for task in valid_tasks
             if isinstance(task.get("id"), str) and task.get("id").strip()
-        }
+        ]
+        ids = set(task_ids)
+        if len(task_ids) != len(ids):
+            errors.append("Task IDs must be unique.")
         for task in valid_tasks:
             task_id = task.get("id")
             if not isinstance(task_id, str) or not task_id.strip():
