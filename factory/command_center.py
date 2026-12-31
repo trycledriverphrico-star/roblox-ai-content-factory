@@ -118,9 +118,14 @@ def validate(folder: Path) -> list[str]:
         for index, task in enumerate(tasks):
             if not isinstance(task, dict):
                 errors.append(f"Task at index {index} must be an object.")
-        ids = {task.get("id") for task in valid_tasks}
+        ids = {
+            task.get("id") for task in valid_tasks
+            if isinstance(task.get("id"), str) and task.get("id").strip()
+        }
         for task in valid_tasks:
             task_id = task.get("id")
+            if not isinstance(task_id, str) or not task_id.strip():
+                errors.append("Task has no valid id.")
             if task.get("status", "pending") not in {"pending", "running", "passed", "failed", "needs-review", "skipped"}:
                 errors.append(f"Invalid task status: {task_id}")
             dependencies = task.get("depends_on", [])
@@ -128,8 +133,8 @@ def validate(folder: Path) -> list[str]:
                 errors.append(f"Task dependencies must be a list: {task_id}")
                 continue
             for dep in dependencies:
-                if dep not in ids:
-                    errors.append(f"Unknown dependency {dep} in task {task_id}")
+                if not isinstance(dep, str) or dep not in ids:
+                    errors.append(f"Unknown or invalid dependency {dep!r} in task {task_id}")
     brief = m.get("brief")
     if not isinstance(brief, dict):
         errors.append("Episode brief must be an object.")
