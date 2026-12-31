@@ -78,7 +78,8 @@ def preflight_manifest(manifest: dict[str, Any]) -> None:
     release = manifest.get("release")
     if not isinstance(release, dict):
         raise ValueError("WORKSTATION PREFLIGHT FAILED: release approval manifest is missing or invalid.")
-    if release.get("state") not in {"NOT_PUBLISHED", "DRAFT_ONLY"}:
+    release_state = release.get("state")
+    if not isinstance(release_state, str) or release_state not in {"NOT_PUBLISHED", "DRAFT_ONLY"}:
         raise ValueError("WORKSTATION PREFLIGHT FAILED: release state must remain DRAFT_ONLY / NOT_PUBLISHED.")
     if release.get("approval_required") is not True:
         raise ValueError("WORKSTATION PREFLIGHT FAILED: explicit creator approval is required.")
