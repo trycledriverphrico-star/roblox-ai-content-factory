@@ -162,7 +162,7 @@ class GodotRenderIntegrationTests(unittest.TestCase):
         self.assertIn("FaceSmileTongue", source)
         self.assertIn("FaceSmileCornerLeft", source)
         self.assertIn("FaceSmileCornerRight", source)
-        self.assertIn("The only intentionally translucent part", source)
+        self.assertIn("the only intentionally translucent part of the", source)
 
 
 if __name__ == "__main__":
