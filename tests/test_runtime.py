@@ -6,12 +6,24 @@ import struct
 from pathlib import Path
 from unittest.mock import patch
 
-from factory.command_center import validate
+from factory.command_center import create_episode, validate
 from factory.departments import HANDLERS, _caption_cues_align_to_voice_segments, _caption_exports_match_manifest, _caption_manifest_requires_human_review, _run_media_command, _safe_visual_comparison, _voice_manifest_is_complete, run_captions
 from factory.runtime import run_available_tasks
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_create_episode_validates_task_graph_before_creating_workspace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "episodes"
+            with patch("factory.command_center.ROOT", root):
+                folder = create_episode("Dynamic Theme Test", 35, ["youtube", "tiktok"], "English")
+                self.assertTrue(folder.is_dir())
+                self.assertEqual(validate(folder), [])
+                manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+                self.assertEqual(manifest["release"]["state"], "NOT_PUBLISHED")
+                self.assertIs(manifest["release"]["approved"], False)
+                self.assertEqual(set(manifest["release"]["platforms"]), {"youtube", "tiktok"})
+
     def _workspace(self, root: Path) -> Path:
         folder = root / "episode"
         (folder / "logs").mkdir(parents=True)
