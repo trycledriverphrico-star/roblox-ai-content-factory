@@ -44,7 +44,7 @@ def _verify_outputs(folder: Path, outputs: list[str]) -> list[dict[str, Any]]:
     return verified
 
 
-def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
+def run_available_tasks(folder: Path, max_tasks: int = 20) -> dict[str, Any]:
     """Execute only registered handlers whose dependencies have passed."""
     completed: list[str] = []
     failures: list[str] = []
