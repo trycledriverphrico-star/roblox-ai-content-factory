@@ -7,10 +7,25 @@ ROOT = Path(__file__).resolve().parents[1]
 GODOT_SOURCE = (ROOT / "godot/hero_factory_prototype/hero_factory.gd").read_text(encoding="utf-8")
 CAPTURE_SOURCE = (ROOT / "godot/hero_factory_prototype/capture_probe.gd").read_text(encoding="utf-8")
 
-from factory.departments import _build_godot_caption_timeline, _caption_cues_align_to_voice_segments, run_captions
+from factory.departments import _build_godot_caption_timeline, _caption_cues_align_to_voice_segments, run_captions, run_script, run_story
 
 
 class CaptionTimingTests(unittest.TestCase):
+
+    def test_generated_script_preserves_episode_identity_for_caption_metadata_qa(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            manifest = {
+                "episode_id": "E_SCRIPT_IDENTITY",
+                "title": "CI End-to-End Obby",
+                "brief": {"duration_seconds": 48, "language": "English", "platforms": ["youtube"]},
+            }
+            run_story(folder, manifest)
+            run_script(folder, manifest)
+            generated = json.loads((folder / "script" / "script.json").read_text())
+            self.assertEqual(generated["episode_id"], manifest["episode_id"])
+            self.assertTrue(generated["scenes"])
+
     def test_caption_cues_follow_measured_voice_segment_duration(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
