@@ -23,8 +23,8 @@ def validate_task_graph(manifest: dict[str, Any]) -> list[str]:
             errors.append(f"Task at index {index} must be an object.")
             continue
         task_id = task.get("id")
-        if not isinstance(task_id, str) or not task_id.strip():
-            errors.append(f"Task at index {index} has no valid id.")
+        if not isinstance(task_id, str) or not task_id.strip() or task_id != task_id.strip():
+            errors.append(f"Task at index {index} has no valid id (IDs must be non-empty and trimmed).")
             continue
         if task_id in by_id:
             errors.append(f"Duplicate task id: {task_id}")
@@ -33,8 +33,12 @@ def validate_task_graph(manifest: dict[str, Any]) -> list[str]:
         if not isinstance(task_status, str) or task_status not in ALLOWED_TASK_STATES:
             errors.append(f"Task {task_id} has invalid status: {task.get('status')}")
         deps = task.get("depends_on", [])
-        if not isinstance(deps, list) or any(not isinstance(dep, str) for dep in deps):
-            errors.append(f"Task {task_id} dependencies must be a list of task IDs.")
+        if not isinstance(deps, list) or any(
+            not isinstance(dep, str) or not dep.strip() or dep != dep.strip() for dep in deps
+        ):
+            errors.append(f"Task {task_id} dependencies must be a list of non-empty, trimmed task IDs.")
+        elif len(deps) != len(set(deps)):
+            errors.append(f"Task {task_id} contains duplicate dependencies.")
 
     if errors:
         return errors
