@@ -420,3 +420,9 @@ The latest Sky Fortress E2E run completed all 16 registered production tasks and
 - This is a presentation correction only. It does not weaken task completion, technical QA, originality checks, human semantic review, playback/listening review, or creator approval.
 - The current CI artifact remains a test preview, not an approved Episode 1. Semantic hero/world originality and full human playback/listening review remain outstanding. Release remains DRAFT_ONLY / NOT_PUBLISHED.
 - Automated CI success does not certify visual polish or human review. Re-run Godot smoke and E2E checks and inspect the next artifact before considering workstation acceptance.
+
+
+## 2027-01-01 — CI follow-up: caption panel indentation repair
+- Latest CI exposed a GDScript parse error caused by one unindented `hud_caption_panel.visible = false` statement in `_build_hud()`; this prevented both the Godot capture probe and E2E render from loading the hero script.
+- Corrected the statement indentation so it remains inside `_build_hud()`; no QA checks or release gates were weakened.
+- Re-run Tests, Godot Smoke Tests, and Episode E2E on the corrected head before declaring the workstation verified. Keep all outputs `DRAFT_ONLY / NOT_PUBLISHED`; creator review and explicit approval remain mandatory.
