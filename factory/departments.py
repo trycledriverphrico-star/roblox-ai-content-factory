@@ -1192,7 +1192,10 @@ def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_in
             if not isinstance(item, dict):
                 return False
             scene_value = item.get("scene")
-            if isinstance(scene_value, bool):
+            if isinstance(scene_value, bool) or not (
+                isinstance(scene_value, int)
+                or (isinstance(scene_value, str) and scene_value.isdigit())
+            ):
                 return False
             scene_number = int(scene_value)
             start = float(item["start_seconds"])
@@ -1206,7 +1209,10 @@ def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_in
             if not isinstance(cue, dict):
                 return False
             scene_value = cue.get("scene")
-            if isinstance(scene_value, bool):
+            if isinstance(scene_value, bool) or not (
+                isinstance(scene_value, int)
+                or (isinstance(scene_value, str) and scene_value.isdigit())
+            ):
                 return False
             scene_number = int(scene_value)
             start = float(cue["start_seconds"])
@@ -1319,7 +1325,10 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
             return False, "Voice manifest contains an invalid segment."
         try:
             scene_value = segment["scene"]
-            if isinstance(scene_value, bool):
+            if isinstance(scene_value, bool) or not (
+                isinstance(scene_value, int)
+                or (isinstance(scene_value, str) and scene_value.isdigit())
+            ):
                 return False, "Voice segment has an invalid scene identity."
             scene = int(scene_value)
             duration = float(segment["audio_duration_seconds"])
