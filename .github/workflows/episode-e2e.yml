@@ -5,6 +5,7 @@ on:
     branches: [main, "feature/**", "governance/**", "automation/**", "repair/**"]
   pull_request:
     branches: [main, "governance/**", "automation/**"]
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 # Avoid duplicate end-to-end runs for the same branch; cancel superseded work.
@@ -142,7 +143,9 @@ jobs:
   # Keep this end-to-end Godot render available for explicit manual validation only,
   # avoiding two expensive full renders competing on the same workstation/runner cycle.
   godot-render-e2e:
-    if: github.actor == 'trycledriverphrico-star' && github.event_name == 'workflow_dispatch'
+    # One-shot production-render opt-in: apply the existing enhancement label to this PR.
+    # The label is read from the pull_request event payload; remove it after dispatch to avoid future runs.
+    if: github.actor == 'trycledriverphrico-star' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'enhancement'))
     # Share the same single heavy-render slot as the dedicated Episode 3 workflow.
     concurrency:
       group: godot-heavy-render-${{ github.repository }}
