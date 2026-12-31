@@ -33,12 +33,12 @@ class GodotRenderIntegrationTests(unittest.TestCase):
         source_path = Path(__file__).resolve().parents[1] / "godot/hero_factory_prototype/hero_factory.gd"
         source = source_path.read_text(encoding="utf-8")
         for expected in (
-            "Vector3(eye_side * 0.16, 0.405, -0.305)",
-            "Vector3(eye_side * 0.16, 0.402, -0.355)",
+            "Vector3(eye_side * 0.16, 0.405, -0.307)",
+            "Vector3(eye_side * 0.16, 0.402, -0.359)",
             "Vector3(0.0, 0.285, -0.325)",
-            "Vector3(0.0, 0.155, -0.335)",
-            "Vector3(0.0, 0.190, -0.365)",
-            "Vector3(0.0, 0.120, -0.365)",
+            "Vector3(0.0, 0.155, -0.338)",
+            "Vector3(0.0, 0.183, -0.369)",
+            "Vector3(0.0, 0.128, -0.369)",
         ):
             self.assertIn(expected, source)
         self.assertNotIn("Vector3(eye_side * 0.16, 0.405, -0.566)", source)
