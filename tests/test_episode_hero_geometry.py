@@ -32,6 +32,13 @@ def test_episode_profiles_generate_distinct_actual_hero_designs():
         )
         distinct[key] = profile
     assert len(distinct) >= 2, "Episode generation must create more than a recolored hero"
+    signatures = [profile["design"]["identity_signature"] for profile in profiles]
+    assert len(set(signatures)) == len(signatures), "The test batch must not recycle a visible hero design"
+    assert all(len(signature) == 64 for signature in signatures)
+    assert all(
+        len(profile["design"]["identity_axes"]) >= 8
+        for profile in profiles
+    ), "Hero uniqueness must be based on visible geometry, not palette alone"
 
 
 def test_godot_renderer_consumes_design_fields_as_visible_geometry():
@@ -61,6 +68,8 @@ def test_episode_hero_identity_is_not_the_reusable_episode_one_skin():
     assert profile["approval"]["reuse_across_all_episodes"] is False
     assert profile["constraints"]["episode_specific_design"] is True
     assert profile["constraints"]["palette_only_variation_forbidden"] is True
+    assert profile["design"]["identity_signature"]
+    assert "accessory_set" in profile["design"]["identity_axes"]
     assert profile["approval"]["channel_identity"] == "positive_confident_smile_success_aura"
 
 

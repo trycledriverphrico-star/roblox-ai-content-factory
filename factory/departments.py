@@ -290,6 +290,23 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
     result["dimensions"]["head"] = [0.62 + (digest[7] % 4) * 0.045, 0.58 + (digest[8] % 3) * 0.04, 0.54 + (digest[9] % 3) * 0.04]
     result["constraints"] = {"episode_specific_design": True, "palette_only_variation_forbidden": True,
                              "preserve_positive_smile_and_channel_branding": True}
+    # Fingerprint only the axes that the Godot renderer turns into visible geometry.
+    # This makes palette-only changes insufficient to count as a new hero.
+    visible_identity = {
+        "archetype": result["design"]["archetype"],
+        "hair_style": result["design"]["hair_style"],
+        "headwear": result["design"]["headwear"],
+        "outfit_silhouette": result["design"]["outfit_silhouette"],
+        "face_shape": result["design"]["face_shape"],
+        "geometry_variant": result["design"]["geometry_variant"],
+        "accessory_set": result["design"]["accessory_set"],
+        "head_dimensions": result["dimensions"]["head"],
+        "torso_dimensions": result["dimensions"]["torso"],
+    }
+    result["design"]["identity_signature"] = hashlib.sha256(
+        json.dumps(visible_identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    result["design"]["identity_axes"] = list(visible_identity.keys())
     return result
 
 
@@ -369,6 +386,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "identity_policy": "new_episode_design_preserve_channel_smile_success_aura_and_branding",
         "design_archetype": hero_profile["design"]["archetype"],
         "geometry_variant": hero_profile["design"]["geometry_variant"],
+        "identity_signature": hero_profile["design"]["identity_signature"],
         "reuse_previous_render": False,
         "created_for_episode": True,
     }
@@ -388,6 +406,8 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "design_profile": "episode_hero_profile.json",
             "design_archetype": hero_profile["design"]["archetype"],
             "geometry_variant": hero_profile["design"]["geometry_variant"],
+            "identity_signature": hero_profile["design"]["identity_signature"],
+            "identity_axes": hero_profile["design"]["identity_axes"],
             "reuse_previous_render": False,
             "type": "original_blocky_3d_character",
             "rig": ["torso", "head", "shoulders", "elbows", "hips", "knees"],

@@ -1636,3 +1636,12 @@ The latest Sky Fortress E2E run completed all 16 registered production tasks and
 - Release state remains `DRAFT_ONLY / NOT_PUBLISHED`; `release_blocked=true`; all platform actions remain `MANUAL_ACTION_REQUIRED`. No upload, schedule, publish, merge, or release action was performed.
 - PR #12 remains OPEN, Draft, and unmerged. Its current head `7e7022dbff49e20f851606a3c6ad3c558a2a98ee` is exactly one documentation-only commit ahead of the successful E2E run; the compared code revision is the one exercised by the run.
 - Milestone status: **technical E2E pipeline verified for one generated episode**. This does not yet certify unrestricted multi-character generation or production-wide readiness. Next milestones: creator playback/listening review; expand and validate reusable character/outfit/accessory templates; test multiple distinct characters and environments; then verify repeatable multi-episode throughput and QA.
+
+
+## 2027-01-01 — Visible-geometry hero identity fingerprint
+
+- Added a deterministic SHA-256 identity signature to every episode hero profile, calculated from renderer-consumed visible geometry axes: archetype, hair, headwear, outfit silhouette, face shape, geometry variant, accessory set, and head/torso dimensions.
+- Exposed the signature and axis list in the hero instance and asset manifest so downstream QA/review can distinguish a real silhouette/design change from palette-only variation.
+- Expanded hero geometry tests to require unique signatures across a 40-episode test batch and verify the fingerprint covers visible design axes.
+- This strengthens per-episode originality evidence but is not a mathematical proof against all possible semantic duplicates across every historical episode; a persistent cross-run archive comparison and human visual review remain required.
+- No new episode was released. `DRAFT_ONLY / NOT_PUBLISHED` remains mandatory; PR #12 remains OPEN / Draft / unmerged.
