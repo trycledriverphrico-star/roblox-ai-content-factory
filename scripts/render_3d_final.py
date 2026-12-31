@@ -30,8 +30,8 @@ def project(p,cam,target):
     f=norm(sub(target,cam)); right=norm((f[2],0,-f[0])); up=norm((right[1]*f[2]-right[2]*f[1],right[2]*f[0]-right[0]*f[2],right[0]*f[1]-right[1]*f[0]))
     q=sub(p,cam); z=dot(q,f)
     if z<0.2: return None
-    x= W/2 + dot(q,right)*620/z
-    y= H*0.48 - dot(q,up)*620/z
+    x= W/2 + dot(q,right)*690/z
+    y= H*0.48 - dot(q,up)*690/z
     return (int(x),int(y),z)
 def box_faces(center,size,color,cam,target):
     x,y,z=center; sx,sy,sz=[v/2 for v in size]
@@ -63,7 +63,7 @@ def draw_frame(t):
     cam=(hx-3.3,hy+2.7,hz+4.6); target=(hx,hy+0.82,hz)
     items=[]
     # lava basin
-    items += box_faces((8,-1.05,-1.5),(24,.28,5.8),(255,65,18),cam,target)
+    items += box_faces((8,-1.05,-1.5),(24,.28,3.8),(255,65,18),cam,target)
     # floating course platforms
     for i,p in enumerate(pts):
         col=[(30,190,255),(135,70,255),(255,45,55),(30,190,255),(135,70,255),(40,230,145),(255,195,35)][i]
@@ -77,13 +77,13 @@ def draw_frame(t):
         d.line(poly+[poly[0]],fill=tuple(min(255,v+35) for v in col),width=2)
     # blocky hero (body parts in 3D)
     hero=[]
-    hero += box_faces((hx,hy+.52,hz),(.98,1.12,.62),(35,105,255),cam,target)
-    hero += box_faces((hx,hy+1.42,hz),(.82,.82,.74),(255,190,135),cam,target)
-    hero += box_faces((hx,hy+1.88,hz),(.86,.22,.78),(30,24,55),cam,target)
+    hero += box_faces((hx,hy+.52,hz),(1.42,1.62,.88),(35,105,255),cam,target)
+    hero += box_faces((hx,hy+1.42,hz),(1.18,1.18,1.02),(255,190,135),cam,target)
+    hero += box_faces((hx,hy+1.88,hz),(1.22,.30,1.08),(30,24,55),cam,target)
     swing=math.sin(t*10)*.28
     for side in (-1,1):
-        hero += box_faces((hx+side*.64,hy+.48,hz+side*swing),(.34,.92,.36),(255,190,135),cam,target)
-        hero += box_faces((hx+side*.25,hy-.42,hz-side*swing),(.38,.88,.4),(20,35,80),cam,target)
+        hero += box_faces((hx+side*.64,hy+.48,hz+side*swing),(.48,1.32,.5),(255,190,135),cam,target)
+        hero += box_faces((hx+side*.25,hy-.42,hz-side*swing),(.54,1.28,.56),(20,35,80),cam,target)
     for dep,poly,col in sorted(hero,key=lambda x:x[0],reverse=True):
         d.polygon(poly,fill=col); d.line(poly+[poly[0]],fill=(20,25,55),width=1)
     beat=next((q for q in BEATS if q[0]<=t<q[1]),BEATS[-1])
