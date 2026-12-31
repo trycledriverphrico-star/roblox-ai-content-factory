@@ -22,9 +22,11 @@ TASKS = [
     ("render", "Video Render", ["assets", "camera", "voice", "captions", "audio"]),
     ("visual_qa", "Visual Continuity QA", ["render"]),
     ("audio_qa", "Audio QA", ["render"]),
-    ("qa", "Final Technical & Caption QA", ["visual_qa", "audio_qa"]),
-    ("release", "Publishing & Scheduling", ["qa"]),
-    ("analytics", "Analytics & Learning", ["release"]),
+    ("caption_metadata_qa", "Caption & Metadata QA", ["render"]),
+    ("qa", "Final Technical QA", ["visual_qa", "audio_qa", "caption_metadata_qa"]),
+    ("release", "Draft Release Packaging", ["qa"]),
+    ("release_gatekeeper", "Release Safety Gatekeeper", ["release"]),
+    ("analytics", "Analytics & Learning", ["release_gatekeeper"]),
 ]
 ROOT = Path("episodes")
 
