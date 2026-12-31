@@ -38,7 +38,7 @@ jobs:
       - name: Run all registered production departments with stable software renderer
         env:
           FACTORY_RENDER_ENGINE: software
-        run: python -m factory run --max-tasks 12
+        run: python -m factory run --max-tasks 20
       - name: Verify creator-review state and release safeguards
         run: |
           python - <<'PY'
@@ -256,6 +256,10 @@ jobs:
             episodes/E*/qa/qa_report.json
             episodes/E*/qa/qa_report.md
             episodes/E*/qa/visual_identity_comparison.json
+            episodes/E*/qa/visual_qa_report.json
+            episodes/E*/qa/audio_qa_report.json
+            episodes/E*/qa/caption_metadata_qa_report.json
+            episodes/E*/release/release_gatekeeper_report.json
             episodes/E*/captions/captions.srt
             episodes/E*/captions/captions.vtt
             episodes/E*/captions/caption_manifest.json
