@@ -34,6 +34,21 @@ class RuntimeTests(unittest.TestCase):
             errors = validate(folder)
         self.assertIn("Episode manifest must be a JSON object.", errors)
 
+    def test_manifest_validation_rejects_duplicate_task_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "episode.json").write_text(json.dumps({
+                "schema_version": 1, "episode_id": "E_TEST", "title": "Test",
+                "brief": {"duration_seconds": 30, "aspect_ratio": "9:16"},
+                "tasks": [
+                    {"id": "story", "status": "pending", "depends_on": []},
+                    {"id": "story", "status": "pending", "depends_on": []},
+                ],
+                "release": {"state": "NOT_PUBLISHED", "approval_required": True, "approved": False},
+            }), encoding="utf-8")
+            errors = validate(folder)
+        self.assertIn("Task IDs must be unique.", errors)
+
     def test_manifest_validation_reports_malformed_task_and_brief(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
@@ -197,6 +212,18 @@ class RuntimeTests(unittest.TestCase):
             valid, detail = _caption_exports_match_manifest(folder, info)
             self.assertFalse(valid)
             self.assertIn("do not exactly match", detail)
+
+    def test_caption_manifest_rejects_boolean_and_non_string_fields(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for cue in (
+                {"start_seconds": False, "end_seconds": 1.0, "text": "Bad"},
+                {"start_seconds": 0.0, "end_seconds": True, "text": "Bad"},
+                {"start_seconds": 0.0, "end_seconds": 1.0, "text": ["not", "text"]},
+            ):
+                valid, detail = _caption_exports_match_manifest(folder, {"cues": [cue]})
+                self.assertFalse(valid)
+                self.assertIn("invalid cue field types", detail)
 
     def test_caption_manifest_malformed_entries_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
