@@ -126,7 +126,8 @@ def validate(folder: Path) -> list[str]:
             task_id = task.get("id")
             if not isinstance(task_id, str) or not task_id.strip():
                 errors.append("Task has no valid id.")
-            if task.get("status", "pending") not in {"pending", "running", "passed", "failed", "needs-review", "skipped"}:
+            task_status = task.get("status", "pending")
+            if not isinstance(task_status, str) or task_status not in {"pending", "running", "passed", "failed", "needs-review", "skipped"}:
                 errors.append(f"Invalid task status: {task_id}")
             dependencies = task.get("depends_on", [])
             if not isinstance(dependencies, list):
