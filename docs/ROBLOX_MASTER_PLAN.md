@@ -426,3 +426,11 @@ The latest Sky Fortress E2E run completed all 16 registered production tasks and
 - Latest CI exposed a GDScript parse error caused by one unindented `hud_caption_panel.visible = false` statement in `_build_hud()`; this prevented both the Godot capture probe and E2E render from loading the hero script.
 - Corrected the statement indentation so it remains inside `_build_hud()`; no QA checks or release gates were weakened.
 - Re-run Tests, Godot Smoke Tests, and Episode E2E on the corrected head before declaring the workstation verified. Keep all outputs `DRAFT_ONLY / NOT_PUBLISHED`; creator review and explicit approval remain mandatory.
+
+
+## 2027-01-01 — Godot caption-panel parser repair
+
+- Latest Godot 4.8 CI logs isolated the renderer blocker to `hero_factory.gd` at the caption-panel initialization in `_build_hud()`; both the Sky Fortress smoke test and Episode E2E stopped before viewport rendering.
+- Qualified the caption-panel member through `self` and used the explicit `set_visible(false)` method during initialization. Caption visibility remains controlled by `_set_caption()` and still hides the panel during cue gaps.
+- This is a targeted syntax/initialization repair only. No tests, originality checks, human review requirements, or release gates were weakened.
+- Re-run Godot import, Sky Fortress course and motion smoke tests, viewport capture, and full Episode E2E before marking the workstation upgrade verified. Keep all artifacts `DRAFT_ONLY / NOT_PUBLISHED`; PR #12 remains open and draft.
