@@ -1238,6 +1238,7 @@ def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_in
 
 def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) -> tuple[bool, str]:
     """Verify exported SRT/VTT cues match the timed caption manifest."""
+    import math
     import re
 
     if not isinstance(caption_info, dict):
