@@ -27,18 +27,28 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install media and narration tools
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+      - name: Install media, virtual display, and software OpenGL tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          sudo apt-get install -y xvfb libgl1-mesa-dri ffmpeg fonts-dejavu-core
+      - name: Import approved Godot hero project
+        run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Install project and renderer dependency
         run: |
           python -m pip install -e .
       - name: Create a test episode
         run: python -m factory create --episode "CI End-to-End Obby" --duration 48 --platforms youtube facebook tiktok
-      - name: Run all registered production departments with stable software renderer
+      - name: Run all registered production departments with the approved Godot hero renderer
         env:
-          FACTORY_RENDER_ENGINE: software
+          FACTORY_RENDER_ENGINE: godot
+          FACTORY_REQUIRE_APPROVED_HERO: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: python -m factory run --max-tasks 20
       - name: Verify creator-review state and release safeguards
         run: |
@@ -87,7 +97,11 @@ jobs:
           assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
-          assert "software-rendered" in render["visual_source"], render["visual_source"]
+          assert "Godot 4 original 3D hero" in render["visual_source"], render["visual_source"]
+          assert render["frame_rate"] == 18, render["frame_rate"]
+          assert (folder / "assets/godot_project/hero_profile.json").is_file()
+          hero_profile = json.loads((folder / "assets/godot_project/hero_profile.json").read_text())
+          assert hero_profile["profile_id"] == "roblox_challenge_ph_hero"
           assert (folder / "assets/godot_project/episode_script.json").is_file()
           assert render["audio_tracks_mixed"] == [
               "voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"
@@ -116,7 +130,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: CI SOFTWARE RENDER PREVIEW - DRAFT ONLY - NOT PUBLISHED
+          name: CI GODOT HERO RENDER PREVIEW - DRAFT ONLY - NOT PUBLISHED
           path: |
             episodes/E*_ci_end_to_end_obby/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
             episodes/E*_ci_end_to_end_obby/renders/render_manifest.json
