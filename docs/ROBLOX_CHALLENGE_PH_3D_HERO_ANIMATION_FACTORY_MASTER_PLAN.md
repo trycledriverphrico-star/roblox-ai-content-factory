@@ -1434,3 +1434,12 @@ This is integrated software-render QA evidence, not a production Godot render. T
 - The CI fixture's platform copy is test data labelled “CI End-to-End Obby”; metadata presence/hashtag syntax and YouTube tags passed, but semantic accuracy/relevance for a real episode has not been proven. Thumbnail remains an SVG concept only and needs a platform-ready image export/review.
 - Audio QA verifies WAV decode, duration, activity, and clipping only. Full human listening for pronunciation, naturalness, synchronization, and mix balance remains required. Caption QA verifies cue structure/timing/export integrity only; word-level sync and phone readability remain required. Watermark/branding and semantic originality also remain unverified.
 - Keep the PR draft and unmerged. No merge, episode production, upload, scheduling, or publication. Workstation completion remains blocked on a real production Godot render plus motion/visual, audio, captions, branding, thumbnail, and platform-copy review.
+
+
+## Software-render fallback motion correction — 2026-12-31
+
+- Inspection of current-head E2E artifact `18333725096` confirmed that the 48-second MP4 was rendered by the legacy software-rendered 3D-style path, not by a live Godot viewport. The sampled frames showed the hero's body/limbs staying nearly upright while the camera and course changed. The artifact is technical evidence only and is not creator-ready.
+- Updated `scripts/render_3d_final.py` with deterministic articulated takeoff/airborne/landing/recovery poses. The renderer now rotates the torso, head, arms, and legs independently through each platform-jump cycle, so hero silhouette changes are explicit rather than inferred from camera motion.
+- Added a regression test in `tests/test_render_engine.py` requiring at least four distinct pose signatures across the jump phases. This test is a minimum animation-regression check, not semantic or human visual approval.
+- This implementation and its test are committed; **new CI and a fresh rendered artifact are still required** before claiming the visual motion blocker is resolved. Continue to prefer the approved Godot 3D hero renderer for final-quality output; never silently treat the software fallback as an equivalent production render.
+- All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; creator playback, semantic visual review, audio listening, caption readability/sync, branding/watermark and platform-copy review remain required. No merge, upload, schedule, or publication is authorized.
