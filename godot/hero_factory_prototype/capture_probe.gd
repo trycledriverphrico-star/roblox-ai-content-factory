@@ -116,6 +116,8 @@ func _capture_sequence() -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var captured := window.get_texture().get_image()
+		# Godot's rendered viewport image uses a bottom-left GPU origin; normalize it to top-left video coordinates before encoding.
+		captured.flip_y()
 		if captured == null or captured.is_empty():
 			push_error("Viewport returned an empty image at frame %d" % frame_index)
 			quit(1)
