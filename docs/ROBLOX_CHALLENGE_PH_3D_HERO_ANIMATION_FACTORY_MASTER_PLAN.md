@@ -1645,3 +1645,14 @@ The latest Sky Fortress E2E run completed all 16 registered production tasks and
 - Expanded hero geometry tests to require unique signatures across a 40-episode test batch and verify the fingerprint covers visible design axes.
 - This strengthens per-episode originality evidence but is not a mathematical proof against all possible semantic duplicates across every historical episode; a persistent cross-run archive comparison and human visual review remain required.
 - No new episode was released. `DRAFT_ONLY / NOT_PUBLISHED` remains mandatory; PR #12 remains OPEN / Draft / unmerged.
+
+
+## 2027-01-01 — Latest workstation report correction and CI verification
+
+- Latest verified PR head at the time of this report: `6a25e7f777cf74cac07e50f86d46545808f4f4be`; PR #12 is OPEN / Draft / UNMERGED.
+- Episode End-to-End run `53054837911` completed SUCCESS on this head and produced review artifact `18367436499` (episode `E20261231_233210_7fcc`). Unit Tests run `53054837855` and Godot Smoke run `53054837924` also completed SUCCESS; the Godot viewport capture probe passed. The separate Godot production-render job was SKIPPED by workflow configuration, so no separate production-render job is claimed.
+- The E2E artifact contains a 48-second 720x1280, 30 FPS H.264/AAC MP4, narration/music/SFX WAV stems, and 10-cue SRT/VTT captions. Automated technical, audio-stem, caption-metadata, sampled-frame, and release-gate checks passed.
+- Human review remains REQUIRED for semantic hero/world/course originality, full playback and motion, voice pronunciation and mix, caption readability/synchronization, platform copy/hashtags, watermark, and branding. Pixel-hash comparison only reports pixel-distinct samples; it does not prove semantic originality.
+- The earlier QA note that tests.yml did not match this PR is stale: the current workflow includes `repair/**` push branches and `automation/**` pull-request base branches, matching this PR's source/base pattern. The successful Tests run above is the current evidence. Keep this trigger configuration under regression review.
+- A persistent cross-episode hero-signature registry and collision rejection are NOT implemented or verified yet. The current SHA-256 signature is deterministic per generated profile and a 40-profile test batch passed, but that is not historical archive collision prevention. Track this as an outstanding workstation upgrade before claiming cross-episode uniqueness.
+- Release remains `DRAFT_ONLY / NOT_PUBLISHED`; `release_blocked=true`; no upload, scheduling, publishing, merge, or release was performed. Creator approval and human review remain mandatory.
