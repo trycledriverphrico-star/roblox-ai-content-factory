@@ -1425,54 +1425,85 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
            f"Manifest reports {render_info.get('resolution')} and {reported_duration:.2f}s; expected 720x1280 and {expected_duration}s.")
 
     ffprobe = shutil.which("ffprobe")
+    ffmpeg = shutil.which("ffmpeg")
+    probe_valid = False
     if not ffprobe:
         record("ffprobe_streams", False, "ffprobe is unavailable; install FFmpeg before QA.")
+        record("audio_true_peak", False, "ffprobe is unavailable; decoded AAC true-peak verification cannot run.")
     else:
-        probe = subprocess.run(
+        probe, probe_error = _run_media_command(
             [ffprobe, "-v", "error", "-show_entries",
              "format=duration,size:stream=codec_type,width,height",
-             "-of", "json", str(video)],
-            check=True, capture_output=True, text=True,
+             "-of", "json", str(video)]
         )
-        details = json.loads(probe.stdout)
-        streams = details.get("streams", [])
-        video_stream = next((item for item in streams if item.get("codec_type") == "video"), None)
-        audio_stream = next((item for item in streams if item.get("codec_type") == "audio"), None)
-        actual_duration = float(details.get("format", {}).get("duration", 0))
-        actual_size = int(details.get("format", {}).get("size", 0))
-        valid = bool(video_stream and audio_stream
-                     and video_stream.get("width") == 720
-                     and video_stream.get("height") == 1280
-                     and actual_size > 100_000
-                     and abs(actual_duration - expected_duration) <= 1.0)
-        record("ffprobe_streams", valid,
-               f"Actual file: {actual_size} bytes, {actual_duration:.2f}s, "
-               f"video={video_stream}, audio={'present' if audio_stream else 'missing'}.")
-
-        ffmpeg = shutil.which("ffmpeg")
-        if not ffmpeg:
-            record("audio_true_peak", False, "ffmpeg is unavailable; decoded AAC true-peak verification cannot run.")
+        if probe is None:
+            record("ffprobe_streams", False, probe_error)
+            record("audio_true_peak", False, "Audio peak check skipped because ffprobe failed.")
         else:
-            peak_check = subprocess.run(
-                [ffmpeg, "-hide_banner", "-i", str(video), "-filter_complex",
-                 "ebur128=peak=true", "-f", "null", "-"],
-                check=True, capture_output=True, text=True,
-            )
-            import re
-            peak_match = re.search(
-                r"True peak:\s*Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS",
-                peak_check.stderr,
-                flags=re.DOTALL,
-            )
-            true_peak_dbfs = float(peak_match.group(1)) if peak_match else None
-            peak_valid = true_peak_dbfs is not None and true_peak_dbfs <= -1.0
-            record(
-                "audio_true_peak",
-                peak_valid,
-                f"Decoded AAC true peak: {true_peak_dbfs:.1f} dBFS (required <= -1.0 dBFS)."
-                if true_peak_dbfs is not None else
-                "Could not parse decoded AAC true-peak measurement; audio gate fails closed.",
-            )
+            try:
+                details = json.loads(probe.stdout)
+                if not isinstance(details, dict):
+                    raise ValueError("ffprobe output must be a JSON object")
+                streams = details.get("streams")
+                format_info = details.get("format")
+                if not isinstance(streams, list) or not isinstance(format_info, dict):
+                    raise ValueError("ffprobe output is missing valid streams or format metadata")
+                video_stream = next(
+                    (item for item in streams if isinstance(item, dict) and item.get("codec_type") == "video"),
+                    None,
+                )
+                audio_stream = next(
+                    (item for item in streams if isinstance(item, dict) and item.get("codec_type") == "audio"),
+                    None,
+                )
+                actual_duration = float(format_info.get("duration", "nan"))
+                actual_size = int(format_info.get("size", 0))
+                if not math.isfinite(actual_duration):
+                    raise ValueError("ffprobe duration is not finite")
+                probe_valid = bool(
+                    video_stream and audio_stream
+                    and video_stream.get("width") == 720
+                    and video_stream.get("height") == 1280
+                    and actual_size > 100_000
+                    and abs(actual_duration - expected_duration) <= 1.0
+                )
+                record(
+                    "ffprobe_streams", probe_valid,
+                    f"Actual file: {actual_size} bytes, {actual_duration:.2f}s, "
+                    f"video={video_stream}, audio={'present' if audio_stream else 'missing'}.",
+                )
+            except (TypeError, ValueError, OverflowError, json.JSONDecodeError) as exc:
+                record("ffprobe_streams", False, f"Malformed ffprobe output: {type(exc).__name__}: {exc}")
+                record("audio_true_peak", False, "Audio peak check skipped because ffprobe metadata was invalid.")
+            if probe_valid:
+                if not ffmpeg:
+                    record("audio_true_peak", False, "ffmpeg is unavailable; decoded AAC true-peak verification cannot run.")
+                else:
+                    peak_check, peak_error = _run_media_command(
+                        [ffmpeg, "-hide_banner", "-i", str(video), "-filter_complex",
+                         "ebur128=peak=true", "-f", "null", "-"]
+                    )
+                    if peak_check is None:
+                        record("audio_true_peak", False, peak_error)
+                    else:
+                        import re
+                        peak_match = re.search(
+                            r"True peak:\s*Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS",
+                            peak_check.stderr,
+                            flags=re.DOTALL,
+                        )
+                        try:
+                            true_peak_dbfs = float(peak_match.group(1)) if peak_match else None
+                        except (TypeError, ValueError, OverflowError):
+                            true_peak_dbfs = None
+                        peak_valid = true_peak_dbfs is not None and math.isfinite(true_peak_dbfs) and true_peak_dbfs <= -1.0
+                        record(
+                            "audio_true_peak",
+                            peak_valid,
+                            f"Decoded AAC true peak: {true_peak_dbfs:.1f} dBFS (required <= -1.0 dBFS)."
+                            if true_peak_dbfs is not None else
+                            "Could not parse decoded AAC true-peak measurement; audio gate fails closed.",
+                        )
     cues = caption_info.get("cues", [])
     cue_valid = isinstance(cues, list) and bool(cues) and all(
         isinstance(cue, dict)
