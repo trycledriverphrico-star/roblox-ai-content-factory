@@ -282,3 +282,8 @@ This is integrated software-render QA evidence, not a production Godot render. T
 - Separate Godot smoke artifact `18332687725` contains a real 12-frame 720×1280 Godot viewport capture and contact sheet. It verifies the Sky Fortress scene starts and renders changing frames, but is not a full 48-second production render and does not replace a full motion/semantic review.
 - The E2E final artifact is explicitly labelled software-rendered, not live Godot capture. The full Godot production render job remains manual-dispatch-only and was skipped in the automated E2E run. Keep this as an open production-readiness gate.
 - Continue requiring creator playback and listening, detailed semantic hero/world review, mobile caption readability and sync, watermark/branding and thumbnail review, and episode-specific platform copy/hashtag review. Release remains `DRAFT_ONLY / NOT_PUBLISHED`; no public actions were invoked.
+
+
+## One-shot production Godot render gate — 2026-12-31
+
+The production Godot render is no longer blocked solely by the absence of a workflow-dispatch action in the connected GitHub controls. The Episode End-to-End workflow now supports a one-shot pull_request label trigger for the repository owner using the exact existing enhancement label, while retaining the manual workflow_dispatch route. The trigger is limited to the labeled event, so normal PR updates do not repeatedly launch the heavy render. Remove the label after dispatch; the running job remains protected by the shared non-cancelling Godot render concurrency group. The full render and specialist QA remain mandatory, and all outputs stay DRAFT_ONLY / NOT_PUBLISHED. No merge or public action is authorized.
