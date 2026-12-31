@@ -33,8 +33,8 @@ WORKER_ROLES = [
     ("render_engineer", "Godot / Render Engineer", "render", "PARTIAL"),
     ("visual_qa", "Visual QA / Continuity Auditor", "visual_qa", "PARTIAL"),
     ("audio_qa", "Audio QA Auditor", "audio_qa", "PARTIAL"),
-    ("caption_metadata_qa", "Caption and Metadata Auditor", "qa", "PARTIAL"),
-    ("release_gatekeeper", "Release Safety Officer", "release", "PARTIAL"),
+    ("caption_metadata_qa", "Caption and Metadata Auditor", "caption_metadata_qa", "PARTIAL"),
+    ("release_gatekeeper", "Release Safety Officer", "release_gatekeeper", "PARTIAL"),
     ("analytics_analyst", "Analytics and Learning Analyst", "analytics", "PARTIAL"),
 ]
 
