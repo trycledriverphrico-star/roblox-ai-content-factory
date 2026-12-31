@@ -227,6 +227,34 @@ class RuntimeTests(unittest.TestCase):
             self.assertFalse(valid)
             self.assertIn("near-silent", detail)
 
+    def test_voice_manifest_rejects_coerced_script_scene_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            voice = folder / "voice"
+            voice.mkdir()
+            def write_audible_wav(path):
+                with wave.open(str(path), "wb") as output:
+                    output.setnchannels(1)
+                    output.setsampwidth(2)
+                    output.setframerate(22050)
+                    output.writeframes(struct.pack("<h", 500) * 2205)
+
+            write_audible_wav(voice / "narration.wav")
+            write_audible_wav(voice / "scene_01.wav")
+            info = {
+                "episode_id": "E_TEST",
+                "narration_file": "narration.wav",
+                "segments": [{
+                    "scene": 1, "file": "scene_01.wav",
+                    "start_seconds": 0, "audio_duration_seconds": 0.1,
+                }],
+            }
+            for invalid_scene in (1.9, True):
+                script = {"scenes": [{"scene": invalid_scene}]}
+                valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
+                self.assertFalse(valid)
+                self.assertIn("invalid scene identity", detail)
+
 
     def test_runs_ready_tasks_in_dependency_order_and_marks_review_state(self):
         with tempfile.TemporaryDirectory() as tmp:
