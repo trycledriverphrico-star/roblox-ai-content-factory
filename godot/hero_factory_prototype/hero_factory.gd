@@ -1608,7 +1608,7 @@ func _build_character() -> void:
 
 	# Permanent, camera-facing facial geometry. These features are deliberately
 	# created after hair/headwear so no episode accessory can cover the eyes,
-	# nose, or mouth. The face points toward -Z, the hero camera-facing side.
+	# nose, or mouth. The face points toward -Z, the hero camera-facing side. Facial geometry is seated just beyond the rounded head surface (head depth radius about 0.29); do not place facial parts at the old detached -0.56 to -0.63 depth.
 	var eye_white := _mat(Color(0.985, 0.99, 1.0))
 	var pupil_mat := _mat(Color(0.012, 0.018, 0.035))
 	var nose_mat := _skin_material(_hero_color("skin", Color(0.94, 0.66, 0.43)))
@@ -1623,7 +1623,7 @@ func _build_character() -> void:
 		sclera_mesh.rings = 12
 		eye_sclera.mesh = sclera_mesh
 		eye_sclera.scale = Vector3(0.105, 0.085, 0.045)
-		eye_sclera.position = Vector3(eye_side * 0.16, 0.405, -0.566)
+		eye_sclera.position = Vector3(eye_side * 0.16, 0.405, -0.305)
 		eye_sclera.material_override = eye_white
 		head.add_child(eye_sclera)
 		var pupil := MeshInstance3D.new()
@@ -1635,7 +1635,7 @@ func _build_character() -> void:
 		pupil_mesh.rings = 10
 		pupil.mesh = pupil_mesh
 		pupil.scale = Vector3(0.043, 0.052, 0.026)
-		pupil.position = Vector3(eye_side * 0.16, 0.402, -0.611)
+		pupil.position = Vector3(eye_side * 0.16, 0.402, -0.355)
 		pupil.material_override = pupil_mat
 		head.add_child(pupil)
 		# Bright catchlights give the eyes a lively, focused expression.
@@ -1648,7 +1648,7 @@ func _build_character() -> void:
 		glint_mesh.rings = 8
 		eye_glint.mesh = glint_mesh
 		eye_glint.scale = Vector3(0.022, 0.024, 0.014)
-		eye_glint.position = Vector3(eye_side * 0.16 - 0.018, 0.426, -0.635)
+		eye_glint.position = Vector3(eye_side * 0.16 - 0.018, 0.426, -0.382)
 		eye_glint.material_override = eye_white
 		head.add_child(eye_glint)
 	var nose := MeshInstance3D.new()
@@ -1660,17 +1660,17 @@ func _build_character() -> void:
 	nose_mesh.rings = 10
 	nose.mesh = nose_mesh
 	nose.scale = Vector3(0.052, 0.065, 0.052)
-	nose.position = Vector3(0.0, 0.285, -0.595)
+	nose.position = Vector3(0.0, 0.285, -0.325)
 	nose.material_override = nose_mat
 	head.add_child(nose)
 	# Friendly open smile with clearly visible upper teeth and a subtle tongue.
-	_box(head, "FaceSmileOpen", Vector3(0.235, 0.105, 0.045), Vector3(0.0, 0.155, -0.605), mouth_mat)
-	_box(head, "FaceSmileTeeth", Vector3(0.188, 0.036, 0.018), Vector3(0.0, 0.190, -0.635), eye_white)
-	_box(head, "FaceSmileTongue", Vector3(0.105, 0.018, 0.012), Vector3(0.0, 0.120, -0.635), _mat(Color(0.92, 0.28, 0.38)))
+	_box(head, "FaceSmileOpen", Vector3(0.235, 0.105, 0.045), Vector3(0.0, 0.155, -0.335), mouth_mat)
+	_box(head, "FaceSmileTeeth", Vector3(0.188, 0.036, 0.018), Vector3(0.0, 0.190, -0.365), eye_white)
+	_box(head, "FaceSmileTongue", Vector3(0.105, 0.018, 0.012), Vector3(0.0, 0.120, -0.365), _mat(Color(0.92, 0.28, 0.38)))
 	# Slight raised smile corners keep the expression readable at a distance.
 	for smile_side in [-1.0, 1.0]:
 		_joint_sphere(head, "FaceSmileCornerLeft" if smile_side < 0.0 else "FaceSmileCornerRight",
-			Vector3(smile_side * 0.112, 0.185, -0.612), 0.025, mouth_mat)
+			Vector3(smile_side * 0.112, 0.185, -0.345), 0.025, mouth_mat)
 	# Face details are opaque; the only intentionally translucent part of the
 	# head is the optional diving-helmet shell, never skin, eyes, or body parts.
 
