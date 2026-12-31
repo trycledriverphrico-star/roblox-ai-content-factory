@@ -99,12 +99,34 @@ jobs:
           assert voice["offline"] is False, voice
           assert "Godot 4 original 3D hero" in render["visual_source"], render["visual_source"]
           assert render["frame_rate"] == 30, render["frame_rate"]
-          assert (folder / "assets/godot_project/hero_profile.json").is_file()
-          hero_profile = json.loads((folder / "assets/godot_project/hero_profile.json").read_text())
+          hero_profile_path = folder / "assets/godot_project/episode_hero_profile.json"
+          world_profile_path = folder / "assets/godot_project/episode_world_profile.json"
+          hero_instance_path = folder / "assets/godot_project/hero_instance.json"
+          asset_manifest_path = folder / "assets/asset_manifest.json"
+          assert hero_profile_path.is_file(), f"Episode-specific hero profile missing: {hero_profile_path}"
+          assert world_profile_path.is_file(), f"Episode-specific world profile missing: {world_profile_path}"
+          assert hero_instance_path.is_file(), f"Episode hero instance missing: {hero_instance_path}"
+          assert asset_manifest_path.is_file(), f"Asset manifest missing: {asset_manifest_path}"
+          hero_profile = json.loads(hero_profile_path.read_text())
+          world_profile = json.loads(world_profile_path.read_text())
+          hero_instance = json.loads(hero_instance_path.read_text())
+          asset_manifest = json.loads(asset_manifest_path.read_text())
           assert hero_profile["profile_id"] == f"episode_hero_{manifest['episode_id']}"
           assert hero_profile["approval"]["scope"] == "episode_specific_original_design"
+          assert hero_profile["approval"]["reuse_across_all_episodes"] is False
           assert hero_profile["constraints"]["episode_specific_design"] is True
-          world_profile = json.loads((folder / "assets/godot_project/episode_world_profile.json").read_text())
+          assert hero_profile["constraints"]["palette_only_variation_forbidden"] is True
+          assert hero_profile["design"]["hair_style"]
+          assert hero_profile["design"]["headwear"]
+          assert hero_profile["design"]["outfit_silhouette"]
+          assert hero_instance["profile_id"] == hero_profile["profile_id"]
+          assert hero_instance["episode_id"] == manifest["episode_id"]
+          assert hero_instance["generation"] == "fresh_episode_specific_procedural_3d_design"
+          assert hero_instance["reuse_previous_render"] is False
+          assert asset_manifest["hero"]["profile_id"] == hero_profile["profile_id"]
+          assert asset_manifest["hero"]["design_profile"] == "episode_hero_profile.json"
+          assert asset_manifest["environment"]["world_profile"] == "episode_world_profile.json"
+          assert world_profile["episode_id"] == manifest["episode_id"]
           assert world_profile["theme"] == "sky_fortress", world_profile
           assert world_profile["reuse_previous_course"] is False
           assert (folder / "assets/godot_project/episode_script.json").is_file()
@@ -143,6 +165,14 @@ jobs:
             episodes/E*_ci_end_to_end_sky_fortress/qa/qa_report.md
             episodes/E*_ci_end_to_end_sky_fortress/qa/visual_identity_comparison.json
             episodes/E*_ci_end_to_end_sky_fortress/qa/visual_qa_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/assets/asset_manifest.json
+            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/episode_hero_profile.json
+            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/episode_world_profile.json
+            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/hero_instance.json
+            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/episode_script.json
+            episodes/E*_ci_end_to_end_sky_fortress/scenes/scene_plan.json
+            episodes/E*_ci_end_to_end_sky_fortress/story/story.json
+            episodes/E*_ci_end_to_end_sky_fortress/script/script.json
             episodes/E*_ci_end_to_end_sky_fortress/qa/audio_qa_report.json
             episodes/E*_ci_end_to_end_sky_fortress/qa/caption_metadata_qa_report.json
             episodes/E*_ci_end_to_end_sky_fortress/release/release_gatekeeper_report.json
