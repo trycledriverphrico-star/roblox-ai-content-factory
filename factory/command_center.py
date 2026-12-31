@@ -121,8 +121,16 @@ def validate(folder: Path) -> list[str]:
     if not isinstance(brief.get("duration_seconds"), int) or not 15 <= brief["duration_seconds"] <= 180:
         errors.append("Brief duration_seconds must be an integer from 15 to 180.")
     if brief.get("aspect_ratio") != "9:16": errors.append("Expected 9:16 aspect ratio.")
-    if not m.get("release", {}).get("approval_required", False):
-        errors.append("Publishing approval gate must remain enabled.")
+    release = m.get("release")
+    if not isinstance(release, dict):
+        errors.append("Release approval manifest must be an object.")
+    else:
+        if release.get("state") not in {"NOT_PUBLISHED", "DRAFT_ONLY"}:
+            errors.append("Release state must remain DRAFT_ONLY / NOT_PUBLISHED.")
+        if release.get("approval_required") is not True:
+            errors.append("Publishing approval gate must remain explicitly enabled.")
+        if release.get("approved") is not False:
+            errors.append("Creator approval must remain false until explicit human review.")
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
                  "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         if not (folder / name).is_dir(): errors.append(f"Missing workspace folder: {name}")

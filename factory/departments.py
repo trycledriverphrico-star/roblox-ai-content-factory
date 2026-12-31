@@ -1398,8 +1398,45 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     return ["qa/qa_report.json", "qa/qa_report.md"]
 
 
+def _release_platform_copy(story: dict[str, Any], platform: str) -> dict[str, Any]:
+    """Build episode-aware platform copy without borrowing another episode's plot."""
+    title = str(story.get("title") or "Roblox Challenge").strip()
+    logline = str(story.get("logline") or title).strip()
+    premise = str(story.get("premise") or logline).strip()
+    theme = str(story.get("world_theme") or "").strip().lower()
+    theme_tags = {
+        "lava_obby": ["#LavaObby", "#ObbyChallenge"],
+        "underwater_temple": ["#UnderwaterAdventure", "#TempleObby"],
+        "sky_fortress": ["#SkyIsland", "#AdventureChallenge"],
+    }.get(theme, ["#GamingChallenge"])
+    common = ["#Roblox", "#RobloxChallengePH"]
+    if platform == "youtube":
+        return {
+            "title": f"{title} | Roblox Challenge PH"[:95],
+            "description": f"{logline} {premise} Original family-friendly animation from ROBLOX CHALLENGE PH.",
+            "hashtags": ["#Shorts", *common, *theme_tags],
+            "tags": [
+                "Roblox", "Roblox Challenge PH", "Gaming Challenge",
+                "Family Friendly Animation", *[tag.lstrip("#") for tag in theme_tags],
+            ],
+        }
+    if platform == "facebook":
+        return {
+            "title": title[:95],
+            "description": f"{premise} Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
+            "hashtags": ["#FacebookReels", *common, *theme_tags],
+        }
+    if platform == "tiktok":
+        return {
+            "title": f"Can You Beat {title}?"[:95],
+            "description": f"{logline} Which part of {title} would you try first? Follow for the next original animated challenge.",
+            "hashtags": ["#TikTokGaming", *common, *theme_tags],
+        }
+    raise ValueError(f"Unsupported release platform: {platform}")
+
+
 def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Prepare a creator-review package; never upload, schedule, or publish."""
+    """Prepare episode-aware creator-review metadata; never upload, schedule, or publish."""
     qa_path = folder / "qa" / "qa_report.json"
     story_path = folder / "story" / "story.json"
     script_path = folder / "script" / "script.json"
@@ -1411,47 +1448,21 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
     story = json.loads(story_path.read_text(encoding="utf-8"))
     script = json.loads(script_path.read_text(encoding="utf-8"))
     allowed = {"youtube", "facebook", "tiktok"}
-    requested_platforms = manifest.get("brief", {}).get("platforms", [])
-    if not requested_platforms or any(item not in allowed for item in requested_platforms):
-        raise ValueError("Release platforms must be selected from youtube, facebook, and tiktok.")
-    # The channel's standing distribution plan covers all three creator-owned
-    # destinations. Prepare metadata for each, while still requiring the creator
-    # to select the actual account/destination and approve each action manually.
-    platforms = ["youtube", "facebook", "tiktok"]
+    brief = manifest.get("brief", {})
+    requested_platforms = brief.get("platforms", []) if isinstance(brief, dict) else []
+    if not isinstance(requested_platforms, list) or not requested_platforms or any(
+        not isinstance(item, str) or item.lower() not in allowed for item in requested_platforms
+    ):
+        raise ValueError("Platforms must be selected from youtube, facebook, and tiktok.")
+    platforms = list(dict.fromkeys(item.lower() for item in requested_platforms))
     title = str(manifest.get("title") or story.get("title") or "Untitled episode").strip()
-    logline = str(story.get("logline", "")).strip()
-    premise = str(story.get("premise", "")).strip()
-    # Platform-specific copy is intentionally adapted to each feed rather
-    # than cloning identical metadata across all destinations.
-    platform_copy = {
-        "youtube": {
-            "title": "Can You Save This Sky Island? | Wind Key Challenge",
-            "description": f"{logline} Find all three wind keys, solve the beacon puzzle, and reveal the hidden sky garden. Original family-friendly 3D animation from ROBLOX CHALLENGE PH.",
-            "hashtags": ["#Shorts", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#GamingShorts"],
-            "tags": [
-                "Roblox", "Roblox Challenge PH", "Roblox Obby", "Obby Challenge",
-                "Gaming Challenge", "Roblox Philippines", "Wind Key Challenge",
-                "Sky Island Rescue",
-            ],
-        },
-        "facebook": {
-            "title": "The Last Wind Beacon: Sky Island Rescue",
-            "description": f"{premise} Watch the explorer restore the beacon and discover the secret garden. Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
-            "hashtags": ["#FacebookReels", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#FamilyFriendly"],
-        },
-        "tiktok": {
-            "title": "3 Wind Keys. 1 Fading Beacon. Can You Save It?",
-            "description": f"{logline} Which wind key station would you visit first? Follow for the next original animated challenge.",
-            "hashtags": ["#TikTokGaming", "#Roblox", "#RobloxChallengePH", "#GamingChallenge", "#SkyIsland"],
-        },
-    }
     platforms_data = {}
     for platform in platforms:
-        copy = platform_copy[platform]
+        copy = _release_platform_copy(story, platform)
         platforms_data[platform] = {
-            "title": copy["title"][:95],
+            "title": copy["title"],
             "description": copy["description"],
-            "hashtags": [f"#{tag.lstrip('#')}" for tag in copy["hashtags"]],
+            "hashtags": copy["hashtags"],
             **({"tags": list(copy["tags"])} if "tags" in copy else {}),
             "video_file": "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
             "caption_files": ["captions/captions.srt", "captions/captions.vtt"],
@@ -1493,7 +1504,6 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
     ]
     _write_text(folder / "release" / "CREATOR_REVIEW_CHECKLIST.md", "\n".join(checklist))
     return ["release/release_package.json", "release/CREATOR_REVIEW_CHECKLIST.md"]
-
 
 def run_analytics(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Create a measurement template; never fabricate metrics or access platform accounts."""

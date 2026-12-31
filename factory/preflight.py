@@ -72,8 +72,21 @@ def preflight_manifest(manifest: dict[str, Any]) -> None:
     errors = validate_task_graph(manifest)
     if errors:
         raise ValueError("WORKSTATION PREFLIGHT FAILED:\n- " + "\n- ".join(errors))
-    release = manifest.get("release", {})
-    if isinstance(release, dict) and release.get("state") not in (None, "NOT_PUBLISHED", "DRAFT_ONLY"):
+    release = manifest.get("release")
+    if not isinstance(release, dict):
+        raise ValueError("WORKSTATION PREFLIGHT FAILED: release approval manifest is missing or invalid.")
+    if release.get("state") not in {"NOT_PUBLISHED", "DRAFT_ONLY"}:
         raise ValueError("WORKSTATION PREFLIGHT FAILED: release state must remain DRAFT_ONLY / NOT_PUBLISHED.")
-    if isinstance(release, dict) and release.get("approval_required") is False:
-        raise ValueError("WORKSTATION PREFLIGHT FAILED: creator approval gate cannot be disabled.")
+    if release.get("approval_required") is not True:
+        raise ValueError("WORKSTATION PREFLIGHT FAILED: explicit creator approval is required.")
+    if release.get("approved") is not False:
+        raise ValueError("WORKSTATION PREFLIGHT FAILED: creator approval must remain false until explicit human review.")
+    platform_states = release.get("platforms", {})
+    if not isinstance(platform_states, dict):
+        raise ValueError("WORKSTATION PREFLIGHT FAILED: release platform states must be an object.")
+    forbidden_states = {"UPLOADED", "SCHEDULED", "PUBLISHED", "RELEASED"}
+    for platform, details in platform_states.items():
+        if not isinstance(details, dict):
+            raise ValueError(f"WORKSTATION PREFLIGHT FAILED: invalid release state for {platform}.")
+        if str(details.get("status", "")).upper() in forbidden_states:
+            raise ValueError(f"WORKSTATION PREFLIGHT FAILED: {platform} cannot be uploaded, scheduled, or published by the workstation.")

@@ -15,6 +15,7 @@ class RuntimeTests(unittest.TestCase):
         manifest = {
             "episode_id": "E_TEST",
             "status": "IN_PROGRESS",
+            "release": {"state": "NOT_PUBLISHED", "approval_required": True, "approved": False, "platforms": {}},
             "tasks": [
                 {"id": "first", "depends_on": [], "status": "pending", "attempts": 0},
                 {"id": "second", "depends_on": ["first"], "status": "pending", "attempts": 0},
