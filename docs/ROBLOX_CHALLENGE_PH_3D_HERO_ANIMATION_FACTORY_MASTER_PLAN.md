@@ -1607,3 +1607,12 @@ The latest Sky Fortress E2E run completed all 16 registered production tasks and
 - Qualified the caption-panel member through `self` and used the explicit `set_visible(false)` method during initialization. Caption visibility remains controlled by `_set_caption()` and still hides the panel during cue gaps.
 - This is a targeted syntax/initialization repair only. No tests, originality checks, human review requirements, or release gates were weakened.
 - Re-run Godot import, Sky Fortress course and motion smoke tests, viewport capture, and full Episode E2E before marking the workstation upgrade verified. Keep all artifacts `DRAFT_ONLY / NOT_PUBLISHED`; PR #12 remains open and draft.
+
+
+## 2027-01-01 — Workstation E2E verification and creator-review handoff
+
+- Corrected Godot caption-panel initialization is now validated on head `497a80988b2fa89f808281c9f02567eab7d158b9`: Unit Tests run `53050128786` passed; Godot Smoke Tests run `53050128797` passed, including hero motion/course smoke and real viewport capture; Episode E2E run `53050128796` passed all production departments, creator-review state checks, and artifact preservation.
+- Preserved artifact `18365701055` (episode `E20261231_224405_0d66`): final MP4 is present and ffprobe-confirmed H.264/AAC, 720x1280 portrait, 30 fps, 48 seconds; SRT/VTT each contain 10 cues; narration, music and SFX stems are present. Technical QA, audio-signal QA, caption metadata QA, visual pixel-difference QA, and release gatekeeper all report PASSED.
+- The viewport/contact-sheet spot check confirms the block-style hero and floating-island scenes render. This is not a complete playback review. Pronunciation/mix, full-motion continuity, semantic hero/world originality, caption readability/synchronization, branding/watermark, and final platform copy still require creator review; automated pixel comparison explicitly does not prove semantic originality.
+- Release package remains `DRAFT_ONLY / NOT_PUBLISHED`; `episode.json` is `AWAITING_CREATOR_REVIEW`, approval is false, platform actions are manual-only, and no public action was invoked. PR #12 remains OPEN / Draft / unmerged.
+- Workstation CI/E2E verification is green, but production acceptance and new-episode production remain on hold until the creator completes the required human review and explicitly approves the next step. Do not weaken QA or release gates.
