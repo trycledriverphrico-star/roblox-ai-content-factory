@@ -57,7 +57,7 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          episodes = sorted(Path("episodes").glob("E*_ci_end_to_end_obby"))
+          episodes = sorted(Path("episodes").glob("E*_ci_end_to_end_sky_fortress"))
           assert episodes, "Episode workspace was not created"
           folder = episodes[-1]
           manifest = json.loads((folder / "episode.json").read_text())
@@ -138,23 +138,23 @@ jobs:
           name: CI GODOT HERO RENDER PREVIEW - DRAFT ONLY - NOT PUBLISHED
           path: |
             episodes/E*_ci_end_to_end_sky_fortress/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
-            episodes/E*_ci_end_to_end_obby/renders/render_manifest.json
-            episodes/E*_ci_end_to_end_obby/qa/qa_report.json
-            episodes/E*_ci_end_to_end_obby/qa/qa_report.md
-            episodes/E*_ci_end_to_end_obby/qa/visual_identity_comparison.json
-            episodes/E*_ci_end_to_end_obby/qa/visual_qa_report.json
-            episodes/E*_ci_end_to_end_obby/qa/audio_qa_report.json
-            episodes/E*_ci_end_to_end_obby/qa/caption_metadata_qa_report.json
-            episodes/E*_ci_end_to_end_obby/release/release_gatekeeper_report.json
-            episodes/E*_ci_end_to_end_obby/captions/captions.srt
-            episodes/E*_ci_end_to_end_obby/captions/captions.vtt
-            episodes/E*_ci_end_to_end_obby/captions/caption_manifest.json
-            episodes/E*_ci_end_to_end_obby/release/release_package.json
-            episodes/E*_ci_end_to_end_obby/voice/voice_manifest.json
-            episodes/E*_ci_end_to_end_obby/audio/audio_manifest.json
-            episodes/E*_ci_end_to_end_obby/voice/narration.wav
-            episodes/E*_ci_end_to_end_obby/audio/music_bed.wav
-            episodes/E*_ci_end_to_end_obby/audio/jump_and_reveal_sfx.wav
+            episodes/E*_ci_end_to_end_sky_fortress/renders/render_manifest.json
+            episodes/E*_ci_end_to_end_sky_fortress/qa/qa_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/qa/qa_report.md
+            episodes/E*_ci_end_to_end_sky_fortress/qa/visual_identity_comparison.json
+            episodes/E*_ci_end_to_end_sky_fortress/qa/visual_qa_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/qa/audio_qa_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/qa/caption_metadata_qa_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/release/release_gatekeeper_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/captions/captions.srt
+            episodes/E*_ci_end_to_end_sky_fortress/captions/captions.vtt
+            episodes/E*_ci_end_to_end_sky_fortress/captions/caption_manifest.json
+            episodes/E*_ci_end_to_end_sky_fortress/release/release_package.json
+            episodes/E*_ci_end_to_end_sky_fortress/voice/voice_manifest.json
+            episodes/E*_ci_end_to_end_sky_fortress/audio/audio_manifest.json
+            episodes/E*_ci_end_to_end_sky_fortress/voice/narration.wav
+            episodes/E*_ci_end_to_end_sky_fortress/audio/music_bed.wav
+            episodes/E*_ci_end_to_end_sky_fortress/audio/jump_and_reveal_sfx.wav
           if-no-files-found: warn
           retention-days: 7
 
