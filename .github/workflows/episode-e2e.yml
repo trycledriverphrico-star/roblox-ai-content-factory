@@ -51,6 +51,10 @@ jobs:
           folder = episodes[-1]
           manifest = json.loads((folder / "episode.json").read_text())
           qa = json.loads((folder / "qa/qa_report.json").read_text())
+          visual_qa = json.loads((folder / "qa/visual_qa_report.json").read_text())
+          audio_qa = json.loads((folder / "qa/audio_qa_report.json").read_text())
+          caption_metadata_qa = json.loads((folder / "qa/caption_metadata_qa_report.json").read_text())
+          gatekeeper = json.loads((folder / "release/release_gatekeeper_report.json").read_text())
           render = json.loads((folder / "renders/render_manifest.json").read_text())
           voice = json.loads((folder / "voice/voice_manifest.json").read_text())
           captions = json.loads((folder / "captions/caption_manifest.json").read_text())
@@ -65,6 +69,11 @@ jobs:
           assert qa["creator_review_status"] == "REQUIRED", qa
           assert qa["human_review_required"] is True, qa
           assert qa["release_blocked"] is True, qa
+          for specialist in (visual_qa, audio_qa, caption_metadata_qa, gatekeeper):
+              assert specialist["status"] == "PASSED", specialist
+              assert specialist["episode_id"] == manifest["episode_id"], specialist
+          assert gatekeeper["public_actions_invoked"] is False, gatekeeper
+          assert gatekeeper["release_state"] == "DRAFT_ONLY / NOT_PUBLISHED", gatekeeper
           assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
@@ -102,6 +111,11 @@ jobs:
             episodes/E*_ci_end_to_end_obby/renders/render_manifest.json
             episodes/E*_ci_end_to_end_obby/qa/qa_report.json
             episodes/E*_ci_end_to_end_obby/qa/qa_report.md
+            episodes/E*_ci_end_to_end_obby/qa/visual_identity_comparison.json
+            episodes/E*_ci_end_to_end_obby/qa/visual_qa_report.json
+            episodes/E*_ci_end_to_end_obby/qa/audio_qa_report.json
+            episodes/E*_ci_end_to_end_obby/qa/caption_metadata_qa_report.json
+            episodes/E*_ci_end_to_end_obby/release/release_gatekeeper_report.json
             episodes/E*_ci_end_to_end_obby/captions/captions.srt
             episodes/E*_ci_end_to_end_obby/captions/captions.vtt
             episodes/E*_ci_end_to_end_obby/captions/caption_manifest.json
@@ -163,7 +177,7 @@ jobs:
         env:
           FACTORY_RENDER_ENGINE: godot
           FACTORY_REQUIRE_APPROVED_HERO: "1"
-        run: python -m factory run --max-tasks 12
+        run: python -m factory run --max-tasks 20
       - name: Verify full Godot MP4, audio, captions, QA and release safeguards
         run: |
           python - <<'PY'
