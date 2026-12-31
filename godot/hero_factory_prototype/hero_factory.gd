@@ -241,24 +241,24 @@ func _build_lighting_and_camera() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
-	environment.ambient_light_energy = 1.55 if underwater else (1.05 if sky_fortress else 0.88)
+	environment.ambient_light_energy = 1.35 if underwater else (0.88 if sky_fortress else 0.82)
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.28
-	environment.glow_bloom = 0.12
+	environment.glow_intensity = 0.18
+	environment.glow_bloom = 0.08
 	environment.glow_hdr_threshold = 1.15
 	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 1.18 if underwater else (1.10 if sky_fortress else 1.04)
+	environment.adjustment_brightness = 1.10 if underwater else (1.02 if sky_fortress else 1.00)
 	environment.adjustment_contrast = 1.08
-	environment.adjustment_saturation = 1.16
+	environment.adjustment_saturation = 1.08
 	environment_node.environment = environment
 	add_child(environment_node)
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else 1.35)
+	key_light.light_energy = 1.55 if underwater else (1.25 if sky_fortress else 1.20)
 	key_light.shadow_enabled = not underwater
 	key_light.directional_shadow_max_distance = 48.0
 	add_child(key_light)
@@ -267,14 +267,14 @@ func _build_lighting_and_camera() -> void:
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(0.0, 4.2, 3.0)
 	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else (Color(0.22, 0.68, 1.0) if sky_fortress else Color(0.12, 0.72, 1.0))
-	fill_light.light_energy = 1.9 if underwater else 1.1
+	fill_light.light_energy = 1.5 if underwater else 0.9
 	fill_light.omni_range = 15.0 if underwater else 10.0
 	add_child(fill_light)
 
 	var rim_light := OmniLight3D.new()
 	rim_light.position = Vector3(1.5, 3.6, -2.8)
 	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else (Color(1.0, 0.62, 0.22) if sky_fortress else Color(0.58, 0.22, 1.0))
-	rim_light.light_energy = 1.65 if underwater else 1.35
+	rim_light.light_energy = 1.4 if underwater else 1.1
 	rim_light.omni_range = 9.0
 	add_child(rim_light)
 
@@ -709,7 +709,7 @@ func _update_camera(delta: float) -> void:
 				# Reveal the garden while retaining the hero as the visual subject in the portrait frame.
 				sky_focus = hero_focus.lerp(garden_focus, 0.42)
 				offset = Vector3(7.0, 4.8, -8.4)
-		camera.fov = 56.0
+		camera.fov = 51.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
 		camera.look_at(sky_focus, Vector3.UP)
