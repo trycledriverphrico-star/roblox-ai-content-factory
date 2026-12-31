@@ -279,3 +279,7 @@ Every future worker, dependency-graph, QA, renderer, or release-safety change mu
 The first full 16-stage software-render CI run reached Caption & Metadata QA and correctly failed closed: generated `script/script.json` omitted `episode_id`, while the specialist QA worker requires the script identity to match the episode manifest. This was a production metadata contract defect, not a caption timing failure.
 
 The script producer now writes `episode_id` from the active episode manifest. A regression test generates a story and script through the real production handlers and asserts that identity is preserved. Keep the specialist identity check strict; do not weaken QA to accept missing or stale episode IDs. Re-run unit, Godot, and full Episode E2E checks after this fix. All release and human-review restrictions remain unchanged.
+
+## Platform packaging gate hardening — 2026-12-31
+
+The Release Safety Gatekeeper now validates that the release package contains exactly the platforms selected in the episode brief, and that every selected platform has a non-empty title, description, and valid hashtag list. YouTube additionally requires non-empty video tags. The end-to-end CI fixture selects YouTube, Facebook, and TikTok together and asserts all three metadata packages while retaining `MANUAL_ACTION_REQUIRED`, null destinations/privacy/schedule, and `DRAFT_ONLY / NOT_PUBLISHED`. This is metadata completeness QA only; the creator must still verify the final copy against the rendered episode and approve each destination separately.
