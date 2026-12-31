@@ -8,6 +8,10 @@ from typing import Any
 
 from .command_center import _now, _read_json, _write_json
 from .departments import HANDLERS
+from .qa_workers import run_audio_qa, run_visual_qa
+
+# Register dedicated QA specialists without changing creative/render handlers.
+HANDLERS.update({"visual_qa": run_visual_qa, "audio_qa": run_audio_qa})
 from .orchestrator import build_plan
 from .preflight import preflight_manifest
 
