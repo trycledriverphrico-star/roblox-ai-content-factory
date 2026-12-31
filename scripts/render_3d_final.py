@@ -60,7 +60,7 @@ def draw_frame(t):
     a,b=pts[seg],pts[seg+1]
     hx=a[0]+(b[0]-a[0])*u; hz=a[2]+(b[2]-a[2])*u
     hy=a[1]+(b[1]-a[1])*u+math.sin(u*math.pi)*1.75
-    cam=(hx-8,hy+6,hz+11); target=(hx,hy+0.5,hz)
+    cam=(hx-5.2,hy+4.0,hz+7.2); target=(hx,hy+0.62,hz)
     items=[]
     # lava basin
     items += box_faces((8,-1.05,-1.5),(24,.35,11),(255,65,18),cam,target)
