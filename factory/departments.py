@@ -1291,10 +1291,19 @@ def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) 
             if not path.is_file():
                 return False, f"Missing exported caption file: {filename}."
             exported_text = path.read_text(encoding="utf-8-sig")
+            if filename == "captions.vtt" and not exported_text.startswith("WEBVTT\\n"):
+                return False, "captions.vtt is missing its required WEBVTT header."
             matches = pattern.findall(exported_text)
             timing_lines = [line for line in exported_text.splitlines() if "-->" in line]
             if len(timing_lines) != len(matches):
                 return False, f"{filename} contains a malformed caption timing line."
+            if filename == "captions.srt":
+                cue_numbers = [
+                    int(line.strip()) for line in exported_text.splitlines()
+                    if re.fullmatch(r"\\d+", line.strip())
+                ]
+                if cue_numbers != list(range(1, len(matches) + 1)):
+                    return False, "captions.srt cue numbering is missing, duplicated, or out of order."
             actual = [(milliseconds(start), milliseconds(end), " ".join(line.split()))
                       for start, end, line in matches]
             if actual != expected:
