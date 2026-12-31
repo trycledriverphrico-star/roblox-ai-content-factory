@@ -217,3 +217,23 @@ All outputs remain DRAFT_ONLY / NOT_PUBLISHED. No merge, schedule, upload, or re
 - Do not claim an incident is fixed until the exact repaired commit has passed its required tests and the resulting outputs have been verified. Report uncertainty and blocked checks explicitly.
 - The workstation automation must follow this protocol on every scheduled or manually triggered run; it must not merely report an error and stop when a safe, deterministic repair is available.
 
+
+
+## Workstation specialist-worker build — 2026-12-31
+
+The workstation task graph now has 16 dependency-ordered stages. After render, three independent specialist checks run as separate tasks: Visual Continuity QA, Audio QA, and Caption & Metadata QA. The final technical QA task depends on all three; draft release packaging follows; the Release Safety Gatekeeper then independently verifies the current episode identity, all specialist QA reports, final technical QA, manual-only platform states, and the immutable `DRAFT_ONLY / NOT_PUBLISHED` boundary. Analytics is downstream of that gate.
+
+### Specialist evidence and limits
+- Visual QA writes `qa/visual_qa_report.json` and a sampled-frame comparison. Average-hash comparison detects near-duplicates only; it does not certify semantic hero/world continuity or motion quality.
+- Audio QA writes `qa/audio_qa_report.json` and validates the narration, music, and SFX WAV stems for decode, duration, activity, and clipping. It does not replace full human listening or mix-quality review.
+- Caption & Metadata QA writes `qa/caption_metadata_qa_report.json` and checks caption manifest/export integrity, cue timing/length, story metadata, script identity, and selected platforms. On-device readability and word-level sync still require creator review.
+- Release Safety Gatekeeper writes `release/release_gatekeeper_report.json`. Missing, failed, or wrong-episode specialist evidence blocks the gate. It has no upload, scheduling, publishing, or approval action.
+
+### CI and release verification
+- The software-render Episode E2E job runs the complete 16-stage task graph with a 20-task cap, asserts each specialist report and gatekeeper result, and preserves their reports in the review artifact.
+- The manual Godot render job also uses a 20-task cap so the expanded graph is not truncated.
+- A green software-render pipeline proves the deterministic Linux path and machine-checkable evidence only. Production Godot Movie Maker remains manual-only because its Linux capture environment has not been verified. Full MP4 playback, semantic originality, audio listening, caption readability, watermark/branding inspection, and creator approval remain required.
+- No merge, public upload, scheduling, or publication is authorized by this build. All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`.
+
+### Blueprint synchronization rule
+Every future worker, dependency-graph, QA, renderer, or release-safety change must update this blueprint and both ROBLOX master-plan documents in the same repair batch, with tests and CI evidence. Do not mark a worker ACTIVE or the workstation complete until its handler, task dependency, regression tests, and integrated evidence are verified.
