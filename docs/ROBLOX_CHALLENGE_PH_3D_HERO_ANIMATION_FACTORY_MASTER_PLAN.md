@@ -1547,8 +1547,10 @@ This is a visual art-direction correction, not proof of rendered quality. Re-run
 - This is an integration change, not a verified production pass. Fresh Python tests, Godot smoke/viewport checks, a full E2E Godot render, artifact inspection, and human playback/listening are required before workstation acceptance. PR #12 remains Draft and unmerged; no upload, scheduling, publishing, or release is authorized.
 
 
-## Godot viewport orientation normalization — 2026-12-31
+## Godot viewport orientation correction — 2026-12-31
 
-- Creator reported that the entire preview view was upside down. The defect is in the viewport-to-image capture boundary, not the camera's scene composition: the capture probe saved the GPU viewport image without converting its bottom-left origin to the top-left image/video coordinate convention.
-- Normalize every captured Godot viewport frame with `Image.flip_y()` immediately after `get_image()` and before JPG encoding. This corrects the complete scene and HUD together; do not rotate or mirror the camera or individual scene objects to compensate.
-- Added a source regression test requiring the vertical normalization at the capture boundary. Fresh Python tests, Godot viewport smoke capture, a full Godot render, and visual inspection of the resulting MP4 are required before accepting the fix. Keep all output `DRAFT_ONLY / NOT_PUBLISHED`; PR #12 remains Draft and unmerged.
+- Creator reported that the complete preview (scene, hero and HUD) was upside down.
+- Inspected the actual Godot viewport smoke artifact `18340225486` and its contact sheet: the captured title/caption text and scene were vertically inverted. The earlier assumption that this capture path required `Image.flip_y()` was incorrect.
+- Removed the extra `captured.flip_y()` from `capture_probe.gd`. In this `ViewportTexture.get_image()` path the returned image is already in display orientation; flipping it again inverted the whole frame.
+- Corrected the regression test to reject an extra vertical flip. A changing-frame smoke test alone does not prove correct orientation: inspect the new contact sheet and full encoded MP4 with readable upright HUD text before accepting.
+- The current smoke artifact is rejected. Require fresh Python tests, Godot headless/viewport capture, full Godot render, and visual inspection of the replacement artifact. Keep all output `DRAFT_ONLY / NOT_PUBLISHED`; PR #12 remains Draft/open/unmerged. No upload, schedule, publish, merge or release.

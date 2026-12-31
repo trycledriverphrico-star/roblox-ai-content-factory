@@ -203,7 +203,8 @@ class GodotRenderIntegrationTests(unittest.TestCase):
         source = source_path.read_text(encoding="utf-8")
         capture_line = "var captured := window.get_texture().get_image()"
         self.assertIn(capture_line, source)
-        self.assertRegex(source, r"var captured := window\.get_texture\(\)\.get_image\(\)\\n\\s*#.*\\n\\s*captured\.flip_y\(\)")
+        self.assertNotIn("captured.flip_y()", source, "The extra vertical flip inverts the captured Godot viewport.")
+        self.assertIn("var captured := window.get_texture().get_image()", source)
 
 
 if __name__ == "__main__":
