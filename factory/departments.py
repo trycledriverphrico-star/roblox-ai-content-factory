@@ -1303,9 +1303,12 @@ def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) 
             if len(timing_lines) != len(matches):
                 return False, f"{filename} contains a malformed caption timing line."
             if filename == "captions.srt":
+                exported_lines = exported_text.splitlines()
                 cue_numbers = [
-                    int(line.strip()) for line in exported_text.splitlines()
+                    int(line.strip())
+                    for index, line in enumerate(exported_lines[:-1])
                     if re.fullmatch(r"\d+", line.strip())
+                    and "-->" in exported_lines[index + 1]
                 ]
                 if cue_numbers != list(range(1, len(matches) + 1)):
                     return False, "captions.srt cue numbering is missing, duplicated, or out of order."
