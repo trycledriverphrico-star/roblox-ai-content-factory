@@ -162,6 +162,14 @@ func _update_hero(delta: float) -> void:
 	var finish: Vector3 = route[next_index]
 	var travel_progress := _ease_in_out(progress)
 	hero.position = start.lerp(finish, travel_progress)
+	# Give every route transfer a readable obby hop. The old straight-line
+	# interpolation drove the hero through foreground props and bridge details.
+	# A smooth clearance arc keeps the body above route-level geometry; the
+	# separate motion pose below supplies takeoff, airborne and landing articulation.
+	var route_hop_height := 0.92 if beat_index < 3 else 0.72
+	var riding_lift := beat_index == 3 and progress >= 0.42
+	if not riding_lift:
+		hero.position.y += sin(progress * PI) * route_hop_height
 	# During beat four, board and visibly ride the moving lift. The character's
 	# world position follows the lift platform instead of merely passing beside it.
 	if beat_index == 3 and animated_wind_lift != null:
@@ -170,11 +178,13 @@ func _update_hero(delta: float) -> void:
 		else:
 			var approach := clampf(progress / 0.42, 0.0, 1.0)
 			hero.position = start.lerp(animated_wind_lift.global_position, _ease_in_out(approach))
+			hero.position.y += sin(approach * PI) * 0.72
 	elif beat_index == 4:
 		# Leave the beacon landing and enter the garden instead of stopping
 		# on the same small platform beside the reveal props.
 		var garden_destination := route[6] + Vector3(4.6, 0.0, 0.0)
 		hero.position = start.lerp(garden_destination, travel_progress)
+		hero.position.y += sin(progress * PI) * route_hop_height
 		# Turn the hero toward the audience for the final welcome/celebration shot.
 		hero.rotation.y = 0.0
 	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
@@ -195,7 +205,15 @@ func _update_hero(delta: float) -> void:
 		motion_rate = 1.8
 	elif cue_state == "run":
 		motion_rate = 2.8
+	# Add a continuous secondary body rhythm while crossing the course. Keep
+	# collection/interact gestures readable, but remove the frozen mannequin feel.
+	var gait_phase := fposmod(progress * 2.0 + elapsed * 0.18, 1.0)
 	play_motion(cue_state, fposmod(elapsed * motion_rate, 1.0))
+	if progress > 0.04 and progress < 0.96 and not riding_lift:
+		torso.rotation.z += sin(gait_phase * TAU) * 0.045
+		head.rotation.x += sin(gait_phase * TAU + 0.7) * 0.035
+		left_shoulder.rotation.x += sin(gait_phase * TAU) * 0.12
+		right_shoulder.rotation.x -= sin(gait_phase * TAU) * 0.12
 	if cue_state == "climb" and not (beat_index == 3 and progress >= 0.42):
 		hero.position.y += sin(progress * PI * 2.0) * 0.12
 	elif cue_state == "dance":
