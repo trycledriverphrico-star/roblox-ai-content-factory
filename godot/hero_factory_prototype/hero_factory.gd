@@ -1602,6 +1602,55 @@ func _build_character() -> void:
 			_box(head, "TallQuiff", Vector3(0.36, 0.42, 0.34), Vector3(-0.12, 0.82, 0.02), hair)
 		"swept_back":
 			_box(head, "SweptBackHair", Vector3(0.72, 0.24, 0.50), Vector3(0.0, 0.68, 0.12), hair)
+
+	# Permanent, camera-facing facial geometry. These features are deliberately
+	# created after hair/headwear so no episode accessory can cover the eyes,
+	# nose, or mouth. The face points toward -Z, the hero camera-facing side.
+	var eye_white := _mat(Color(0.985, 0.99, 1.0))
+	var pupil_mat := _mat(Color(0.012, 0.018, 0.035))
+	var nose_mat := _skin_material(_hero_color("skin", Color(0.94, 0.66, 0.43)))
+	var mouth_mat := _mat(Color(0.12, 0.035, 0.045))
+	for eye_side in [-1.0, 1.0]:
+		var eye_sclera := MeshInstance3D.new()
+		eye_sclera.name = "FaceEyeWhiteLeft" if eye_side < 0.0 else "FaceEyeWhiteRight"
+		var sclera_mesh := SphereMesh.new()
+		sclera_mesh.radius = 0.5
+		sclera_mesh.height = 1.0
+		sclera_mesh.radial_segments = 20
+		sclera_mesh.rings = 12
+		eye_sclera.mesh = sclera_mesh
+		eye_sclera.scale = Vector3(0.105, 0.085, 0.045)
+		eye_sclera.position = Vector3(eye_side * 0.16, 0.405, -0.566)
+		eye_sclera.material_override = eye_white
+		head.add_child(eye_sclera)
+		var pupil := MeshInstance3D.new()
+		pupil.name = "FacePupilLeft" if eye_side < 0.0 else "FacePupilRight"
+		var pupil_mesh := SphereMesh.new()
+		pupil_mesh.radius = 0.5
+		pupil_mesh.height = 1.0
+		pupil_mesh.radial_segments = 16
+		pupil_mesh.rings = 10
+		pupil.mesh = pupil_mesh
+		pupil.scale = Vector3(0.043, 0.052, 0.026)
+		pupil.position = Vector3(eye_side * 0.16, 0.402, -0.611)
+		pupil.material_override = pupil_mat
+		head.add_child(pupil)
+	var nose := MeshInstance3D.new()
+	nose.name = "FaceNose"
+	var nose_mesh := SphereMesh.new()
+	nose_mesh.radius = 0.5
+	nose_mesh.height = 1.0
+	nose_mesh.radial_segments = 16
+	nose_mesh.rings = 10
+	nose.mesh = nose_mesh
+	nose.scale = Vector3(0.052, 0.065, 0.052)
+	nose.position = Vector3(0.0, 0.285, -0.595)
+	nose.material_override = nose_mat
+	head.add_child(nose)
+	_box(head, "FaceMouth", Vector3(0.17, 0.032, 0.025), Vector3(0.0, 0.17, -0.575), mouth_mat)
+	# Face details are opaque; the only intentionally translucent part of the
+	# head is the optional diving-helmet shell, never skin, eyes, or body parts.
+
 	# Outfit silhouette cues add real geometry while keeping the channel chest mark.
 	var outfit_shape := str(design.get("outfit_silhouette", "sport_jacket"))
 	if outfit_shape in ["sport_jacket", "hoodie", "padded_vest"]:
