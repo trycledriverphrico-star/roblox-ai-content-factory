@@ -237,6 +237,13 @@ class RuntimeTests(unittest.TestCase):
         voice["segments"][0]["scene"] = 1.9
         self.assertFalse(_caption_cues_align_to_voice_segments(captions, voice))
 
+    def test_caption_manifest_must_require_human_review(self):
+        self.assertTrue(_caption_manifest_requires_human_review({"review_required": True}))
+        for value in (False, None, "true", 1):
+            with self.subTest(value=value):
+                self.assertFalse(_caption_manifest_requires_human_review({"review_required": value}))
+        self.assertFalse(_caption_manifest_requires_human_review([]))
+
     def test_caption_exports_must_match_manifest_exactly(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
