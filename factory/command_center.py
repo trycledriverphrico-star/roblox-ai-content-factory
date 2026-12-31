@@ -121,14 +121,15 @@ def validate(folder: Path) -> list[str]:
         task_ids = [
             task.get("id") for task in valid_tasks
             if isinstance(task.get("id"), str) and task.get("id").strip()
+            and task.get("id") == task.get("id").strip()
         ]
         ids = set(task_ids)
         if len(task_ids) != len(ids):
             errors.append("Task IDs must be unique.")
         for task in valid_tasks:
             task_id = task.get("id")
-            if not isinstance(task_id, str) or not task_id.strip():
-                errors.append("Task has no valid id.")
+            if not isinstance(task_id, str) or not task_id.strip() or task_id != task_id.strip():
+                errors.append("Task has no valid id; IDs must be non-empty and trimmed.")
             task_status = task.get("status", "pending")
             if not isinstance(task_status, str) or task_status not in {"pending", "running", "passed", "failed", "needs-review", "skipped"}:
                 errors.append(f"Invalid task status: {task_id}")
@@ -136,8 +137,13 @@ def validate(folder: Path) -> list[str]:
             if not isinstance(dependencies, list):
                 errors.append(f"Task dependencies must be a list: {task_id}")
                 continue
+            if any(not isinstance(dep, str) or not dep.strip() or dep != dep.strip() for dep in dependencies):
+                errors.append(f"Task dependencies must be non-empty, trimmed IDs: {task_id}")
+                continue
+            if len(dependencies) != len(set(dependencies)):
+                errors.append(f"Duplicate task dependencies: {task_id}")
             for dep in dependencies:
-                if not isinstance(dep, str) or dep not in ids:
+                if dep not in ids:
                     errors.append(f"Unknown or invalid dependency {dep!r} in task {task_id}")
     brief = m.get("brief")
     if not isinstance(brief, dict):
