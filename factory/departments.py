@@ -1206,9 +1206,13 @@ def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) 
     """Verify exported SRT/VTT cues match the timed caption manifest."""
     import re
 
+    if not isinstance(caption_info, dict):
+        return False, "Caption manifest must be an object."
     cues = caption_info.get("cues", [])
     if not isinstance(cues, list) or not cues:
         return False, "Caption manifest contains no cues."
+    if any(not isinstance(cue, dict) for cue in cues):
+        return False, "Caption manifest contains an invalid cue."
     parsed_exports = {}
     patterns = {
         "captions.srt": re.compile(
@@ -1226,29 +1230,36 @@ def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) 
         whole, fraction = seconds.split(".")
         return ((int(hours) * 60 + int(minutes)) * 60 + int(whole)) * 1000 + int(fraction)
 
-    expected = [
-        (round(float(cue["start_seconds"]) * 1000),
-         round(float(cue["end_seconds"]) * 1000),
-         " ".join(str(cue.get("text", "")).split()))
-        for cue in cues
-    ]
-    for filename, pattern in patterns.items():
-        path = folder / "captions" / filename
-        if not path.is_file():
-            return False, f"Missing exported caption file: {filename}."
-        text = path.read_text(encoding="utf-8-sig")
-        matches = pattern.findall(text)
-        actual = [(milliseconds(start), milliseconds(end), " ".join(line.split()))
-                  for start, end, line in matches]
-        if actual != expected:
-            return False, f"{filename} cues do not exactly match caption_manifest.json."
-        parsed_exports[filename] = len(actual)
+    try:
+        expected = [
+            (round(float(cue["start_seconds"]) * 1000),
+             round(float(cue["end_seconds"]) * 1000),
+             " ".join(str(cue.get("text", "")).split()))
+            for cue in cues
+        ]
+        if any(start < 0 or end <= start or not text for start, end, text in expected):
+            return False, "Caption manifest contains invalid cue timing or text."
+        for filename, pattern in patterns.items():
+            path = folder / "captions" / filename
+            if not path.is_file():
+                return False, f"Missing exported caption file: {filename}."
+            exported_text = path.read_text(encoding="utf-8-sig")
+            matches = pattern.findall(exported_text)
+            actual = [(milliseconds(start), milliseconds(end), " ".join(line.split()))
+                      for start, end, line in matches]
+            if actual != expected:
+                return False, f"{filename} cues do not exactly match caption_manifest.json."
+            parsed_exports[filename] = len(actual)
+    except (OSError, KeyError, TypeError, ValueError, OverflowError):
+        return False, "Caption manifest or exported caption file is malformed."
     return True, f"SRT and VTT both contain {len(expected)} cues matching the caption manifest."
 
 
 def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
                                 episode_id: str, script_info: dict[str, Any]) -> tuple[bool, str]:
     """Require a measured, non-empty narration segment for every scripted scene."""
+    if not isinstance(voice_info, dict) or not isinstance(script_info, dict):
+        return False, "Voice manifest and script must both be objects."
     segments = voice_info.get("segments", [])
     scenes = script_info.get("scenes", [])
     if voice_info.get("episode_id") != episode_id or not isinstance(segments, list) or not isinstance(scenes, list):
@@ -1270,7 +1281,7 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
                     return False
                 frames = wav_file.readframes(wav_file.getnframes())
             return bool(frames) and max(abs(sample[0]) for sample in struct.iter_unpack("<h", frames)) >= 32
-        except (OSError, wave.Error, EOFError):
+        except (OSError, wave.Error, EOFError, struct.error):
             return False
 
     if not wav_is_audible(narration_path):
@@ -1294,8 +1305,13 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
         if not wav_is_audible(segment_path):
             return False, f"Voice segment audio for scene {scene} is invalid, empty, or near-silent."
         by_scene[scene] = segment
-    expected_scenes = {int(scene["scene"]) for scene in scenes if isinstance(scene, dict) and "scene" in scene}
-    if not expected_scenes or set(by_scene) != expected_scenes:
+    try:
+        if any(not isinstance(scene, dict) or "scene" not in scene for scene in scenes):
+            return False, "Script contains a scene with invalid identity metadata."
+        expected_scenes = {int(scene["scene"]) for scene in scenes}
+    except (TypeError, ValueError, OverflowError):
+        return False, "Script contains invalid scene identity metadata."
+    if not expected_scenes or len(expected_scenes) != len(scenes) or set(by_scene) != expected_scenes:
         return False, "Every scripted scene must have exactly one measured voice segment."
     return True, f"Measured narration segments are present for all {len(expected_scenes)} scenes."
 
@@ -1396,8 +1412,15 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
            f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
     voice_manifest_path = folder / "voice" / "voice_manifest.json"
     script_path = folder / "script" / "script.json"
-    voice_info = json.loads(voice_manifest_path.read_text(encoding="utf-8")) if voice_manifest_path.is_file() else {}
-    script_info = json.loads(script_path.read_text(encoding="utf-8")) if script_path.is_file() else {}
+    def read_json_object(path: Path) -> dict[str, Any]:
+        try:
+            value = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            return {}
+        return value if isinstance(value, dict) else {}
+
+    voice_info = read_json_object(voice_manifest_path)
+    script_info = read_json_object(script_path)
     voice_complete, voice_detail = _voice_manifest_is_complete(
         folder, voice_info, str(manifest.get("episode_id", "")), script_info
     )
