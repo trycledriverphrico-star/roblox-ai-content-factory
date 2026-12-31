@@ -64,19 +64,16 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     episode_id = "E" + datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:4]
     episode_number = len(_episode_dirs()) + 1
     folder = ROOT / f"{episode_id}_{_slug(title)}"
-    folder.mkdir(parents=True, exist_ok=False)
-    graph_errors = validate_task_graph(m)
-    errors.extend(
-        error for error in graph_errors
-        if "dependency cycle detected" in error.lower()
-        or "cannot depend on itself" in error.lower()
-    )
-    for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
-                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
-        (folder / name).mkdir(parents=True, exist_ok=True)
     tasks = [{"id": key, "name": name, "depends_on": deps,
               "status": "pending", "attempts": 0, "outputs": [], "error": None}
              for key, name, deps in TASKS]
+    graph_errors = validate_task_graph({"tasks": tasks})
+    if graph_errors:
+        raise ValueError("Invalid built-in task graph: " + "; ".join(graph_errors))
+    folder.mkdir(parents=True, exist_ok=False)
+    for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
+                 "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
+        (folder / name).mkdir(parents=True, exist_ok=True)
     manifest = {
         "schema_version": 1, "episode_id": episode_id, "episode_number": episode_number, "title": title,
         "created_at": _now(), "updated_at": _now(), "status": "IN_PROGRESS",
