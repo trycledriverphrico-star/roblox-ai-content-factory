@@ -458,7 +458,7 @@ def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "challenge": ("three_quarter_tracking", "forward_track", "Keep the hero and the next two platforms visible; preserve screen direction."),
         "near_miss": ("side_profile_action", "brief_track_then_hold", "Keep the full jump arc and landing platform inside frame; do not cut during flight."),
         "finish": ("low_angle_hero", "gentle_dolly_in", "Frame the hero and finish gate together; hold long enough to read the victory."),
-        "twist": ("wide_reveal", "pull_back_and_tilt_up", "Reveal the second, taller obby behind the gate; end on a clear readable silhouette."),
+        "twist": ("wide_reveal", "gentle_pull_back", "Keep the hero clearly visible celebrating on the final platform beneath the glowing finish gate; hold on the completed lava obby."),
     }
     shots = []
     for scene in scenes:
@@ -1084,7 +1084,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 "challenge": "THE COURSE IS SHIFTING!",
                 "near_miss": "DON'T MISS THIS JUMP!",
                 "finish": "THE FINISH IS SO CLOSE!",
-                "twist": "WAIT… ANOTHER LEVEL?!",
+                "twist": "OBBY COMPLETE!",
             }
             render_beats = []
             for scene in scenes:
