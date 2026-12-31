@@ -98,7 +98,7 @@ jobs:
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
           assert "Godot 4 original 3D hero" in render["visual_source"], render["visual_source"]
-          assert render["frame_rate"] == 18, render["frame_rate"]
+          assert render["frame_rate"] == 30, render["frame_rate"]
           assert (folder / "assets/godot_project/hero_profile.json").is_file()
           hero_profile = json.loads((folder / "assets/godot_project/hero_profile.json").read_text())
           assert hero_profile["profile_id"] == f"episode_hero_{manifest['episode_id']}"
