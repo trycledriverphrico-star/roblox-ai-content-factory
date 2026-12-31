@@ -249,3 +249,15 @@ def test_godot_hero_factory_defines_every_builder_called_during_ready():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "func _build_lighting_and_camera() -> void:" in source
     assert "\t_build_lighting_and_camera()" in source
+
+
+def test_sky_fortress_interaction_props_stay_out_of_hero_travel_corridor():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    # The console is placed beside, not in front of, the hero's route endpoint.
+    assert "var console_pos: Vector3 = route_points[4] + Vector3(2.6, 0.0, 0.0)" in source
+    assert "var console_focus := route[4] + Vector3(2.6, 1.0, 0.0)" in source
+    # Wind rotors are offset laterally from the hero's centerline so they remain
+    # visible timing hazards without intersecting the character in the camera corridor.
+    assert "lerp(route[gate_index + 3], 0.5) + Vector3(0.0, 0.0, 3.2)" in source
+    assert "Vector3(0.0, 1.05, -1.20)" in source
+    assert "Vector3(0.0, 1.05, 1.20)" in source
