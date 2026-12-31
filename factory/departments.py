@@ -792,84 +792,108 @@ def _caption_chunks(line: str, max_chars: int = 42) -> list[str]:
 
 
 def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Generate scene-synchronized SRT and WebVTT caption files."""
+    """Generate captions only when every captioned scene has measured voice timing."""
+    if not isinstance(manifest, dict):
+        raise ValueError("Episode manifest must be an object.")
     script_path = folder / "script" / "script.json"
     voice_path = folder / "voice" / "voice_manifest.json"
     if not script_path.is_file() or not voice_path.is_file():
         raise FileNotFoundError("Script and voice manifest are required.")
     script = json.loads(script_path.read_text(encoding="utf-8"))
     voice = json.loads(voice_path.read_text(encoding="utf-8"))
+    if not isinstance(script, dict) or not isinstance(voice, dict):
+        raise ValueError("Script and voice manifest must both be JSON objects.")
     if voice.get("episode_id") != manifest.get("episode_id"):
         raise ValueError("Voice manifest episode ID does not match.")
+    scenes = script.get("scenes")
+    segments = voice.get("segments")
+    if not isinstance(scenes, list) or not isinstance(segments, list):
+        raise ValueError("Script scenes and voice segments must both be lists.")
+
+    def scene_id(value: Any, label: str) -> int:
+        if isinstance(value, bool) or not (
+            isinstance(value, int) or (isinstance(value, str) and value.isdigit())
+        ):
+            raise ValueError(f"{label} has an invalid scene identity.")
+        return int(value)
+
+    voice_by_scene = {}
+    for segment in segments:
+        if not isinstance(segment, dict):
+            raise ValueError("Voice manifest contains an invalid segment.")
+        number = scene_id(segment.get("scene"), "Voice segment")
+        if number in voice_by_scene:
+            raise ValueError(f"Voice manifest contains duplicate scene {number}.")
+        voice_by_scene[number] = segment
+
     def ts(value: float, sep: str) -> str:
         ms = max(0, round(value * 1000))
         h, ms = divmod(ms, 3600000)
         m, ms = divmod(ms, 60000)
         sec, ms = divmod(ms, 1000)
         return f"{h:02d}:{m:02d}:{sec:02d}{sep}{ms:03d}"
+
+    import math
     cues = []
-    used_scene_timing_fallback = False
-    for scene in script.get("scenes", []):
+    for scene in scenes:
+        if not isinstance(scene, dict):
+            raise ValueError("Script contains an invalid scene.")
         line = " ".join(str(scene.get("caption") or scene.get("narration") or "").split())
         if not line:
             continue
+        number = scene_id(scene.get("scene"), "Script scene")
         chunks = _caption_chunks(line, max_chars=42)
-        start, end = float(scene["start_seconds"]), float(scene["end_seconds"])
-        if end <= start:
-            raise ValueError("Invalid caption scene time range.")
-        scene_number = int(scene["scene"])
-        voice_segment = next(
-            (item for item in voice.get("segments", []) if int(item.get("scene", -1)) == scene_number),
-            None,
-        )
+        raw_start, raw_end = scene.get("start_seconds"), scene.get("end_seconds")
+        if (isinstance(raw_start, bool) or not isinstance(raw_start, (int, float))
+                or isinstance(raw_end, bool) or not isinstance(raw_end, (int, float))):
+            raise ValueError(f"Caption scene {number} has invalid timing values.")
+        start, end = float(raw_start), float(raw_end)
+        if not math.isfinite(start) or not math.isfinite(end) or start < 0 or end <= start:
+            raise ValueError(f"Invalid caption scene time range for scene {number}.")
+        voice_segment = voice_by_scene.get(number)
         if voice_segment is None:
-            used_scene_timing_fallback = True
-            speech_end = end
-        else:
-            speech_duration = float(voice_segment.get("audio_duration_seconds", 0.0))
-            if speech_duration <= 0:
-                raise ValueError(f"Voice segment {scene_number} has no valid measured audio duration.")
-            # Keep captions on screen for a brief readability hold after the spoken line.
-            speech_end = min(end, start + speech_duration + 0.25)
+            raise ValueError(f"Measured voice segment is missing for caption scene {number}.")
+        raw_voice_start = voice_segment.get("start_seconds")
+        raw_duration = voice_segment.get("audio_duration_seconds")
+        if (isinstance(raw_voice_start, bool) or not isinstance(raw_voice_start, (int, float))
+                or isinstance(raw_duration, bool) or not isinstance(raw_duration, (int, float))):
+            raise ValueError(f"Voice segment {number} has invalid measured timing.")
+        voice_start, speech_duration = float(raw_voice_start), float(raw_duration)
+        if (not math.isfinite(voice_start) or not math.isfinite(speech_duration)
+                or speech_duration <= 0 or abs(voice_start - start) > 0.001):
+            raise ValueError(f"Voice segment {number} has invalid or misaligned measured timing.")
+        speech_end = min(end, start + speech_duration + 0.25)
         if speech_end <= start:
-            raise ValueError(f"Caption speech window is empty for scene {scene_number}.")
+            raise ValueError(f"Caption speech window is empty for scene {number}.")
         weights = [len(chunk.split()) for chunk in chunks]
         total, cursor = sum(weights), start
         speech_window = speech_end - start
         for i, (chunk, weight) in enumerate(zip(chunks, weights)):
-            finish = speech_end if i == len(chunks)-1 else cursor + speech_window*weight/total
-            cues.append({"index": len(cues)+1, "scene": scene_number,
-                         "start_seconds": round(cursor,3), "end_seconds": round(finish,3),
+            finish = speech_end if i == len(chunks) - 1 else cursor + speech_window * weight / total
+            cues.append({"index": len(cues) + 1, "scene": number,
+                         "start_seconds": round(cursor, 3), "end_seconds": round(finish, 3),
                          "text": chunk})
             cursor = finish
     if not cues:
         raise ValueError("No caption text found.")
     out = folder / "captions"
     out.mkdir(parents=True, exist_ok=True)
-    srt = "\n\n".join(
-        f"{c['index']}\n{ts(c['start_seconds'], ',')} --> {ts(c['end_seconds'], ',')}\n{c['text']}"
-        for c in cues) + "\n"
-    vtt = "WEBVTT\n\n" + "\n\n".join(
-        f"{ts(c['start_seconds'], '.')} --> {ts(c['end_seconds'], '.')}\n{c['text']}"
-        for c in cues) + "\n"
+    srt = "\\n\\n".join(
+        f"{c['index']}\\n{ts(c['start_seconds'], ',')} --> {ts(c['end_seconds'], ',')}\\n{c['text']}"
+        for c in cues) + "\\n"
+    vtt = "WEBVTT\\n\\n" + "\\n\\n".join(
+        f"{ts(c['start_seconds'], '.')} --> {ts(c['end_seconds'], '.')}\\n{c['text']}"
+        for c in cues) + "\\n"
     _write_text(out / "captions.srt", srt)
     _write_text(out / "captions.vtt", vtt)
     _write_json(out / "caption_manifest.json", {
         "episode_id": manifest.get("episode_id"), "language": script.get("language", "English"),
         "duration_seconds": script.get("duration_seconds"), "cue_count": len(cues),
         "max_line_characters": 42, "cues": cues, "review_required": True,
-        "timing_basis": (
-            "scene_duration_fallback_missing_voice_segment" if used_scene_timing_fallback
-            else "measured_neural_voice_segment_duration_plus_0.25s_readability_hold"
-        ),
-        "timing_note": (
-            "At least one scene used scene-duration fallback because its measured voice segment was missing; block release for review."
-            if used_scene_timing_fallback else
-            "Caption cue windows follow measured narration segment duration; verify word-level synchronization before release."
-        )
+        "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+        "timing_note": "Caption cue windows follow measured narration segment duration; verify word-level synchronization before release.",
     })
     return ["captions/captions.srt", "captions/captions.vtt", "captions/caption_manifest.json"]
-
 
 def _build_godot_caption_timeline(script: dict[str, Any], caption_manifest: dict[str, Any]) -> list[dict[str, Any]]:
     """Build the exact timed HUD timeline from the caption cues and scene motion metadata."""
