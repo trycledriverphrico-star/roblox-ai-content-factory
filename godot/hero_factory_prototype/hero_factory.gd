@@ -444,7 +444,7 @@ func _update_hud() -> void:
 		if elapsed >= start_time and elapsed < end_time:
 			_set_caption(str(scene.get("caption", scene.get("narration", ""))))
 			return
-	hud_caption.text = ""
+	_set_caption("")
 
 
 func _set_caption(value: String) -> void:
