@@ -1175,31 +1175,48 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_info: dict[str, Any]) -> bool:
-    """Require caption windows to track measured narration audio, not just scene durations."""
-    if caption_info.get("timing_basis") != "measured_neural_voice_segment_duration_plus_0.25s_readability_hold":
+    """Check caption timing against measured voice segments; malformed data fails closed."""
+    import math
+
+    if not isinstance(caption_info, dict) or not isinstance(voice_info, dict):
         return False
-    cues = caption_info.get("cues", [])
-    voice_by_scene = {
-        int(item["scene"]): item
-        for item in voice_info.get("segments", [])
-        if isinstance(item, dict) and "scene" in item
-    }
-    if not cues:
+    cues = caption_info.get("cues")
+    segments = voice_info.get("segments")
+    if not isinstance(cues, list) or not cues or not isinstance(segments, list) or not segments:
         return False
-    for cue in cues:
-        try:
-            scene_number = int(cue["scene"])
-            voice_segment = voice_by_scene[scene_number]
+    voice_by_scene = {}
+    try:
+        for item in segments:
+            if not isinstance(item, dict):
+                return False
+            scene_value = item.get("scene")
+            if isinstance(scene_value, bool):
+                return False
+            scene_number = int(scene_value)
+            start = float(item["start_seconds"])
+            duration = float(item["audio_duration_seconds"])
+            if not math.isfinite(start) or not math.isfinite(duration) or start < 0 or duration <= 0:
+                return False
+            if scene_number in voice_by_scene:
+                return False
+            voice_by_scene[scene_number] = (start, start + duration + 0.251)
+        for cue in cues:
+            if not isinstance(cue, dict):
+                return False
+            scene_value = cue.get("scene")
+            if isinstance(scene_value, bool):
+                return False
+            scene_number = int(scene_value)
             start = float(cue["start_seconds"])
             end = float(cue["end_seconds"])
-            voice_start = float(voice_segment["start_seconds"])
-            voice_end = voice_start + float(voice_segment["audio_duration_seconds"]) + 0.251
-        except (KeyError, TypeError, ValueError):
-            return False
-        if start < voice_start - 0.001 or end > voice_end:
-            return False
+            if not math.isfinite(start) or not math.isfinite(end) or start < 0 or end <= start:
+                return False
+            voice_start, voice_end = voice_by_scene[scene_number]
+            if start < voice_start - 0.001 or end > voice_end:
+                return False
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return False
     return True
-
 
 def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) -> tuple[bool, str]:
     """Verify exported SRT/VTT cues match the timed caption manifest."""
