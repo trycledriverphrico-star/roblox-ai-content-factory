@@ -39,6 +39,32 @@ class ReleasePreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "release state must remain"):
             preflight_manifest(manifest)
 
+    def test_rejects_duplicate_dependencies(self):
+        manifest = self._manifest({"state": "NOT_PUBLISHED", "approval_required": True, "approved": False})
+        manifest["tasks"] = [
+            {"id": "story", "depends_on": [], "status": "pending"},
+            {"id": "script", "depends_on": ["story", "story"], "status": "pending"},
+        ]
+        with self.assertRaisesRegex(ValueError, "duplicate dependencies"):
+            preflight_manifest(manifest)
+
+    def test_rejects_blank_or_untrimmed_task_identifiers(self):
+        for task_id in ("", " story", "story "):
+            manifest = self._manifest({"state": "NOT_PUBLISHED", "approval_required": True, "approved": False})
+            manifest["tasks"][0]["id"] = task_id
+            with self.subTest(task_id=task_id), self.assertRaisesRegex(ValueError, "non-empty and trimmed"):
+                preflight_manifest(manifest)
+
+    def test_rejects_blank_or_untrimmed_dependency_identifiers(self):
+        for dependency in ("", " story", "story "):
+            manifest = self._manifest({"state": "NOT_PUBLISHED", "approval_required": True, "approved": False})
+            manifest["tasks"] = [
+                {"id": "story", "depends_on": [], "status": "pending"},
+                {"id": "script", "depends_on": [dependency], "status": "pending"},
+            ]
+            with self.subTest(dependency=dependency), self.assertRaisesRegex(ValueError, "non-empty, trimmed"):
+                preflight_manifest(manifest)
+
     def test_rejects_non_string_task_status_without_crashing(self):
         manifest = self._manifest({"state": "NOT_PUBLISHED", "approval_required": True, "approved": False})
         manifest["tasks"][0]["status"] = ["pending"]
