@@ -1545,3 +1545,10 @@ This is a visual art-direction correction, not proof of rendered quality. Re-run
 - The render is fail-closed: if Godot, the packaged approved hero project/profile, or viewport capture is unavailable, the episode pipeline must fail rather than silently substitute the software renderer.
 - E2E verification now requires the Godot 4 original 3D hero visual source and the approved hero profile. The preview artifact remains private CI evidence only and stays `DRAFT_ONLY / NOT_PUBLISHED` with creator review required.
 - This is an integration change, not a verified production pass. Fresh Python tests, Godot smoke/viewport checks, a full E2E Godot render, artifact inspection, and human playback/listening are required before workstation acceptance. PR #12 remains Draft and unmerged; no upload, scheduling, publishing, or release is authorized.
+
+
+## Godot viewport orientation normalization — 2026-12-31
+
+- Creator reported that the entire preview view was upside down. The defect is in the viewport-to-image capture boundary, not the camera's scene composition: the capture probe saved the GPU viewport image without converting its bottom-left origin to the top-left image/video coordinate convention.
+- Normalize every captured Godot viewport frame with `Image.flip_y()` immediately after `get_image()` and before JPG encoding. This corrects the complete scene and HUD together; do not rotate or mirror the camera or individual scene objects to compensate.
+- Added a source regression test requiring the vertical normalization at the capture boundary. Fresh Python tests, Godot viewport smoke capture, a full Godot render, and visual inspection of the resulting MP4 are required before accepting the fix. Keep all output `DRAFT_ONLY / NOT_PUBLISHED`; PR #12 remains Draft and unmerged.
