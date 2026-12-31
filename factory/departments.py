@@ -1350,9 +1350,17 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
             return False, f"Voice segment duration for scene {scene} does not match its measured WAV duration."
         by_scene[scene] = segment
     try:
-        if any(not isinstance(scene, dict) or "scene" not in scene for scene in scenes):
-            return False, "Script contains a scene with invalid identity metadata."
-        expected_scenes = {int(scene["scene"]) for scene in scenes}
+        expected_scenes = set()
+        for scene_info in scenes:
+            if not isinstance(scene_info, dict):
+                return False, "Script contains a scene with invalid identity metadata."
+            scene_value = scene_info.get("scene")
+            if isinstance(scene_value, bool) or not (
+                isinstance(scene_value, int)
+                or (isinstance(scene_value, str) and scene_value.isdigit())
+            ):
+                return False, "Script contains invalid scene identity metadata."
+            expected_scenes.add(int(scene_value))
     except (TypeError, ValueError, OverflowError):
         return False, "Script contains invalid scene identity metadata."
     if not expected_scenes or len(expected_scenes) != len(scenes) or set(by_scene) != expected_scenes:
