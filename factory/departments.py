@@ -1339,13 +1339,25 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         })
         raise FileNotFoundError("QA prerequisites missing: " + ", ".join(missing))
 
-    render_info = json.loads(render_manifest_path.read_text(encoding="utf-8"))
-    caption_info = json.loads(caption_manifest_path.read_text(encoding="utf-8"))
+    def read_json_object(path: Path) -> dict[str, Any]:
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            return {}
+        return value if isinstance(value, dict) else {}
+
+    render_info = read_json_object(render_manifest_path)
+    caption_info = read_json_object(caption_manifest_path)
+    record("render_manifest_json", bool(render_info),
+           "Render manifest must be valid JSON containing an object.")
+    record("caption_manifest_json", bool(caption_info),
+           "Caption manifest must be valid JSON containing an object.")
     record("episode_identity", render_info.get("episode_id") == manifest.get("episode_id")
            and caption_info.get("episode_id") == manifest.get("episode_id"),
            "Render and caption manifests must match the current episode ID.")
 
-    expected_duration = int(manifest.get("brief", {}).get("duration_seconds", 0))
+    brief = manifest.get("brief", {})
+    expected_duration = int(brief.get("duration_seconds", 0)) if isinstance(brief, dict) else 0
     reported_duration = float(render_info.get("duration_seconds", 0))
     record("render_manifest", render_info.get("resolution") == "720x1280"
            and abs(reported_duration - expected_duration) <= 1.0
@@ -1402,9 +1414,12 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 "Could not parse decoded AAC true-peak measurement; audio gate fails closed.",
             )
     cues = caption_info.get("cues", [])
-    cue_valid = bool(cues) and all(
-        isinstance(cue.get("start_seconds"), (int, float))
+    cue_valid = isinstance(cues, list) and bool(cues) and all(
+        isinstance(cue, dict)
+        and isinstance(cue.get("start_seconds"), (int, float))
+        and not isinstance(cue.get("start_seconds"), bool)
         and isinstance(cue.get("end_seconds"), (int, float))
+        and not isinstance(cue.get("end_seconds"), bool)
         and 0 <= cue["start_seconds"] < cue["end_seconds"] <= expected_duration + 0.05
         for cue in cues
     )
@@ -1412,15 +1427,8 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
            f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
     voice_manifest_path = folder / "voice" / "voice_manifest.json"
     script_path = folder / "script" / "script.json"
-    def read_json_object(path: Path) -> dict[str, Any]:
-        try:
-            value = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
-            return {}
-        return value if isinstance(value, dict) else {}
-
-    voice_info = read_json_object(voice_manifest_path)
-    script_info = read_json_object(script_path)
+    voice_info = read_json_object(voice_manifest_path) if voice_manifest_path.is_file() else {}
+    script_info = read_json_object(script_path) if script_path.is_file() else {}
     voice_complete, voice_detail = _voice_manifest_is_complete(
         folder, voice_info, str(manifest.get("episode_id", "")), script_info
     )
