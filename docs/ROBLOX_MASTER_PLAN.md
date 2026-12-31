@@ -332,3 +332,12 @@ Run #786 full Godot frames exposed route clipping through foreground props and s
 - Added source-regression assertions for the console position, camera focus, and wind-gate clearance offsets.
 - This is a layout/occlusion correction, not a physics-collision implementation. It requires fresh unit tests, Godot headless and viewport checks, and a new full 48-second Godot render followed by contact-sheet review of the puzzle and gate beats. Do not claim the overlap is fixed until the new render is inspected.
 - Keep the PR draft/unmerged and all artifacts `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload, scheduling, publishing, or release.
+
+
+## Godot Run #804 portrait-camera visual correction — 2026-12-31
+
+- Full Godot production render Run #804 completed successfully. The artifact contains a 48-second 720×1280, 30 FPS H.264/AAC MP4 with narration, music, SFX, and burned-in captions. The render manifest confirms the visual source is a fixed-FPS PNG sequence captured from the Godot 4 viewport. Technical QA and release safeguards passed; output remains DRAFT_ONLY / NOT_PUBLISHED.
+- Full-resolution contact-sheet review found the hero was cropped at the right edge during the console/puzzle beat. The cause was an overly strong reverse-angle console focus combined with a camera offset that displaced the hero from the portrait frame.
+- Reduced the console focus blend to 0.08 and adjusted the puzzle-shot camera offset to retain the hero as the primary centered subject while keeping the console as secondary context. Added a source regression test for the focus weight and offset.
+- This is a targeted camera-composition correction, not visual acceptance. Run fresh Python tests, Godot headless/viewport checks, and another full Godot production render. Inspect the puzzle beat and all other route beats in the new MP4 before accepting framing. Do not reuse Run #804 as the repaired final.
+- Continue to require semantic hero/world review, full-video playback/listening, caption readability/synchronization, watermark/branding, thumbnail and platform-copy review. No merge, upload, scheduling, publishing, or release is authorized.
