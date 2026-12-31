@@ -1465,3 +1465,10 @@ The production Godot render is no longer blocked solely by the absence of a work
 - Added a regression test for all six facial feature nodes and the opaque-face/translucent-helmet boundary.
 - Only the optional diving-helmet shell intentionally uses alpha transparency; skin and facial features remain opaque.
 - Mandatory validation: unit tests, Godot smoke/viewport capture, full 48-second production render, and frame-by-frame semantic review for hero/obstacle occlusion, face readability and unintended transparency. Do not mark the hero visually approved from code or automated checks alone. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+## Expressive hero face enhancement — 2026-12-31
+
+- The procedural Godot hero now has bright eye catchlights on both pupils for a lively, focused expression.
+- Replaced the thin flat mouth mark with a friendly open smile, a clearly visible white upper-teeth strip, a subtle tongue and raised smile corners.
+- Added regression assertions for both eye catchlights and all smile/teeth geometry. Face details remain opaque and are created after headwear/hair.
+- This is a code-level expression enhancement, not visual approval. Fresh unit tests, Godot viewport capture and full production render must confirm the teeth and eyes remain readable at normal video scale, with no clipping or accessory/obstacle occlusion. Keep DRAFT_ONLY / NOT_PUBLISHED pending creator review.
