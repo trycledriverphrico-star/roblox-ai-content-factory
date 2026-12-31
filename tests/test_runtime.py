@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from factory.command_center import validate
-from factory.departments import HANDLERS, _caption_cues_align_to_voice_segments, _caption_exports_match_manifest, _run_media_command, _safe_visual_comparison, _voice_manifest_is_complete
+from factory.departments import HANDLERS, _caption_cues_align_to_voice_segments, _caption_exports_match_manifest, _caption_manifest_requires_human_review, _run_media_command, _safe_visual_comparison, _voice_manifest_is_complete
 from factory.runtime import run_available_tasks
 
 
