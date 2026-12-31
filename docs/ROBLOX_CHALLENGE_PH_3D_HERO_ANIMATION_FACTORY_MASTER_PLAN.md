@@ -1530,3 +1530,10 @@ The first post-correction unit run correctly caught one legacy assertion in `tes
 - Added regression tests for non-accumulating pose transforms and toy-face feature sizing.
 - Required verification: Python tests, Godot headless/smoke capture, full Godot production rerender, then inspect several frames and the complete MP4. This correction is not accepted until the new render is visually reviewed.
 - Release remains `DRAFT_ONLY / NOT_PUBLISHED`; PR stays Draft and unmerged. No new episode, upload, scheduling or publication is authorized.
+
+
+## Roblox-inspired hero art-direction correction — 2026-12-31
+
+Creator clarified that the previous toy/collectible finish is not wanted. The approved target is a **Roblox-inspired stylized 3D game avatar**, not a toy, action figure, collectible figure, or photoreal human. The hero should have a softly rounded but defined non-square head/jaw, expressive readable eyes and brows, a natural confident smile, and proportional stylized game-avatar anatomy. Preserve the approved cap, outfit, branding and signature colors. Avoid generic toy-like plastic materials and avoid turning the avatar into a perfect square block. Keep pose transforms stable and natural; no accumulated bending or visual glitches.
+
+This is a visual art-direction correction, not proof of rendered quality. Re-run unit tests and Godot smoke/viewport checks, then produce a fresh full Godot production MP4 and inspect close-up face frames plus the complete motion sequence. Acceptance requires unmistakably Roblox-inspired game-character styling, readable facial expression, stable proportions and natural movement. Previous toy-finish renders are not accepted as final evidence. All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; PR #12 stays Draft and unmerged; no upload, scheduling, publishing or release.
