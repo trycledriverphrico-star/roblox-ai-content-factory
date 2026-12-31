@@ -362,7 +362,11 @@ class RuntimeTests(unittest.TestCase):
                     output.setframerate(22050)
                     output.writeframes(struct.pack("<h", 500) * 2205)
 
-            write_audible_wav(voice / "narration.wav")
+            with wave.open(str(voice / "narration.wav"), "wb") as output:
+                output.setnchannels(1)
+                output.setsampwidth(2)
+                output.setframerate(22050)
+                output.writeframes(struct.pack("<h", 500) * (22050 * 3))
             write_audible_wav(voice / "scene_01.wav")
             with wave.open(str(voice / "silent.wav"), "wb") as output:
                 output.setnchannels(1)
@@ -388,6 +392,11 @@ class RuntimeTests(unittest.TestCase):
             })
             valid, _ = _voice_manifest_is_complete(folder, info, "E_TEST", script)
             self.assertTrue(valid)
+            info["segments"][1]["start_seconds"] = 3.0
+            valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
+            self.assertFalse(valid)
+            self.assertIn("extends beyond the combined narration WAV", detail)
+            info["segments"][1]["start_seconds"] = 2.0
             info["segments"][0]["audio_duration_seconds"] = 1.0
             valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
             self.assertFalse(valid)
