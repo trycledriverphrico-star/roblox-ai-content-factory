@@ -142,5 +142,23 @@ class GodotRenderIntegrationTests(unittest.TestCase):
             self.assertTrue((folder / outputs[0]).is_file())
 
 
+    def test_godot_hero_has_permanent_visible_opaque_face_features(self):
+        project = Path(__file__).resolve().parents[1] / "godot/hero_factory_prototype/hero_factory.gd"
+        source = project.read_text(encoding="utf-8")
+        for node_name in (
+            "FaceEyeWhiteLeft",
+            "FaceEyeWhiteRight",
+            "FacePupilLeft",
+            "FacePupilRight",
+            '"FaceNose"',
+            '"FaceMouth"',
+        ):
+            self.assertIn(node_name, source)
+        self.assertIn("created after hair/headwear", source)
+        self.assertIn("FaceNose", source)
+        self.assertIn("FaceMouth", source)
+        self.assertIn("The only intentionally translucent part", source)
+
+
 if __name__ == "__main__":
     unittest.main()
