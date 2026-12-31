@@ -92,5 +92,8 @@ def preflight_manifest(manifest: dict[str, Any]) -> None:
     for platform, details in platform_states.items():
         if not isinstance(details, dict):
             raise ValueError(f"WORKSTATION PREFLIGHT FAILED: invalid release state for {platform}.")
-        if str(details.get("status", "")).upper() in forbidden_states:
+        platform_status = details.get("status", "NOT_STARTED")
+        if not isinstance(platform_status, str):
+            raise ValueError(f"WORKSTATION PREFLIGHT FAILED: invalid release status for {platform}.")
+        if platform_status.upper() in forbidden_states:
             raise ValueError(f"WORKSTATION PREFLIGHT FAILED: {platform} cannot be uploaded, scheduled, or published by the workstation.")
