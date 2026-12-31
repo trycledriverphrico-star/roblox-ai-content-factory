@@ -317,3 +317,11 @@ This is integrated software-render QA evidence, not a production Godot render. T
 - Separate Godot smoke artifact `18332687725` contains a real 12-frame 720×1280 Godot viewport capture and contact sheet. It verifies the Sky Fortress scene starts and renders changing frames, but is not a full 48-second production render and does not replace a full motion/semantic review.
 - The E2E final artifact is explicitly labelled software-rendered, not live Godot capture. The full Godot production render job remains manual-dispatch-only and was skipped in the automated E2E run. Keep this as an open production-readiness gate.
 - Continue requiring creator playback and listening, detailed semantic hero/world review, mobile caption readability and sync, watermark/branding and thumbnail review, and episode-specific platform copy/hashtag review. Release remains `DRAFT_ONLY / NOT_PUBLISHED`; no public actions were invoked.
+
+
+## One-shot production Godot render dispatch — 2026-12-31
+
+- The Episode End-to-End workflow now accepts a one-shot PR label event for the heavy godot-render-e2e job, in addition to the existing manual workflow_dispatch path. The opt-in event is restricted to the repository owner and the exact enhancement label; ordinary PR pushes still run only the software-render pipeline and smoke checks.
+- This label gate is intended for a single controlled production-render attempt. Remove the label after the dispatch event so later PR updates do not start another expensive Godot render. The heavy-render concurrency group remains shared and non-cancelling to prevent competing full renders.
+- The Godot job must still verify the complete 48-second 720×1280/30fps output, all 1,440 frames, narration/music/SFX, captions, specialist QA and draft-only release safeguards. Artifact creation or a green job alone does not waive full visual/audio/caption/branding/thumbnail/platform-copy review.
+- All output remains DRAFT_ONLY / NOT_PUBLISHED; this workflow change does not authorize merge, public upload, scheduling, publication, or new episode production.
