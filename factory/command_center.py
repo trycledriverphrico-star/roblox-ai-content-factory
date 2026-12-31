@@ -106,21 +106,39 @@ def validate(folder: Path) -> list[str]:
         m = _read_json(manifest_path)
     except (OSError, json.JSONDecodeError) as exc:
         return [f"Cannot read episode.json: {exc}"]
+    if not isinstance(m, dict):
+        return ["Episode manifest must be a JSON object."]
     for key in ("schema_version", "episode_id", "title", "brief", "tasks", "release"):
         if key not in m: errors.append(f"Missing manifest field: {key}")
-    if not isinstance(m.get("tasks"), list) or not m.get("tasks"):
+    tasks = m.get("tasks")
+    if not isinstance(tasks, list) or not tasks:
         errors.append("Task ledger must be a non-empty list.")
     else:
-        ids = {t.get("id") for t in m["tasks"]}
-        for t in m["tasks"]:
-            if t.get("status") not in {"pending", "running", "passed", "failed", "needs-review", "skipped"}:
-                errors.append(f"Invalid task status: {t.get('id')}")
-            for dep in t.get("depends_on", []):
-                if dep not in ids: errors.append(f"Unknown dependency {dep} in task {t.get('id')}")
-    brief = m.get("brief", {})
-    if not isinstance(brief.get("duration_seconds"), int) or not 15 <= brief["duration_seconds"] <= 180:
-        errors.append("Brief duration_seconds must be an integer from 15 to 180.")
-    if brief.get("aspect_ratio") != "9:16": errors.append("Expected 9:16 aspect ratio.")
+        valid_tasks = [task for task in tasks if isinstance(task, dict)]
+        for index, task in enumerate(tasks):
+            if not isinstance(task, dict):
+                errors.append(f"Task at index {index} must be an object.")
+        ids = {task.get("id") for task in valid_tasks}
+        for task in valid_tasks:
+            task_id = task.get("id")
+            if task.get("status", "pending") not in {"pending", "running", "passed", "failed", "needs-review", "skipped"}:
+                errors.append(f"Invalid task status: {task_id}")
+            dependencies = task.get("depends_on", [])
+            if not isinstance(dependencies, list):
+                errors.append(f"Task dependencies must be a list: {task_id}")
+                continue
+            for dep in dependencies:
+                if dep not in ids:
+                    errors.append(f"Unknown dependency {dep} in task {task_id}")
+    brief = m.get("brief")
+    if not isinstance(brief, dict):
+        errors.append("Episode brief must be an object.")
+    else:
+        duration = brief.get("duration_seconds")
+        if not isinstance(duration, int) or isinstance(duration, bool) or not 15 <= duration <= 180:
+            errors.append("Brief duration_seconds must be an integer from 15 to 180.")
+        if brief.get("aspect_ratio") != "9:16":
+            errors.append("Expected 9:16 aspect ratio.")
     release = m.get("release")
     if not isinstance(release, dict):
         errors.append("Release approval manifest must be an object.")
