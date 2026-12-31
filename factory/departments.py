@@ -1236,6 +1236,11 @@ def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_in
         return False
     return True
 
+def _caption_manifest_requires_human_review(caption_info: dict[str, Any]) -> bool:
+    """Require generated caption metadata to preserve the mandatory human-review flag."""
+    return isinstance(caption_info, dict) and caption_info.get("review_required") is True
+
+
 def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) -> tuple[bool, str]:
     """Verify exported SRT/VTT cues match the timed caption manifest."""
     import math
@@ -1583,6 +1588,11 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     )
     record("caption_timing", cue_valid,
            f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
+    record(
+        "caption_review_required_flag",
+        _caption_manifest_requires_human_review(caption_info),
+        "Caption manifest must explicitly preserve review_required=true; automated QA never replaces creator review.",
+    )
     voice_manifest_path = folder / "voice" / "voice_manifest.json"
     script_path = folder / "script" / "script.json"
     voice_info = read_json_object(voice_manifest_path) if voice_manifest_path.is_file() else {}
