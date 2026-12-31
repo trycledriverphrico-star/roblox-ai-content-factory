@@ -216,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
     p_retry.add_argument("--episode-dir", type=Path)
     p_run = sub.add_parser("run", help="Execute registered local departments whose dependencies are passed.")
     p_run.add_argument("--episode-dir", type=Path)
-    p_run.add_argument("--max-tasks", type=int, default=12)
+    p_run.add_argument("--max-tasks", type=int, default=20)
     p_workers = sub.add_parser("workers", help="Show honest specialist worker implementation status.")
     p_validate = sub.add_parser("validate", help="Validate the latest or selected episode manifest.")
     p_validate.add_argument("--episode-dir", type=Path)
