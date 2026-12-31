@@ -29,6 +29,21 @@ class GodotRenderIntegrationTests(unittest.TestCase):
         self.assertNotEqual(samples[0]["arm_left"], samples[2]["arm_left"])
         self.assertNotEqual(samples[1]["leg_left"], samples[3]["leg_left"])
 
+    def test_godot_face_features_are_seated_on_head_surface_not_floating_ahead(self):
+        source_path = Path(__file__).resolve().parents[1] / "godot/hero_factory_prototype/hero_factory.gd"
+        source = source_path.read_text(encoding="utf-8")
+        for expected in (
+            "Vector3(eye_side * 0.16, 0.405, -0.305)",
+            "Vector3(eye_side * 0.16, 0.402, -0.355)",
+            "Vector3(0.0, 0.285, -0.325)",
+            "Vector3(0.0, 0.155, -0.335)",
+            "Vector3(0.0, 0.190, -0.365)",
+            "Vector3(0.0, 0.120, -0.365)",
+        ):
+            self.assertIn(expected, source)
+        self.assertNotIn("Vector3(eye_side * 0.16, 0.405, -0.566)", source)
+        self.assertNotIn("Vector3(0.0, 0.155, -0.605)", source)
+
     def test_godot_portrait_camera_keeps_hero_dominant_during_prop_shots(self):
         source_path = Path(__file__).resolve().parents[1] / "godot/hero_factory_prototype/hero_factory.gd"
         source = source_path.read_text(encoding="utf-8")
