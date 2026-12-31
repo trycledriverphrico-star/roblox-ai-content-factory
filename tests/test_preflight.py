@@ -45,6 +45,16 @@ class ReleasePreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid status"):
             preflight_manifest(manifest)
 
+    def test_rejects_non_string_platform_status(self):
+        release = {
+            "state": "NOT_PUBLISHED",
+            "approval_required": True,
+            "approved": False,
+            "platforms": {"youtube": {"status": ["PUBLISHED"]}},
+        }
+        with self.assertRaisesRegex(ValueError, "invalid release status"):
+            preflight_manifest(self._manifest(release))
+
     def test_rejects_published_or_scheduled_platform_state(self):
         for state in ("UPLOADED", "SCHEDULED", "PUBLISHED", "RELEASED"):
             release = {
