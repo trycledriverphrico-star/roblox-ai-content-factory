@@ -1357,8 +1357,15 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
            "Render and caption manifests must match the current episode ID.")
 
     brief = manifest.get("brief", {})
-    expected_duration = int(brief.get("duration_seconds", 0)) if isinstance(brief, dict) else 0
-    reported_duration = float(render_info.get("duration_seconds", 0))
+    duration_value = brief.get("duration_seconds", 0) if isinstance(brief, dict) else 0
+    expected_duration = duration_value if isinstance(duration_value, int) and not isinstance(duration_value, bool) else 0
+    import math
+    try:
+        reported_duration = float(render_info.get("duration_seconds", 0))
+    except (TypeError, ValueError, OverflowError):
+        reported_duration = float("nan")
+    if not math.isfinite(reported_duration):
+        reported_duration = float("nan")
     record("render_manifest", render_info.get("resolution") == "720x1280"
            and abs(reported_duration - expected_duration) <= 1.0
            and render_info.get("verification") is not None,
