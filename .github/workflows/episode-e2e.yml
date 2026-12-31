@@ -129,7 +129,7 @@ jobs:
           assert world_profile["episode_id"] == manifest["episode_id"]
           assert world_profile["theme"] == "sky_fortress", world_profile
           assert world_profile["reuse_previous_course"] is False
-          assert (folder / "assets/godot_project/episode_script.json").is_file()
+          assert (folder / "script/script.json").is_file(), "Episode script artifact missing"
           assert render["audio_tracks_mixed"] == [
               "voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"
           ]
