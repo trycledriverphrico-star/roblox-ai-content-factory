@@ -1356,7 +1356,7 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
         except (OSError, wave.Error, EOFError, struct.error):
             return False, 0.0
 
-    narration_audible, _ = wav_metrics(narration_path)
+    narration_audible, narration_duration = wav_metrics(narration_path)
     if not narration_audible:
         return False, "Combined narration WAV is invalid, empty, or near-silent."
     by_scene = {}
@@ -1394,6 +1394,8 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
             return False, f"Voice segment audio for scene {scene} is invalid, empty, or near-silent."
         if abs(measured_duration - duration) > 0.25:
             return False, f"Voice segment duration for scene {scene} does not match its measured WAV duration."
+        if start + measured_duration > narration_duration + 0.001:
+            return False, f"Voice segment for scene {scene} extends beyond the combined narration WAV."
         by_scene[scene] = segment
     try:
         expected_scenes = set()
