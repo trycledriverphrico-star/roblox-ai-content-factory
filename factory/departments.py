@@ -1398,9 +1398,11 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     return ["qa/qa_report.json", "qa/qa_report.md"]
 
 
-def _release_platform_copy(story: dict[str, Any], platform: str) -> dict[str, Any]:
+def _release_platform_copy(
+    story: dict[str, Any], platform: str, manifest_title: str | None = None
+) -> dict[str, Any]:
     """Build episode-aware platform copy without borrowing another episode's plot."""
-    title = str(story.get("title") or "Roblox Challenge").strip()
+    title = str(manifest_title or story.get("title") or "Roblox Challenge").strip()
     logline = str(story.get("logline") or title).strip()
     premise = str(story.get("premise") or logline).strip()
     theme = str(story.get("world_theme") or "").strip().lower()
@@ -1458,7 +1460,7 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
     title = str(manifest.get("title") or story.get("title") or "Untitled episode").strip()
     platforms_data = {}
     for platform in platforms:
-        copy = _release_platform_copy(story, platform)
+        copy = _release_platform_copy(story, platform, title)
         platforms_data[platform] = {
             "title": copy["title"],
             "description": copy["description"],
