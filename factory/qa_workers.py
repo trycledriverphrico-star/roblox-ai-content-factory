@@ -148,3 +148,69 @@ def run_audio_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     if not passed:
         raise RuntimeError("Audio QA blocked; inspect qa/audio_qa_report.json.")
     return ["qa/audio_qa_report.json"]
+
+
+def run_caption_metadata_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Validate caption exports and pre-release story/platform metadata."""
+    import re
+    caption_path = folder / "captions" / "caption_manifest.json"
+    srt_path = folder / "captions" / "captions.srt"
+    vtt_path = folder / "captions" / "captions.vtt"
+    story_path = folder / "story" / "story.json"
+    script_path = folder / "script" / "script.json"
+    required = [caption_path, srt_path, vtt_path, story_path, script_path]
+    missing = [str(path.relative_to(folder)) for path in required if not path.is_file()]
+    checks: list[dict[str, Any]] = []
+    def record(name: str, passed: bool, detail: str) -> None:
+        checks.append({"name": name, "passed": bool(passed), "detail": detail})
+    record("required_caption_and_metadata_inputs", not missing, "Missing: " + ", ".join(missing) if missing else "All caption/story/script inputs exist.")
+    if missing:
+        report = {"episode_id": manifest.get("episode_id"), "worker": "caption_metadata_qa", "status": "FAILED", "checks": checks, "human_review_required": True, "publishing_state": "NOT_PUBLISHED"}
+        _write_report(folder / "qa" / "caption_metadata_qa_report.json", report)
+        raise FileNotFoundError("Caption/metadata QA inputs missing: " + ", ".join(missing))
+    def read_obj(path: Path) -> dict[str, Any]:
+        value = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(value, dict):
+            raise ValueError(f"{path.name} must contain a JSON object.")
+        return value
+    caption = read_obj(caption_path)
+    story = read_obj(story_path)
+    script = read_obj(script_path)
+    cues = caption.get("cues")
+    cue_count_ok = isinstance(cues, list) and bool(cues) and caption.get("cue_count") == len(cues)
+    record("caption_cue_count", cue_count_ok, f"Manifest count={caption.get('cue_count')}; actual cues={len(cues) if isinstance(cues, list) else 'invalid'}.")
+    cue_valid = isinstance(cues, list) and all(
+        isinstance(c, dict) and isinstance(c.get("text"), str) and bool(c["text"].strip())
+        and isinstance(c.get("start_seconds"), (int, float)) and not isinstance(c.get("start_seconds"), bool)
+        and isinstance(c.get("end_seconds"), (int, float)) and not isinstance(c.get("end_seconds"), bool)
+        and 0 <= c["start_seconds"] < c["end_seconds"] <= float(manifest.get("brief", {}).get("duration_seconds", 0)) + 0.05
+        and len(c["text"]) <= 42
+        for c in cues
+    )
+    record("caption_text_timing_and_line_length", cue_valid, "Every cue must have text, valid in-range timing, and at most 42 characters.")
+    srt = srt_path.read_text(encoding="utf-8")
+    vtt = vtt_path.read_text(encoding="utf-8")
+    srt_ok = srt.count(" --> ") == len(cues) and re.search(r"(?m)^1\n", srt) is not None
+    vtt_ok = vtt.startswith("WEBVTT") and vtt.count(" --> ") == len(cues)
+    record("srt_export_integrity", srt_ok, "SRT cue count and sequence header must match manifest.")
+    record("vtt_export_integrity", vtt_ok, "VTT header and cue count must match manifest.")
+    story_ok = all(isinstance(story.get(key), str) and story[key].strip() for key in ("title", "logline", "premise"))
+    record("story_metadata_completeness", story_ok, "Story title, logline, and premise are required for truthful platform copy.")
+    platforms = manifest.get("brief", {}).get("platforms", [])
+    platforms_ok = isinstance(platforms, list) and bool(platforms) and all(p in {"youtube", "facebook", "tiktok"} for p in platforms)
+    record("platform_target_metadata", platforms_ok, "At least one supported target platform must be selected.")
+    script_ok = script.get("episode_id") == manifest.get("episode_id") and bool(script.get("scenes"))
+    record("script_episode_identity", script_ok, "Script identity and scene list must match the episode.")
+    passed = all(item["passed"] for item in checks)
+    report = {
+        "episode_id": manifest.get("episode_id"), "worker": "caption_metadata_qa",
+        "status": "PASSED" if passed else "FAILED", "checks": checks,
+        "caption_cue_count": len(cues) if isinstance(cues, list) else 0,
+        "human_review_required": True,
+        "not_automated": ["Word-level caption synchronization and readability on device", "Truthfulness and suitability of final platform copy after packaging", "Creator approval"],
+        "publishing_state": "NOT_PUBLISHED",
+    }
+    _write_report(folder / "qa" / "caption_metadata_qa_report.json", report)
+    if not passed:
+        raise RuntimeError("Caption/metadata QA blocked; inspect qa/caption_metadata_qa_report.json.")
+    return ["qa/caption_metadata_qa_report.json"]
