@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from factory.command_center import validate
-from factory.departments import (\n    HANDLERS,\n    _caption_exports_match_manifest,\n    _voice_manifest_is_complete,\n)
+from factory.departments import HANDLERS, _caption_exports_match_manifest, _voice_manifest_is_complete
 from factory.runtime import run_available_tasks
 
 
@@ -64,15 +64,15 @@ class RuntimeTests(unittest.TestCase):
             captions.mkdir()
             info = {"cues": [{"start_seconds": 0.0, "end_seconds": 1.25, "text": "Hello world"}]}
             (captions / "captions.srt").write_text(
-                "1\\n00:00:00,000 --> 00:00:01,250\\nHello world\\n", encoding="utf-8"
+                "1\n00:00:00,000 --> 00:00:01,250\nHello world\n", encoding="utf-8"
             )
             (captions / "captions.vtt").write_text(
-                "WEBVTT\\n\\n00:00:00.000 --> 00:00:01.250\\nHello world\\n", encoding="utf-8"
+                "WEBVTT\n\n00:00:00.000 --> 00:00:01.250\nHello world\n", encoding="utf-8"
             )
             valid, _ = _caption_exports_match_manifest(folder, info)
             self.assertTrue(valid)
             (captions / "captions.vtt").write_text(
-                "WEBVTT\\n\\n00:00:00.000 --> 00:00:01.000\\nHello world\\n", encoding="utf-8"
+                "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nHello world\n", encoding="utf-8"
             )
             valid, detail = _caption_exports_match_manifest(folder, info)
             self.assertFalse(valid)
