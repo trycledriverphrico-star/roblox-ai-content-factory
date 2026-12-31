@@ -34,6 +34,11 @@ class ReleasePreflightTests(unittest.TestCase):
             with self.subTest(release=release), self.assertRaises(ValueError):
                 preflight_manifest(self._manifest(release))
 
+    def test_rejects_non_string_release_state_without_crashing(self):
+        manifest = self._manifest({"state": ["NOT_PUBLISHED"], "approval_required": True, "approved": False})
+        with self.assertRaisesRegex(ValueError, "release state must remain"):
+            preflight_manifest(manifest)
+
     def test_rejects_non_string_task_status_without_crashing(self):
         manifest = self._manifest({"state": "NOT_PUBLISHED", "approval_required": True, "approved": False})
         manifest["tasks"][0]["status"] = ["pending"]
