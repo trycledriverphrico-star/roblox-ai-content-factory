@@ -190,7 +190,12 @@ func _update_hero(delta: float) -> void:
 	elif beat_index == 4:
 		# The final story beat is an expressive dance/celebration, not a static victory pose.
 		cue_state = "dance"
-	play_motion(cue_state, fposmod(elapsed * 0.75, 1.0))
+	var motion_rate := 0.75
+	if cue_state == "walk":
+		motion_rate = 1.8
+	elif cue_state == "run":
+		motion_rate = 2.8
+	play_motion(cue_state, fposmod(elapsed * motion_rate, 1.0))
 	if cue_state == "climb" and not (beat_index == 3 and progress >= 0.42):
 		hero.position.y += sin(progress * PI * 2.0) * 0.12
 	elif cue_state == "dance":
