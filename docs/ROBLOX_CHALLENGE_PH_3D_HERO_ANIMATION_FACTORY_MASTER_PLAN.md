@@ -1554,3 +1554,12 @@ This is a visual art-direction correction, not proof of rendered quality. Re-run
 - Removed the extra `captured.flip_y()` from `capture_probe.gd`. In this `ViewportTexture.get_image()` path the returned image is already in display orientation; flipping it again inverted the whole frame.
 - Corrected the regression test to reject an extra vertical flip. A changing-frame smoke test alone does not prove correct orientation: inspect the new contact sheet and full encoded MP4 with readable upright HUD text before accepting.
 - The current smoke artifact is rejected. Require fresh Python tests, Godot headless/viewport capture, full Godot render, and visual inspection of the replacement artifact. Keep all output `DRAFT_ONLY / NOT_PUBLISHED`; PR #12 remains Draft/open/unmerged. No upload, schedule, publish, merge or release.
+
+
+## E2E originality fixture correction — 2026-12-31
+
+The full Godot E2E run exposed a misleading test fixture: it created a generic `CI End-to-End Obby` episode with no explicit world theme. The story department therefore selected its legacy `lava_obby` default, producing the same broad floating-platform/lava visual family as the approved Episode 1 references. The 4/5 average-hash near-duplicate alert was a legitimate fail-closed warning; it must not be bypassed or threshold-relaxed.
+
+The E2E fixture now explicitly uses `CI End-to-End Sky Fortress`, which routes the test through the distinct `sky_fortress` story/world renderer. Its assertions now require an episode-scoped hero profile (`episode_hero_<episode_id>`), the `episode_specific_original_design` scope, and an explicit `sky_fortress` world profile with `reuse_previous_course=false`. This corrects the test scenario; it does not certify semantic originality or final visual quality. The next full run must still inspect the actual MP4 and QA evidence. Keep the anti-reuse gate strict and retain creator review for semantic hero/world uniqueness.
+
+The permanent distinction remains: channel branding and approved production standards stay consistent; each episode must have its own original hero design, world/course, obstacles, actions, and camera composition. Reusable renderer code and rig tooling are allowed, but reusing the same rendered scene or default course is not. All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; no merge or public release is authorized.
