@@ -123,7 +123,7 @@ class RuntimeTests(unittest.TestCase):
                 "narration_file": "narration.wav",
                 "segments": [{
                     "scene": 1, "file": "scene_01.wav",
-                    "start_seconds": 0, "audio_duration_seconds": 1.2,
+                    "start_seconds": 0, "audio_duration_seconds": 0.1,
                 }],
             }
             script = {"scenes": [{"scene": 1}, {"scene": 2}]}
@@ -133,10 +133,15 @@ class RuntimeTests(unittest.TestCase):
             write_audible_wav(voice / "scene_02.wav")
             info["segments"].append({
                 "scene": 2, "file": "scene_02.wav",
-                "start_seconds": 2, "audio_duration_seconds": 1.1,
+                "start_seconds": 2, "audio_duration_seconds": 0.1,
             })
             valid, _ = _voice_manifest_is_complete(folder, info, "E_TEST", script)
             self.assertTrue(valid)
+            info["segments"][0]["audio_duration_seconds"] = 1.0
+            valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
+            self.assertFalse(valid)
+            self.assertIn("does not match its measured WAV duration", detail)
+            info["segments"][0]["audio_duration_seconds"] = 0.1
             info["segments"][0]["file"] = "silent.wav"
             valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
             self.assertFalse(valid)
