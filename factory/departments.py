@@ -1292,6 +1292,9 @@ def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) 
                 return False, f"Missing exported caption file: {filename}."
             exported_text = path.read_text(encoding="utf-8-sig")
             matches = pattern.findall(exported_text)
+            timing_lines = [line for line in exported_text.splitlines() if "-->" in line]
+            if len(timing_lines) != len(matches):
+                return False, f"{filename} contains a malformed caption timing line."
             actual = [(milliseconds(start), milliseconds(end), " ".join(line.split()))
                       for start, end, line in matches]
             if actual != expected:
