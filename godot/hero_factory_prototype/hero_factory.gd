@@ -675,7 +675,7 @@ func _update_camera(delta: float) -> void:
 			3:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
-				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
+				var console_focus := route[4] + Vector3(2.6, 1.0, 0.0)
 				# The console is secondary context. A strong hero anchor prevents the reverse shot cropping the explorer.
 				sky_focus = hero_focus.lerp(console_focus, 0.28)
 				offset = Vector3(-4.8, 3.4, -5.8)
@@ -944,13 +944,13 @@ func _build_sky_fortress_course() -> void:
 		bridge.rotation.y = atan2(-(b.z - a.z), b.x - a.x)
 	# Three rotating wind gates: paired pylons and animated cross-blade rotors.
 	for gate_index in range(3):
-		var gate_point: Vector3 = route[gate_index + 2].lerp(route[gate_index + 3], 0.5)
+		var gate_point: Vector3 = route[gate_index + 2].lerp(route[gate_index + 3], 0.5) + Vector3(0.0, 0.0, 3.2)
 		# Keep the moving gate compact and cyan. Oversized luminous gold blades
 		# can fill the portrait camera when the tracking shot passes close by.
 		# The smaller rotor remains a readable timing obstacle without hiding the hero.
 		var gate_mat := cyan
-		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.18, 2.35, 0.22), gate_point + Vector3(0.0, 1.05, -1.85), stone)
-		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.18, 2.35, 0.22), gate_point + Vector3(0.0, 1.05, 1.85), stone)
+		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.18, 2.35, 0.22), gate_point + Vector3(0.0, 1.05, -1.20), stone)
+		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.18, 2.35, 0.22), gate_point + Vector3(0.0, 1.05, 1.20), stone)
 		var rotor := Node3D.new()
 		rotor.name = "AnimatedWindGateRotor_%02d" % gate_index
 		rotor.position = gate_point + Vector3(0.0, 1.85, 0.0)
@@ -1068,7 +1068,7 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 	map_route.rotation.z = deg_to_rad(24.0)
 
 	# The symbol console has three independently visible rotating rune dials.
-	var console_pos: Vector3 = route_points[4] + Vector3(0.0, 0.0, -2.0)
+	var console_pos: Vector3 = route_points[4] + Vector3(2.6, 0.0, 0.0)
 	_box(self, "WindSymbolConsoleBase", Vector3(2.6, 1.55, 0.48), console_pos + Vector3(0.0, 0.78, 0.0), navy)
 	_box(self, "WindSymbolConsoleScreen", Vector3(2.28, 0.92, 0.08), console_pos + Vector3(0.0, 0.90, -0.28), cyan)
 	for symbol_index in range(3):
