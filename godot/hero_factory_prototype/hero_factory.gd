@@ -210,10 +210,11 @@ func _update_hero(delta: float) -> void:
 	var gait_phase := fposmod(progress * 2.0 + elapsed * 0.18, 1.0)
 	play_motion(cue_state, fposmod(elapsed * motion_rate, 1.0))
 	if progress > 0.04 and progress < 0.96 and not riding_lift:
-		torso.rotation.z += sin(gait_phase * TAU) * 0.045
-		head.rotation.x += sin(gait_phase * TAU + 0.7) * 0.035
-		left_shoulder.rotation.x += sin(gait_phase * TAU) * 0.12
-		right_shoulder.rotation.x -= sin(gait_phase * TAU) * 0.12
+		# Bounded secondary motion is assigned from phase; it never accumulates.
+		# Keep the toy torso upright and allow only a tiny head bob and arm swing.
+		head.rotation.x = sin(gait_phase * TAU + 0.7) * 0.025
+		left_shoulder.rotation.x += sin(gait_phase * TAU) * 0.08
+		right_shoulder.rotation.x -= sin(gait_phase * TAU) * 0.08
 	if cue_state == "climb" and not (beat_index == 3 and progress >= 0.42):
 		hero.position.y += sin(progress * PI * 2.0) * 0.12
 	elif cue_state == "dance":
@@ -469,6 +470,9 @@ func _play_idle(time_value: float) -> void:
 func play_motion(state: String, phase: float = 0.0) -> void:
 	animation_state = state
 	animation_phase = phase
+	# Reset before every pose so residual rotations cannot accumulate into a bent toy silhouette.
+	torso.rotation = Vector3.ZERO
+	head.rotation = Vector3.ZERO
 	match state:
 		"idle": _pose_idle(phase)
 		"walk": _pose_walk(phase)
@@ -1642,8 +1646,9 @@ func _build_character() -> void:
 		sclera_mesh.radial_segments = 20
 		sclera_mesh.rings = 12
 		eye_sclera.mesh = sclera_mesh
-		eye_sclera.scale = Vector3(0.105, 0.085, 0.045)
-		eye_sclera.position = Vector3(eye_side * 0.16, 0.405, -0.305)
+		# Larger matched toy eyes remain readable in portrait video.
+		eye_sclera.scale = Vector3(0.125, 0.105, 0.05)
+		eye_sclera.position = Vector3(eye_side * 0.16, 0.405, -0.307)
 		eye_sclera.material_override = eye_white
 		head.add_child(eye_sclera)
 		var pupil := MeshInstance3D.new()
@@ -1654,8 +1659,8 @@ func _build_character() -> void:
 		pupil_mesh.radial_segments = 16
 		pupil_mesh.rings = 10
 		pupil.mesh = pupil_mesh
-		pupil.scale = Vector3(0.043, 0.052, 0.026)
-		pupil.position = Vector3(eye_side * 0.16, 0.402, -0.355)
+		pupil.scale = Vector3(0.052, 0.062, 0.028)
+		pupil.position = Vector3(eye_side * 0.16, 0.402, -0.359)
 		pupil.material_override = pupil_mat
 		head.add_child(pupil)
 		# Bright catchlights give the eyes a lively, focused expression.
@@ -1667,8 +1672,8 @@ func _build_character() -> void:
 		glint_mesh.radial_segments = 12
 		glint_mesh.rings = 8
 		eye_glint.mesh = glint_mesh
-		eye_glint.scale = Vector3(0.022, 0.024, 0.014)
-		eye_glint.position = Vector3(eye_side * 0.16 - 0.018, 0.426, -0.382)
+		eye_glint.scale = Vector3(0.026, 0.028, 0.016)
+		eye_glint.position = Vector3(eye_side * 0.16 - 0.020, 0.432, -0.389)
 		eye_glint.material_override = eye_white
 		head.add_child(eye_glint)
 	var nose := MeshInstance3D.new()
@@ -1684,9 +1689,9 @@ func _build_character() -> void:
 	nose.material_override = nose_mat
 	head.add_child(nose)
 	# Friendly open smile with clearly visible upper teeth and a subtle tongue.
-	_box(head, "FaceSmileOpen", Vector3(0.235, 0.105, 0.045), Vector3(0.0, 0.155, -0.335), mouth_mat)
-	_box(head, "FaceSmileTeeth", Vector3(0.188, 0.036, 0.018), Vector3(0.0, 0.190, -0.365), eye_white)
-	_box(head, "FaceSmileTongue", Vector3(0.105, 0.018, 0.012), Vector3(0.0, 0.120, -0.365), _mat(Color(0.92, 0.28, 0.38)))
+	_box(head, "FaceSmileOpen", Vector3(0.225, 0.082, 0.045), Vector3(0.0, 0.155, -0.338), mouth_mat)
+	_box(head, "FaceSmileTeeth", Vector3(0.178, 0.028, 0.018), Vector3(0.0, 0.183, -0.369), eye_white)
+	_box(head, "FaceSmileTongue", Vector3(0.088, 0.014, 0.012), Vector3(0.0, 0.128, -0.369), _mat(Color(0.92, 0.28, 0.38)))
 	# Slight raised smile corners keep the expression readable at a distance.
 	for smile_side in [-1.0, 1.0]:
 		_joint_sphere(head, "FaceSmileCornerLeft" if smile_side < 0.0 else "FaceSmileCornerRight",
