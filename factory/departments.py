@@ -1265,12 +1265,24 @@ def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) 
         return ((int(hours) * 60 + int(minutes)) * 60 + int(whole)) * 1000 + int(fraction)
 
     try:
-        expected = [
-            (round(float(cue["start_seconds"]) * 1000),
-             round(float(cue["end_seconds"]) * 1000),
-             " ".join(str(cue.get("text", "")).split()))
-            for cue in cues
-        ]
+        expected = []
+        for cue in cues:
+            start_value = cue.get("start_seconds")
+            end_value = cue.get("end_seconds")
+            text_value = cue.get("text")
+            if (isinstance(start_value, bool) or not isinstance(start_value, (int, float))
+                    or isinstance(end_value, bool) or not isinstance(end_value, (int, float))
+                    or not isinstance(text_value, str)):
+                return False, "Caption manifest contains invalid cue field types."
+            start_seconds = float(start_value)
+            end_seconds = float(end_value)
+            if not math.isfinite(start_seconds) or not math.isfinite(end_seconds):
+                return False, "Caption manifest contains non-finite cue timing."
+            expected.append((
+                round(start_seconds * 1000),
+                round(end_seconds * 1000),
+                " ".join(text_value.split()),
+            ))
         if any(start < 0 or end <= start or not text for start, end, text in expected):
             return False, "Caption manifest contains invalid cue timing or text."
         for filename, pattern in patterns.items():
