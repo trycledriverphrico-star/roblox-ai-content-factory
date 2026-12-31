@@ -1,6 +1,6 @@
 import json
 import tempfile
-import unittest
+import unittest\nimport wave\nimport struct
 from pathlib import Path
 from unittest.mock import patch
 
@@ -83,8 +83,15 @@ class RuntimeTests(unittest.TestCase):
             folder = Path(tmp)
             voice = folder / "voice"
             voice.mkdir()
-            (voice / "narration.wav").write_bytes(b"placeholder")
-            (voice / "scene_01.wav").write_bytes(b"placeholder")
+            def write_audible_wav(path):
+                with wave.open(str(path), "wb") as output:
+                    output.setnchannels(1)
+                    output.setsampwidth(2)
+                    output.setframerate(22050)
+                    output.writeframes(struct.pack("<h", 500) * 2205)
+
+            write_audible_wav(voice / "narration.wav")
+            write_audible_wav(voice / "scene_01.wav")
             info = {
                 "episode_id": "E_TEST",
                 "narration_file": "narration.wav",
@@ -97,7 +104,7 @@ class RuntimeTests(unittest.TestCase):
             valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
             self.assertFalse(valid)
             self.assertIn("exactly one measured voice segment", detail)
-            (voice / "scene_02.wav").write_bytes(b"placeholder")
+            write_audible_wav(voice / "scene_02.wav")
             info["segments"].append({
                 "scene": 2, "file": "scene_02.wav",
                 "start_seconds": 2, "audio_duration_seconds": 1.1,
