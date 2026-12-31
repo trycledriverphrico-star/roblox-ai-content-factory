@@ -896,7 +896,8 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 def _build_godot_caption_timeline(script: dict[str, Any], caption_manifest: dict[str, Any]) -> list[dict[str, Any]]:
     """Build the exact timed HUD timeline from the caption cues and scene motion metadata."""
-    scenes_by_number = {int(item["scene"]): item for item in script.get("scenes", [])}    duration = float(script.get("duration_seconds", 0.0))
+    scenes_by_number = {int(item["scene"]): item for item in script.get("scenes", [])}
+    duration = float(script.get("duration_seconds", 0.0))
     timeline: list[dict[str, Any]] = []
     for cue in caption_manifest.get("cues", []):
         scene_number = int(cue["scene"])
