@@ -409,6 +409,11 @@ class RuntimeTests(unittest.TestCase):
             })
             valid, _ = _voice_manifest_is_complete(folder, info, "E_TEST", script)
             self.assertTrue(valid)
+            info["segments"][1]["file"] = "scene_01.wav"
+            valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
+            self.assertFalse(valid)
+            self.assertIn("duplicate or invalid metadata", detail)
+            info["segments"][1]["file"] = "scene_02.wav"
             info["segments"][1]["start_seconds"] = 3.0
             valid, detail = _voice_manifest_is_complete(folder, info, "E_TEST", script)
             self.assertFalse(valid)
