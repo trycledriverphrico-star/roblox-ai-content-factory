@@ -1201,6 +1201,81 @@ def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_in
     return True
 
 
+
+def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) -> tuple[bool, str]:
+    """Verify exported SRT/VTT cues match the timed caption manifest."""
+    import re
+
+    cues = caption_info.get("cues", [])
+    if not isinstance(cues, list) or not cues:
+        return False, "Caption manifest contains no cues."
+    parsed_exports = {}
+    patterns = {
+        "captions.srt": re.compile(
+            r"(?m)^\\d+\\s*\\n(\\d{2}:\\d{2}:\\d{2},\\d{3}) --> "
+            r"(\\d{2}:\\d{2}:\\d{2},\\d{3})\\s*\\n([^\\n]+)"
+        ),
+        "captions.vtt": re.compile(
+            r"(?m)^(\\d{2}:\\d{2}:\\d{2}\\.\\d{3}) --> "
+            r"(\\d{2}:\\d{2}:\\d{2}\\.\\d{3})\\s*\\n([^\\n]+)"
+        ),
+    }
+
+    def milliseconds(value: str) -> int:
+        hours, minutes, seconds = value.replace(",", ".").split(":")
+        whole, fraction = seconds.split(".")
+        return ((int(hours) * 60 + int(minutes)) * 60 + int(whole)) * 1000 + int(fraction)
+
+    expected = [
+        (round(float(cue["start_seconds"]) * 1000),
+         round(float(cue["end_seconds"]) * 1000),
+         " ".join(str(cue.get("text", "")).split()))
+        for cue in cues
+    ]
+    for filename, pattern in patterns.items():
+        path = folder / "captions" / filename
+        if not path.is_file():
+            return False, f"Missing exported caption file: {filename}."
+        text = path.read_text(encoding="utf-8-sig")
+        matches = pattern.findall(text)
+        actual = [(milliseconds(start), milliseconds(end), " ".join(line.split()))
+                  for start, end, line in matches]
+        if actual != expected:
+            return False, f"{filename} cues do not exactly match caption_manifest.json."
+        parsed_exports[filename] = len(actual)
+    return True, f"SRT and VTT both contain {len(expected)} cues matching the caption manifest."
+
+
+def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
+                                episode_id: str, script_info: dict[str, Any]) -> tuple[bool, str]:
+    """Require a measured, non-empty narration segment for every scripted scene."""
+    segments = voice_info.get("segments", [])
+    scenes = script_info.get("scenes", [])
+    if voice_info.get("episode_id") != episode_id or not isinstance(segments, list) or not isinstance(scenes, list):
+        return False, "Voice manifest identity or segment list is invalid."
+    if not (folder / "voice" / str(voice_info.get("narration_file", "narration.wav"))).is_file():
+        return False, "Combined narration WAV is missing."
+    by_scene = {}
+    for segment in segments:
+        if not isinstance(segment, dict):
+            return False, "Voice manifest contains an invalid segment."
+        try:
+            scene = int(segment["scene"])
+            duration = float(segment["audio_duration_seconds"])
+            start = float(segment["start_seconds"])
+            filename = str(segment["file"])
+        except (KeyError, TypeError, ValueError):
+            return False, "Voice segment is missing measured timing or file metadata."
+        if scene in by_scene or duration <= 0 or start < 0 or not filename or Path(filename).name != filename:
+            return False, f"Voice segment {scene} has duplicate or invalid metadata."
+        if not (folder / "voice" / filename).is_file():
+            return False, f"Voice segment audio file is missing for scene {scene}."
+        by_scene[scene] = segment
+    expected_scenes = {int(scene["scene"]) for scene in scenes if isinstance(scene, dict) and "scene" in scene}
+    if not expected_scenes or set(by_scene) != expected_scenes:
+        return False, "Every scripted scene must have exactly one measured voice segment."
+    return True, f"Measured narration segments are present for all {len(expected_scenes)} scenes."
+
 def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Run a technical release-candidate gate; never approves or publishes content."""
     import shutil
@@ -1297,13 +1372,21 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     record("caption_timing", cue_valid,
            f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
     voice_manifest_path = folder / "voice" / "voice_manifest.json"
+    script_path = folder / "script" / "script.json"
     voice_info = json.loads(voice_manifest_path.read_text(encoding="utf-8")) if voice_manifest_path.is_file() else {}
+    script_info = json.loads(script_path.read_text(encoding="utf-8")) if script_path.is_file() else {}
+    voice_complete, voice_detail = _voice_manifest_is_complete(
+        folder, voice_info, str(manifest.get("episode_id", "")), script_info
+    )
+    record("voice_segment_completeness", voice_complete, voice_detail)
     caption_voice_aligned = _caption_cues_align_to_voice_segments(caption_info, voice_info)
     record(
         "caption_narration_alignment",
         caption_voice_aligned,
         "Caption cues must use measured voice-segment durations and remain within each spoken segment plus a 0.25s readability hold.",
     )
+    caption_exports_valid, caption_exports_detail = _caption_exports_match_manifest(folder, caption_info)
+    record("caption_export_integrity", caption_exports_valid, caption_exports_detail)
     is_godot_render = "Godot 4" in str(render_info.get("visual_source", ""))
     expected_caption_validation = (
         "Godot capture probe verified every timed episode caption reached the visible HUD label."
