@@ -10,7 +10,7 @@ class WorkstationPreflightTests(unittest.TestCase):
             {"id": "story", "status": "pending", "depends_on": []},
             {"id": "script", "status": "pending", "depends_on": ["story"]},
             {"id": "render", "status": "pending", "depends_on": ["script"]},
-        ], "release": {"state": "NOT_PUBLISHED", "approval_required": True}}
+        ], "release": {"state": "NOT_PUBLISHED", "approval_required": True, "approved": False}}
         self.assertEqual(validate_task_graph(manifest), [])
         preflight_manifest(manifest)
 
