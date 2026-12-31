@@ -261,3 +261,10 @@ def test_sky_fortress_interaction_props_stay_out_of_hero_travel_corridor():
     assert "lerp(route[gate_index + 3], 0.5) + Vector3(0.0, 0.0, 3.2)" in source
     assert "Vector3(0.0, 1.05, -1.20)" in source
     assert "Vector3(0.0, 1.05, 1.20)" in source
+
+
+def test_sky_island_rescue_puzzle_camera_keeps_hero_inside_portrait_frame():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "sky_focus = hero_focus.lerp(console_focus, 0.08)" in source
+    assert "offset = Vector3(-3.8, 3.0, -7.0)" in source
+    assert "The previous" in source and "reverse-angle prop bias pushed the hero beyond the right portrait edge." in source
