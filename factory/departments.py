@@ -1316,13 +1316,18 @@ def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
         if not isinstance(segment, dict):
             return False, "Voice manifest contains an invalid segment."
         try:
-            scene = int(segment["scene"])
+            scene_value = segment["scene"]
+            if isinstance(scene_value, bool):
+                return False, "Voice segment has an invalid scene identity."
+            scene = int(scene_value)
             duration = float(segment["audio_duration_seconds"])
             start = float(segment["start_seconds"])
             filename = str(segment["file"])
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError, OverflowError):
             return False, "Voice segment is missing measured timing or file metadata."
-        if scene in by_scene or duration <= 0 or start < 0 or not filename or Path(filename).name != filename:
+        import math
+        if (scene in by_scene or not math.isfinite(duration) or not math.isfinite(start)
+                or duration <= 0 or start < 0 or not filename or Path(filename).name != filename):
             return False, f"Voice segment {scene} has duplicate or invalid metadata."
         segment_path = folder / "voice" / filename
         if not segment_path.is_file():
@@ -1475,7 +1480,9 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
             except (TypeError, ValueError, OverflowError, json.JSONDecodeError) as exc:
                 record("ffprobe_streams", False, f"Malformed ffprobe output: {type(exc).__name__}: {exc}")
                 record("audio_true_peak", False, "Audio peak check skipped because ffprobe metadata was invalid.")
-            if probe_valid:
+            if not probe_valid:
+                record("audio_true_peak", False, "Audio peak check skipped because ffprobe stream or file validation failed.")
+            else:
                 if not ffmpeg:
                     record("audio_true_peak", False, "ffmpeg is unavailable; decoded AAC true-peak verification cannot run.")
                 else:
