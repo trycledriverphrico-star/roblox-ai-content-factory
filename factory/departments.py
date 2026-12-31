@@ -1036,7 +1036,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 raise RuntimeError(
                     "Godot viewport frame-sequence capture failed. Command: "
                     + " ".join(capture_command)
-                    + "\\n"
+                    + "\n"
                     + detail[-6000:]
                 ) from exc
             except subprocess.TimeoutExpired as exc:
@@ -1212,12 +1212,12 @@ def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) 
     parsed_exports = {}
     patterns = {
         "captions.srt": re.compile(
-            r"(?m)^\\d+\\s*\\n(\\d{2}:\\d{2}:\\d{2},\\d{3}) --> "
-            r"(\\d{2}:\\d{2}:\\d{2},\\d{3})\\s*\\n([^\\n]+)"
+            r"(?m)^\d+\s*\n(\d{2}:\d{2}:\d{2},\d{3}) --> "
+            r"(\d{2}:\d{2}:\d{2},\d{3})\s*\n([^\n]+)"
         ),
         "captions.vtt": re.compile(
-            r"(?m)^(\\d{2}:\\d{2}:\\d{2}\\.\\d{3}) --> "
-            r"(\\d{2}:\\d{2}:\\d{2}\\.\\d{3})\\s*\\n([^\\n]+)"
+            r"(?m)^(\d{2}:\d{2}:\d{2}\.\d{3}) --> "
+            r"(\d{2}:\d{2}:\d{2}\.\d{3})\s*\n([^\n]+)"
         ),
     }
 
