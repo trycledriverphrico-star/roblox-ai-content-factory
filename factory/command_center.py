@@ -149,7 +149,8 @@ def validate(folder: Path) -> list[str]:
     if not isinstance(release, dict):
         errors.append("Release approval manifest must be an object.")
     else:
-        if release.get("state") not in {"NOT_PUBLISHED", "DRAFT_ONLY"}:
+        release_state = release.get("state")
+        if not isinstance(release_state, str) or release_state not in {"NOT_PUBLISHED", "DRAFT_ONLY"}:
             errors.append("Release state must remain DRAFT_ONLY / NOT_PUBLISHED.")
         if release.get("approval_required") is not True:
             errors.append("Publishing approval gate must remain explicitly enabled.")
