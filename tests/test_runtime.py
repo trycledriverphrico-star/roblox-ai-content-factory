@@ -368,10 +368,10 @@ class RuntimeTests(unittest.TestCase):
             captions.mkdir()
             info = {"cues": [{"start_seconds": 0.0, "end_seconds": 1.0, "text": "Hello"}]}
             (captions / "captions.srt").write_text(
-                "1\\r\\n00:00:00,000 --> 00:00:01,000\\r\\nHello\\r\\n", encoding="utf-8"
+                "1\r\n00:00:00,000 --> 00:00:01,000\r\nHello\r\n", encoding="utf-8"
             )
             (captions / "captions.vtt").write_text(
-                "WEBVTT\\r\\n\\r\\n00:00:00.000 --> 00:00:01.000\\r\\nHello\\r\\n",
+                "WEBVTT\r\n\r\n00:00:00.000 --> 00:00:01.000\r\nHello\r\n",
                 encoding="utf-8",
             )
             valid, detail = _caption_exports_match_manifest(folder, info)
