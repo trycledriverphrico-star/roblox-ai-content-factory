@@ -447,3 +447,8 @@ The E2E verifier previously looked for `assets/godot_project/hero_profile.json` 
 
 ## E2E task-ledger evidence capture — 2026-12-31
 The latest Sky Fortress E2E render and specialist QA reports completed successfully, but the final workflow assertion found at least one episode task ledger entry not marked `passed`. The current artifact did not include `episode.json`, so the exact task-level state could not be independently diagnosed from the preserved evidence. The workflow now preserves the episode manifest/task ledger in its CI artifact to expose the actual status and error fields on the next run. Do not weaken the task completion assertion or treat specialist QA as a substitute for all production tasks. Keep the release state `DRAFT_ONLY / NOT_PUBLISHED`, creator approval mandatory, and PR #12 open/Draft/unmerged.
+
+
+## CI E2E path assertion correction — 2026-12-31
+
+The latest Sky Fortress E2E run completed all 16 registered production tasks and specialist QA successfully, but its final verifier failed on a stale file-path assertion that expected `assets/godot_project/episode_script.json`. The actual canonical script artifact is `script/script.json`, which is produced by the Script Room and included in the episode workspace. The workflow verifier now checks that canonical path. This is a path correction only: task-completion, originality/profile, technical QA, creator-review, and `DRAFT_ONLY / NOT_PUBLISHED` safeguards remain strict. Human semantic originality and full playback/listening review are still required; this CI fix does not certify those reviews.
