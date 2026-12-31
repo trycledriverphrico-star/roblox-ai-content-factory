@@ -7,7 +7,7 @@ from factory.departments import run_release
 
 
 class ReleaseMetadataTests(unittest.TestCase):
-    def _package(self, root: Path, story: dict, platforms=None):
+    def _package(self, root: Path, story: dict, platforms=None, manifest_title=None):
         for name in ("qa", "story", "script", "release"):
             (root / name).mkdir(parents=True, exist_ok=True)
         (root / "qa" / "qa_report.json").write_text(
@@ -19,11 +19,29 @@ class ReleaseMetadataTests(unittest.TestCase):
         )
         manifest = {
             "episode_id": "E_TEST",
-            "title": story["title"],
+            "title": manifest_title or story["title"],
             "brief": {"platforms": platforms or ["youtube", "facebook", "tiktok"]},
         }
         run_release(root, manifest)
         return json.loads((root / "release" / "release_package.json").read_text(encoding="utf-8"))
+
+
+    def test_manifest_title_is_used_for_platform_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = self._package(
+                Path(tmp),
+                {
+                    "title": "OLD STORY TITLE",
+                    "world_theme": "lava_obby",
+                    "logline": "Cross the volcanic workshop.",
+                    "premise": "Restore the workshop power.",
+                },
+                platforms=["youtube"],
+                manifest_title="APPROVED EPISODE TITLE",
+            )
+        item = package["platforms"]["youtube"]
+        self.assertTrue(item["title"].startswith("APPROVED EPISODE TITLE"))
+        self.assertNotIn("OLD STORY TITLE", item["title"])
 
     def test_lava_episode_metadata_does_not_borrow_sky_island_story(self):
         with tempfile.TemporaryDirectory() as tmp:
