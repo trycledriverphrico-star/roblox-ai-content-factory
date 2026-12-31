@@ -10,6 +10,8 @@ ALLOWED_TASK_STATES = {"pending", "running", "passed", "failed", "needs-review",
 
 def validate_task_graph(manifest: dict[str, Any]) -> list[str]:
     """Validate task identity, dependencies, states, and acyclic execution order."""
+    if not isinstance(manifest, dict):
+        return ["Episode manifest must be a JSON object."]
     errors: list[str] = []
     tasks = manifest.get("tasks")
     if not isinstance(tasks, list) or not tasks:
