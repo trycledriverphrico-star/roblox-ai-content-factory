@@ -272,3 +272,10 @@ The workstation task graph now has 16 dependency-ordered stages. After render, t
 
 ### Blueprint synchronization rule
 Every future worker, dependency-graph, QA, renderer, or release-safety change must update this blueprint and both ROBLOX master-plan documents in the same repair batch, with tests and CI evidence. Do not mark a worker ACTIVE or the workstation complete until its handler, task dependency, regression tests, and integrated evidence are verified.
+
+
+## CI repair — script episode identity contract — 2026-12-31
+
+The first full 16-stage software-render CI run reached Caption & Metadata QA and correctly failed closed: generated `script/script.json` omitted `episode_id`, while the specialist QA worker requires the script identity to match the episode manifest. This was a production metadata contract defect, not a caption timing failure.
+
+The script producer now writes `episode_id` from the active episode manifest. A regression test generates a story and script through the real production handlers and asserts that identity is preserved. Keep the specialist identity check strict; do not weaken QA to accept missing or stale episode IDs. Re-run unit, Godot, and full Episode E2E checks after this fix. All release and human-review restrictions remain unchanged.
