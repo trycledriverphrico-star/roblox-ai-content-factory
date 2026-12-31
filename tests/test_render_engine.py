@@ -157,6 +157,13 @@ class GodotRenderIntegrationTests(unittest.TestCase):
         self.assertIn("created after hair/headwear", source)
         self.assertIn("FaceNose", source)
         self.assertIn("FaceMouth", source)
+        self.assertIn("FaceEyeCatchlightLeft", source)
+        self.assertIn("FaceEyeCatchlightRight", source)
+        self.assertIn("FaceSmileOpen", source)
+        self.assertIn("FaceSmileTeeth", source)
+        self.assertIn("FaceSmileTongue", source)
+        self.assertIn("FaceSmileCornerLeft", source)
+        self.assertIn("FaceSmileCornerRight", source)
         self.assertIn("The only intentionally translucent part", source)
 
 
