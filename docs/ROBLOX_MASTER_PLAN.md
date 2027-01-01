@@ -234,3 +234,8 @@ The workstation reliability changes are recorded here alongside the detailed pro
 **Verification snapshot:** PR #11 exact head `69101f0d5571c3a2b540b5ec3417cdea6524885e`; Tests #1206 PASSED; Episode E2E #998 PASSED; dedicated Episode 3 Godot render #228 was queued behind earlier heavy render work at the time of this update. These are interim results, not workstation acceptance.
 
 **Release boundary:** `DRAFT_ONLY / NOT_PUBLISHED`. No merge, upload, scheduling, publishing, or release without separate creator approval.
+
+
+## 12. Thumbnail consistency correction — 2027-01-01
+
+The Sky Fortress thumbnail concept generator was corrected to use floating-island, cloud, wind-beacon and wind-key artwork instead of the previous generic lava-course composition. A regression test now checks the theme-specific concept content and prevents lava references from leaking into the Sky Fortress thumbnail. This remains an SVG concept; a final raster export and creator approval are still required. No upload or release is authorized.
