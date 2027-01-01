@@ -561,10 +561,23 @@ func _pose_idle(phase: float) -> void:
 	_set_pose(0.0, 0.0, 0.0, 0.0)
 
 func _pose_walk(phase: float) -> void:
-	torso.rotation = Vector3.ZERO
-	var swing := sin(phase * TAU) * 0.48
-	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.035
-	_set_locomotion_pose(swing * 0.65, 0.08, swing, -swing)
+	# A softer walk cycle layers torso counter-rotation, head stabilization,
+	# elbow flex and knee lift over the alternating limb swing.
+	var stride := sin(phase * TAU)
+	var follow_through := sin(phase * TAU - 0.42)
+	var weight_shift := absf(stride)
+	torso.rotation = Vector3(-0.025, 0.0, stride * 0.025)
+	torso.position.y = 1.25 + weight_shift * 0.035
+	head.rotation.x = -0.018
+	head.rotation.y = -stride * 0.035
+	head.rotation.z = -stride * 0.018
+	_set_locomotion_pose(stride * 0.34, 0.055, stride * 0.48, -stride * 0.48)
+	left_elbow.rotation.x = -0.18 - maxf(stride, 0.0) * 0.20
+	right_elbow.rotation.x = -0.18 - maxf(-stride, 0.0) * 0.20
+	left_shoulder.rotation.y = follow_through * 0.025
+	right_shoulder.rotation.y = -follow_through * 0.025
+	left_knee.rotation.x = maxf(-stride, 0.0) * 0.62
+	right_knee.rotation.x = maxf(stride, 0.0) * 0.62
 
 func _pose_run(phase: float) -> void:
 	torso.rotation = Vector3(-0.12, 0.0, 0.0)
@@ -581,12 +594,16 @@ func _pose_run(phase: float) -> void:
 	right_knee.rotation.x = maxf(swing, 0.0) * 0.9
 
 func _pose_jump(phase: float) -> void:
-	var anticipation := 1.0 - smoothstep(0.35, 1.0, phase)
-	torso.rotation = Vector3(-0.08 - anticipation * 0.08, 0.0, 0.0)
-	torso.position.y = 1.25 - anticipation * 0.055
-	_set_pose(-0.68 - phase * 0.12, 0.30 + phase * 0.10, -0.35, 0.42)
-	left_elbow.rotation.x = -0.28 - phase * 0.22
-	right_elbow.rotation.x = -0.28 - phase * 0.22
+	var anticipation := 1.0 - smoothstep(0.0, 0.34, phase)
+	var tuck := smoothstep(0.28, 0.82, phase)
+	var arm_reach := sin(clampf(phase, 0.0, 1.0) * PI)
+	torso.rotation = Vector3(-0.06 - anticipation * 0.10 + tuck * 0.035, 0.0, sin(phase * PI) * 0.025)
+	torso.position.y = 1.25 - anticipation * 0.065 + tuck * 0.045
+	_set_pose(-0.58 - tuck * 0.22, 0.24 + arm_reach * 0.20, -0.30 - tuck * 0.18, 0.38 + tuck * 0.18)
+	left_elbow.rotation.x = -0.22 - arm_reach * 0.28
+	right_elbow.rotation.x = -0.22 - arm_reach * 0.28
+	left_knee.rotation.x = -tuck * 0.30
+	right_knee.rotation.x = -tuck * 0.30
 
 func _pose_fall(phase: float) -> void:
 	torso.rotation = Vector3(0.12 + phase * 0.16, 0.0, sin(phase * PI) * 0.045)
