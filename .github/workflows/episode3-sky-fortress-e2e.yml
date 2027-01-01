@@ -65,11 +65,21 @@ jobs:
               ((attempt+=1))
             done
           }
-          install_with_retry update
-          install_with_retry install -y --no-install-recommends ffmpeg fonts-dejavu-core xvfb libgl1-mesa-dri
+          missing=()
+          command -v ffmpeg >/dev/null 2>&1 || missing+=(ffmpeg)
+          command -v xvfb-run >/dev/null 2>&1 || missing+=(xvfb)
+          dpkg-query -W -f='${Status}' fonts-dejavu-core 2>/dev/null | grep -q 'install ok installed' || missing+=(fonts-dejavu-core)
+          dpkg-query -W -f='${Status}' libgl1-mesa-dri 2>/dev/null | grep -q 'install ok installed' || missing+=(libgl1-mesa-dri)
+          if (( ${#missing[@]} )); then
+            echo "Missing runner dependencies: ${missing[*]}"
+            install_with_retry update
+            install_with_retry install -y --no-install-recommends "${missing[@]}"
+          else
+            echo "PASS: required media, font, and virtual-display dependencies are already installed; skipping apt"
+          fi
           ffmpeg -version | head -n 1
           xvfb-run --help >/dev/null
-          echo "PASS: media and virtual-display dependencies installed"
+          echo "PASS: media and virtual-display dependencies verified"
       - name: Install project
         run: |
           python -m pip install -e .
