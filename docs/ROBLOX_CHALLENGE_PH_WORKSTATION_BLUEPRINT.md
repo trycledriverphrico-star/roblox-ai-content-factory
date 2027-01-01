@@ -504,3 +504,7 @@ python -m factory workers
 Each invocation records output paths, byte sizes and SHA-256 evidence in the episode manifest. Specialist runs preserve `NOT_PUBLISHED`, `approved=false`, and the creator-approval requirement. They do not publish, schedule, modify project source, or invent research/audio evidence.
 
 The five specialists are independently callable and registered; they are not yet automatic dependencies in every episode task graph. Research requires supplied dated sources or a separately verified research connector. Audio QA requires local audio files; full listening, pronunciation, mix quality and caption synchronization still require playback review. Do not describe the complete 26-role roster as fully autonomous: shared production roles remain PARTIAL until dedicated handlers and evidence are separated.
+
+
+### Camera QA correction — 2027-01-01
+The Episode 3 Sky Fortress near-miss camera profile was adjusted to a wider and higher offset after the Godot smoke test caught insufficient pullback above the wind-gate pylons. The correction is subject to rerun of the Godot smoke test and a fresh rendered contact-sheet/full-playback review; it is not considered visually accepted until those checks complete.
