@@ -69,8 +69,10 @@ jobs:
       - name: Install project
         run: |
           python -m pip install -e .
+      - name: Run complete unit suite and Episode 4 regression tests
+        run: python -m unittest discover -s tests -v
       - name: Create Episode 4 workspace
-        run: python -m factory create --episode "7 Doors 1 Safe Path" --duration 40 --platforms youtube facebook tiktok
+        run: python -m factory create --episode "Seven Doors Safe Path" --duration 40 --platforms youtube facebook tiktok
       - name: Set explicit Episode 4 identity and world theme
         run: |
           python - <<'PY'
@@ -103,7 +105,7 @@ jobs:
           brief["title"] = "7 Doors, 1 Safe Path!"
           brief["world_theme"] = "seven_doors"
           brief_path.write_text(json.dumps(brief, indent=2) + "\n")
-          print(f"Configured Episode 3 Seven Doors Safe Path workspace: {folder}")
+          print(f"Configured Episode 4 Seven Doors Safe Path workspace: {folder}")
           PY
       - name: Run production departments through final MP4 render only
         env:
