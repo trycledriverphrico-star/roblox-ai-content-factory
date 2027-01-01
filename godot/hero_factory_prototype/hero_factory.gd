@@ -276,6 +276,19 @@ func _build_lighting_and_camera() -> void:
 	fill_light.omni_range = 15.0 if underwater else (13.0 if seven_doors else 10.0)
 	add_child(fill_light)
 
+	# Camera-side softbox: a dedicated neutral-cyan front fill keeps the RCPH
+	# chest mark, face and hands readable against the dark Seven Doors course.
+	# It is scoped to Episode 4 so established worlds retain their lighting.
+	if seven_doors:
+		var hero_front_softbox := OmniLight3D.new()
+		hero_front_softbox.name = "SevenDoorsHeroFrontSoftbox"
+		hero_front_softbox.position = Vector3(0.0, 3.15, -3.8)
+		hero_front_softbox.light_color = Color(0.72, 0.91, 1.0)
+		hero_front_softbox.light_energy = 2.35
+		hero_front_softbox.omni_range = 18.0
+		hero_front_softbox.omni_attenuation = 1.25
+		add_child(hero_front_softbox)
+
 	var rim_light := OmniLight3D.new()
 	rim_light.position = Vector3(1.5, 3.6, -2.8)
 	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else (Color(1.0, 0.62, 0.22) if sky_fortress else Color(0.58, 0.22, 1.0))
