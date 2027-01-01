@@ -1533,7 +1533,9 @@ func _build_character() -> void:
 	channel_logo.modulate = Color(0.025, 0.055, 0.15)
 	channel_logo.outline_size = 5
 	channel_logo.outline_modulate = Color(0.96, 0.99, 1.0)
-	channel_logo.position = Vector3(0.0, 0.12, -0.251)
+	# Keep the compact channel mark in front of episode-specific vest/harness layers too.
+	# The front-facing -Z offset prevents the RCPH mark from disappearing behind a themed outfit.
+	channel_logo.position = Vector3(0.0, 0.12, -0.34)
 	# Label3D's default text-facing direction is reversed for this chest surface.
 	# Rotate the label so the channel name reads correctly from the camera side.
 	channel_logo.rotation.y = PI
