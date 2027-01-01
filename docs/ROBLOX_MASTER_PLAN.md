@@ -239,3 +239,8 @@ The workstation reliability changes are recorded here alongside the detailed pro
 ## 12. Thumbnail consistency correction — 2027-01-01
 
 The Sky Fortress thumbnail concept generator was corrected to use floating-island, cloud, wind-beacon and wind-key artwork instead of the previous generic lava-course composition. A regression test now checks the theme-specific concept content and prevents lava references from leaking into the Sky Fortress thumbnail. This remains an SVG concept; a final raster export and creator approval are still required. No upload or release is authorized.
+
+
+## 13. Automated raster thumbnail draft — 2027-01-01
+
+The thumbnail department now produces an editable SVG concept plus a 1280x720 PNG preview using Pillow (already a required dependency). Platform package metadata references the PNG draft, while the SVG remains available for editing. Tests verify that the PNG exists and has the required dimensions. This does not replace creator review or authorize upload; thumbnail composition, text fit, brand consistency and platform crop still require approval.
