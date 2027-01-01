@@ -163,24 +163,32 @@ func _update_hero(delta: float) -> void:
 	var finish: Vector3 = route[next_index]
 	var travel_progress := _ease_in_out(progress)
 	hero.position = start.lerp(finish, travel_progress)
-	# During beat four, board and visibly ride the moving lift. The character's
-	# world position follows the lift platform instead of merely passing beside it.
-	if beat_index == 3 and animated_wind_lift != null:
-		if progress >= 0.42:
-			hero.position = animated_wind_lift.global_position + Vector3(0.0, 0.24, 0.0)
-		else:
-			var approach := clampf(progress / 0.42, 0.0, 1.0)
-			hero.position = start.lerp(animated_wind_lift.global_position, _ease_in_out(approach))
+	# Give each route crossing a readable, repeated hop arc instead of one
+	# slow elevator-like glide across the entire story beat.
+	var riding_lift := beat_index == 3 and animated_wind_lift != null and progress >= 0.42
+	if riding_lift:
+		hero.position = animated_wind_lift.global_position + Vector3(0.0, 0.24, 0.0)
+	elif beat_index == 3 and animated_wind_lift != null:
+		var approach := clampf(progress / 0.42, 0.0, 1.0)
+		hero.position = start.lerp(animated_wind_lift.global_position, _ease_in_out(approach))
 	elif beat_index == 4:
 		# Leave the beacon landing and enter the garden instead of stopping
-		# on the same small platform beside the reveal props.
+		# beside the reveal props.
 		var garden_destination := route[6] + Vector3(4.6, 0.0, 0.0)
 		hero.position = start.lerp(garden_destination, travel_progress)
-		# Turn the hero toward the audience for the final welcome/celebration shot.
 		hero.rotation.y = 0.0
+	# Three compact, staggered hops make the route feel like platforming.
+	# Keep the lift rider planted so the lift itself communicates the ascent.
+	if not riding_lift:
+		var hop_phase := fposmod(progress * 3.0, 1.0)
+		var hop_envelope := 1.0 - smoothstep(0.72, 1.0, fposmod(progress * 3.0, 1.0))
+		hero.position.y += sin(hop_phase * PI) * 0.46 * hop_envelope
 	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
 	if direction.length() > 0.01:
-		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.0, 1.0))
+		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), 1.0 - exp(-8.0 * maxf(delta, 0.0)))
+	# Locomotion drives the limbs while the hero is travelling. Only switch to
+	# the story gesture near the destination, avoiding a frozen pose sliding
+	# across the whole platform route.
 	var cue_state := str(scene.get("motion_state", "inspect"))
 	if beat_index == 1:
 		cue_state = "collect"
@@ -189,13 +197,21 @@ func _update_hero(delta: float) -> void:
 	elif beat_index == 3:
 		cue_state = "climb"
 	elif beat_index == 4:
-		# The final story beat is an expressive dance/celebration, not a static victory pose.
 		cue_state = "dance"
-	play_motion(cue_state, fposmod(elapsed * 0.75, 1.0))
-	if cue_state == "climb" and not (beat_index == 3 and progress >= 0.42):
-		hero.position.y += sin(progress * PI * 2.0) * 0.12
-	elif cue_state == "dance":
-		hero.position.y += absf(sin(elapsed * 5.0)) * 0.08
+	var action_window := progress >= 0.84 or riding_lift
+	if action_window:
+		play_motion(cue_state, fposmod(progress * 2.0, 1.0))
+	else:
+		var stride_phase := fposmod(progress * 3.0, 1.0)
+		play_motion("run", stride_phase)
+		# Add a subtle counter-rotation and head response to break the rigid
+		# mannequin silhouette without changing the approved hero design.
+		torso.rotation.z += sin(stride_phase * TAU) * 0.045
+		head.rotation.y += sin(stride_phase * TAU + 0.7) * 0.055
+	if cue_state == "climb" and not riding_lift and action_window:
+		hero.position.y += sin(progress * PI * 2.0) * 0.08
+	elif cue_state == "dance" and action_window:
+		hero.position.y += absf(sin(elapsed * 4.2)) * 0.10
 
 func _build_lighting_and_camera() -> void:
 	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
@@ -1492,8 +1508,10 @@ func _build_character() -> void:
 	_box(torso, "ChestBadge", Vector3(0.76, 0.42, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
 	var channel_logo := Label3D.new()
 	channel_logo.name = "ChannelLogo_RCPH"
-	channel_logo.text = "ROBLOX\nCHALLENGE PH"
-	channel_logo.font_size = 36
+	# Clothing carries the compact RCPH mark; the full channel name stays
+	# in the opening HUD so it never crowds or wraps across the chest.
+	channel_logo.text = "RCPH"
+	channel_logo.font_size = 42
 	channel_logo.pixel_size = 0.0022
 	channel_logo.modulate = Color(0.025, 0.055, 0.15)
 	channel_logo.outline_size = 5
