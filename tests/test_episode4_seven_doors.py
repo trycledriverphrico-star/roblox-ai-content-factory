@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from factory.departments import _story_data, run_story, run_script
+from factory.departments import _story_data, run_story, run_script, run_release
 
 
 class Episode4SevenDoorsTests(unittest.TestCase):
