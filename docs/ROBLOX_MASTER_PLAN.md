@@ -249,3 +249,8 @@ The thumbnail department now produces an editable SVG concept plus a 1280x720 PN
 ## 14. Thumbnail verification in CI — 2027-01-01
 
 Both Episode E2E and the dedicated Godot Episode 3 workflow now verify the generated thumbnail PNG exists, is readable, measures exactly 1280x720, and matches the YouTube draft package reference. This closes a gap where thumbnail generation could pass as a task without the final package being checked. The check is technical only; creator review remains required.
+
+
+## Workstation dependency-install resilience — 2027-01-01
+
+The dedicated Godot render's media-tool installation step became the active CI bottleneck. The workflow now gives dependency installation a 10-minute step ceiling, wraps each apt operation in a hard timeout, retries up to three times, cleans package state between retries, uses noninteractive/no-recommends installation, and verifies ffmpeg plus xvfb before rendering. Exhausted retries fail closed with an actionable CI error rather than occupying the single heavy-render slot indefinitely. The repository-wide Godot concurrency lock is unchanged. This is a preventive workflow correction; it cannot terminate a runner already stuck on an older commit. Re-run only after the existing heavy-render slot is released.
