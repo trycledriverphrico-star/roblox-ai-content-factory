@@ -279,3 +279,7 @@ A motion-code review found the walk cycle used mostly a primary limb swing and t
 
 ### Episode 4 trend-informed creative brief — January 2, 2027
 The approved working concept is **7 Doors, 1 Safe Path!**: an original symbol-pattern guessing obby with harmless cartoon resets, a clear final pattern payoff, and the RCPH hero. The brief records the dated trend hypothesis and its limits, 40-second scene/narration/caption plan, original-IP boundaries, natural-motion requirements, and technical plus human QA gates. It is inspiration from broad “Guess the…” and obby formats only—not a copy of any game or creator and not a view guarantee. See `docs/EPISODE_04_7_DOORS_SAFE_PATH_CREATIVE_BRIEF.md`. Status remains DRAFT_ONLY / NOT_PUBLISHED; no publication or release approval is implied.
+
+
+### Episode 4 — 7 Doors, 1 Safe Path!
+Episode 4 now has a separate, original Godot course renderer for seven symbol gates, alternating circle/star clues, six platform transitions, harmless checkpoint bounce-back effects, and a cyan finish arch. The production path supports a 40-second vertical draft with the existing articulated RCPH hero, English neural narration, timed captions, original music/SFX, thumbnail draft and automated technical QA. The Episode 4 pipeline is isolated in `.github/workflows/episode4-seven-doors-e2e.yml`; its full unit suite and Episode 4 regression tests run before rendering. The output remains DRAFT_ONLY / NOT_PUBLISHED and requires full human playback, motion, audio, caption, originality and watermark review.
