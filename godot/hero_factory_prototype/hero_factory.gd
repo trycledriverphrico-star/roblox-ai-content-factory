@@ -1765,9 +1765,11 @@ func _build_character() -> void:
 	_box(torso, "PermanentChannelIdentityFace", Vector3(0.59, 0.31, 0.025), Vector3(0.0, 0.055, -0.379), channel_patch_mat)
 	var permanent_channel_logo := Label3D.new()
 	permanent_channel_logo.name = "PermanentROBLOX_CHALLENGE_PH_ChestLogo"
-	permanent_channel_logo.text = "ROBLOX\nCHALLENGE PH"
-	permanent_channel_logo.font_size = 42
-	permanent_channel_logo.pixel_size = 0.0022
+	# Use the compact channel monogram on the hero chest; the full channel name
+	# remains clearly visible in the persistent top HUD banner at phone scale.
+	permanent_channel_logo.text = "RCPH"
+	permanent_channel_logo.font_size = 68
+	permanent_channel_logo.pixel_size = 0.0034
 	permanent_channel_logo.modulate = Color(0.98, 0.99, 1.0)
 	permanent_channel_logo.outline_size = 4
 	permanent_channel_logo.outline_modulate = Color(0.02, 0.08, 0.18)
