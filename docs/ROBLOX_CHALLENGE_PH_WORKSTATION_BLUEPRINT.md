@@ -277,3 +277,8 @@ GitHub Issue [#8 — Episode 3 Sky Fortress: improve environmental depth and vis
 - Platform draft metadata points to the PNG preview; the SVG remains the editable source.
 - Added regression assertions that the PNG exists and has exact 1280x720 dimensions.
 - The PNG is still an automated draft. Creator review of text fit, visual composition, brand consistency and platform crop is required before use.
+
+
+### 10.13 Thumbnail acceptance check in CI — 2027-01-01
+- Both the software-render Episode E2E and dedicated Godot Episode 3 workflows now verify that `thumbnail/thumbnail_preview.png` exists, is a valid image, is exactly 1280x720, and is the thumbnail referenced by the YouTube draft package.
+- This verifies file generation and metadata consistency only; human visual approval remains required.
