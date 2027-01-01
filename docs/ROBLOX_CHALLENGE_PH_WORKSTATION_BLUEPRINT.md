@@ -540,3 +540,66 @@ The latest Sky Fortress E2E run completed all 16 registered production tasks and
 - The first registry CI run exposed a serialization defect: the atomic registry writer appended a literal backslash-n sequence instead of a real newline, making the newly written JSON unreadable on the next episode in the same workspace.
 - Corrected the writer to append a real newline while preserving atomic replacement, schema validation, collision rejection, and fail-closed behavior. No QA or release safeguards were weakened.
 - Re-run unit tests and full Godot Episode E2E; verify the registry parses after the first episode and remains readable for a second episode in the same workspace. PR #12 remains OPEN / Draft / unmerged; outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-01 — Roblox trend research, demand intelligence, and original-format development upgrade
+
+### Objective
+Add an evidence-led research and creative-development layer to ROBLOX CHALLENGE PH. The workstation should discover Roblox topics and short-form formats with visible audience interest, evaluate the strength and freshness of the evidence, then develop a distinctly original episode concept that strengthens the channel's own identity. Research findings are inputs to creative decisions, never instructions to copy another creator.
+
+### Planned research pipeline (implementation status: DOCUMENTED / NOT YET IMPLEMENTED)
+1. **Roblox-native discovery:** inspect public Roblox discovery/chart surfaces that are available (for example Trending, Most Engaging, Top Playing Now, and relevant genre/category charts), plus official Roblox news, event, feature, and developer announcements. Capture the region/device context when exposed.
+2. **Short-form platform signals:** research public YouTube Shorts search/results and available public TikTok, Instagram Reels, and Facebook Reels trend/discovery surfaces. Respect access limits and platform terms; do not claim private dashboard access or scrape gated content. Treat each platform as a separate audience signal.
+3. **Audience intent:** identify recurring viewer questions, challenge formats, comments/themes, and the promise that makes a concept understandable in the first two seconds. Use channel-owned comments and analytics only when legitimately connected or supplied.
+4. **Dated evidence ledger:** save each source URL, platform, source title/creator where public, date/time checked in Asia/Manila, visible view/engagement values and their units, publication age when available, geography/device context, evidence excerpt/summary, and collection limitations. Preserve snapshots or source metadata so later comparisons are reproducible.
+5. **Corroboration and confidence:** seek at least two independent signals where practical. Label confidence HIGH / MEDIUM / LOW and mark missing, stale, inaccessible, or incomparable metrics explicitly. Do not call something trending based on one undated result or a single creator's claim.
+6. **Trend scoring:** score 0–5 with recorded rationale for current Roblox demand, short-form audience signal, freshness/velocity (only when dated comparable observations exist), first-two-second hook clarity, audience question/comment potential, format novelty, channel fit, production feasibility, and originality risk. Do not compare raw view counts across platforms or creators as if they were equivalent; account for publication age and audience scale when the evidence allows it.
+7. **Opportunity shortlist:** generate a ranked research report with up to 10 evidence-backed opportunities and a recommended top 3. Every recommendation must include evidence, confidence, why viewers may care, likely production effort, risks, and a proposed original angle. If evidence is insufficient, report that honestly instead of forcing a ranking.
+
+### Originality and channel-identity builder
+- Translate the *audience need or high-level format mechanic* into a new concept; do not reproduce another creator's script, scene sequence, thumbnail composition, title wording, character, map, assets, voice, music, or distinctive visual expression.
+- Build a concept brief containing a new premise, hook, escalating beats, payoff/twist, optional sequel question, and a reason it belongs to ROBLOX CHALLENGE PH.
+- Preserve the channel's own consistent brand system (ROBLOX CHALLENGE PH; PLAY • JUMP • WIN; navy / purple / cyan / white; Bangers-style display typography) while creating original episode-specific heroes, silhouettes, outfits, accessories, environments, obstacle layouts, camera language, narration, captions, and cleared/original audio.
+- Compare proposed scripts, scene beats, visual references, hero geometry fingerprints, worlds/courses, and packaging against the project's approved episode archive. Flag close matches for redesign; metadata or pixel difference alone is not proof of semantic originality.
+- Maintain a research-to-concept traceability record: source insight → audience need → original creative transformation → episode brief → QA decision. This demonstrates inspiration without copying.
+- Require a human semantic originality review for borderline similarity, use of recognizable third-party IP, or any uncertainty about rights. Do not imitate a named creator or use unlicensed gameplay/media.
+
+### Required artifacts per research cycle
+- `research/trend_ledger.json`: normalized dated observations with source URLs and collection metadata.
+- `research/opportunity_report.md`: up to 10 opportunities, ranked top 3, score rationale, confidence, limitations, and source links.
+- `research/audience_questions.md`: recurring questions and content needs, with source references and no invented comments.
+- `research/originality_matrix.json`: proposed concept compared with recent approved episodes and known source formats; similarity flags and reviewer state.
+- `research/concept_brief.json`: selected original premise, hook, scene beats, character/world direction, channel-fit rationale, and traceability to research.
+- Link these artifacts from the episode manifest and QA report. Missing research must be explicit; it must not be silently replaced with fabricated trend data.
+
+### Cadence and operating limits
+- Run a dated research pass before each weekly batch or episode selection; a daily refresh is optional only when reliable, low-cost sources are available.
+- Prefer official/public sources and existing permitted integrations. Keep the default research mode low-cost; cap requests, avoid duplicate queries, cache dated observations, and do not consume paid AI credits without a separately approved budget.
+- If a platform has no accessible public signal, mark it unavailable and continue with other sources. Never invent view counts, growth rates, trend labels, or platform analytics.
+- Research is advisory: it proposes opportunities but does not automatically lock a story or start a new episode. Keep episode production paused until the workstation upgrade and required creator-review gates are satisfied.
+
+### Acceptance tests and definition of done
+- Unit tests validate schema, source URL/date requirements, timezone handling, metric units, missing-data behavior, confidence labels, scoring reproducibility, and cross-platform non-comparability.
+- Fixture tests cover stale sources, duplicate sources, a single-source false trend, missing views, inaccessible platforms, and contradictory signals.
+- Originality tests flag copied phrases/beat sequences and repeated internal hero/world fingerprints without claiming automated semantic certainty.
+- An end-to-end research dry run produces a dated ledger, evidence-linked opportunity report, top-three shortlist, original concept brief, and QA traceability record using real accessible sources.
+- Human reviewer confirms that the selected concept is genuinely transformed and aligned with the channel identity.
+- No research stage may publish, upload, schedule, merge, or release anything. All generated concepts and packages remain `DRAFT_ONLY / NOT_PUBLISHED` until the creator separately approves the exact release.
+
+### Milestones
+- **R1 — Research contracts:** define source/observation/opportunity schemas, evidence ledger, Asia/Manila timestamps, confidence and scoring rules.
+- **R2 — Source adapters:** implement compliant public Roblox and short-form research adapters with caching, rate limits, and explicit unavailable states.
+- **R3 — Trend analyzer:** deduplicate, normalize, age-adjust where possible, corroborate, score, and produce the top-10/top-3 report.
+- **R4 — Originality bridge:** convert selected audience needs into original episode briefs and compare them with the internal archive.
+- **R5 — QA and human review:** add research evidence and originality review to the episode QA/release preflight without weakening any existing safeguards.
+- **R6 — Verified pilot:** run one research-only dry run, inspect source evidence and generated concepts, and test failure cases before enabling it in the production task graph.
+
+### Current truthfulness status
+This section records the approved target architecture and acceptance criteria only. The current deterministic offline Story/Script departments do not yet perform live multi-platform trend research. No live trend collector, ranking service, or automatic original-concept builder is claimed as implemented until code, tests, real-source dry-run artifacts, and review evidence exist.
+
+### Blueprint integration points
+- Add **00A Research & Demand Intelligence** before Story Room in the dependency graph. It emits a research bundle and proposed concepts; Story Room consumes only a selected, reviewable concept.
+- Add **00B Originality & Channel Identity Check** between concept selection and script/asset lock, then repeat visual similarity checks after hero/world generation.
+- Extend the episode data contract with research run ID, checked-at timestamp, source ledger paths, opportunity score breakdown, confidence, selected trend insight, originality transformation notes, internal archive comparison result, and human-review state.
+- Research tasks must be resumable and cacheable; reruns must not silently refresh historical observations or overwrite a previously reviewed concept.
+- New module implementation must update this blueprint and both master plans in the same change batch.
