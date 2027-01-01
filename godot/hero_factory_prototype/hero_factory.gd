@@ -287,7 +287,9 @@ func _build_lighting_and_camera() -> void:
 		hero_front_softbox.light_energy = 2.6
 		hero_front_softbox.omni_range = 18.0
 		hero_front_softbox.omni_attenuation = 1.25
-		add_child(hero_front_softbox)
+		# Parent the key light to the hero so the face, hands and RCPH chest mark
+		# stay consistently exposed across every moving course waypoint.
+		hero.add_child(hero_front_softbox)
 
 	var rim_light := OmniLight3D.new()
 	rim_light.position = Vector3(1.5, 3.6, -2.8)
