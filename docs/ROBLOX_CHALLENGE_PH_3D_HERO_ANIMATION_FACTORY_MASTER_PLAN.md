@@ -1431,3 +1431,8 @@ Extended thumbnail generation to create a real 1280x720 PNG draft alongside the 
 ## 15. Thumbnail package integration check — 2027-01-01
 
 Added acceptance assertions to both the software-render E2E workflow and dedicated Godot render workflow: the PNG thumbnail draft must exist, decode successfully, be exactly 1280x720, and be referenced by the YouTube release-package draft. These assertions verify integration and file correctness, not subjective design quality. The creator review gate remains mandatory.
+
+
+## Workstation dependency-install resilience — 2027-01-01
+
+The dedicated Godot render's media-tool installation step became the active CI bottleneck. The workflow now gives dependency installation a 10-minute step ceiling, wraps each apt operation in a hard timeout, retries up to three times, cleans package state between retries, uses noninteractive/no-recommends installation, and verifies ffmpeg plus xvfb before rendering. Exhausted retries fail closed with an actionable CI error rather than occupying the single heavy-render slot indefinitely. The repository-wide Godot concurrency lock is unchanged. This is a preventive workflow correction; it cannot terminate a runner already stuck on an older commit. Re-run only after the existing heavy-render slot is released.
