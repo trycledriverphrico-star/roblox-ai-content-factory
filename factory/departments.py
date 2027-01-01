@@ -54,14 +54,45 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
         or "sunken temple" in title_key
         or "tidal pearl" in title_key
     )
-    if episode_number is not None and episode_number >= 4:
-        raise ValueError("New episode blocked: a new, separately validated world/course renderer is required for Episode 4 and later.")
+    seven_doors = (
+        requested_theme == "seven_doors"
+        or "7 doors" in title_key
+        or "seven doors" in title_key
+        or "safe path" in title_key
+    )
+    if episode_number is not None and episode_number >= 4 and not (episode_number == 4 and seven_doors):
+        raise ValueError("New episode blocked: this episode number requires its own separately validated world/course renderer.")
+    if episode_number == 4 and not seven_doors:
+        raise ValueError("Episode 4 is reserved for the separately validated Seven Doors world.")
     if episode_number == 3 and not sky_fortress:
         sky_fortress = True
     if episode_number == 3 and underwater:
         raise ValueError("Episode 3 cannot reuse the approved underwater temple world.")
-    if requested_theme and requested_theme not in {"lava_obby", "underwater_temple", "sky_fortress"}:
+    if requested_theme and requested_theme not in {"lava_obby", "underwater_temple", "sky_fortress", "seven_doors"}:
         raise ValueError(f"Unsupported world theme: {requested_theme}")
+    if seven_doors:
+        return {
+            "title": "7 DOORS, 1 SAFE PATH!",
+            "format": "3D Symbol-Pattern Guessing Obby",
+            "world_theme": "seven_doors",
+            "logline": "An original RCPH pathfinder reads a repeating symbol clue and crosses a seven-gate floating obby to reach the finish.",
+            "premise": "Seven original floating gates each display a symbol clue. The hero notices an alternating circle-star pattern, tests the safe route, reacts when two gates swap positions, and follows the pattern to the finish. Wrong choices trigger harmless cartoon bounce-back effects at a checkpoint; no realistic danger is shown.",
+            "characters": [
+                {"name": "RCPH Pathfinder", "role": "An original cheerful block-style hero with the channel's compact RCPH chest identity."},
+                {"name": "Seven Symbol Gates", "role": "Original floating doors with circle, star and diamond clues that reveal a repeating safe-path pattern."},
+                {"name": "Checkpoint Spark", "role": "A friendly cyan marker that safely returns the hero to the last platform after a wrong guess."},
+            ],
+            "ending": "The seventh gate glows cyan as the hero reaches the finish arch and celebrates solving the pattern.",
+            "duration_seconds": duration,
+            "scene_beats": [
+                {"id": "hook", "purpose": "Reveal the seven-door puzzle", "visual": "A vertical cinematic reveal shows seven floating navy-and-violet doors, each marked with a glowing geometric symbol; the RCPH hero stands on the first platform.", "action": "The hero points toward the seven gates, notices a circle-star sequence, and steps toward the first clue.", "activity": "inspect_pattern", "motion_state": "inspect"},
+                {"id": "challenge", "purpose": "Read the symbol pattern and choose a route", "visual": "The first three gates show a clear circle, star, circle sequence with matching cyan platform inlays.", "action": "The hero compares the symbols, commits to the matching gate, and makes a clear anticipation, jump, airborne and landing sequence onto the cyan platform.", "activity": "solve_pattern", "motion_state": "jump"},
+                {"id": "near_miss", "purpose": "React to shifting doors without losing the clue", "visual": "Two violet doors slide sideways while the circle-star clue remains visible above the route; a harmless checkpoint spark pulses nearby.", "action": "The hero pivots naturally, pauses to re-check the clue, then chooses the matching symbol; an incorrect decoy gives a soft cartoon bounce-back to the checkpoint.", "activity": "react_and_choose", "motion_state": "stumble"},
+                {"id": "finish", "purpose": "Cross the final sequence of safe platforms", "visual": "The last three gates illuminate in the revealed alternating pattern as a cyan path lights up toward the finish arch.", "action": "The hero performs two coordinated platform jumps with visible take-off and landing, then turns through the final open gate.", "activity": "platforming", "motion_state": "run"},
+                {"id": "twist", "purpose": "Reveal the complete safe path and celebrate", "visual": "All seven symbols connect in a bright circle-star pattern; the finish arch opens with a restrained cyan-and-purple glow.", "action": "The hero reaches the finish, looks back at the solved sequence, and performs a joyful victory gesture.", "activity": "discover_and_celebrate", "motion_state": "dance"},
+            ],
+            "activity_variety": {"required_distinct_activities": 4, "jumping_is_optional_not_default": False},
+        }
     if sky_fortress:
         return {
             "title": "THE LAST WIND BEACON: SKY ISLAND RESCUE",
@@ -166,7 +197,15 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     world_theme = story.get("world_theme", "lava_obby")
     underwater = world_theme == "underwater_temple"
     sky_fortress = world_theme == "sky_fortress"
+    seven_doors = world_theme == "seven_doors"
     narration = (
+        [
+            "Seven doors. One safe path! Can you spot the pattern?",
+            "Circle, star, circle. Follow the glowing symbols!",
+            "Wait, the doors moved! Check the clue and choose again!",
+            "Jump, turn, land! The final gates are lighting up!",
+            "We found the safe path! Would you solve all seven?",
+        ] if seven_doors else
         [
             "A hidden volcanic workshop! What is behind that sealed gate?",
             "Find the three energy crystals and bring them back!",
@@ -347,11 +386,12 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     # The positive smile, success aura, and channel identity remain consistent.
     import hashlib
     world_theme = str(story.get("world_theme", "lava_obby"))
-    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby", "sky_fortress": "The Last Wind Beacon: Sky Island Rescue"}
+    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby", "sky_fortress": "The Last Wind Beacon: Sky Island Rescue", "seven_doors": "Seven Doors Safe Path Trial"}
     layouts = {
         "underwater_temple": "stepped_ruins_kelp_maze_pearl_chamber",
         "lava_obby": "floating_lava_platforms",
         "sky_fortress": "floating_sky_island_wind_keys_symbol_console_animated_lift_secret_garden_cloud_sprites",
+        "seven_doors": "seven_doors_symbol_pattern_trial_seven_gate_course",
     }
     if world_theme not in layouts:
         raise ValueError(f"No validated world profile layout exists for theme: {world_theme}")
@@ -516,10 +556,25 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
     story = json.loads(story_path.read_text(encoding="utf-8"))
     title = str(story.get("title") or manifest.get("title") or "IMPOSSIBLE OBBY")
     sky_fortress = str(story.get("world_theme", "")) == "sky_fortress"
-    headline = "SAVE THE SKY ISLAND" if sky_fortress else "THE LAVA OBBY"
-    subline = "FIND 3 WIND KEYS" if sky_fortress else "THE FINISH IS A TRAP?"
+    seven_doors = str(story.get("world_theme", "")) == "seven_doors"
+    headline = "7 DOORS. 1 SAFE PATH!" if seven_doors else ("SAVE THE SKY ISLAND" if sky_fortress else "THE LAVA OBBY")
+    subline = "CAN YOU SPOT THE PATTERN?" if seven_doors else ("FIND 3 WIND KEYS" if sky_fortress else "THE FINISH IS A TRAP?")
     safe_title = html.escape(title[:48])
-    if sky_fortress:
+    if seven_doors:
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08152f"/><stop offset="1" stop-color="#32105d"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<g filter="url(#glow)" stroke="#25e4ff" stroke-width="10" fill="#211c58">
+<rect x="95" y="235" width="125" height="260" rx="18"/><rect x="250" y="205" width="125" height="290" rx="18"/><rect x="405" y="235" width="125" height="260" rx="18"/><rect x="560" y="205" width="125" height="290" rx="18"/><rect x="715" y="235" width="125" height="260" rx="18"/><rect x="870" y="205" width="125" height="290" rx="18"/><rect x="1025" y="235" width="125" height="260" rx="18"/>
+</g>
+<g fill="#ffffff" stroke="#9ff7ff" stroke-width="7"><circle cx="157" cy="355" r="28"/><path d="M312 320 l13 28 31 4 -23 22 6 31 -27 -16 -27 16 6 -31 -23 -22 31 -4Z"/><circle cx="467" cy="355" r="28"/><path d="M622 320 l13 28 31 4 -23 22 6 31 -27 -16 -27 16 6 -31 -23 -22 31 -4Z"/><circle cx="777" cy="355" r="28"/><path d="M932 320 l13 28 31 4 -23 22 6 31 -27 -16 -27 16 6 -31 -23 -22 31 -4Z"/><circle cx="1087" cy="355" r="28"/></g>
+<rect x="42" y="42" width="850" height="145" rx="24" fill="#08152f" opacity=".9"/>
+<text x="78" y="112" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="68" font-weight="900">{headline}</text>
+<text x="82" y="160" fill="#25e4ff" font-family="DejaVu Sans,Arial,sans-serif" font-size="34" font-weight="800">{subline}</text>
+<text x="52" y="690" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">ROBLOX CHALLENGE PH  •  PLAY • JUMP • WIN</text>
+</svg>
+"""
+    elif sky_fortress:
         svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
 <defs>
   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a36"/><stop offset="1" stop-color="#1766a5"/></linearGradient>
@@ -607,7 +662,14 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
     except OSError:
         font_large = font_medium = font_small = ImageFont.load_default()
 
-    if sky_fortress:
+    if seven_doors:
+        for idx, x in enumerate([100, 265, 430, 595, 760, 925, 1090]):
+            draw.rounded_rectangle((x-55, 245, x+55, 500), radius=16, fill=(35, 28, 92), outline=(40, 225, 255), width=9)
+            if idx % 2 == 0:
+                draw.ellipse((x-22, 335, x+22, 379), fill=(255,255,255), outline=(110,245,255), width=5)
+            else:
+                draw.polygon([(x,320),(x+16,350),(x+48,354),(x+24,376),(x+30,408),(x,392),(x-30,408),(x-24,376),(x-48,354),(x-16,350)], fill=(255,255,255), outline=(110,245,255))
+    elif sky_fortress:
         cloud = (226, 247, 255)
         for cx, cy, rx, ry in [(170, 310, 120, 28), (240, 292, 72, 36),
                                (1030, 250, 145, 30), (1110, 228, 82, 38),
@@ -659,7 +721,7 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
     spec = {
         "episode_id": manifest.get("episode_id"),
-        "concept": ("Original sky explorer above a floating island with a glowing wind beacon and three wind keys" if sky_fortress else "Original block hero above a glowing lava sea with a mysterious finish gate"),
+        "concept": ("Original seven-door symbol-pattern guessing obby with a cyan safe path" if seven_doors else ("Original sky explorer above a floating island with a glowing wind beacon and three wind keys" if sky_fortress else "Original block hero above a glowing lava sea with a mysterious finish gate")),
         "headline": headline,
         "supporting_text": subline,
         "canvas": {"width": 1280, "height": 720, "aspect_ratio": "16:9"},
