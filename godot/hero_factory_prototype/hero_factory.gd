@@ -246,7 +246,7 @@ func _build_lighting_and_camera() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
-	environment.ambient_light_energy = 1.55 if underwater else (0.88 if sky_fortress else 0.88)
+	environment.ambient_light_energy = 1.55 if underwater else (0.88 if sky_fortress else (1.32 if seven_doors else 0.88))
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -255,15 +255,15 @@ func _build_lighting_and_camera() -> void:
 	environment.glow_bloom = 0.08
 	environment.glow_hdr_threshold = 1.15
 	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 1.18 if underwater else (1.00 if sky_fortress else 1.04)
-	environment.adjustment_contrast = 1.08
+	environment.adjustment_brightness = 1.18 if underwater else (1.00 if sky_fortress else (1.16 if seven_doors else 1.04))
+	environment.adjustment_contrast = 1.03 if seven_doors else 1.08
 	environment.adjustment_saturation = 1.16
 	environment_node.environment = environment
 	add_child(environment_node)
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else 1.35)
+	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else (1.85 if seven_doors else 1.35))
 	key_light.shadow_enabled = not underwater
 	key_light.directional_shadow_max_distance = 48.0
 	add_child(key_light)
@@ -272,8 +272,8 @@ func _build_lighting_and_camera() -> void:
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(0.0, 4.2, 3.0)
 	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else (Color(0.22, 0.68, 1.0) if sky_fortress else Color(0.12, 0.72, 1.0))
-	fill_light.light_energy = 1.9 if underwater else 1.1
-	fill_light.omni_range = 15.0 if underwater else 10.0
+	fill_light.light_energy = 1.9 if underwater else (1.85 if seven_doors else 1.1)
+	fill_light.omni_range = 15.0 if underwater else (13.0 if seven_doors else 10.0)
 	add_child(fill_light)
 
 	var rim_light := OmniLight3D.new()
