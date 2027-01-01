@@ -304,3 +304,6 @@ The release builder now selects platform titles, descriptions, hashtags and YouT
 
 
 Episode 4 HUD identity guard: the `seven_doors` theme suppresses the legacy Sky Fortress `WIND KEYS` counter; the Episode 4 regression suite asserts that this unrelated UI remains hidden. Episode 4 remains DRAFT_ONLY / NOT_PUBLISHED pending full visual and audio QA.
+
+
+Episode 4 visual QA follow-up: the hero key light is parented to the moving hero, rather than fixed at the course origin, to preserve face, hands, and RCPH chest-mark exposure across all waypoints. A regression assertion verifies the attachment. This is a targeted render correction; full visual and audio creator review remains required and release stays DRAFT_ONLY / NOT_PUBLISHED.
