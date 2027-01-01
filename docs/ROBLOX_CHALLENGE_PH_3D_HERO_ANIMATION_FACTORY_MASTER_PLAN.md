@@ -1662,3 +1662,20 @@ The Research Analyst now acquires official Roblox platform-update evidence from 
 A project-owned reference file records the approved Episode 1 lava-obstacle concept and Episode 2 underwater-temple concept. Candidate story metadata (title, premise, ending, world theme and activity sequence) is compared against these references. A likely duplicate blocks release-package preparation until the concept is revised. A distinct result is not proof of global uniqueness: human semantic review of the hero, environment, course geometry, camera, scene choreography, audio and rights provenance remains mandatory. Only creator-approved episodes may be added to the reference set.
 
 If live official source retrieval fails, the report records the feed failure and marks research unavailable rather than fabricating citations or trends. This does not silently convert unavailable research into a verified pass.
+
+## 10. Trend-led content direction and identity gate (2027)
+Use Roblox's official 2026 Replay and current dated creator-performance evidence to guide topic selection. Official Roblox signals include top-played role-play/simulation and adventure experiences, fast-growing action/RPG interests, rising horror searches, and 2027 watch areas such as avatar expression/emotes, family play, music and soccer. These are inspiration signals only: make original Roblox-inspired animated stories, not copies of specific games, maps, avatars or branded media.
+
+Initial editorial priority for ROBLOX CHALLENGE PH:
+1. Mystery/survival adventure with safe, non-graphic suspense and a strong reveal.
+2. Role-play/family/friendship stories with recognizable character stakes.
+3. Action/obby challenges with an unusual rule, escalating obstacles and satisfying payoff.
+4. Avatar/emote-driven comedy and expressive character moments.
+5. Sports/music-inspired episodes only with original or rights-cleared audio and visuals.
+
+Do not promise million views. Trend popularity, search volume and hashtags are not view guarantees. Each brief must record evidence, publication date, market/region where known, and a specific hypothesis to test against our own channel analytics.
+
+Branding correction: the latest Episode 3 contact sheet showed the ROBLOX CHALLENGE PH top banner, but the hero's RCPH chest mark was not clearly readable in the reviewed frames. The procedural hero renderer has been adjusted so the RCPH mark sits in front of episode-specific vest/harness layers. This source change is not considered verified until a fresh render and phone-size contact-sheet inspection confirm legibility. Keep the recurring hero silhouette, face and core navy/cyan identity consistent; episode gear must never hide the RCPH mark.
+
+Release gate: branding visibility, original hero/world review, full-video playback, natural motion, narration/audio mix, caption readability and platform metadata all remain required human checks. Keep DRAFT_ONLY / NOT_PUBLISHED until the creator approves the exact export.
+
