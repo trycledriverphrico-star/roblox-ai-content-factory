@@ -1767,3 +1767,13 @@ The 3D Hero Animation Factory consumes the selected original concept brief only 
 - After restore/initialization, each workflow explicitly parses and validates schema version 1 and the identities object before creating an episode. A malformed or unsupported v2 cache fails closed with a clear validation error; it is never silently reset.
 - The v2 namespace intentionally starts from a clean registry. Historical sibling episode package backfill remains responsible for rebuilding known identities before accepting new hero candidates; the first successful v2 run must save a cache, and a second distinct run must prove cache restoration.
 - The previous pending/failed runs are not counted as verification. Required evidence: successful E2E on v2, successful cache save, then a separate run reporting a v2 cache hit and passing historical collision checks. All three plans are synchronized; PR #12 remains OPEN / Draft / unmerged; all output remains DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-01 — Hero registry v2 CI scope finding and follow-up verification
+
+- Two distinct successful Episode E2E runs on commit `959fa23014133d649b153efc3da2b1734dec894e` completed all registered production departments, creator-review/release safeguards, and artifact preservation. Both generated 48-second 720x1280 review-only MP4 artifacts with narration/music/SFX and caption files; the release gate asserted `DRAFT_ONLY / NOT_PUBLISHED` and no public actions.
+- Run `53061140449` was a push event: it correctly reported a v2 cache miss on the clean namespace, initialized schema v1, passed E2E, and saved cache key `hero-registry-v2-trycledriverphrico-star/roblox-ai-content-factory-53061140449`.
+- Run `53061145519` was a pull_request event started at effectively the same time as the push run. It also reported a v2 cache miss, then independently passed E2E and saved its own cache key. This is not evidence that the first run's cache failed to save: GitHub Actions cache scopes differ between push branch refs and pull-request merge refs, and the concurrent PR run could not consume the push-scoped cache.
+- The PR-scoped run has now saved a v2 snapshot. The next PR-scoped run must demonstrate a restore/cache hit and validate the restored identity entries before cross-run persistence is marked verified. Do not treat the two initial cache misses as proof of a same-scope restore.
+- The separate heavy `godot-render-e2e` job remained SKIPPED by its explicit opt-in gate; the successful standard E2E render is a CI review candidate, not proof that the separately gated full-render job ran. Human visual/audio review remains required.
+- PR #12 remains OPEN / Draft / unmerged. No merge, upload, scheduling, publication, or release was performed.
