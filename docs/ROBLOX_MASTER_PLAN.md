@@ -673,3 +673,12 @@ The Episode End-to-End workflow restores and saves the versioned cross-run hero 
 - Inspected the actual 48-second Lava Obby preview and approved Episode 1/2 reference previews. The candidate contains distinct compositions (floating-platform approach, moving obstacle bridge, lava-gap sequence, and finish gate), but grayscale 64-bit average hashes flagged 3/5 frames because recurring cyan sky, hero palette, and branded HUD dominate the coarse hash.
 - Calibrated the near-duplicate block threshold from Hamming distance 6 to 3 and added a regression test proving a four-bit gap is not treated as a duplicate. Exact/very-close frame reuse remains blocked; semantic originality remains unverified and human review remains mandatory.
 - This is a detector false-positive calibration, not a waiver of originality review or release approval. Re-run unit tests and Episode E2E on the corrected head; inspect the MP4, QA evidence, and release gate. Preserve `DRAFT_ONLY / NOT_PUBLISHED`; no merge, scheduling, public upload, or release without separate creator approval.
+
+
+## 12. Story-driven motion integrity checkpoint (2027-01-01)
+
+- The scene script's `motion_state` is the single source of truth for character action. The renderer must not overwrite it using a scene/beat index; that previously mapped later beats to unrelated `collect`, `interact`, `climb`, or `dance` poses regardless of the authored action.
+- The Godot animation dispatcher must implement every motion state emitted by the story generator. Episode 1's `dodge` state now has a dedicated, phase-based evasive pose.
+- Automated source-contract tests must assert that scene motion cues are consumed directly, every supported state is dispatched, and no beat-index override exists.
+- The E2E workflow must rerun Python tests, Godot parse/smoke, and the complete episode pipeline after this change. Human review remains required for actual movement quality, originality, audio naturalness, caption readability, and watermark/branding.
+- Current scope: repair renderer/story contract only. No new episode creation, merge, release, upload, or publishing is authorized.
