@@ -1626,3 +1626,20 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - Removed the legacy full-brand chest patch so the clothing identity remains `RCPH`; the full channel brand remains in HUD/metadata.
 - Added a locomotion-specific pose helper with opposing arm/leg swing for walk, run and climb; resets torso/head local rotations before each state and computes sway from phase, not accumulated frame deltas.
 - Added source regression assertions for the compact identity, opposing gait, pose reset and non-accumulating sway. Fresh Godot render and human playback review remain required; all outputs stay `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## 8. Specialist worker upgrade — 2027-01-01
+
+A dedicated specialist layer was added without replacing the existing production departments:
+
+- Executive Producer creates an episode execution plan and international-quality checklist from the locked manifest.
+- Research Analyst audits only supplied source records; missing sources are explicitly blocked and live trend claims are never invented.
+- Code Preflight checks task graph integrity, worker contracts, dependencies and release safeguards.
+- Safe Patcher creates a reviewable proposal, enforces path allowlists, and never writes source files automatically.
+- Audio QA inspects available PCM WAV evidence (duration, sample rate, channels, peak and RMS); it does not claim to assess pronunciation or subjective mix quality.
+
+Command Center entry point: `python -m factory specialist-run --worker <worker_id>`. Outputs are stored in `specialist_reports/` and SHA-256 evidence is appended to the episode manifest. `python -m factory workers` reports dedicated specialist status separately from shared department capability.
+
+Originality and international-quality requirements are now explicit in the Executive Producer quality bar: distinct premise and visual identity, no repeated episode scene template, physically motivated animation, clear English narration, synchronized readable captions, balanced original/cleared audio, 9:16 framing, no watermark, complete QA and creator playback review.
+
+This is a deterministic local worker layer, not five independent generative AI agents. Research source verification, full compressed-audio listening, semantic originality review, and creator approval remain separate gates. All worker invocations preserve `DRAFT_ONLY / NOT_PUBLISHED`; no upload, scheduling or merge is authorized by this change.
