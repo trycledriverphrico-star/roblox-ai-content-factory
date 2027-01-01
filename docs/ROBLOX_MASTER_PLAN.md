@@ -323,3 +323,12 @@ Contact-sheet QA found the hero too small in several wide shots for phone-first 
 - When the GitHub-hosted runner already contains the required packages, the workflow skips `apt-get update/install` entirely; apt retries remain bounded and run only for missing dependencies.
 - This avoids unnecessary package-index/network work on pre-provisioned runners while preserving explicit post-install verification and the single heavy-render slot.
 - Validate with the next Episode 3 render. Do not treat dependency preflight or CI success as visual approval; keep `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## 17. Latest workstation verification — 2027-01-01
+- Revision `4da27dbf6c11d4b84cb987f981ab9ba3883735a6`: Unit Tests and Episode End-to-End both completed successfully; dedicated Episode 3 render run `53119258701` also completed successfully.
+- Verified artifact `18392454366`, episode `E20270101_092811_1109`: 48-second, 720×1280, 30 fps H.264/AAC MP4; file size 9,172,797 bytes. Automated full decode, audio true-peak (-2.6 dBFS), 10 caption cues, caption timing/alignment, package completeness, and release-state checks passed.
+- Package includes narration, music/SFX, captions, thumbnail, contact sheet, and platform-specific metadata. Sampled contact sheet shows multiple 3D sky-island sequences and a visible block-style hero.
+- **QA follow-up required:** thumbnail title overlays the character's head/face and the thumbnail is a flat graphic rather than a clear expressive hero portrait. Fix composition and add a test. Sampled frames do not replace full video playback or semantic originality review.
+- Creator review remains mandatory for motion, face/character consistency, narration pronunciation/mix, music/SFX balance, caption readability/sync, metadata/hashtags, watermark/branding, and final approval.
+- All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; no merge, public upload, scheduling, or release is authorized. Artifact ID `18392454366` expires 2027-01-08.

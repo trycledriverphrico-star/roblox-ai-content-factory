@@ -359,3 +359,14 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - When the GitHub-hosted runner already contains the required packages, the workflow skips `apt-get update/install` entirely; apt retries remain bounded and run only for missing dependencies.
 - This avoids unnecessary package-index/network work on pre-provisioned runners while preserving explicit post-install verification and the single heavy-render slot.
 - Validate with the next Episode 3 render. Do not treat dependency preflight or CI success as visual approval; keep `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+### 10.19 Latest end-to-end render evidence — 2027-01-01
+- Source revision: `4da27dbf6c11d4b84cb987f981ab9ba3883735a6`; dedicated workflow run `53119258701` completed successfully.
+- Artifact: `EPISODE 3 SKY FORTRESS - DRAFT ONLY - NOT RELEASE` (artifact ID `18392454366`, 12,154,389 bytes). Episode ID: `E20270101_092811_1109`.
+- Render inspection: H.264/AAC MP4, 720×1280, 30 fps, 48 seconds, 9,172,797 bytes. Automated full decode, audio stream, audio true-peak (-2.6 dBFS), caption timing/alignment, required package files, and fail-closed release checks passed.
+- Package includes five scene narration segments, English SRT/VTT (10 cues), music bed, synthesized reveal SFX, thumbnail PNG/SVG, platform metadata for YouTube/Facebook/TikTok, and a multi-scene contact sheet.
+- Contact-sheet inspection confirms multiple distinct 3D sky-island scenes, hero presence, wind-key stations, beacon console, lift, and garden reveal. This is a sampled visual check only, not full-motion approval.
+- **Open visual issue:** generated 1280×720 thumbnail is a flat graphic and its large title overlaps/obscures the hero's head/face; it does not yet satisfy the expressive-face thumbnail presentation goal. Improve thumbnail composition and add a regression test before considering visual packaging complete.
+- **Still blocked:** full MP4 playback/motion review, semantic originality review, narration/music/SFX listening, word-level caption readability/sync, watermark/branding review, and creator approval. Technical QA is not creator approval.
+- Release remains `DRAFT_ONLY / NOT_PUBLISHED`; no upload, scheduling, merge, or release was performed. Artifact expires 2027-01-08; preserve/retrieve evidence before expiry.

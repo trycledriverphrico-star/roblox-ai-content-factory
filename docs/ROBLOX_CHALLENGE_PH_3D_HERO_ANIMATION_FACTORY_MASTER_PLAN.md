@@ -1512,3 +1512,12 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - When the GitHub-hosted runner already contains the required packages, the workflow skips `apt-get update/install` entirely; apt retries remain bounded and run only for missing dependencies.
 - This avoids unnecessary package-index/network work on pre-provisioned runners while preserving explicit post-install verification and the single heavy-render slot.
 - Validate with the next Episode 3 render. Do not treat dependency preflight or CI success as visual approval; keep `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## 38. Latest render evidence and visual QA follow-up — 2027-01-01
+- Latest revision `4da27dbf6c11d4b84cb987f981ab9ba3883735a6` passed Unit Tests, Episode End-to-End, and dedicated Episode 3 Sky Fortress render (run `53119258701`). Artifact `18392454366`, episode `E20270101_092811_1109`.
+- Verified MP4: H.264/AAC, 720×1280, 30 fps, 48 seconds, 9,172,797 bytes; full decode and automated audio/caption/package checks passed. Narration is Microsoft Edge neural TTS `en-US-AriaNeural`; music and synthesized SFX are included. Listening review remains open.
+- Ten English caption cues are supplied in SRT/VTT. Platform metadata drafts and fail-closed `DRAFT_ONLY / NOT_PUBLISHED` state are present.
+- Sampled contact sheet shows five distinct sky-island story beats with hero, wind keys, console, lift, and garden reveal. Do not infer full-motion quality or semantic originality from a contact sheet.
+- **Required improvement:** thumbnail text overlaps/obscures the hero head/face; thumbnail must be recomposed to show a readable expressive face and full character silhouette, with text inside safe margins. Add a thumbnail regression test and keep this as a release blocker until verified.
+- Human review still required for complete playback, motion continuity, semantic originality, narration pronunciation, music/SFX balance, captions, platform metadata, watermark/branding, and creator approval. No publication or release.
