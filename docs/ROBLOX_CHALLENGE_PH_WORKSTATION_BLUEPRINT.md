@@ -380,3 +380,10 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - **Thumbnail root cause/fix:** raster title panel previously extended to y=215 and obscured the character head; panel is shortened to y=145, above the hero head. Add/retain a regression assertion and inspect the generated image.
 - **Change-impact policy:** changes to contract, manifest, runtime, QA, release, renderer, audio, captions, or thumbnail require regression tests plus the complete end-to-end workflow; render/visual-affecting changes also require a fresh render and artifact inspection. No CI-only claim is visual approval.
 - **Regression evidence:** central contract/preflight/runtime/artifact-gate tests and full integration workflow must pass on the same revision. Human playback/listening/visual review remains mandatory; release remains blocked pending creator approval. No merge, upload, schedule, or publish.
+
+
+### Change-impact analyzer implementation — 2027-01-01
+
+- Added `factory/change_impact.py` as the central path-to-risk map. It classifies worker-contract/preflight, orchestration/runtime, renderer/department, artifact-gate/release, documentation, and workflow changes into affected quality domains and required acceptance checks.
+- The Tests workflow prints the change-impact report before running the complete unit/regression suite. Renderer/production changes additionally require full episode integration, a fresh render, and human artifact review; contract/orchestration/gate changes require fail-closed regression and integration coverage.
+- Added regression tests for renderer and contract change classifications. Episode End-to-End and Episode 3 workflows now assert that the central artifact gate actually verified the generated package and emitted its report.
