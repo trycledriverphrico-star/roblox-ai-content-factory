@@ -119,6 +119,10 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertEqual(len(camera["shots"]), 5)
                 self.assertIn("full jump arc", camera["shots"][2]["direction"])
                 self.assertTrue((folder / "thumbnail" / "thumbnail_concept.svg").is_file())
+                self.assertTrue((folder / "thumbnail" / "thumbnail_preview.png").is_file())
+                from PIL import Image
+                with Image.open(folder / "thumbnail" / "thumbnail_preview.png") as thumbnail:
+                    self.assertEqual(thumbnail.size, (1280, 720))
                 self.assertTrue((folder / "thumbnail" / "thumbnail_spec.json").is_file())
                 self.assertEqual(states["release"]["status"], "pending")
                 self.assertTrue(manifest["release"]["approval_required"])
