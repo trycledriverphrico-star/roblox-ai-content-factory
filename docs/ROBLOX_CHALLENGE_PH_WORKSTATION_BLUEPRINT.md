@@ -528,3 +528,6 @@ Channel identity gate: every frame must preserve the ROBLOX CHALLENGE PH header/
 
 Trend validation: Research Analyst records dated official Roblox trend evidence and separately labels third-party creator-performance evidence. Do not infer million-view potential from search interest, game popularity or hashtags. Record source/date/region where available, distinguish official platform data from creator outliers, and select a testable hypothesis. After publishing only with creator approval, compare retention, viewed-vs-swiped, comments and shares to the channel's own baseline.
 
+
+### 10.8 Implemented trend evidence input
+The Research Analyst reads `data/roblox_2027_trend_watchlist.json`, a dated baseline from Roblox's 2026 Replay published 2026-12-15. It records role-play, safe mystery/survival, action/RPG, avatar/emote expression, family co-play, and sports/music signals with the creative use and evidence limits for each. The report labels these as dated platform signals—not live rankings, episode-specific demand, or view guarantees. Refresh evidence before each new episode; keep source provenance and creator analytics separate.
