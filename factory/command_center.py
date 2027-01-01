@@ -153,6 +153,9 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--episode-dir", type=Path)
     p_run.add_argument("--max-tasks", type=int, default=12)
     p_workers = sub.add_parser("workers", help="Show honest specialist worker implementation status.")
+    p_specialist = sub.add_parser("specialist-run", help="Run one dedicated specialist against the latest or selected episode.")
+    p_specialist.add_argument("--worker", required=True, choices=["executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa"])
+    p_specialist.add_argument("--episode-dir", type=Path)
     p_validate = sub.add_parser("validate", help="Validate the latest or selected episode manifest.")
     p_validate.add_argument("--episode-dir", type=Path)
     args = parser.parse_args(argv)
@@ -160,12 +163,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "workers":
             from .departments import HANDLERS
             from .worker_registry import get_worker_registry
-            registry = get_worker_registry(HANDLERS)
+            from .specialist_workers import SPECIALIST_HANDLERS
+            registry = get_worker_registry(HANDLERS, SPECIALIST_HANDLERS)
             for worker in registry:
                 print(f"{worker['status']:7} | {worker['name']} [{worker['role_id']}]")
             partial = sum(worker["status"] == "PARTIAL" for worker in registry)
             planned = sum(worker["status"] == "PLANNED" for worker in registry)
-            print(f"TOTAL: {len(registry)} roles; PARTIAL: {partial}; PLANNED: {planned}")
+            active = sum(worker["status"] == "ACTIVE" for worker in registry)
+            print(f"TOTAL: {len(registry)} roles; ACTIVE: {active}; PARTIAL: {partial}; PLANNED: {planned}")
             return 0
         if args.command == "create":
             folder = create_episode(args.episode, args.duration, args.platforms, args.language)
@@ -177,6 +182,31 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             print("VALIDATION: PASSED — manifest, task ledger, and workspace folders are ready.")
             print("NOTE: Story and Script run offline; remaining departments are still being built.")
+            return 0
+        if args.command == "specialist-run":
+            from .specialist_workers import SPECIALIST_HANDLERS
+            import hashlib
+            folder = args.episode_dir or _latest()
+            manifest = _read_json(folder / "episode.json")
+            handler = SPECIALIST_HANDLERS[args.worker]
+            outputs = handler(folder, manifest)
+            verified = []
+            for relative in outputs:
+                path = (folder / relative).resolve()
+                if folder.resolve() not in path.parents or not path.is_file() or path.stat().st_size == 0:
+                    raise ValueError(f"Specialist output failed integrity check: {relative}")
+                verified.append({"path": relative, "size_bytes": path.stat().st_size,
+                                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+            runs = manifest.setdefault("specialist_runs", [])
+            runs.append({"worker_id": args.worker, "status": "OUTPUTS_VERIFIED",
+                         "outputs": verified, "release_state": "DRAFT_ONLY"})
+            manifest["release"] = manifest.get("release", {})
+            manifest["release"]["state"] = "NOT_PUBLISHED"
+            manifest["release"]["approval_required"] = True
+            manifest["release"]["approved"] = False
+            manifest["updated_at"] = _now()
+            _write_json(folder / "episode.json", manifest)
+            print(f"SPECIALIST: {args.worker} | OUTPUTS VERIFIED: {len(verified)} | RELEASE: NOT_PUBLISHED")
             return 0
         folder = args.episode_dir or _latest()
         if args.command == "status": return _print_status(folder)

@@ -220,3 +220,62 @@ The isolated Godot hero prototype now exposes `play_motion(state, phase)` for re
 ### Episode-timed hero motion cues
 
 The production script now assigns reusable hero motion cues by scene beat (`idle`, `walk`, `stumble`, `run`, and `victory`). The Godot prototype reads those cues from `episode_script.json` and applies them during grounded route-cycle windows; jump, airborne, fall, and landing poses retain priority during their action phases. Python tests verify the generated cue sequence, and the Godot headless smoke test exercises the timeline activation path. This verifies deterministic cue wiring, not visual polish or Android performance.
+
+
+## Dedicated specialist workers
+
+The workstation includes five callable evidence-producing specialists. Run these from the repository root:
+
+```bash
+python -m factory specialist-run --worker executive_producer
+python -m factory specialist-run --worker research_analyst
+python -m factory specialist-run --worker code_preflight
+python -m factory specialist-run --worker safe_patcher
+python -m factory specialist-run --worker audio_qa
+python -m factory workers
+```
+
+They create reports under the selected episode's `specialist_reports/` folder and record verified output hashes in `episode.json`. The research worker does not invent current trends or citations; the safe patcher never edits source code; audio QA reports when human listening or compressed-audio inspection is still required. These workers do not publish or schedule. Every output remains `NOT_PUBLISHED` until the creator separately approves a specific release.
+
+
+### Automated specialist execution in Episode E2E
+The Episode End-to-End CI workflow now runs all five dedicated specialists against the generated test episode and verifies each report's file integrity and SHA-256 hash. Research remains explicitly source-audit-only without verified dated sources. Audio QA always retains a human-listening requirement. CI keeps the episode `DRAFT_ONLY / NOT_PUBLISHED`; worker execution does not grant creator approval or publish anything.
+\n\n### Automatic specialist execution in every production run\nThe Command Center now automatically invokes the five dedicated specialists as their prerequisites become available: Research Analyst after Story; Executive Producer and Code Preflight after Script; Audio QA after Render; and Safe Patcher after technical QA. Their reports and SHA-256 evidence are saved in `episode.json`. Release-package preparation is blocked until all five specialist outputs are verified. The Episode E2E workflow verifies this automatic runtime path; it no longer manually invokes workers to simulate integration.\n\nResearch audits dated Roblox Developer Forum updates and loads `data/roblox_2027_trend_watchlist.json`, a dated official 2026 Roblox Replay baseline for role-play, mystery/survival, action/RPG, avatar/emote, family co-play and sports/music creative hypotheses. The watchlist is not a live ranking or a view guarantee; the report labels its scope and limitations. Technical QA validates MP4 streams, decoded audio peak, caption timing and narration alignment, while full playback and human review remain mandatory for animation quality, pronunciation, mix quality and caption readability. All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; no automatic upload, scheduling or publishing is enabled.\n
+
+### Verified research and originality screening
+Research Analyst retrieves dated official Roblox platform-update entries from the Roblox Developer Forum Updates RSS feed, validates the HTTPS host, publication date and source metadata, and records SHA-256 evidence. These are official platform-update sources, not proof of popularity or trends; the system must not invent trend claims. Candidate story premise, world theme and activity sequence are screened against approved Episode 1 and Episode 2 story references. Likely repeat concepts block release packaging. A distinct metadata result still requires human semantic review of the actual hero, world, course, camera, animation, audio and rights provenance. If the official feed is unavailable, research is marked unavailable rather than fabricated.
+
+
+### Dated Roblox trend watchlist
+The Research Analyst emits the official Replay publication date, source, creative signals and limitations into each research audit. Refresh current platform evidence before scripting; never treat popularity/search data as a guarantee of short-form views.
+
+### Stable cloud render runner
+The Episode 3 draft-render workflow uses Ubuntu 24.04 and installs only FFmpeg/Xvfb/font/Mesa dependencies with bounded apt retries and an 18-minute dependency-step ceiling, then verifies the tools before production. The first Ubuntu 24.04 preflight showed FFmpeg is not preinstalled, so the workflow installs it instead of assuming it exists. A successful preflight is not a rendered deliverable: the MP4, narration, captions, contact sheet, technical QA and human creator review must still pass. All outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 3 visual refinement — January 1, 2027
+The opening route-map prop is moved farther to the hero's side and the opening camera focus follows it, preserving a clean view of the RCPH chest identity. The run cycle adds alternating elbow flex and subtle shoulder follow-through to reduce the rigid straight-arm appearance. These are source-level refinements; a fresh render and frame-by-frame visual review are still required before claiming visual acceptance. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+### Episode 3 camera-safe framing refinement — January 2, 2027
+The Sky Fortress camera now uses wider 60-degree coverage, keeps the hero as the dominant focus during console interaction and lift travel, and reduces prop-biased framing that previously allowed foreground geometry or the top HUD to obscure the character. Scene-specific offsets add breathing room while preserving the story props. A source assertion guards the key framing values. This is a corrective source change, not visual acceptance: a fresh rendered artifact and full-frame human review are still required. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+### Episode 3 visual polish pass — January 2, 2027
+Human review of the fresh Sky Fortress contact sheet found the hero readable but undersized in several portrait shots and the sky/highlights overly bright. The camera was brought modestly closer with a 54-degree vertical field of view while retaining scene-specific headroom; Sky Fortress ambient/brightness and glow were reduced to recover contrast. Regression assertions cover the camera and lighting settings. A fresh render and human frame/audio review are still required; this source adjustment is not visual acceptance. All outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 3 visual refinement pass — January 2, 2027
+The RCPH chest mark is enlarged and moved slightly forward to improve contrast and reduce clothing-layer occlusion at portrait-video scale. Platform travel now uses coordinated anticipation, airborne and landing poses with a soft jump arc rather than a continuous run pose during visible airtime. The secret garden gate and beacon glow now ramp over a 2.8-second reveal instead of opening instantly. Regression tests assert the logo dimensions, motion-state sequence and reveal easing. This is a source-level refinement only: a fresh Episode 3 render, phone-size logo inspection, full motion playback and human visual/audio review are still required before acceptance. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 3 composition and originality QA refinement — January 2, 2027
+A frame-by-frame review of the actual 48-second render found two concrete composition defects: the console beat used a reverse camera that hid the hero's RCPH chest identity, and the garden reveal allowed bright foreground gate pillars to compete with/obscure the hero. The camera now stays on a front three-quarter axis for the console and gives the hero priority in the reveal, with the gate retained as contextual scenery. Regression checks guard both camera choices. This improves brand readability and shot hierarchy but does not establish global semantic originality; human review of character/world similarity and full audio playback remains a release gate. A fresh render and playback are required before acceptance. All outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+### Episode 3 portrait caption-composition refinement — January 2, 2027
+Review of the actual 9:16 contact sheet found the opaque lower caption block occupied too much of the action area. The HUD now uses a shorter, more translucent navy subtitle panel with the same centered text alignment and a 22 px type size, preserving additional view of the hero and course while retaining a 32 px bottom margin. Regression assertions guard panel placement, dimensions, opacity, and type size. This is a composition refinement, not proof of final readability: phone-size caption review and full playback remain required. Originality and creator approval remain separate release gates. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Hero gait and jump secondary-motion refinement — January 2, 2027
+A motion-code review found the walk cycle used mostly a primary limb swing and the jump pose held a relatively uniform shape through its phases. The walk now adds restrained torso counter-rotation, head stabilization, elbow flex, knee lift and phase-offset follow-through. The jump now transitions through anticipation, reach and tuck instead of holding one static airborne silhouette. Source-level regression tests guard these motion cues. This is a procedural animation improvement, not proof of natural motion in the rendered episode; a fresh render and full-speed playback review remain mandatory. DRAFT_ONLY / NOT_PUBLISHED.
+
+### Episode 4 trend-informed creative brief — January 2, 2027
+The approved working concept is **7 Doors, 1 Safe Path!**: an original symbol-pattern guessing obby with harmless cartoon resets, a clear final pattern payoff, and the RCPH hero. The brief records the dated trend hypothesis and its limits, 40-second scene/narration/caption plan, original-IP boundaries, natural-motion requirements, and technical plus human QA gates. It is inspiration from broad “Guess the…” and obby formats only—not a copy of any game or creator and not a view guarantee. See `docs/EPISODE_04_7_DOORS_SAFE_PATH_CREATIVE_BRIEF.md`. Status remains DRAFT_ONLY / NOT_PUBLISHED; no publication or release approval is implied.

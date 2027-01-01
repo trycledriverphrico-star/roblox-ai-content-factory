@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "purpose": "Dated platform-level creative signals for original ROBLOX CHALLENGE PH planning; not a live trend feed.",
+  "source": {
+    "publisher": "Roblox",
+    "title": "The 2026 Roblox Replay: What Players Searched, Wore, and Watched, and What Comes Next",
+    "published_at": "2026-12-15",
+    "url": "https://corp.roblox.com/newsroom/2026/12/2026-roblox-replay",
+    "evidence_class": "OFFICIAL_PLATFORM_REPORT"
+  },
+  "signals": [
+    {
+      "id": "roleplay_social",
+      "signal": "Brookhaven RP ranked among top games by playtime.",
+      "creative_direction": "Original role-play stories with clear character goals and social twists.",
+      "evidence_scope": "Platform playtime signal; not proof that a new video will trend."
+    },
+    {
+      "id": "survival_mystery",
+      "signal": "99 Nights in the Forest ranked among top games by playtime; horror was a highly searched query and increased year over year.",
+      "creative_direction": "Family-safe mystery and survival tension with non-graphic suspense and original settings.",
+      "evidence_scope": "Game popularity and search interest; do not copy game assets, maps, names, or mechanics."
+    },
+    {
+      "id": "action_rpg",
+      "signal": "Action, shooter, and RPG were among the fastest-growing genres in Roblox's report.",
+      "creative_direction": "Original action-adventure and challenge stories with escalating obstacles and a clear payoff.",
+      "evidence_scope": "Genre growth signal; not a guaranteed short-form view driver."
+    },
+    {
+      "id": "avatar_emotes",
+      "signal": "Roblox highlighted avatar self-expression and emotes/animation as 2027 growth areas; avatar updates were reported at 476 million per day, up 45% year over year.",
+      "creative_direction": "Expressive original avatars, readable emote comedy, and fluid character animation.",
+      "evidence_scope": "Platform avatar activity, not video view data."
+    },
+    {
+      "id": "family_play",
+      "signal": "Roblox identified family gaming and co-play as 2027 growth areas.",
+      "creative_direction": "Friendly team missions, rescue stories, and cooperative challenges.",
+      "evidence_scope": "Platform outlook, not episode performance evidence."
+    },
+    {
+      "id": "sports_music",
+      "signal": "Roblox identified music events and soccer as 2027 opportunity areas.",
+      "creative_direction": "Original sports challenges and music-led moments using cleared or original audio.",
+      "evidence_scope": "Platform outlook; avoid unlicensed music and likenesses."
+    }
+  ],
+  "limitations": [
+    "Published 2026-12-15; use as a dated baseline, not a live 2027 ranking.",
+    "Platform-wide playtime, search, and avatar activity do not establish short-form video demand or predict views.",
+    "Before selecting an episode, refresh evidence from current official Roblox sources and authorized channel analytics when available.",
+    "All creative outputs must be original and family-friendly; trend inspiration is not permission to copy protected characters, maps, assets, or game-specific presentation.",
+    "No view-count or million-view guarantee."
+  ]
+}

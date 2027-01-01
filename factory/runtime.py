@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
 import hashlib
 import traceback
 from typing import Any
@@ -12,6 +13,7 @@ from .orchestrator import build_plan
 from .preflight import preflight_manifest
 from .worker_contract import WORKSTATION_CONTRACT_VERSION
 from .artifact_gate import evaluate_artifact_gate
+from .specialist_workers import SPECIALIST_HANDLERS
 
 
 def _append_log(folder: Path, message: str) -> None:
@@ -42,9 +44,68 @@ def _verify_outputs(folder: Path, outputs: list[str]) -> list[dict[str, Any]]:
     return verified
 
 
+
+_SPECIALIST_PREREQUISITES = {
+    "research_analyst": "story",
+    "executive_producer": "script",
+    "code_preflight": "script",
+    "safe_patcher": "qa",
+    "audio_qa": "render",
+}
+
+
+def _run_eligible_specialists(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Run each dedicated specialist automatically once its production evidence exists."""
+    completed: list[str] = []
+    task_states = {item.get("id"): item.get("status") for item in manifest.get("tasks", [])}
+    runs = manifest.setdefault("specialist_runs", [])
+    for worker_id, prerequisite in _SPECIALIST_PREREQUISITES.items():
+        if task_states.get(prerequisite) != "passed":
+            continue
+        if any(item.get("worker_id") == worker_id
+               for item in runs if isinstance(item, dict)):
+            continue
+        try:
+            outputs = SPECIALIST_HANDLERS[worker_id](folder, manifest)
+            verified = _verify_outputs(folder, outputs)
+            report_path = folder / outputs[0]
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            report_status = report.get("status") or report.get("research_status") or "RECORDED"
+            if worker_id == "audio_qa" and report_status in {"FAILED", "BLOCKED_NO_AUDIO"}:
+                raise ValueError(f"Audio QA did not pass: {report_status}")
+            runs.append({
+                "worker_id": worker_id,
+                "status": "OUTPUTS_VERIFIED",
+                "report_status": report_status,
+                "outputs": verified,
+                "release_state": "DRAFT_ONLY",
+                "trigger": "automatic_production_runtime",
+                "prerequisite": prerequisite,
+            })
+            completed.append(worker_id)
+            _append_log(folder, f"SPECIALIST PASS {worker_id} report_status={report_status}")
+        except Exception as exc:
+            runs.append({
+                "worker_id": worker_id,
+                "status": "FAILED",
+                "failure": f"{type(exc).__name__}: {exc}",
+                "release_state": "DRAFT_ONLY",
+                "trigger": "automatic_production_runtime",
+                "prerequisite": prerequisite,
+            })
+            _append_log(folder, f"SPECIALIST FAIL {worker_id} error={type(exc).__name__}: {exc}")
+            print(f"SPECIALIST FAILURE [{worker_id}]: {type(exc).__name__}: {exc}")
+    release = manifest.setdefault("release", {})
+    release["state"] = "NOT_PUBLISHED"
+    release["approval_required"] = True
+    release["approved"] = False
+    return completed
+
+
 def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     """Execute only registered handlers whose dependencies have passed."""
     completed: list[str] = []
+    specialists_completed: list[str] = []
     failures: list[str] = []
 
     # Validate the dependency graph and immutable release guard before workers run.
@@ -104,6 +165,9 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             task["error"] = None
             manifest["updated_at"] = _now()
             _write_json(manifest_path, manifest)
+            latest_manifest = _read_json(manifest_path)
+            specialists_completed.extend(_run_eligible_specialists(folder, latest_manifest))
+            _write_json(manifest_path, latest_manifest)
             output_paths = ",".join(item["path"] for item in verified)
             _append_log(folder, f"PASS {task_id} master_plan={card['master_plan_id']} action_card={card['worker_task_id']} outputs={output_paths}")
             completed.append(task_id)
@@ -127,6 +191,8 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             break
 
     manifest = _read_json(folder / "episode.json")
+    specialists_completed.extend(_run_eligible_specialists(folder, manifest))
+    _write_json(folder / "episode.json", manifest)
     plan = build_plan(manifest)
     unimplemented = [item for item in plan.ready if item not in HANDLERS]
     task_states = [item.get("status") for item in manifest.get("tasks", [])]
@@ -145,6 +211,7 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     _write_json(folder / "episode.json", manifest)
     return {
         "completed": completed,
+        "specialists_completed": sorted({item.get("worker_id") for item in manifest.get("specialist_runs", []) if isinstance(item, dict) and item.get("status") == "OUTPUTS_VERIFIED" and item.get("trigger") == "automatic_production_runtime"}),
         "failed": failures,
         "ready_unimplemented": unimplemented,
         "blocked": plan.blocked,

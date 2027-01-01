@@ -112,7 +112,10 @@ func _process(delta: float) -> void:
 		# hero reaches that station during the collection beat.
 		var collected := active_scene_number > 2 or (active_scene_number == 2 and collection_progress >= (float(key_index + 1) / 3.0 - 0.05))
 		key_ring.visible = active_scene_number == 1 or (active_scene_number == 2 and not collected)
-	var reveal_garden := str(active_scene.get("beat_id", "")) == "twist" or elapsed >= 38.0
+	var is_garden_scene := str(active_scene.get("beat_id", "")) == "twist"
+	var garden_reveal_start := float(active_scene.get("start_seconds", 38.0)) if is_garden_scene else 38.0
+	var garden_reveal_progress := smoothstep(0.0, 1.0, clampf((elapsed - garden_reveal_start) / 2.8, 0.0, 1.0))
+	var reveal_garden := garden_reveal_progress > 0.0 and (is_garden_scene or elapsed >= garden_reveal_start + 2.8)
 	for sprite in animated_cloud_sprites:
 		sprite.visible = reveal_garden
 		sprite.position.y = sprite.get_meta("base_y", 4.0) + sin(elapsed * 2.2 + float(sprite.get_meta("phase", 0.0))) * 0.18
@@ -132,12 +135,11 @@ func _process(delta: float) -> void:
 			var restore_progress := clampf((elapsed - beacon_start) / (beacon_end - beacon_start), 0.0, 1.0)
 			beacon_energy = lerpf(0.18, 1.65, restore_progress)
 		elif reveal_garden:
-			beacon_energy = 2.2 + sin(elapsed * 4.0) * 0.25
+			beacon_energy = lerpf(1.65, 2.2, garden_reveal_progress) + sin(elapsed * 4.0) * 0.18
 		rescue_beacon_material.emission_energy_multiplier = beacon_energy
 	if garden_gate_left != null and garden_gate_right != null:
-		var reveal_progress := 1.0 if reveal_garden else 0.0
-		garden_gate_left.rotation.y = -reveal_progress * 0.95
-		garden_gate_right.rotation.y = reveal_progress * 0.95
+		garden_gate_left.rotation.y = -garden_reveal_progress * 0.95
+		garden_gate_right.rotation.y = garden_reveal_progress * 0.95
 	_update_hero(delta)
 	_update_camera(delta)
 	_update_hud()
@@ -177,12 +179,15 @@ func _update_hero(delta: float) -> void:
 		var garden_destination := route[6] + Vector3(4.6, 0.0, 0.0)
 		hero.position = start.lerp(garden_destination, travel_progress)
 		hero.rotation.y = 0.0
-	# Three compact, staggered hops make the route feel like platforming.
-	# Keep the lift rider planted so the lift itself communicates the ascent.
+	# Three readable platforming cycles with anticipation, airtime and a soft
+	# landing. The pose changes follow the same cycle so feet and torso do not
+	# keep a running pose while the body is visibly airborne.
+	var hop_phase := fposmod(progress * 3.0, 1.0)
 	if not riding_lift:
-		var hop_phase := fposmod(progress * 3.0, 1.0)
-		var hop_envelope := 1.0 - smoothstep(0.72, 1.0, fposmod(progress * 3.0, 1.0))
-		hero.position.y += sin(hop_phase * PI) * 0.46 * hop_envelope
+		var takeoff := smoothstep(0.0, 0.34, hop_phase)
+		var touchdown := 1.0 - smoothstep(0.68, 1.0, hop_phase)
+		var hop_arc := sin(PI * clampf(hop_phase / 0.82, 0.0, 1.0))
+		hero.position.y += 0.52 * hop_arc * takeoff * touchdown
 	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
 	if direction.length() > 0.01:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), 1.0 - exp(-8.0 * maxf(delta, 0.0)))
@@ -201,13 +206,20 @@ func _update_hero(delta: float) -> void:
 	var action_window := progress >= 0.84 or riding_lift
 	if action_window:
 		play_motion(cue_state, fposmod(progress * 2.0, 1.0))
+	elif not riding_lift and hop_phase < 0.34:
+		play_motion("jump", hop_phase / 0.34)
+	elif not riding_lift and hop_phase < 0.68:
+		play_motion("airborne", (hop_phase - 0.34) / 0.34)
+	elif not riding_lift:
+		play_motion("landing", (hop_phase - 0.68) / 0.32)
 	else:
-		var stride_phase := fposmod(progress * 3.0, 1.0)
-		play_motion("run", stride_phase)
-		# Add a subtle, bounded counter-sway; assign from phase rather than
-		# accumulating rotations every frame (which caused pose drift).
-		torso.rotation.z = sin(stride_phase * TAU) * 0.045
-		head.rotation.y = sin(stride_phase * TAU + 0.7) * 0.055
+		play_motion("run", fposmod(progress * 3.0, 1.0))
+	# Add a subtle, bounded counter-sway; assign from phase rather than
+	# accumulating rotations every frame (which previously caused pose drift).
+	if not action_window and not riding_lift:
+		var stride_sway := sin(progress * 3.0 * TAU) * 0.035
+		torso.rotation.z += stride_sway
+		head.rotation.y = sin(progress * 3.0 * TAU + 0.7) * 0.055
 	if cue_state == "climb" and not riding_lift and action_window:
 		hero.position.y += sin(progress * PI * 2.0) * 0.08
 	elif cue_state == "dance" and action_window:
@@ -233,16 +245,16 @@ func _build_lighting_and_camera() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
-	environment.ambient_light_energy = 1.55 if underwater else (1.05 if sky_fortress else 0.88)
+	environment.ambient_light_energy = 1.55 if underwater else (0.88 if sky_fortress else 0.88)
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.28
-	environment.glow_bloom = 0.12
+	environment.glow_intensity = 0.20
+	environment.glow_bloom = 0.08
 	environment.glow_hdr_threshold = 1.15
 	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 1.18 if underwater else (1.10 if sky_fortress else 1.04)
+	environment.adjustment_brightness = 1.18 if underwater else (1.00 if sky_fortress else 1.04)
 	environment.adjustment_contrast = 1.08
 	environment.adjustment_saturation = 1.16
 	environment_node.environment = environment
@@ -331,19 +343,21 @@ func _build_hud() -> void:
 	root.add_child(hud_title)
 
 	hud_caption_panel = ColorRect.new()
-	hud_caption_panel.position = Vector2(20.0, 1060.0)
-	hud_caption_panel.size = Vector2(680.0, 190.0)
-	hud_caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
+	# Compact translucent subtitle treatment preserves more of the action in
+	# portrait framing while keeping captions readable above platform UI safe areas.
+	hud_caption_panel.position = Vector2(24.0, 1116.0)
+	hud_caption_panel.size = Vector2(672.0, 132.0)
+	hud_caption_panel.color = Color(0.025, 0.035, 0.09, 0.82)
 	root.add_child(hud_caption_panel)
 
 	hud_caption = Label.new()
-	hud_caption.position = Vector2(42.0, 1075.0)
-	hud_caption.size = Vector2(636.0, 160.0)
+	hud_caption.position = Vector2(42.0, 1126.0)
+	hud_caption.size = Vector2(636.0, 112.0)
 	hud_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hud_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud_caption.add_theme_color_override("font_color", Color(0.98, 0.99, 1.0))
-	hud_caption.add_theme_font_size_override("font_size", 23)
+	hud_caption.add_theme_font_size_override("font_size", 22)
 	root.add_child(hud_caption)
 
 	hud_key_progress = Label.new()
@@ -547,35 +561,66 @@ func _pose_idle(phase: float) -> void:
 	_set_pose(0.0, 0.0, 0.0, 0.0)
 
 func _pose_walk(phase: float) -> void:
-	torso.rotation = Vector3.ZERO
-	var swing := sin(phase * TAU) * 0.48
-	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.035
-	_set_locomotion_pose(swing * 0.65, 0.08, swing, -swing)
+	# A softer walk cycle layers torso counter-rotation, head stabilization,
+	# elbow flex and knee lift over the alternating limb swing.
+	var stride := sin(phase * TAU)
+	var follow_through := sin(phase * TAU - 0.42)
+	var weight_shift := absf(stride)
+	torso.rotation = Vector3(-0.025, 0.0, stride * 0.025)
+	torso.position.y = 1.25 + weight_shift * 0.035
+	head.rotation.x = -0.018
+	head.rotation.y = -stride * 0.035
+	head.rotation.z = -stride * 0.018
+	_set_locomotion_pose(stride * 0.34, 0.055, stride * 0.48, -stride * 0.48)
+	left_elbow.rotation.x = -0.18 - maxf(stride, 0.0) * 0.20
+	right_elbow.rotation.x = -0.18 - maxf(-stride, 0.0) * 0.20
+	left_shoulder.rotation.y = follow_through * 0.025
+	right_shoulder.rotation.y = -follow_through * 0.025
+	left_knee.rotation.x = maxf(-stride, 0.0) * 0.62
+	right_knee.rotation.x = maxf(stride, 0.0) * 0.62
 
 func _pose_run(phase: float) -> void:
 	torso.rotation = Vector3(-0.12, 0.0, 0.0)
 	var swing := sin(phase * TAU) * 0.82
 	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.075
 	_set_locomotion_pose(-swing, 0.18, swing, -swing)
+	# Natural arm follow-through: elbows flex on alternating strides instead of
+	# holding a rigid straight-arm pose throughout the route.
+	left_elbow.rotation.x = -0.12 - maxf(swing, 0.0) * 0.42
+	right_elbow.rotation.x = -0.12 - maxf(-swing, 0.0) * 0.42
+	left_shoulder.rotation.y = sin(phase * TAU + 0.35) * 0.045
+	right_shoulder.rotation.y = -sin(phase * TAU + 0.35) * 0.045
 	left_knee.rotation.x = maxf(-swing, 0.0) * 0.9
 	right_knee.rotation.x = maxf(swing, 0.0) * 0.9
 
 func _pose_jump(phase: float) -> void:
-	torso.rotation = Vector3(-0.08, 0.0, 0.0)
-	torso.position.y = 1.25 + sin(phase * PI) * 0.06
-	_set_pose(-0.68, 0.30, -0.35, 0.42)
+	var anticipation := 1.0 - smoothstep(0.0, 0.34, phase)
+	var tuck := smoothstep(0.28, 0.82, phase)
+	var arm_reach := sin(clampf(phase, 0.0, 1.0) * PI)
+	torso.rotation = Vector3(-0.06 - anticipation * 0.10 + tuck * 0.035, 0.0, sin(phase * PI) * 0.025)
+	torso.position.y = 1.25 - anticipation * 0.065 + tuck * 0.045
+	_set_pose(-0.58 - tuck * 0.22, 0.24 + arm_reach * 0.20, -0.30 - tuck * 0.18, 0.38 + tuck * 0.18)
+	left_elbow.rotation.x = -0.22 - arm_reach * 0.28
+	right_elbow.rotation.x = -0.22 - arm_reach * 0.28
+	left_knee.rotation.x = -tuck * 0.30
+	right_knee.rotation.x = -tuck * 0.30
 
 func _pose_fall(phase: float) -> void:
-	torso.rotation = Vector3(0.18 + phase * 0.12, 0.0, 0.0)
-	torso.position.y = 1.25 - phase * 0.06
-	_set_pose(-0.35 + phase * 0.18, -0.22, -0.42, 0.52)
+	torso.rotation = Vector3(0.12 + phase * 0.16, 0.0, sin(phase * PI) * 0.045)
+	torso.position.y = 1.25 - phase * 0.035
+	_set_pose(-0.35 + phase * 0.18, -0.22 + phase * 0.10, -0.42, 0.52)
+	left_elbow.rotation.x = -0.18 - phase * 0.18
+	right_elbow.rotation.x = -0.18 - phase * 0.18
 
 func _pose_landing(phase: float) -> void:
 	torso.rotation = Vector3.ZERO
 	var compression := sin(phase * PI)
-	torso.position.y = 1.25 - compression * 0.13
-	torso.rotation.x = compression * 0.12
+	var settle := 1.0 - smoothstep(0.35, 1.0, phase)
+	torso.position.y = 1.25 - compression * 0.15
+	torso.rotation.x = compression * 0.14
 	_set_pose(0.22 * compression, 0.08, 0.52 * compression, -0.52 * compression)
+	left_elbow.rotation.x = -0.12 * settle
+	right_elbow.rotation.x = -0.12 * settle
 
 func _pose_stumble(phase: float) -> void:
 	torso.rotation.x = 0.0
@@ -628,7 +673,7 @@ func _camera_offset_for_scene() -> Vector3:
 			# occupy readable screen space instead of shrinking into the skyline.
 			"hook": return Vector3(7.0, 4.8, -8.5)
 			"challenge": return Vector3(6.4, 4.2, -7.8)
-			"near_miss": return Vector3(6.8, 4.0, -7.5)
+			"near_miss": return Vector3(10.5, 6.0, -12.5)
 			"finish": return Vector3(5.2, 3.4, -6.2)
 			# Pull back only for the garden reveal, not for the whole episode.
 			"twist": return Vector3(8.5, 5.5, -10.5)
@@ -674,10 +719,10 @@ func _update_camera(delta: float) -> void:
 		match scene_number:
 			1:
 				# Establishing three-quarter shot: map, explorer and distant beacon.
-				var map_focus := route[0] + Vector3(1.0, 1.35, -0.5)
+				var map_focus := route[0] + Vector3(2.1, 1.20, -0.5)
 				var beacon_focus := route[6] + Vector3(0.5, 3.0, 0.0)
 				sky_focus = hero_focus.lerp(map_focus, 0.38).lerp(beacon_focus, 0.06)
-				offset = Vector3(4.75, 3.6, -7.4)
+				offset = Vector3(4.2, 3.15, -6.6)
 			2:
 				# Close side-angle pickup shot; reframe each key as the hero reaches it.
 				var key_index := 0
@@ -688,29 +733,33 @@ func _update_camera(delta: float) -> void:
 				var key_route_index := key_index + 1
 				var key_side_z := 1.35 if key_index != 1 else -1.35
 				var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
-				sky_focus = hero_focus.lerp(key_focus, 0.52)
-				offset = Vector3(4.9, 3.7, -6.8)
+				sky_focus = hero_focus.lerp(key_focus, 0.34)
+				offset = Vector3(5.0, 3.65, -7.2)
 			3:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
 				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
-				sky_focus = hero_focus.lerp(console_focus, 0.62)
-				offset = Vector3(-4.9, 3.7, -6.7)
+				# Keep the puzzle on a front three-quarter axis. The former reverse
+				# angle hid the RCPH chest mark and made the hero read as a back view.
+				sky_focus = hero_focus.lerp(console_focus, 0.16)
+				offset = Vector3(4.9, 3.55, -7.8)
 			4:
 				if animated_wind_lift != null:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
 					# through the frame instead of the camera cancelling their movement.
 					var lift_focus := animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0)
 					var lift_anchor_y := route[5].y + 1.0
-					sky_focus = hero_focus.lerp(lift_focus, 0.30)
-					sky_focus.y = lift_anchor_y
-				offset = Vector3(0.0, 5.6, -7.8)
+					sky_focus = hero_focus.lerp(lift_focus, 0.12)
+					sky_focus.y = lerpf(hero_focus.y, lift_anchor_y, 0.12)
+				offset = Vector3(0.0, 4.0, -8.0)
 			5:
 				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
-				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
-				sky_focus = hero_focus.lerp(garden_focus, 0.72)
-				offset = Vector3(6.5, 4.6, -8.2)
-		camera.fov = 52.0
+				var garden_focus := route[6] + Vector3(3.2, 1.2, 0.0)
+				# Keep the hero as the reveal anchor; show the gate as background
+				# context rather than letting its bright pillars cover the character.
+				sky_focus = hero_focus.lerp(garden_focus, 0.28)
+				offset = Vector3(4.2, 4.0, -8.8)
+		camera.fov = 54.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
 		camera.look_at(sky_focus, Vector3.UP)
@@ -1069,7 +1118,8 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 
 	# Opening map prop: place a readable, glowing route map beside the explorer
 	# so the hook shows an actual inspection action, not an empty establishing shot.
-	var map_position := route_points[0] + Vector3(1.25, 1.28, -0.72)
+	# Keep the route map clearly beside the hero, not in the chest-logo/camera sightline.
+	var map_position := route_points[0] + Vector3(2.35, 1.12, -0.72)
 	var map_frame := _box(self, "WindMapFrame", Vector3(1.72, 1.22, 0.16), map_position, navy)
 	map_frame.rotation.y = deg_to_rad(-8.0)
 	var map_screen := _box(self, "WindMapScreen", Vector3(1.48, 0.98, 0.035), map_position + Vector3(0.0, 0.0, -0.10), cyan)
@@ -1528,12 +1578,14 @@ func _build_character() -> void:
 	# Clothing carries the compact RCPH mark; the full channel name stays
 	# in the opening HUD so it never crowds or wraps across the chest.
 	channel_logo.text = "RCPH"
-	channel_logo.font_size = 42
-	channel_logo.pixel_size = 0.0022
+	channel_logo.font_size = 54
+	channel_logo.pixel_size = 0.0028
 	channel_logo.modulate = Color(0.025, 0.055, 0.15)
 	channel_logo.outline_size = 5
 	channel_logo.outline_modulate = Color(0.96, 0.99, 1.0)
-	channel_logo.position = Vector3(0.0, 0.12, -0.251)
+	# Keep the compact channel mark in front of episode-specific vest/harness layers too.
+	# The front-facing -Z offset prevents the RCPH mark from disappearing behind a themed outfit.
+	channel_logo.position = Vector3(0.0, 0.12, -0.365)
 	# Label3D's default text-facing direction is reversed for this chest surface.
 	# Rotate the label so the channel name reads correctly from the camera side.
 	channel_logo.rotation.y = PI

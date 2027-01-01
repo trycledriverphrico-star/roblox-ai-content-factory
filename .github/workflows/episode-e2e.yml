@@ -39,6 +39,51 @@ jobs:
         env:
           FACTORY_RENDER_ENGINE: software
         run: python -m factory run --max-tasks 12
+      - name: Execute all dedicated specialists and verify evidence
+        env:
+          FACTORY_RENDER_ENGINE: software
+        run: |
+          set -euo pipefail
+          EPISODE_DIR="$(find episodes -maxdepth 1 -type d -name 'E*_ci_end_to_end_obby' | sort | tail -n 1)"
+          test -n "$EPISODE_DIR"
+          # Specialists must already have run automatically inside the production runtime.
+          python - <<'PY'
+          import hashlib, json, re
+          from pathlib import Path
+          folders = sorted(Path("episodes").glob("E*_ci_end_to_end_obby"))
+          assert folders, "No E2E episode workspace"
+          folder = folders[-1]
+          manifest = json.loads((folder / "episode.json").read_text())
+          expected = {"executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa"}
+          runs = manifest.get("specialist_runs", [])
+          latest = {item.get("worker_id"): item for item in runs}
+          assert expected <= set(latest), f"Missing specialist executions: {expected - set(latest)}"
+          for worker in expected:
+              run = latest[worker]
+              assert run.get("status") == "OUTPUTS_VERIFIED", (worker, run)
+              assert run.get("release_state") == "DRAFT_ONLY", (worker, run)
+              assert run.get("outputs"), f"{worker} produced no evidence"
+              for output in run["outputs"]:
+                  path = (folder / output["path"]).resolve()
+                  assert folder.resolve() in path.parents and path.is_file() and path.stat().st_size > 0, output
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  assert re.fullmatch(r"[0-9a-f]{64}", output["sha256"]) and digest == output["sha256"], output
+          assert manifest["release"]["state"] == "NOT_PUBLISHED"
+          assert manifest["release"]["approval_required"] is True
+          assert manifest["release"]["approved"] is False
+          research = json.loads((folder / "specialist_reports/research_audit.json").read_text())
+          assert research["trend_watchlist"]["status"] == "DATED_PLATFORM_SIGNALS", research
+          assert "not live rankings" in research["trend_claims"], research
+          assert research["trend_watchlist"]["source"]["publisher"] == "Roblox", research
+          assert research["source_acquisition"]["feed"] == "https://devforum.roblox.com/c/updates/45.rss"
+          assert research["originality_audit"]["human_review_required"] is True
+          assert research["originality_audit"]["status"] != "POTENTIAL_DUPLICATE_REQUIRES_REVISION", research
+          audio = json.loads((folder / "specialist_reports/audio_qa.json").read_text())
+          assert audio["human_listening_required"] is True, audio
+          print("PASS: five specialists executed; all outputs and SHA-256 hashes verified; release remains NOT_PUBLISHED")
+          print("RESEARCH:", research["research_status"], "| AUDIO:", audio["status"], "| HUMAN LISTENING REQUIRED")
+          PY
+
       - name: Verify creator-review state and release safeguards
         run: |
           python - <<'PY'

@@ -84,10 +84,22 @@ class CommandCenterTests(unittest.TestCase):
                     result = run_available_tasks(folder)
                     # Keep render excluded on the idempotency pass too. Otherwise the
                     # second call executes the real 35-second FFmpeg render in a unit test.
+                    first_manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+                    first_specialist_runs = first_manifest.get("specialist_runs", [])
                     second = run_available_tasks(folder)
                 self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "voice", "captions", "audio", "thumbnail"])
                 self.assertEqual(result["failed"], [])
                 self.assertEqual(result["ready_unimplemented"], ["render"])
+                specialist_runs = {item["worker_id"]: item for item in first_specialist_runs}
+                self.assertEqual(
+                    set(specialist_runs),
+                    {"research_analyst", "executive_producer", "code_preflight"},
+                )
+                self.assertTrue(all(
+                    item["status"] == "OUTPUTS_VERIFIED"
+                    for item in specialist_runs.values()
+                ))
+
                 manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
                 states = {task["id"]: task for task in manifest["tasks"]}
                 self.assertEqual(states["story"]["status"], "passed")

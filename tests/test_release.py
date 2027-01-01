@@ -20,7 +20,14 @@ class ReleasePackageTests(unittest.TestCase):
             (folder / "script/script.json").write_text(json.dumps({"language": "English"}), encoding="utf-8")
             outputs = run_release(folder, {
                 "episode_id": "E_TEST", "title": "Lava Obby",
-                "brief": {"platforms": ["youtube", "facebook", "tiktok"]}
+                "brief": {"platforms": ["youtube", "facebook", "tiktok"]},
+                "specialist_runs": [
+                    {"worker_id": "research_analyst", "status": "OUTPUTS_VERIFIED"},
+                    {"worker_id": "executive_producer", "status": "OUTPUTS_VERIFIED"},
+                    {"worker_id": "code_preflight", "status": "OUTPUTS_VERIFIED"},
+                    {"worker_id": "safe_patcher", "status": "OUTPUTS_VERIFIED"},
+                    {"worker_id": "audio_qa", "status": "OUTPUTS_VERIFIED"}
+                ]
             })
             self.assertEqual(outputs, [
                 "release/release_package.json",
