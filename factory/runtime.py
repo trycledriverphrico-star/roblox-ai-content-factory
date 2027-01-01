@@ -102,6 +102,7 @@ def _run_eligible_specialists(folder: Path, manifest: dict[str, Any]) -> list[st
 def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     """Execute only registered handlers whose dependencies have passed."""
     completed: list[str] = []
+    specialists_completed: list[str] = []
     failures: list[str] = []
 
     # Validate the dependency graph and immutable release guard before workers run.
@@ -162,7 +163,7 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             manifest["updated_at"] = _now()
             _write_json(manifest_path, manifest)
             latest_manifest = _read_json(manifest_path)
-            _run_eligible_specialists(folder, latest_manifest)
+            specialists_completed.extend(_run_eligible_specialists(folder, latest_manifest))
             _write_json(manifest_path, latest_manifest)
             output_paths = ",".join(item["path"] for item in verified)
             _append_log(folder, f"PASS {task_id} master_plan={card['master_plan_id']} action_card={card['worker_task_id']} outputs={output_paths}")
@@ -187,7 +188,7 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             break
 
     manifest = _read_json(folder / "episode.json")
-    auto_specialists = _run_eligible_specialists(folder, manifest)
+    specialists_completed.extend(_run_eligible_specialists(folder, manifest))
     _write_json(folder / "episode.json", manifest)
     plan = build_plan(manifest)
     unimplemented = [item for item in plan.ready if item not in HANDLERS]
@@ -207,7 +208,7 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     _write_json(folder / "episode.json", manifest)
     return {
         "completed": completed,
-        "specialists_completed": auto_specialists,
+        "specialists_completed": specialists_completed,
         "failed": failures,
         "ready_unimplemented": unimplemented,
         "blocked": plan.blocked,
