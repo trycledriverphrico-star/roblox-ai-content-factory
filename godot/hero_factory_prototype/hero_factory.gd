@@ -720,8 +720,10 @@ func _update_camera(delta: float) -> void:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
 				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
-				sky_focus = hero_focus.lerp(console_focus, 0.22)
-				offset = Vector3(-4.9, 3.45, -7.4)
+				# Keep the puzzle on a front three-quarter axis. The former reverse
+				# angle hid the RCPH chest mark and made the hero read as a back view.
+				sky_focus = hero_focus.lerp(console_focus, 0.16)
+				offset = Vector3(4.9, 3.55, -7.8)
 			4:
 				if animated_wind_lift != null:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
@@ -733,9 +735,11 @@ func _update_camera(delta: float) -> void:
 				offset = Vector3(0.0, 4.0, -8.0)
 			5:
 				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
-				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
-				sky_focus = hero_focus.lerp(garden_focus, 0.48)
-				offset = Vector3(6.0, 4.2, -8.0)
+				var garden_focus := route[6] + Vector3(3.2, 1.2, 0.0)
+				# Keep the hero as the reveal anchor; show the gate as background
+				# context rather than letting its bright pillars cover the character.
+				sky_focus = hero_focus.lerp(garden_focus, 0.28)
+				offset = Vector3(4.2, 4.0, -8.8)
 		camera.fov = 54.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
