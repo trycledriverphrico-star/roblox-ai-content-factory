@@ -193,16 +193,10 @@ func _update_hero(delta: float) -> void:
 	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
 	if direction.length() > 0.01:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.0, 1.0))
+	# The scene script is the source of truth for hero action. Do not infer
+	# animation from beat index: that silently turns an obstacle-bridge dodge
+	# into an interaction pose and a lava jump into a climb pose.
 	var cue_state := str(scene.get("motion_state", "inspect"))
-	if beat_index == 1:
-		cue_state = "collect"
-	elif beat_index == 2:
-		cue_state = "interact"
-	elif beat_index == 3:
-		cue_state = "climb"
-	elif beat_index == 4:
-		# The final story beat is an expressive dance/celebration, not a static victory pose.
-		cue_state = "dance"
 	var motion_rate := 0.75
 	if cue_state == "walk":
 		motion_rate = 1.8
@@ -492,6 +486,7 @@ func play_motion(state: String, phase: float = 0.0) -> void:
 		"fall": _pose_fall(phase)
 		"landing": _pose_landing(phase)
 		"stumble": _pose_stumble(phase)
+		"dodge": _pose_dodge(phase)
 		"victory": _pose_victory(phase)
 		"inspect": _pose_inspect(phase)
 		"collect": _pose_collect(phase)
@@ -499,6 +494,16 @@ func play_motion(state: String, phase: float = 0.0) -> void:
 		"climb": _pose_climb(phase)
 		"dance": _pose_dance(phase)
 		_: _pose_idle(phase)
+
+func _pose_dodge(phase: float) -> void:
+	# Side-to-side evasive lean with alternating arm guard; deterministic and
+	# phase-based so repeated frames do not accumulate rotation.
+	var sway := sin(phase * TAU * 2.0)
+	torso.rotation.z = sway * 0.22
+	torso.position.y = 1.25 + absf(sway) * 0.035
+	_set_pose(-0.48, 0.18 + sway * 0.16, 0.12, -0.12)
+	left_elbow.rotation.x = -0.62
+	right_elbow.rotation.x = -0.62
 
 func _pose_inspect(phase: float) -> void:
 	_pose_idle(phase)
