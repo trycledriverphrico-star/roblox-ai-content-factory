@@ -375,11 +375,10 @@ func _update_hud() -> void:
 	if episode_scenes.is_empty():
 		hud_title_panel.visible = true
 		hud_title.text = episode_title
-		_set_hud_caption("Run, jump, and reach the finish gate!"
+		_set_hud_caption("Run, jump, and reach the finish gate!")
 		return
 	# Keep internal production beat IDs out of the viewer-facing HUD.
-	# The brand banner already identifies the channel; show only the episode title here.
-	# Show the episode title only during the opening hook; keep the brand banner throughout.
+	# Show the episode title only during the opening hook.
 	var show_episode_title := elapsed < 2.5
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 0))
@@ -406,9 +405,9 @@ func _update_hud() -> void:
 			var cue_start := float(cue.get("start_seconds", 0.0))
 			var cue_end := float(cue.get("end_seconds", 0.0))
 			if elapsed >= cue_start and elapsed < cue_end:
-				_set_hud_caption(str(cue.get("caption", ""))
+				_set_hud_caption(str(cue.get("caption", "")))
 				return
-		_set_hud_caption(""
+		_set_hud_caption("")
 		return
 	# Legacy fallback for standalone scenes without a separate caption timeline.
 	for scene in episode_scenes:
@@ -417,12 +416,10 @@ func _update_hud() -> void:
 		var start_time := float(scene.get("start_seconds", 0.0))
 		var end_time := float(scene.get("end_seconds", 0.0))
 		if elapsed >= start_time and elapsed < end_time:
-			_set_hud_caption(str(scene.get("caption", scene.get("narration", "")))
+			_set_hud_caption(str(scene.get("caption", scene.get("narration", ""))))
 			return
-	_set_hud_caption(""
+	_set_hud_caption("")
 
-
-func _eas
 func _set_hud_caption(text_value: String) -> void:
 	if hud_caption == null or hud_caption_panel == null:
 		return
@@ -430,7 +427,8 @@ func _set_hud_caption(text_value: String) -> void:
 	var has_caption := not text_value.strip_edges().is_empty()
 	hud_caption.visible = has_caption
 	hud_caption_panel.visible = has_caption
-e_in_out(value: float) -> float:
+
+func _ease_in_out(value: float) -> float:
 	return value * value * (3.0 - 2.0 * value)
 
 func _set_pose(arm_x: float, arm_z: float, leg_x: float, opposite_leg_x: float) -> void:
