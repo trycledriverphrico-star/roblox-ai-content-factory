@@ -55,3 +55,8 @@ A run starts only after master-plan identity and every worker action card pass p
 - Runtime records the master-plan ID, action-card ID, mission, planned steps and completion checks before invoking each department. START logs include the same identity.
 - After the handler returns, output paths are validated and hashed. Only then does the execution record become OUTPUTS_VERIFIED. Failures are recorded as FAILED with diagnostics; start alone never counts as completion.
 - Preflight blocks cards with missing/empty step sequences or completion checks. This creates an auditable worker action trail under one creative direction.
+
+## 2027-01-01 workstation QA fix
+- Fixed artifact-gate JSON serialization to write a real newline instead of a literal `\\n`, which caused the E2E diagnostic parser to reject an otherwise generated report.
+- The gate remains fail-closed; no checks were removed or weakened. Thumbnail branding and the full E2E run must still pass before this upgrade is considered verified.
+- Commit: `40497f106ff1801aa84a56155a2511e312e4ef89`.
