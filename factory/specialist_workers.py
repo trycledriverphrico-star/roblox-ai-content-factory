@@ -8,7 +8,15 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import wave
+import html
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
+from urllib.parse import urlparse
 from pathlib import Path
 from typing import Any, Callable
 
@@ -64,33 +72,169 @@ def run_executive_producer(folder: Path, manifest: dict[str, Any]) -> list[str]:
     return _write(folder, "executive_production_plan.json", plan)
 
 
+def _fetch_official_research_sources() -> list[dict[str, Any]]:
+    """Fetch dated Roblox staff announcements from the official Developer Forum RSS feed."""
+    feed_url = "https://devforum.roblox.com/c/updates/45.rss"
+    request = urllib.request.Request(
+        feed_url,
+        headers={"User-Agent": "ROBLOX-CHALLENGE-PH-Research/1.0", "Accept": "application/rss+xml, application/xml, text/xml"},
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        raw = response.read(2_000_000)
+    root = ET.fromstring(raw)
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=365)
+    verified: list[dict[str, Any]] = []
+    for item in root.findall(".//item"):
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        published_raw = (item.findtext("pubDate") or "").strip()
+        description = (item.findtext("description") or "").strip()
+        parsed_url = urlparse(link)
+        if not title or parsed_url.scheme != "https" or parsed_url.hostname != "devforum.roblox.com":
+            continue
+        try:
+            published = parsedate_to_datetime(published_raw)
+            if published.tzinfo is None:
+                published = published.replace(tzinfo=timezone.utc)
+            published = published.astimezone(timezone.utc)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if published < cutoff or published > now + timedelta(days=1):
+            continue
+        clean_description = html.unescape(re.sub(r"<[^>]+>", " ", description))
+        clean_description = re.sub(r"\\s+", " ", clean_description).strip()[:500]
+        digest = hashlib.sha256(
+            f"{title}\\n{link}\\n{published.isoformat()}\\n{clean_description}".encode("utf-8")
+        ).hexdigest()
+        verified.append({
+            "title": title,
+            "url": link,
+            "published_at": published.isoformat(),
+            "publisher": "Roblox Developer Forum — Updates",
+            "source_type": "official_staff_updates_rss",
+            "feed_url": feed_url,
+            "excerpt": clean_description or None,
+            "evidence_status": "VERIFIED_OFFICIAL_FEED_ITEM",
+            "sha256": digest,
+        })
+    verified.sort(key=lambda item: item["published_at"], reverse=True)
+    return verified[:20]
+
+
+def _story_originality_audit(folder: Path, manifest: dict[str, Any]) -> dict[str, Any]:
+    """Compare candidate story metadata with approved prior episodes; never claim global uniqueness."""
+    story_path = folder / "story" / "story.json"
+    if not story_path.is_file():
+        return {"status": "BLOCKED_STORY_MISSING", "comparisons": [], "human_review_required": True}
+    story = json.loads(story_path.read_text(encoding="utf-8"))
+    reference_path = Path(__file__).resolve().parents[1] / "data" / "approved_episode_story_references.json"
+    if not reference_path.is_file():
+        return {"status": "BLOCKED_REFERENCE_SET_MISSING", "comparisons": [], "human_review_required": True}
+    reference_data = json.loads(reference_path.read_text(encoding="utf-8"))
+    references = reference_data.get("approved_episode_story_references", [])
+    if not references:
+        return {"status": "BLOCKED_REFERENCE_SET_EMPTY", "comparisons": [], "human_review_required": True}
+
+    stop = {"the", "a", "an", "and", "or", "to", "of", "in", "on", "with", "is", "by", "as", "our", "one", "must", "new"}
+    def tokens(value: str) -> set[str]:
+        return {word for word in re.findall(r"[a-z0-9]+", value.lower()) if len(word) > 2 and word not in stop}
+    candidate_beats = story.get("scene_beats", [])
+    candidate_text = " ".join([
+        str(story.get("title", "")), str(story.get("premise", "")), str(story.get("ending", "")),
+        *(str(beat.get("visual", "")) + " " + str(beat.get("action", "")) for beat in candidate_beats if isinstance(beat, dict)),
+    ])
+    candidate_tokens = tokens(candidate_text)
+    candidate_activities = [str(beat.get("activity", "")) for beat in candidate_beats if isinstance(beat, dict)]
+    comparisons = []
+    flagged = []
+    for reference in references:
+        reference_text = " ".join(str(reference.get(key, "")) for key in ("title", "premise", "ending"))
+        reference_tokens = tokens(reference_text)
+        union = candidate_tokens | reference_tokens
+        lexical = len(candidate_tokens & reference_tokens) / len(union) if union else 0.0
+        reference_activities = [str(value) for value in reference.get("activities", [])]
+        activity_union = set(candidate_activities) | set(reference_activities)
+        activity_overlap = len(set(candidate_activities) & set(reference_activities)) / len(activity_union) if activity_union else 0.0
+        same_theme = story.get("world_theme") == reference.get("world_theme")
+        potential_duplicate = lexical >= 0.68 or (same_theme and (lexical >= 0.42 or activity_overlap >= 0.75))
+        comparison = {
+            "reference_episode": reference.get("episode"),
+            "reference_title": reference.get("title"),
+            "same_world_theme": same_theme,
+            "lexical_jaccard": round(lexical, 3),
+            "activity_jaccard": round(activity_overlap, 3),
+            "potential_duplicate": potential_duplicate,
+        }
+        comparisons.append(comparison)
+        if potential_duplicate:
+            flagged.append(reference.get("episode"))
+    return {
+        "status": "POTENTIAL_DUPLICATE_REQUIRES_REVISION" if flagged else "DISTINCT_FROM_APPROVED_STORY_REFERENCES_REQUIRES_HUMAN_REVIEW",
+        "candidate_title": story.get("title"),
+        "candidate_world_theme": story.get("world_theme"),
+        "candidate_activities": candidate_activities,
+        "comparisons": comparisons,
+        "flagged_references": flagged,
+        "reference_set": "data/approved_episode_story_references.json",
+        "human_review_required": True,
+        "limitation": "Metadata screening only; it cannot prove global originality or replace human semantic review of story, visuals, hero, course, camera and audio.",
+    }
+
+
 def run_research_analyst(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Audit supplied research references; never invent live trends or sources."""
-    sources = manifest.get("research_sources", [])
-    if not isinstance(sources, list):
+    """Acquire dated official Roblox update sources, audit supplied references, and screen story novelty."""
+    supplied = manifest.get("research_sources", [])
+    if not isinstance(supplied, list):
         raise ValueError("research_sources must be a list of supplied source records.")
-    audited = []
-    for index, source in enumerate(sources):
+    audited_supplied = []
+    for index, source in enumerate(supplied):
         if not isinstance(source, dict):
             raise ValueError(f"Research source {index} must be an object.")
         title = str(source.get("title", "")).strip()
         url = str(source.get("url", "")).strip()
         notes = str(source.get("notes", "")).strip()
-        audited.append({
+        audited_supplied.append({
             "title": title or None, "url": url or None, "notes": notes or None,
             "evidence_status": "SUPPLIED_NOT_INDEPENDENTLY_VERIFIED" if (title or url or notes) else "UNVERIFIED",
         })
+
+    feed_sources: list[dict[str, Any]] = []
+    feed_error = None
+    try:
+        feed_sources = _fetch_official_research_sources()
+    except (OSError, urllib.error.URLError, ET.ParseError, ValueError) as exc:
+        feed_error = f"{type(exc).__name__}: {exc}"
+
+    originality = _story_originality_audit(folder, manifest)
+    if originality["status"] == "POTENTIAL_DUPLICATE_REQUIRES_REVISION":
+        research_status = "ORIGINALITY_REVIEW_BLOCKED"
+    elif feed_sources:
+        research_status = "OFFICIAL_SOURCES_VERIFIED"
+    elif feed_error:
+        research_status = "RESEARCH_FEED_UNAVAILABLE"
+    else:
+        research_status = "RESEARCH_BLOCKED_NO_VERIFIED_SOURCES"
+
     report = {
         "episode_id": manifest.get("episode_id"),
-        "research_status": "SOURCE_AUDIT_ONLY" if audited else "RESEARCH_BLOCKED_NO_SOURCES",
-        "sources": audited,
-        "originality_checks": [
-            "Compare premise, hero silhouette, environment composition, obstacle sequence, camera language and ending against approved episode references.",
-            "Reject near-duplicate scene order, copied footage, unlicensed assets and unsupported factual claims.",
-            "Require a fresh audience promise and at least one distinctive story mechanic.",
-        ],
-        "trend_claims": "NONE; no live trend search was performed by this offline worker.",
-        "next_action": "Independently verify supplied sources and add dated source notes before making trend or factual claims." if audited else "Add dated, credible source references before making research-backed claims.",
+        "research_status": research_status,
+        "source_acquisition": {
+            "status": "VERIFIED" if feed_sources else "UNAVAILABLE",
+            "feed": "https://devforum.roblox.com/c/updates/45.rss",
+            "publisher": "Roblox Developer Forum — Updates",
+            "verified_source_count": len(feed_sources),
+            "failure": feed_error,
+            "sources": feed_sources,
+        },
+        "supplied_sources": audited_supplied,
+        "originality_audit": originality,
+        "trend_claims": "NONE; official platform updates are evidence for factual context, not proof of popularity or audience trends.",
+        "next_action": (
+            "Use dated official sources only for factual Roblox context; keep creative premises original and avoid unsupported trend claims."
+            if feed_sources else
+            "Retry the official feed when network access is available; do not invent trend or factual claims."
+        ),
     }
     return _write(folder, "research_audit.json", report)
 
