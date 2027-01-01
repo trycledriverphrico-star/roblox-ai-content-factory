@@ -205,7 +205,7 @@ jobs:
           assert hero["constraints"]["visible_nose_required"] is True
           assert hero["constraints"]["visible_hands_and_feet_required"] is True
           assert hero["design"]["eye_scale"] == "large_phone_readable"
-          for required_geometry in ["LargeEyeWhite_", "LargeEyePupil_", "VisibleNose", "FriendlySmile", "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg", "LeftShoeSole", "RightShoeSole", "LeftHandPalm", "RightHandPalm"]:
+          for required_geometry in ["LargeEyeWhite_", "LargeEyePupil_", "VisibleNose", "FriendlySmile", "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg", "LeftShoeSole", "RightShoeSole", '_build_block_hand(left_elbow, "LeftHand"', '_build_block_hand(right_elbow, "RightHand"']:
               assert required_geometry in hero_source, f"Hero is missing required visible geometry: {required_geometry}"
 
           assert hero["design"]["hair_style"] and hero["design"]["outfit_silhouette"]

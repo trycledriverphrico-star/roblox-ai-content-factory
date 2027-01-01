@@ -187,7 +187,7 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertEqual(profile["design"]["nose"], "visible_projecting_3d_nose")
                 self.assertEqual(profile["design"]["mouth"], "visible_smile_with_teeth")
                 renderer = (folder / "assets" / "godot_project" / "hero_factory.gd").read_text(encoding="utf-8")
-                for required_part in ("LargeEyeWhite_", "LargeEyePupil_", "VisibleNose", "FriendlySmile", "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg", "LeftShoeSole", "RightShoeSole", "LeftHandPalm", "RightHandPalm"):
+                for required_part in ("LargeEyeWhite_", "LargeEyePupil_", "VisibleNose", "FriendlySmile", "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg", "LeftShoeSole", "RightShoeSole", '_build_block_hand(left_elbow, "LeftHand"', '_build_block_hand(right_elbow, "RightHand"'):
                     self.assertIn(required_part, renderer)
 
                 self.assertEqual(profile["approval"]["channel_identity"], "positive_confident_smile_success_aura")
