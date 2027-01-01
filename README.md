@@ -236,3 +236,7 @@ python -m factory workers
 ```
 
 They create reports under the selected episode's `specialist_reports/` folder and record verified output hashes in `episode.json`. The research worker does not invent current trends or citations; the safe patcher never edits source code; audio QA reports when human listening or compressed-audio inspection is still required. These workers do not publish or schedule. Every output remains `NOT_PUBLISHED` until the creator separately approves a specific release.
+
+
+### Automated specialist execution in Episode E2E
+The Episode End-to-End CI workflow now runs all five dedicated specialists against the generated test episode and verifies each report's file integrity and SHA-256 hash. Research remains explicitly source-audit-only without verified dated sources. Audio QA always retains a human-listening requirement. CI keeps the episode `DRAFT_ONLY / NOT_PUBLISHED`; worker execution does not grant creator approval or publish anything.
