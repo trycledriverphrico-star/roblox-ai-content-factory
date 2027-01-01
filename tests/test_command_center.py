@@ -202,5 +202,24 @@ class CommandCenterTests(unittest.TestCase):
                 cc.ROOT = old_root
 
 
+    def test_sky_fortress_thumbnail_uses_matching_world_art(self):
+        from factory.departments import run_thumbnail
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "story").mkdir()
+            (folder / "story" / "story.json").write_text(json.dumps({
+                "title": "THE LAST WIND BEACON: SKY ISLAND RESCUE",
+                "world_theme": "sky_fortress"
+            }), encoding="utf-8")
+            outputs = run_thumbnail(folder, {"episode_id": "SKY_TEST"})
+            svg = (folder / "thumbnail" / "thumbnail_concept.svg").read_text(encoding="utf-8")
+            spec = json.loads((folder / "thumbnail" / "thumbnail_spec.json").read_text(encoding="utf-8"))
+            self.assertIn("floating", spec["concept"])
+            self.assertIn("wind", svg.lower())
+            self.assertIn("SAVE THE SKY ISLAND", svg)
+            self.assertNotIn("lava", svg.lower())
+            self.assertIn("thumbnail/thumbnail_concept.svg", outputs)
+
+
 if __name__ == "__main__":
     unittest.main()
