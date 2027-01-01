@@ -252,3 +252,14 @@ Status remains `DRAFT_ONLY / NOT_PUBLISHED / NOT_CREATOR_APPROVED`. No merge, up
 
 ### Next corrective work item
 GitHub Issue [#8 — Episode 3 Sky Fortress: improve environmental depth and visual richness](https://github.com/trycledriverphrico-star/roblox-ai-content-factory/issues/8) records the remaining visual polish task: layered clouds, stronger distant fortress silhouettes, atmospheric depth, multi-scene visibility, and automated camera-clearance regressions. This is a blocking visual-quality task before creator-ready handoff. Do not weaken the no-obstruction checks or release boundary.
+
+
+### 10.10 Reliability upgrade — 2027-01-01
+- Workflow files must trigger their own CI validation. Do not use a broad `.github/workflows/**` path-ignore rule on the Tests, Episode End-to-End, or dedicated Godot render workflows, because workflow-only changes could otherwise bypass validation.
+- The Godot import-cache directory is explicitly created before cache restore so cold runners have a valid path. Keep pip caching; do not cache root-owned apt archive paths unless a later implementation proves reliable write permissions and a measurable benefit.
+- Keep all expensive Godot production renders behind one repository-wide concurrency group. Do not launch duplicate heavy renders for the same branch/revision; allow an existing render to finish and then validate the newest exact PR head.
+- Treat cache restore/save as its own evidence. A successful job is not proof of a cache hit; inspect logs and report cache state separately.
+- On every workflow edit, verify that the workflow itself triggers on the exact changed commit. The current PR #11 revision is `69101f0d5571c3a2b540b5ec3417cdea6524885e`; Tests #1206 passed and Episode E2E #998 passed, while dedicated Godot render #228 was queued behind earlier heavy render work at the time of this update.
+- Keep the worker registry honest: roles remain PARTIAL or PLANNED until dedicated handlers and evidence exist. Documentation or a shared department handler alone does not make a specialist ACTIVE.
+- Human review remains mandatory for visual originality, full motion/story continuity, full audio listening and mix, caption sync/readability, branding/watermark, thumbnail quality and platform metadata. Machine checks may pass while the creator-review gate remains open.
+- All output remains `DRAFT_ONLY / NOT_PUBLISHED`. No merge, public upload, scheduling, publishing, or release is authorized by CI success.
