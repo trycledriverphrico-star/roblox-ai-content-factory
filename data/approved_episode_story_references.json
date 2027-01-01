@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "description": "Metadata-only originality baselines from the two earlier ROBLOX CHALLENGE PH episode concepts. These are project continuity references, not third-party trend data or a guarantee of global uniqueness.",
+  "approved_episode_story_references": [
+    {
+      "episode": "episode_1",
+      "title": "THE IMPOSSIBLE LAVA OBBY",
+      "world_theme": "lava_obby",
+      "premise": "A hero faces floating platforms, crosses an obstacle bridge, navigates a lava challenge and reaches the finish line.",
+      "ending": "The hero reaches the finish line after the lava obby challenge.",
+      "activities": [
+        "platform_traversal",
+        "bridge_crossing",
+        "hazard_avoidance",
+        "finish_line"
+      ]
+    },
+    {
+      "episode": "episode_2",
+      "title": "THE SUNKEN TEMPLE OBBY",
+      "world_theme": "underwater_temple",
+      "premise": "A deep sea explorer enters ancient underwater ruins, collects glowing pearls, solves a temple symbol mechanism and reaches a pearl chamber.",
+      "ending": "The pearl gate awakens as the explorer reaches the temple chamber and celebrates a successful expedition.",
+      "activities": [
+        "explore",
+        "collect_items",
+        "solve_puzzle",
+        "navigate_ruins",
+        "discover_and_celebrate"
+      ]
+    }
+  ]
+}
