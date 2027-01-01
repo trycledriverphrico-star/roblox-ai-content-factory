@@ -201,6 +201,7 @@ class SpecialistWorkerTests(unittest.TestCase):
         self.assertIn('play_motion("jump", hop_phase / 0.34)', source)
         self.assertIn('play_motion("airborne", (hop_phase - 0.34) / 0.34)', source)
         self.assertIn('play_motion("landing", (hop_phase - 0.68) / 0.32)', source)
+        self.assertNotIn("stride_phase * TAU", source)
         self.assertIn("var hop_arc := sin(PI * clampf(hop_phase / 0.82", source)
 
 

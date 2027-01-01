@@ -220,7 +220,6 @@ func _update_hero(delta: float) -> void:
 		var stride_sway := sin(progress * 3.0 * TAU) * 0.035
 		torso.rotation.z += stride_sway
 		head.rotation.y = sin(progress * 3.0 * TAU + 0.7) * 0.055
-		head.rotation.y = sin(stride_phase * TAU + 0.7) * 0.055
 	if cue_state == "climb" and not riding_lift and action_window:
 		hero.position.y += sin(progress * PI * 2.0) * 0.08
 	elif cue_state == "dance" and action_window:
