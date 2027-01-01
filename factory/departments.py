@@ -60,6 +60,8 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
         or "seven doors" in title_key
         or "safe path" in title_key
     )
+    if requested_theme in {"lava_obby", "underwater_temple", "sky_fortress"} and seven_doors:
+        raise ValueError("Episode title and explicit world theme do not match; refusing cross-episode course reuse.")
     if episode_number is not None and episode_number >= 4 and not (episode_number == 4 and seven_doors):
         raise ValueError("New episode blocked: this episode number requires its own separately validated world/course renderer.")
     if episode_number == 4 and not seven_doors:
