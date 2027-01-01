@@ -581,6 +581,7 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
 <text x="72" y="115" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="76" font-weight="900">{headline}</text>
 <text x="76" y="175" fill="#ffd65a" font-family="DejaVu Sans,Arial,sans-serif" font-size="42" font-weight="800">{subline}</text>
 <text x="76" y="670" fill="#ffffff" opacity=".8" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">{safe_title}</text>
+<text x="52" y="710" fill="#ffffff" opacity=".9" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">ROBLOX CHALLENGE PH  •  PLAY • JUMP • WIN</text>
 </svg>
 """
     target = folder / "thumbnail" / "thumbnail_concept.svg"
