@@ -1734,3 +1734,6 @@ The first rerun after the seven_doors readability correction correctly stopped b
 
 ### Episode 4 camera-side softbox pass — January 2, 2027
 The first brightness correction was insufficient in the contact-sheet review. Add a dedicated camera-side softbox only to `seven_doors` to improve face, hands and RCPH chest-mark readability; add regression coverage. Re-render and inspect before acceptance; do not claim quality from source changes or CI alone. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+Episode 4 visual QA refinement (2027-01-02): Contact-sheet review identified underexposed hero shadows. The Seven Doors renderer now uses a more neutral ambient fill, slightly higher ambient energy, reduced contrast, a softer key-light balance, and a stronger camera-side softbox. These changes are Episode 4-scoped; regression checks cover the lighting constants. This is a targeted render correction, not proof of final visual quality: rerender and human review remain required. DRAFT_ONLY / NOT_PUBLISHED.
