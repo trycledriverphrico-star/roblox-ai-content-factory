@@ -248,3 +248,6 @@ Research Analyst retrieves dated official Roblox platform-update entries from th
 
 ### Dated Roblox trend watchlist
 The Research Analyst emits the official Replay publication date, source, creative signals and limitations into each research audit. Refresh current platform evidence before scripting; never treat popularity/search data as a guarantee of short-form views.
+
+### Stable cloud render runner
+The Episode 3 draft-render workflow uses the Ubuntu 24.04 hosted image and preinstalled FFmpeg/Xvfb/font/Mesa tooling. A fast preflight checks the required tools and stops with a clear diagnostic if the runner image is missing one; it no longer spends the render job's startup window downloading the full FFmpeg system dependency tree. A successful preflight is not a rendered deliverable: the MP4, narration, captions, contact sheet, technical QA and human creator review must still pass. All outputs remain DRAFT_ONLY / NOT_PUBLISHED.
