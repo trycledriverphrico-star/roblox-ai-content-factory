@@ -1647,3 +1647,9 @@ This is a deterministic local worker layer, not five independent generative AI a
 
 ### Camera QA correction — 2027-01-01
 The Sky Fortress near-miss camera offset was increased to satisfy the explicit smoke-test clearance threshold for pulling back and rising above wind-gate pylons. Re-run the Godot scene test and inspect a new render before accepting the composition; a passing numeric offset assertion does not replace visual review.
+
+
+### Specialist execution integration — 2027-01-01
+The Episode End-to-End workflow now invokes all five dedicated specialists against the same freshly-created episode workspace after the production departments complete: Executive Producer, Research Analyst, Code Preflight, Safe Patcher, and Audio QA. CI verifies that each invocation records an output artifact, validates the artifact path and SHA-256 digest, and confirms that creator approval remains false and release remains `NOT_PUBLISHED`.
+
+The Research Analyst remains source-audit-only unless dated external references are supplied and independently verified; no live trend claims are inferred from an empty source list. Audio QA's numeric/file checks do not replace listening for pronunciation, intelligibility, music/SFX balance, clipping perception, and caption synchronization. A successful CI execution is evidence of worker execution and integrity—not proof of semantic originality, natural acting, international audience readiness, or creator acceptance. All such creative gates remain mandatory human review items.
