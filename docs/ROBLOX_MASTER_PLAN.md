@@ -613,3 +613,10 @@ The inspected 48-second Sky Fortress E2E preview exposed two composition defects
 ## Chest branding correction — 2027-01-01
 
 The latest actual E2E render still showed the permanent chest identity mark as small and garbled. Source inspection found that the Label3D text contained a double-escaped newline, so the intended two-line brand was being emitted as a single literal string. The next repair corrects the source to a real GDScript newline escape and modestly increases the label font and pixel scale while keeping the existing navy/cyan patch and portrait-safe camera framing. This is a render candidate only: rerun CI, inspect the new chest crop at phone scale, and verify the full video/audio review artifact. The standard E2E success does not mean the separately gated Godot production-render job ran; full playback and listening remain creator-review gates. Keep PR #12 OPEN / Draft / unmerged and all release outputs DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-01 — Phone-scale chest identity simplification
+
+- The latest run-943 contact sheet showed that the full two-line channel name remained too small on the 3D chest badge even after the newline and scale correction. The permanent chest mark is therefore simplified to the compact `RCPH` monogram with larger Label3D typography; the full `ROBLOX CHALLENGE PH` name remains in the persistent top HUD banner.
+- This is a targeted legibility adjustment only. Re-run Godot render E2E and inspect the chest crop/contact sheet at phone scale before marking visual QA complete.
+- Keep PR #12 OPEN / Draft / unmerged. All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; no upload, scheduling, publishing, merge, or release is authorized. Human playback, listening, caption review, semantic originality review, and creator approval remain mandatory.
