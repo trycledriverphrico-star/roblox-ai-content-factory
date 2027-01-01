@@ -120,11 +120,12 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
         "ending": "The explorer lands safely on the final platform and celebrates at the glowing finish gate.",
         "duration_seconds": duration,
         "scene_beats": [
-            {"id": "hook", "purpose": "Reveal the impossible lava obby", "visual": "A wide cinematic view shows a chain of colorful floating platforms suspended above a glowing orange lava basin, with a cyan finish gate in the distance.", "action": "The hero steps onto the first platform and looks across the dangerous route.", "activity": "explore", "motion_state": "inspect"},
-            {"id": "challenge", "purpose": "Cross the floating platform bridge", "visual": "The hero runs and jumps across alternating cyan and purple platforms as the camera follows the route.", "action": "The hero makes a sequence of controlled jumps, landing on each floating platform.", "activity": "platform_jumping", "motion_state": "jump"},
-            {"id": "near_miss", "purpose": "Clear the lava gap", "visual": "A wide lava gap opens beneath the final red and purple platforms; the hero is framed clearly during the leap.", "action": "The hero times one final leap over the lava and lands safely on the next platform.", "activity": "lava_leap", "motion_state": "jump"},
-            {"id": "finish", "purpose": "Reach the finish gate", "visual": "The cyan finish gate grows larger as the hero crosses the last platforms toward the goal.", "action": "The hero runs across the final platform and passes through the glowing gate.", "activity": "finish_run", "motion_state": "run"},
-            {"id": "twist", "purpose": "Celebrate the completed challenge", "visual": "The finish gate glows brightly above the lava basin while the hero celebrates on the final platform.", "action": "The hero raises both arms and performs a short victory dance.", "activity": "celebrate", "motion_state": "dance"},
+            {"id": "hook", "purpose": "Reveal the impossible lava obby", "visual": "Colorful floating platforms hang above a glowing lava basin and a distant cyan finish gate.", "action": "The hero steps onto the first platform and studies the route.", "activity": "explore", "motion_state": "inspect"},
+            {"id": "challenge", "purpose": "Cross the floating platforms", "visual": "Alternating cyan and purple platforms float over the lava as the camera follows the hero.", "action": "The hero makes controlled jumps across the floating platforms.", "activity": "platform_jumping", "motion_state": "jump"},
+            {"id": "obstacle_bridge", "purpose": "Navigate the obstacle bridge", "visual": "A narrow suspended bridge has moving sweep bars and alternating safe panels above the lava.", "action": "The hero times the moving bars, weaves across the bridge, and reaches its far landing.", "activity": "obstacle_bridge", "motion_state": "dodge"},
+            {"id": "near_miss", "purpose": "Survive the final lava challenge", "visual": "A broad lava gap separates the obstacle bridge from a stable landing platform.", "action": "The hero makes one carefully timed leap over the lava and lands safely.", "activity": "lava_challenge", "motion_state": "jump"},
+            {"id": "finish", "purpose": "Reach the finish gate", "visual": "The cyan finish gate fills the frame as the hero runs across the final safe platform.", "action": "The hero runs through the glowing finish gate.", "activity": "finish_run", "motion_state": "run"},
+            {"id": "twist", "purpose": "Celebrate the victory", "visual": "The finish gate shines above the lava basin as the hero celebrates.", "action": "The hero raises both arms and performs a short victory dance.", "activity": "celebrate", "motion_state": "dance"},
         ],
         "activity_variety": {"required_distinct_activities": 4, "jumping_is_required_for_this_lava_obby": True},
     }
@@ -197,9 +198,8 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     scenes = []
     motion_states = {
         "hook": "inspect",
-        "challenge": "jump",
-        "obstacle_bridge": "dodge",
-        "near_miss": "jump",
+        "challenge": "collect",
+        "near_miss": "interact",
         "finish": "climb",
         "twist": "dance",
     }
