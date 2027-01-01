@@ -497,7 +497,7 @@ def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Create an editable SVG thumbnail concept, not a final platform export."""
+    """Create an editable SVG concept and a raster thumbnail draft for creator review."""
     import html
 
     story_path = folder / "story" / "story.json"
@@ -575,17 +575,88 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
 """
     target = folder / "thumbnail" / "thumbnail_concept.svg"
     _write_text(target, svg)
+
+    # Pillow is a required project dependency, so every episode also receives
+    # a real 1280x720 raster draft instead of stopping at an SVG-only concept.
+    from PIL import Image, ImageDraw, ImageFont
+
+    raster = Image.new("RGB", (1280, 720))
+    draw = ImageDraw.Draw(raster)
+    top = (16, 26, 54) if sky_fortress else (16, 26, 54)
+    bottom = (23, 102, 165) if sky_fortress else (95, 24, 24)
+    for y in range(720):
+        t = y / 719
+        color = tuple(round(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
+        draw.line((0, y, 1280, y), fill=color)
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    try:
+        font_large = ImageFont.truetype(font_path, 66)
+        font_medium = ImageFont.truetype(font_path, 38)
+        font_small = ImageFont.truetype(font_path, 22)
+    except OSError:
+        font_large = font_medium = font_small = ImageFont.load_default()
+
+    if sky_fortress:
+        cloud = (226, 247, 255)
+        for cx, cy, rx, ry in [(170, 310, 120, 28), (240, 292, 72, 36),
+                               (1030, 250, 145, 30), (1110, 228, 82, 38),
+                               (760, 420, 100, 22)]:
+            draw.ellipse((cx-rx, cy-ry, cx+rx, cy+ry), fill=cloud)
+        # Floating island and its dark underside.
+        draw.polygon([(250, 430), (1040, 365), (1190, 445), (410, 525)],
+                     fill=(196, 233, 249), outline=(220, 250, 255), width=8)
+        draw.polygon([(410, 525), (1190, 445), (1115, 565), (485, 645)],
+                     fill=(38, 54, 95), outline=(100, 220, 255), width=6)
+        # Beacon arch and glowing wind-key crystals.
+        draw.rounded_rectangle((910, 95, 1100, 275), radius=54,
+                               outline=(82, 226, 255), width=16)
+        draw.line((1005, 95, 1005, 48), fill=(255, 255, 255), width=10)
+        for x, y in [(468, 370), (648, 350), (828, 330), (762, 270), (842, 250), (922, 230)]:
+            draw.polygon([(x, y-34), (x+26, y), (x, y+34), (x-26, y)],
+                         fill=(49, 223, 255), outline=(225, 250, 255))
+        # Friendly block explorer silhouette.
+        draw.rounded_rectangle((555, 245, 645, 345), radius=12,
+                               fill=(38, 183, 232), outline=(16, 26, 54), width=8)
+        draw.rounded_rectangle((558, 168, 642, 250), radius=14,
+                               fill=(240, 199, 162), outline=(16, 26, 54), width=8)
+        draw.line((578, 208, 590, 208), fill=(16, 26, 54), width=9)
+        draw.line((610, 208, 622, 208), fill=(16, 26, 54), width=9)
+        draw.line((570, 275, 530, 340), fill=(255, 214, 90), width=20)
+        draw.line((630, 275, 670, 340), fill=(255, 214, 90), width=20)
+        draw.line((580, 345, 565, 415), fill=(16, 26, 54), width=22)
+        draw.line((620, 345, 635, 415), fill=(16, 26, 54), width=22)
+    else:
+        draw.polygon([(0, 520), (180, 470), (360, 540), (600, 510),
+                      (850, 550), (1080, 490), (1280, 520), (1280, 720), (0, 720)],
+                     fill=(230, 65, 28))
+        draw.line((0, 580, 1280, 560), fill=(255, 220, 90), width=12)
+        for x, y in [(100, 450), (400, 390), (700, 330), (980, 270)]:
+            draw.polygon([(x, y), (x+180, y-35), (x+260, y+5), (x+80, y+40)],
+                         fill=(96, 115, 143), outline=(213, 230, 255))
+        draw.rounded_rectangle((550, 240, 646, 350), radius=12,
+                               fill=(45, 156, 219), outline=(17, 24, 39), width=8)
+        draw.rounded_rectangle((556, 165, 640, 245), radius=14,
+                               fill=(242, 201, 165), outline=(17, 24, 39), width=8)
+
+    draw.rounded_rectangle((42, 42, 840, 215), radius=24, fill=(16, 26, 54))
+    draw.text((76, 72), headline, font=font_large, fill=(255, 255, 255))
+    draw.text((82, 158), subline, font=font_medium, fill=(255, 214, 90))
+    draw.text((52, 680), "ROBLOX CHALLENGE PH  •  PLAY • JUMP • WIN",
+              font=font_small, fill=(255, 255, 255))
+    raster_path = folder / "thumbnail" / "thumbnail_preview.png"
+    raster.save(raster_path, format="PNG", optimize=True)
+
     spec = {
         "episode_id": manifest.get("episode_id"),
         "concept": ("Original sky explorer above a floating island with a glowing wind beacon and three wind keys" if sky_fortress else "Original block hero above a glowing lava sea with a mysterious finish gate"),
         "headline": headline,
         "supporting_text": subline,
         "canvas": {"width": 1280, "height": 720, "aspect_ratio": "16:9"},
-        "export_required": "SVG concept only; render a platform-ready PNG/JPEG and creator review before platform upload",
-        "limitation": "Episode-themed SVG concept draft only; not yet a final reviewed platform thumbnail.",
+        "export_required": "PNG preview is generated; creator review and approval are still required before platform upload",
+        "limitation": "PNG is an automated thumbnail draft, not a creator-approved final; inspect text fit, composition and platform crop before upload.",
     }
     _write_json(folder / "thumbnail" / "thumbnail_spec.json", spec)
-    return ["thumbnail/thumbnail_concept.svg", "thumbnail/thumbnail_spec.json"]
+    return ["thumbnail/thumbnail_concept.svg", "thumbnail/thumbnail_preview.png", "thumbnail/thumbnail_spec.json"]
 
 
 
@@ -1491,8 +1562,8 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
             **({"tags": list(copy["tags"])} if "tags" in copy else {}),
             "video_file": "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
             "caption_files": ["captions/captions.srt", "captions/captions.vtt"],
-            "thumbnail_draft": "thumbnail/thumbnail_concept.svg",
-            "thumbnail_warning": "SVG concept only; export and review a platform-ready image before posting.",
+            "thumbnail_draft": "thumbnail/thumbnail_preview.png",
+            "thumbnail_warning": "Automated PNG draft; creator must review and approve before posting.",
             "status": "MANUAL_ACTION_REQUIRED",
             "destination": None,
             "privacy": None,
@@ -1519,7 +1590,7 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
         f"Episode: {manifest.get('episode_id')}", "",
         "- [ ] Watch the complete MP4 and approve picture, motion, narration, and sound.",
         "- [ ] Review captions and timing against the actual narration.",
-        "- [ ] Export and approve a platform-ready thumbnail (the supplied SVG is a concept draft).",
+        "- [ ] Review and approve the generated 1280x720 PNG thumbnail; use the SVG as the editable concept source.",
         "- [ ] Check each platform's title, description, and hashtags.",
         "- [ ] Select the correct creator-owned account and destination.",
         "- [ ] Choose privacy and publish-now or an exact scheduled time/timezone.",
