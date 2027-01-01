@@ -278,3 +278,11 @@ The dedicated Godot render's media-tool installation step became the active CI b
 ## 15. Complete expressive hero and full-body framing — 2027-01-01
 
 The previous half-body/cropped character and unclear face are blocking defects. The renderer now requires large readable eyes with pupils, a projecting nose, eyebrows, a friendly smile, and actual head-to-toe geometry including both articulated arms/hands, both legs and shoes. Portrait framing is widened for full-body story shots. Unit tests and both E2E workflows assert the contract; rendered-frame inspection remains mandatory. Preserve channel identity and keep outputs DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 16. Episode 3 render evidence and remaining creator review — 2027-01-01
+
+- Sky Fortress render completed successfully at commit `8e6497e1f8418e4523f63647eb0b4a60aec3620a`; the 11.1 MB draft artifact was downloaded and inspected.
+- Verified MP4: 48 seconds, 720x1280 portrait, 30 fps H.264 + AAC; narration, music, SFX, SRT/VTT captions, thumbnail PNG and contact sheet are included. Automated QA reports PASSED for its defined technical scope.
+- Human review remains mandatory: full playback/motion, narration and mix, caption readability/sync, hero/world originality, watermark/branding, and platform metadata. Spot-check frames show a readable face in one shot, while other shots use rear angles and some foreground occlusion; assess continuity across the full video before approval.
+- Status remains `DRAFT_ONLY / NOT_PUBLISHED`. No public upload, scheduling, merge, or release.
