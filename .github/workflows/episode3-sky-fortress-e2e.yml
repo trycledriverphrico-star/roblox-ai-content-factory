@@ -1,8 +1,6 @@
 name: Episode 3 Sky Fortress Draft Render
 
 on:
-  push:
-    branches: ["qa/**", "governance/**", "automation/**"]
   pull_request:
     branches: ["feature/**", "qa/**", "governance/universal-project-workflow", "governance/fix-sky-island-rescue-beat-choreography"]
   workflow_dispatch:
