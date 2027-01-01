@@ -1537,6 +1537,9 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
     )
     if missing_specialists:
         raise ValueError("Release package blocked: specialist evidence missing or failed: " + ", ".join(missing_specialists))
+    research_run = latest_specialists.get("research_analyst", {})
+    if research_run.get("report_status") == "ORIGINALITY_REVIEW_BLOCKED":
+        raise ValueError("Release package blocked: candidate story is too similar to an approved prior episode and must be revised.")
 
     story = json.loads(story_path.read_text(encoding="utf-8"))
     script = json.loads(script_path.read_text(encoding="utf-8"))
