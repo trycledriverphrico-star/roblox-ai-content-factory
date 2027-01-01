@@ -60,8 +60,10 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(evidence["path"], "first.txt")
             self.assertEqual(evidence["size_bytes"], 5)
             self.assertEqual(len(evidence["sha256"]), 64)
-            self.assertIn("PASS first outputs=first.txt", log)
-            self.assertIn("PASS second outputs=second.txt", log)
+            self.assertIn("PASS first master_plan=" + MASTERPLAN_ID, log)
+            self.assertIn("PASS second master_plan=" + MASTERPLAN_ID, log)
+            self.assertEqual(saved["tasks"][0]["worker_execution"]["status"], "OUTPUTS_VERIFIED")
+            self.assertEqual(len(saved["tasks"][0]["worker_execution"]["planned_steps"]), 3)
 
     def test_contracted_worker_emits_envelope_and_artifact_gate_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
