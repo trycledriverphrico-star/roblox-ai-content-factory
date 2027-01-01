@@ -270,3 +270,10 @@ GitHub Issue [#8 — Episode 3 Sky Fortress: improve environmental depth and vis
 - Added a regression test requiring the Sky Fortress thumbnail concept to include episode-matched wind/island content and exclude lava references.
 - The SVG remains a concept draft, not a final raster export or approved platform thumbnail. Full review and platform-ready export remain outstanding.
 - The change does not alter publishing behavior: all outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### 10.12 Raster thumbnail draft generation — 2027-01-01
+- The thumbnail department now generates both the editable SVG concept and a 1280x720 PNG preview using the project's required Pillow dependency.
+- Platform draft metadata points to the PNG preview; the SVG remains the editable source.
+- Added regression assertions that the PNG exists and has exact 1280x720 dimensions.
+- The PNG is still an automated draft. Creator review of text fit, visual composition, brand consistency and platform crop is required before use.
