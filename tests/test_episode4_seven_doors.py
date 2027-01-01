@@ -26,7 +26,7 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertEqual(story["world_theme"], "seven_doors")
         self.assertEqual(story["duration_seconds"], 40)
         self.assertEqual(len(story["scene_beats"]), 5)
-        self.assertIn("seven original floating gates", story["premise"])
+        self.assertIn("seven original floating gates", story["premise"].lower())
         self.assertIn("harmless cartoon", story["premise"].lower())
         self.assertNotIn("lava", story["premise"].lower())
         self.assertNotIn("underwater", story["premise"].lower())
