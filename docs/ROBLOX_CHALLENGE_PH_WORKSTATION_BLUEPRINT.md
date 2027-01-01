@@ -295,3 +295,9 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - The Episode 3 workflow's media dependency installation uses a 10-minute step timeout, hard command timeouts, and up to three bounded apt attempts; the render job retains its overall timeout.
 - Re-run unit tests and software end-to-end validation after workflow changes. The final Godot MP4, source audio, captions, thumbnail, contact sheet, and fail-closed release manifest still require artifact inspection and creator review.
 - All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; this change does not authorize merge, upload, scheduling, publishing, or release.
+
+## Draft artifact completeness correction — 2027-01-01
+- The Episode 3 render workflow now includes `thumbnail/thumbnail_preview.png` in the uploaded draft evidence artifact, alongside the editable SVG concept and thumbnail specification.
+- The render-time QA already verifies that the PNG exists, is decodable, and is exactly 1280×720; the artifact upload must preserve that verified file so the creator can inspect it.
+- A successful render is not considered a complete downloadable review package unless the MP4, narration/music/SFX, captions, QA evidence, contact sheet, release manifest, and generated PNG thumbnail are all present in the artifact.
+- Keep `DRAFT_ONLY / NOT_PUBLISHED`; human playback, thumbnail review, and creator approval remain required. No merge, upload to social platforms, scheduling, publishing, or release is authorized.
