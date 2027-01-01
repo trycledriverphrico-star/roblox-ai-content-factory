@@ -1421,3 +1421,8 @@ This update is synchronized with the Automated Content Workstation Blueprint in 
 ## 13. Thumbnail concept regression repair — 2027-01-01
 
 The production department's Sky Fortress thumbnail concept was visually inconsistent with the episode: its prior abstract composition retained lava-style art. Updated the Sky Fortress branch to depict the floating island, clouds, wind beacon and three wind keys. Added a regression test to ensure this theme does not regress to lava imagery. The generated asset remains an editable SVG concept only; raster export, platform preview and creator approval remain required. This change is draft-only and does not change the release gate.
+
+
+## 14. Thumbnail raster output — 2027-01-01
+
+Extended thumbnail generation to create a real 1280x720 PNG draft alongside the editable SVG concept, using the project's existing Pillow dependency. Platform metadata now points to the PNG draft, and automated tests assert the raster file and dimensions. Human review remains required for visual quality, legibility, brand consistency and platform crop. The draft remains NOT_PUBLISHED.
