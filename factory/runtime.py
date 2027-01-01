@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
 import hashlib
 import traceback
 from typing import Any
@@ -61,7 +62,7 @@ def _run_eligible_specialists(folder: Path, manifest: dict[str, Any]) -> list[st
     for worker_id, prerequisite in _SPECIALIST_PREREQUISITES.items():
         if task_states.get(prerequisite) != "passed":
             continue
-        if any(item.get("worker_id") == worker_id and item.get("status") == "OUTPUTS_VERIFIED"
+        if any(item.get("worker_id") == worker_id
                for item in runs if isinstance(item, dict)):
             continue
         try:
