@@ -220,3 +220,19 @@ The isolated Godot hero prototype now exposes `play_motion(state, phase)` for re
 ### Episode-timed hero motion cues
 
 The production script now assigns reusable hero motion cues by scene beat (`idle`, `walk`, `stumble`, `run`, and `victory`). The Godot prototype reads those cues from `episode_script.json` and applies them during grounded route-cycle windows; jump, airborne, fall, and landing poses retain priority during their action phases. Python tests verify the generated cue sequence, and the Godot headless smoke test exercises the timeline activation path. This verifies deterministic cue wiring, not visual polish or Android performance.
+
+
+## Dedicated specialist workers
+
+The workstation includes five callable evidence-producing specialists. Run these from the repository root:
+
+```bash
+python -m factory specialist-run --worker executive_producer
+python -m factory specialist-run --worker research_analyst
+python -m factory specialist-run --worker code_preflight
+python -m factory specialist-run --worker safe_patcher
+python -m factory specialist-run --worker audio_qa
+python -m factory workers
+```
+
+They create reports under the selected episode's `specialist_reports/` folder and record verified output hashes in `episode.json`. The research worker does not invent current trends or citations; the safe patcher never edits source code; audio QA reports when human listening or compressed-audio inspection is still required. These workers do not publish or schedule. Every output remains `NOT_PUBLISHED` until the creator separately approves a specific release.
