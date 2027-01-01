@@ -1619,3 +1619,10 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - To ensure animation-source changes on the automation branch receive real Godot render verification, the dedicated Episode 3 Sky Fortress draft-render workflow now also runs on pushes to `automation/**`.
 - The dedicated render still uses the shared single heavy-render concurrency slot, performs technical/audio/caption/package checks, and uploads only a `DRAFT ONLY - NOT RELEASE` artifact.
 - This is a verification-path correction, not permission to publish. Creator review and explicit approval remain mandatory.
+
+
+## Creator follow-up — fix gait drift and enforce RCPH-only chest mark (2027-01-01)
+- Artifact contact-sheet review prompted a source audit. Found two concrete regressions: an older full `ROBLOX CHALLENGE PH` chest patch was still layered after the newer `RCPH` mark, and run counter-sway used per-frame `+=` rotations that could accumulate/drift.
+- Removed the legacy full-brand chest patch so the clothing identity remains `RCPH`; the full channel brand remains in HUD/metadata.
+- Added a locomotion-specific pose helper with opposing arm/leg swing for walk, run and climb; resets torso/head local rotations before each state and computes sway from phase, not accumulated frame deltas.
+- Added source regression assertions for the compact identity, opposing gait, pose reset and non-accumulating sway. Fresh Godot render and human playback review remain required; all outputs stay `DRAFT_ONLY / NOT_PUBLISHED`.
