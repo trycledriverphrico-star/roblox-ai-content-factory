@@ -320,3 +320,10 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - Automated QA passed file/identity/stream/duration/dimension/audio-peak/caption timing checks. It explicitly does not certify semantic originality, full motion, voice/music/SFX quality, caption readability, watermark, or creator approval.
 - Initial visual spot-check: face features are visibly readable in a close/medium hero shot; several other shots show the hero from behind or with foreground key/gate overlap. This is a review note, not a failure of the technical render. Full-video playback and creator review remain blocking before handoff/release.
 - Keep the package `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload, or scheduling is authorized by this verification.
+
+
+### 10.19 Sky Fortress portrait hero framing refinement — 2027-01-01
+
+- Contact-sheet review showed the hero was too small in several wide shots for phone-first facial readability, despite the full-body geometry being present. Tightened all five Sky Fortress shot offsets by approximately 18–20% and reduced camera FOV from 60° to 52° while preserving story-prop focus and portrait-safe head-to-shoes framing.
+- Re-render and inspect the complete contact sheet/video before accepting the change. Confirm no head/shoe crops, prop obstruction, or loss of story context. Automated tests passing alone do not certify visual quality.
+- Remain `DRAFT_ONLY / NOT_PUBLISHED`; no creator approval or public release implied.
