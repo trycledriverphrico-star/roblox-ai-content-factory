@@ -3,6 +3,8 @@ name: Episode 3 Sky Fortress Draft Render
 on:
   pull_request:
     branches: ["feature/**", "qa/**", "governance/universal-project-workflow", "governance/fix-sky-island-rescue-beat-choreography"]
+  push:
+    branches: ["automation/**"]
   workflow_dispatch:
 
 # New PR revisions must supersede stale queued/running workflow attempts;
