@@ -209,7 +209,7 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     _write_json(folder / "episode.json", manifest)
     return {
         "completed": completed,
-        "specialists_completed": specialists_completed,
+        "specialists_completed": sorted({item.get("worker_id") for item in manifest.get("specialist_runs", []) if isinstance(item, dict) and item.get("status") == "OUTPUTS_VERIFIED" and item.get("trigger") == "automatic_production_runtime"}),
         "failed": failures,
         "ready_unimplemented": unimplemented,
         "blocked": plan.blocked,
