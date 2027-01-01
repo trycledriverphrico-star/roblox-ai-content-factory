@@ -19,9 +19,10 @@ jobs:
   sky-fortress-draft-render:
     if: github.actor == 'trycledriverphrico-star'
     # One repository-wide slot for expensive Godot production renders.
+    # Keep one heavy-render slot, but let the newest validated commit replace stale queued/stuck work.
     concurrency:
       group: godot-heavy-render-${{ github.repository }}
-      cancel-in-progress: false
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
