@@ -1,8 +1,12 @@
 import json
 import tempfile
+import io
+from datetime import datetime, timezone
+from email.utils import format_datetime
 import unittest
 import wave
 from pathlib import Path
+from unittest.mock import patch
 
 from factory.specialist_workers import (
     SPECIALIST_HANDLERS, run_audio_qa, run_code_preflight, run_executive_producer,
@@ -47,11 +51,76 @@ class SpecialistWorkerTests(unittest.TestCase):
     def test_research_analyst_never_fabricates_trends(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self.workspace(Path(tmp))
-            run_research_analyst(folder, self.manifest())
+            with patch("factory.specialist_workers._fetch_official_research_sources", return_value=[]):
+                run_research_analyst(folder, self.manifest())
             data = json.loads((folder / "specialist_reports/research_audit.json").read_text())
-            self.assertEqual(data["research_status"], "RESEARCH_BLOCKED_NO_SOURCES")
-            self.assertEqual(data["trend_claims"], "NONE; no live trend search was performed by this offline worker.")
+            self.assertEqual(data["research_status"], "RESEARCH_BLOCKED_NO_VERIFIED_SOURCES")
+            self.assertEqual(data["source_acquisition"]["status"], "UNAVAILABLE")
+            self.assertTrue(data["originality_audit"]["human_review_required"])
+            self.assertIn("not proof of popularity", data["trend_claims"])
 
+    def test_official_feed_accepts_only_dated_allowlisted_roblox_staff_links(self):
+        published = format_datetime(datetime.now(timezone.utc))
+        rss = ('<?xml version="1.0"?><rss version="2.0"><channel>'
+               '<item><title>Official Studio Update</title><link>https://devforum.roblox.com/t/example/123</link><pubDate>' + published + '</pubDate><description>New creator tools</description></item>'
+               '<item><title>External Link</title><link>https://example.com/fake</link><pubDate>' + published + '</pubDate><description>Not official</description></item>'
+               '<item><title>Missing Date</title><link>https://devforum.roblox.com/t/undated/456</link><description>No date</description></item>'
+               '</channel></rss>').encode()
+        with patch("factory.specialist_workers.urllib.request.urlopen", return_value=io.BytesIO(rss)):
+            from factory.specialist_workers import _fetch_official_research_sources
+            sources = _fetch_official_research_sources()
+        self.assertEqual(len(sources), 1)
+        self.assertEqual(sources[0]["evidence_status"], "VERIFIED_OFFICIAL_FEED_ITEM")
+        self.assertEqual(sources[0]["publisher"], "Roblox Developer Forum — Updates")
+        self.assertEqual(len(sources[0]["sha256"]), 64)
+
+    def test_research_flags_a_story_that_repeats_approved_lava_episode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.workspace(Path(tmp))
+            (folder / "story").mkdir()
+            story = {
+                "title": "THE IMPOSSIBLE LAVA OBBY",
+                "world_theme": "lava_obby",
+                "premise": "A hero faces floating platforms, crosses an obstacle bridge, navigates a lava challenge and reaches the finish line.",
+                "ending": "The hero reaches the finish line after the lava obby challenge.",
+                "scene_beats": [
+                    {"activity": "platform_traversal", "visual": "Floating platforms", "action": "Cross the bridge"},
+                    {"activity": "bridge_crossing", "visual": "Obstacle bridge", "action": "Cross the bridge"},
+                    {"activity": "hazard_avoidance", "visual": "Lava challenge", "action": "Avoid lava"},
+                    {"activity": "finish_line", "visual": "Finish line", "action": "Reach the finish"},
+                ],
+            }
+            (folder / "story/story.json").write_text(json.dumps(story), encoding="utf-8")
+            with patch("factory.specialist_workers._fetch_official_research_sources", return_value=[]):
+                run_research_analyst(folder, self.manifest())
+            data = json.loads((folder / "specialist_reports/research_audit.json").read_text())
+            self.assertEqual(data["research_status"], "ORIGINALITY_REVIEW_BLOCKED")
+            self.assertEqual(data["originality_audit"]["status"], "POTENTIAL_DUPLICATE_REQUIRES_REVISION")
+            self.assertIn("episode_1", data["originality_audit"]["flagged_references"])
+
+    def test_research_marks_sky_island_story_distinct_from_prior_episodes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.workspace(Path(tmp))
+            (folder / "story").mkdir()
+            story = {
+                "title": "THE LAST WIND BEACON: SKY ISLAND RESCUE",
+                "world_theme": "sky_fortress",
+                "premise": "A floating island is losing its light. An explorer finds three wind keys, solves a beacon console and rides a wind lift.",
+                "ending": "The restored beacon reveals a secret sky garden with friendly cloud sprites.",
+                "scene_beats": [
+                    {"activity": "explore", "visual": "Floating island", "action": "Study a glowing map"},
+                    {"activity": "collect_items", "visual": "Wind key stations", "action": "Collect three keys"},
+                    {"activity": "solve_puzzle", "visual": "Wind console", "action": "Match the symbols"},
+                    {"activity": "ride_lift", "visual": "Wind lift", "action": "Ride upward"},
+                    {"activity": "discover_and_celebrate", "visual": "Sky garden", "action": "Meet cloud sprites"},
+                ],
+            }
+            (folder / "story/story.json").write_text(json.dumps(story), encoding="utf-8")
+            with patch("factory.specialist_workers._fetch_official_research_sources", return_value=[]):
+                run_research_analyst(folder, self.manifest())
+            data = json.loads((folder / "specialist_reports/research_audit.json").read_text())
+            self.assertEqual(data["originality_audit"]["status"], "DISTINCT_FROM_APPROVED_STORY_REFERENCES_REQUIRES_HUMAN_REVIEW")
+            self.assertEqual(data["research_status"], "RESEARCH_BLOCKED_NO_VERIFIED_SOURCES")
     def test_code_preflight_passes_locked_safe_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self.workspace(Path(tmp))
