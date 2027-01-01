@@ -182,6 +182,30 @@ def _story_originality_audit(folder: Path, manifest: dict[str, Any]) -> dict[str
     }
 
 
+def _load_trend_watchlist() -> dict[str, Any]:
+    """Load a dated official Roblox trend baseline; never treat it as live view counts."""
+    path = Path(__file__).resolve().parents[1] / "data" / "roblox_2027_trend_watchlist.json"
+    if not path.is_file():
+        return {"status": "UNAVAILABLE", "signals": [], "limitation": "Trend watchlist file is missing."}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"status": "UNAVAILABLE", "signals": [], "limitation": f"Trend watchlist could not be read: {type(exc).__name__}"}
+    source = data.get("source", {})
+    if (source.get("publisher") != "Roblox" or source.get("published_at") != "2026-12-15"
+            or source.get("url") != "https://corp.roblox.com/newsroom/2026/12/2026-roblox-replay"):
+        return {"status": "UNAVAILABLE", "signals": [], "limitation": "Trend source metadata failed validation."}
+    signals = data.get("signals", [])
+    if not isinstance(signals, list) or not signals:
+        return {"status": "UNAVAILABLE", "signals": [], "limitation": "No validated trend signals are available."}
+    return {
+        "status": "DATED_PLATFORM_SIGNALS",
+        "source": source,
+        "signals": signals,
+        "limitations": data.get("limitations", []),
+    }
+
+
 def run_research_analyst(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Acquire dated official Roblox update sources, audit supplied references, and screen story novelty."""
     supplied = manifest.get("research_sources", [])
@@ -207,6 +231,7 @@ def run_research_analyst(folder: Path, manifest: dict[str, Any]) -> list[str]:
         feed_error = f"{type(exc).__name__}: {exc}"
 
     originality = _story_originality_audit(folder, manifest)
+    trend_watchlist = _load_trend_watchlist()
     if originality["status"] == "POTENTIAL_DUPLICATE_REQUIRES_REVISION":
         research_status = "ORIGINALITY_REVIEW_BLOCKED"
     elif feed_sources:
@@ -229,11 +254,16 @@ def run_research_analyst(folder: Path, manifest: dict[str, Any]) -> list[str]:
         },
         "supplied_sources": audited_supplied,
         "originality_audit": originality,
-        "trend_claims": "NONE; official platform updates are evidence for factual context, not proof of popularity or audience trends.",
+        "trend_watchlist": trend_watchlist,
+        "trend_claims": (
+            "DATED_PLATFORM_SIGNALS_ONLY; these are Roblox's published 2026 platform signals and 2027 outlook, not live rankings, episode-specific demand, or view guarantees."
+            if trend_watchlist["status"] == "DATED_PLATFORM_SIGNALS" else
+            "NONE; no validated trend watchlist is available."
+        ),
         "next_action": (
-            "Use dated official sources only for factual Roblox context; keep creative premises original and avoid unsupported trend claims."
-            if feed_sources else
-            "Retry the official feed when network access is available; do not invent trend or factual claims."
+            "Use the dated platform signals as creative hypotheses; verify current demand before each episode, keep the story original, and never promise view counts."
+            if trend_watchlist["status"] == "DATED_PLATFORM_SIGNALS" else
+            "Retry official research when available; do not invent trend or factual claims."
         ),
     }
     return _write(folder, "research_audit.json", report)
