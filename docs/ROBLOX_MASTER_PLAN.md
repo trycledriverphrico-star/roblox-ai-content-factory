@@ -286,3 +286,8 @@ The previous half-body/cropped character and unclear face are blocking defects. 
 - Verified MP4: 48 seconds, 720x1280 portrait, 30 fps H.264 + AAC; narration, music, SFX, SRT/VTT captions, thumbnail PNG and contact sheet are included. Automated QA reports PASSED for its defined technical scope.
 - Human review remains mandatory: full playback/motion, narration and mix, caption readability/sync, hero/world originality, watermark/branding, and platform metadata. Spot-check frames show a readable face in one shot, while other shots use rear angles and some foreground occlusion; assess continuity across the full video before approval.
 - Status remains `DRAFT_ONLY / NOT_PUBLISHED`. No public upload, scheduling, merge, or release.
+
+
+## 17. Sky Fortress portrait camera readability refinement — 2027-01-01
+
+Contact-sheet QA found the hero too small in several wide shots for phone-first readability. The Godot camera was tightened across all five story beats (offsets reduced approximately 18–20%; FOV 60° → 52°) to improve face/body visibility while retaining prop context. Re-render and full visual inspection must verify head-to-shoes framing and absence of obstruction before creator handoff. Keep all output `DRAFT_ONLY / NOT_PUBLISHED`.
