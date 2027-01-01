@@ -1777,3 +1777,7 @@ The 3D Hero Animation Factory consumes the selected original concept brief only 
 - The PR-scoped run has now saved a v2 snapshot. The next PR-scoped run must demonstrate a restore/cache hit and validate the restored identity entries before cross-run persistence is marked verified. Do not treat the two initial cache misses as proof of a same-scope restore.
 - The separate heavy `godot-render-e2e` job remained SKIPPED by its explicit opt-in gate; the successful standard E2E render is a CI review candidate, not proof that the separately gated full-render job ran. Human visual/audio review remains required.
 - PR #12 remains OPEN / Draft / unmerged. No merge, upload, scheduling, publication, or release was performed.
+
+## Visual QA follow-up — 2027-01-01
+
+The inspected 48-second Sky Fortress E2E preview exposed two composition defects despite passing technical CI: the scene-3 reverse camera was too close and cropped the hero in portrait framing, and the chest channel mark was too small to read at phone size. The repair candidate pulls the reverse shot back and raises its camera offset, and replaces the tiny two-line chest text with a larger single-line `RCPH` mark. This is a targeted visual correction, not creator approval. Re-run Godot viewport capture and Episode E2E, inspect the same scene-3 frame and the full contact sheet, and retain `DRAFT_ONLY / NOT_PUBLISHED`; human review remains required.

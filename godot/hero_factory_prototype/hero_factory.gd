@@ -693,7 +693,7 @@ func _update_camera(delta: float) -> void:
 				# reverse-angle prop bias pushed the hero beyond the right portrait edge.
 				# The console remains in frame as secondary context, not as the camera anchor.
 				sky_focus = hero_focus.lerp(console_focus, 0.08)
-				offset = Vector3(-3.8, 3.0, -7.0)
+				offset = Vector3(-4.2, 4.2, -10.5)
 			4:
 				if animated_wind_lift != null:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
@@ -1524,9 +1524,9 @@ func _build_character() -> void:
 	_box(torso, "ChestBadge", Vector3(0.76, 0.42, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
 	var channel_logo := Label3D.new()
 	channel_logo.name = "ChannelLogo_RCPH"
-	channel_logo.text = "ROBLOX\nCHALLENGE PH"
-	channel_logo.font_size = 36
-	channel_logo.pixel_size = 0.0022
+	channel_logo.text = "RCPH"
+	channel_logo.font_size = 64
+	channel_logo.pixel_size = 0.0032
 	channel_logo.modulate = Color(0.025, 0.055, 0.15)
 	channel_logo.outline_size = 5
 	channel_logo.outline_modulate = Color(0.96, 0.99, 1.0)
