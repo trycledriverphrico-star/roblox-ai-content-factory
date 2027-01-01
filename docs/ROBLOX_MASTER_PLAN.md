@@ -648,3 +648,9 @@ The Episode End-to-End workflow restores and saves the versioned cross-run hero 
 - Updated the primary Episode End-to-End workflow fixture to create the approved Episode 1 with `--world-theme lava_obby`, use the corresponding episode workspace/artifact paths, and assert the exact six-beat activity order plus `episode_world_profile.json` theme.
 - The test fixture now validates the floating-platform, obstacle-bridge, lava-challenge, finish-run, and celebration sequence rather than treating a Sky Fortress run as Episode 1 evidence.
 - This is a CI fixture and verification alignment only. A passing run is still required before claiming a finished Episode 1; inspect the generated MP4 and QA evidence. Keep `DRAFT_ONLY / NOT_PUBLISHED`, require creator review, and do not merge or release without separate approval.
+
+## 2027-01-01 — Episode 1 obstacle bridge motion
+
+- The Godot Lava Obby course now builds three independently phased orange sweep bars across the obstacle bridge. The bars are registered in `bridge_sweep_bars` and rotate continuously during the render, converting the previously static plank bridge into a visible timed-dodge obstacle.
+- The Episode 1 E2E workflow now asserts that the production Godot project contains the bridge builder, sweep-bar instances, and animation group update. This source-level assertion complements (but does not replace) inspection of rendered frames.
+- Verification remains pending until the updated workflow completes and the generated Lava Obby MP4 is inspected. All artifacts remain `DRAFT_ONLY / NOT_PUBLISHED`; creator review is mandatory.
