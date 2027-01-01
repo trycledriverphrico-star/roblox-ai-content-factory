@@ -558,3 +558,12 @@ This section records the approved target architecture and acceptance criteria on
 
 ### Master-plan integration and dependency changes
 The research pipeline becomes a prerequisite for topic selection, not a prerequisite for running unrelated maintenance or QA tasks. Dependency order for a future episode is: scheduled research pass → opportunity shortlist → creator/topic selection where needed → original concept brief → internal originality comparison → Story Room → Script Room → Hero & World → production and QA. Research failure may fall back to a clearly labelled creator-supplied brief, but never to invented trend claims.
+
+
+## 2027-01-01 — Hero registry partial-history backfill repair
+
+- Historical sibling episode packages are now reconciled on every registry write, including when the registry already contains identities. This closes a gap where a partially populated registry could omit older sibling packages from collision checks.
+- Backfill validates that historical JSON payloads are objects, preserves existing registry entries with `setdefault`, and remains fail-closed on unreadable data or cross-episode signature collisions.
+- Added a regression test for a pre-populated registry plus an unregistered historical sibling package. CI must pass before this repair is treated as verified.
+- This improves shared-workspace history reconciliation only; it does not establish persistence across fresh CI workspaces. Cross-run storage remains an open gate.
+- All three project plans are synchronized. PR #12 remains OPEN / Draft / unmerged; outputs remain `DRAFT_ONLY / NOT_PUBLISHED`.

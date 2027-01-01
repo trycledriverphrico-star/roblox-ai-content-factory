@@ -325,28 +325,31 @@ def _register_hero_identity(folder: Path, episode_id: str, hero_profile: dict[st
         if registry.get("schema_version") != 1 or not isinstance(registry.get("identities"), dict):
             raise RuntimeError("Hero identity registry schema is invalid; refusing asset packaging.")
     identities = registry["identities"]
-    if not identities:
-        for sibling in folder.parent.iterdir():
-            if not sibling.is_dir() or sibling.resolve() == folder.resolve():
+    # Reconcile sibling history on every registry write, not only when empty.
+    # A partially populated registry must not hide older packages from collision checks.
+    for sibling in folder.parent.iterdir():
+        if not sibling.is_dir() or sibling.resolve() == folder.resolve():
+            continue
+        for candidate in (sibling / "assets/godot_project/hero_instance.json",
+                          sibling / "assets/godot_project/episode_hero_profile.json"):
+            if not candidate.is_file():
                 continue
-            for candidate in (sibling / "assets/godot_project/hero_instance.json",
-                              sibling / "assets/godot_project/episode_hero_profile.json"):
-                if not candidate.is_file():
-                    continue
-                try:
-                    prior = json.loads(candidate.read_text(encoding="utf-8"))
-                except (OSError, json.JSONDecodeError) as exc:
-                    raise RuntimeError(f"Cannot backfill hero identity from {candidate}: {exc}") from exc
-                prior_episode = str(prior.get("episode_id") or sibling.name)
-                signature = prior.get("identity_signature")
-                if not signature and isinstance(prior.get("design"), dict):
-                    signature = prior["design"].get("identity_signature")
-                if signature:
-                    existing = identities.get(str(signature))
-                    if existing and existing.get("episode_id") != prior_episode:
-                        raise RuntimeError("Historical hero identity collision found during registry initialization.")
-                    identities[str(signature)] = {"episode_id": prior_episode, "source": "historical_backfill"}
-                break
+            try:
+                prior = json.loads(candidate.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise RuntimeError(f"Cannot backfill hero identity from {candidate}: {exc}") from exc
+            if not isinstance(prior, dict):
+                raise RuntimeError(f"Cannot backfill hero identity from {candidate}: expected a JSON object.")
+            prior_episode = str(prior.get("episode_id") or sibling.name)
+            signature = prior.get("identity_signature")
+            if not signature and isinstance(prior.get("design"), dict):
+                signature = prior["design"].get("identity_signature")
+            if signature:
+                signature = str(signature)
+                existing = identities.get(signature)
+                if existing and existing.get("episode_id") != prior_episode:
+                    raise RuntimeError("Historical hero identity collision found during registry initialization.")
+                identities.setdefault(signature, {"episode_id": prior_episode, "source": "historical_backfill"})
     signature = str(hero_profile.get("design", {}).get("identity_signature", ""))
     if len(signature) != 64:
         raise RuntimeError("Hero identity signature is malformed; refusing asset packaging.")

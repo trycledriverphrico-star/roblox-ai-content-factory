@@ -195,3 +195,30 @@ def test_persistent_hero_registry_backfills_prior_episode_packages(tmp_path):
     registry = _register_hero_identity(current, "EP_CURRENT",
         _episode_hero_profile(BASE_PROFILE, "EP_CURRENT", "Current Obby"))
     assert json.loads(registry.read_text())["identities"][pp["design"]["identity_signature"]]["episode_id"] == "EP_PRIOR"
+
+
+def test_persistent_hero_registry_backfills_history_even_when_registry_is_partially_populated(tmp_path):
+    prior = tmp_path / "episode_prior" / "assets" / "godot_project"
+    current = tmp_path / "episode_current"
+    prior.mkdir(parents=True); current.mkdir()
+    prior_profile = _episode_hero_profile(BASE_PROFILE, "EP_PRIOR_PARTIAL", "Prior Obby")
+    signature = prior_profile["design"]["identity_signature"]
+    (prior / "hero_instance.json").write_text(json.dumps({
+        "episode_id": "EP_PRIOR_PARTIAL",
+        "identity_signature": signature,
+    }), encoding="utf-8")
+    existing_signature = "a" * 64
+    (tmp_path / ".hero_identity_registry.json").write_text(json.dumps({
+        "schema_version": 1,
+        "identities": {
+            existing_signature: {"episode_id": "EP_ALREADY_REGISTERED", "source": "generated"}
+        },
+    }), encoding="utf-8")
+    registry = _register_hero_identity(
+        current,
+        "EP_CURRENT_PARTIAL",
+        _episode_hero_profile(BASE_PROFILE, "EP_CURRENT_PARTIAL", "Current Obby"),
+    )
+    identities = json.loads(registry.read_text(encoding="utf-8"))["identities"]
+    assert identities[signature]["episode_id"] == "EP_PRIOR_PARTIAL"
+    assert identities[existing_signature]["episode_id"] == "EP_ALREADY_REGISTERED"

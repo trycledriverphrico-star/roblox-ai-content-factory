@@ -1731,3 +1731,12 @@ This section records the approved target architecture and acceptance criteria on
 
 ### 3D factory integration
 The 3D Hero Animation Factory consumes the selected original concept brief only after research and originality review. Trend evidence may influence broad challenge mechanics or audience promise, but never authorizes copying a popular creator's hero, map, level geometry, animation choreography, thumbnail, or distinctive art direction. The 3D pipeline must use the internal hero identity registry and episode/world archive comparison, and its review bundle must link the research-to-concept traceability record. A popular mechanic must be transformed into a new world layout, original obstacle logic, episode-specific hero silhouette/accessories, varied actions, and a distinct payoff. Human visual review remains mandatory.
+
+
+## 2027-01-01 — Hero registry partial-history backfill repair
+
+- Historical sibling episode packages are now reconciled on every registry write, including when the registry already contains identities. This closes a gap where a partially populated registry could omit older sibling packages from collision checks.
+- Backfill validates that historical JSON payloads are objects, preserves existing registry entries with `setdefault`, and remains fail-closed on unreadable data or cross-episode signature collisions.
+- Added a regression test for a pre-populated registry plus an unregistered historical sibling package. CI must pass before this repair is treated as verified.
+- This improves shared-workspace history reconciliation only; it does not establish persistence across fresh CI workspaces. Cross-run storage remains an open gate.
+- All three project plans are synchronized. PR #12 remains OPEN / Draft / unmerged; outputs remain `DRAFT_ONLY / NOT_PUBLISHED`.

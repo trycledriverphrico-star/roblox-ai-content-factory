@@ -603,3 +603,12 @@ This section records the approved target architecture and acceptance criteria on
 - Extend the episode data contract with research run ID, checked-at timestamp, source ledger paths, opportunity score breakdown, confidence, selected trend insight, originality transformation notes, internal archive comparison result, and human-review state.
 - Research tasks must be resumable and cacheable; reruns must not silently refresh historical observations or overwrite a previously reviewed concept.
 - New module implementation must update this blueprint and both master plans in the same change batch.
+
+
+## 2027-01-01 — Hero registry partial-history backfill repair
+
+- Historical sibling episode packages are now reconciled on every registry write, including when the registry already contains identities. This closes a gap where a partially populated registry could omit older sibling packages from collision checks.
+- Backfill validates that historical JSON payloads are objects, preserves existing registry entries with `setdefault`, and remains fail-closed on unreadable data or cross-episode signature collisions.
+- Added a regression test for a pre-populated registry plus an unregistered historical sibling package. CI must pass before this repair is treated as verified.
+- This improves shared-workspace history reconciliation only; it does not establish persistence across fresh CI workspaces. Cross-run storage remains an open gate.
+- All three project plans are synchronized. PR #12 remains OPEN / Draft / unmerged; outputs remain `DRAFT_ONLY / NOT_PUBLISHED`.
