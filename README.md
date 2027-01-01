@@ -301,3 +301,6 @@ Episode 4 visual QA refinement (2027-01-02): Contact-sheet review identified und
 
 ### Episode 4 release-metadata correction
 The release builder now selects platform titles, descriptions, hashtags and YouTube tags from the actual story world theme. Seven Doors metadata is episode-specific and no longer inherits the older Sky Island/Wind Key copy. Regression coverage must assert that all three Seven Doors destinations contain Seven Doors wording and exclude Sky Island/Wind Key references. The package remains DRAFT_ONLY / NOT_PUBLISHED pending human playback and creator approval.
+
+
+Episode 4 HUD identity guard: the `seven_doors` theme suppresses the legacy Sky Fortress `WIND KEYS` counter; the Episode 4 regression suite asserts that this unrelated UI remains hidden. Episode 4 remains DRAFT_ONLY / NOT_PUBLISHED pending full visual and audio QA.
