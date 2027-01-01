@@ -366,3 +366,11 @@ Contact-sheet QA found the hero too small in several wide shots for phone-first 
 - **Fix:** both software E2E and dedicated Episode 3 render fixtures now create all three platform draft records using the CLI's supported multi-value `--platforms youtube facebook tiktok` argument. This aligns test inputs with the production release-package contract; no gate was weakened and no incomplete package can pass.
 - **Regression:** the E2E assertions continue to require the central artifact-gate report, technical verification, complete task success, QA pass, human review required, and immutable DRAFT_ONLY / NOT_PUBLISHED state. The dedicated render still performs its own media decode and visual-evidence upload.
 - **Release boundary:** a technical pass only advances to creator review; it does not mark the artifact finally verified or authorize merge, upload, scheduling, publishing, or release.
+
+
+## E2E fail-closed diagnostics capture — 2027-01-01
+
+- **Observed failure:** after all 12 departments completed, the E2E assertion saw episode state `BLOCKED`. Unit tests and the dedicated Episode 3 render passed; the E2E fixture's artifact gate did not.
+- **Diagnostic hardening:** the E2E verification step now prints each failed central-gate check and its detail before asserting creator-review readiness. An always-run, seven-day diagnostic artifact preserves the episode manifest, gate report, QA report, release package and command-center log even when the assertion fails.
+- **Safety:** this is observability only. The gate remains fail-closed; no checks are bypassed, and diagnostic artifacts are explicitly not releases.
+- **Next verification:** use the captured failed-check detail to fix the actual gate input or producer and add a focused regression test before claiming E2E success.

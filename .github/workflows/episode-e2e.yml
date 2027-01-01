@@ -49,6 +49,11 @@ jobs:
           assert episodes, "Episode workspace was not created"
           folder = episodes[-1]
           manifest = json.loads((folder / "episode.json").read_text())
+          gate_path = folder / "qa/artifact_gate_report.json"
+          if gate_path.is_file():
+              gate = json.loads(gate_path.read_text())
+              failed = [item for item in gate.get("checks", []) if not item.get("passed")]
+              print("ARTIFACT_GATE_DIAGNOSTICS:", json.dumps({"status": gate.get("status"), "failed_checks": failed}, indent=2))
           qa = json.loads((folder / "qa/qa_report.json").read_text())
           render = json.loads((folder / "renders/render_manifest.json").read_text())
           voice = json.loads((folder / "voice/voice_manifest.json").read_text())
@@ -83,6 +88,20 @@ jobs:
           print(f"PASS: {manifest['episode_id']} | {video.stat().st_size} bytes | awaiting creator review")
           PY
 
+
+      - name: Preserve failed E2E workspace diagnostics (not a release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: E2E DIAGNOSTICS - DRAFT ONLY - NOT RELEASE
+          path: |
+            episodes/E*/episode.json
+            episodes/E*/qa/artifact_gate_report.json
+            episodes/E*/qa/qa_report.json
+            episodes/E*/release/release_package.json
+            episodes/E*/logs/command-center.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   # Heavy Godot rendering is handled by the dedicated Episode 3 workflow on pushes.
   # Keep this end-to-end Godot render available for explicit manual validation only,
