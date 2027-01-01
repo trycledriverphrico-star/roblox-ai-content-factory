@@ -294,3 +294,6 @@ Review of the actual Episode 4 contact sheet found the hero silhouette and dark 
 
 ### Episode 4 camera-side softbox pass — January 2, 2027
 The first lighting correction was not sufficient in the reviewed contact sheet. Added an Episode 4-only camera-side neutral-cyan softbox, positioned to lift the hero's face, hands and RCPH chest mark against the navy course without changing other episode profiles. Regression tests guard its presence and intensity. This source change still requires a fresh full render and visual review; do not infer final readability from code or CI alone. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+Episode 4 visual QA refinement (2027-01-02): Contact-sheet review identified underexposed hero shadows. The Seven Doors renderer now uses a more neutral ambient fill, slightly higher ambient energy, reduced contrast, a softer key-light balance, and a stronger camera-side softbox. These changes are Episode 4-scoped; regression checks cover the lighting constants. This is a targeted render correction, not proof of final visual quality: rerender and human review remain required. DRAFT_ONLY / NOT_PUBLISHED.
