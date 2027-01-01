@@ -187,7 +187,7 @@ class SpecialistWorkerTests(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / "godot" /
                   "hero_factory_prototype" / "hero_factory.gd").read_text(encoding="utf-8")
         self.assertIn("camera.fov = 54.0", source)
-        self.assertIn("sky_focus = hero_focus.lerp(console_focus, 0.22)", source)
+        self.assertIn("sky_focus = hero_focus.lerp(console_focus, 0.16)", source)
         self.assertIn("offset = Vector3(-4.9, 3.45, -7.4)", source)
         self.assertIn("sky_focus = hero_focus.lerp(lift_focus, 0.12)", source)
         self.assertIn("offset = Vector3(0.0, 4.0, -8.0)", source)
