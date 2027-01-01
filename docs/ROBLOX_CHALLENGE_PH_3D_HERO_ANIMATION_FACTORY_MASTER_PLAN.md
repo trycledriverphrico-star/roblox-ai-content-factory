@@ -1464,3 +1464,11 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - Camera: full-body shots keep the head and both shoes in the portrait frame; close-ups only when the scene plan requests them.
 - Profile validation, unit tests and both E2E workflows assert the geometry contract. Human inspection of the new render remains mandatory.
 - Preserve approved ROBLOX CHALLENGE PH identity. Remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 37. Episode 3 render evidence and visual review boundary (2027-01-01)
+
+- Successful render run at commit `8e6497e1f8418e4523f63647eb0b4a60aec3620a`; draft artifact downloaded and inspected.
+- Actual MP4 verified at 48 seconds, 720x1280, 30 fps, H.264/AAC. Narration, music bed, jump/reveal SFX, timed SRT/VTT captions, thumbnail PNG and contact sheet are packaged. Technical QA passed its automated checks.
+- Spot-check: a close/medium frame shows the eyes, nose and mouth; other frames show rear-facing poses and some foreground overlap. This does not prove all shots keep the face and full body clearly visible. Full playback and creator visual review remain required; improve shot framing only if that review confirms a material obstruction or crop.
+- The artifact remains `DRAFT_ONLY / NOT_PUBLISHED`; technical success is not creator approval or permission to publish.
