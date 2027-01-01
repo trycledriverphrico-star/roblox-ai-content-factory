@@ -112,9 +112,10 @@ func _process(delta: float) -> void:
 		# hero reaches that station during the collection beat.
 		var collected := active_scene_number > 2 or (active_scene_number == 2 and collection_progress >= (float(key_index + 1) / 3.0 - 0.05))
 		key_ring.visible = active_scene_number == 1 or (active_scene_number == 2 and not collected)
-	var garden_reveal_start := float(active_scene.get("start_seconds", 38.0))
+	var is_garden_scene := str(active_scene.get("beat_id", "")) == "twist"
+	var garden_reveal_start := float(active_scene.get("start_seconds", 38.0)) if is_garden_scene else 38.0
 	var garden_reveal_progress := smoothstep(0.0, 1.0, clampf((elapsed - garden_reveal_start) / 2.8, 0.0, 1.0))
-	var reveal_garden := str(active_scene.get("beat_id", "")) == "twist" and garden_reveal_progress > 0.0
+	var reveal_garden := garden_reveal_progress > 0.0 and (is_garden_scene or elapsed >= garden_reveal_start + 2.8)
 	for sprite in animated_cloud_sprites:
 		sprite.visible = reveal_garden
 		sprite.position.y = sprite.get_meta("base_y", 4.0) + sin(elapsed * 2.2 + float(sprite.get_meta("phase", 0.0))) * 0.18

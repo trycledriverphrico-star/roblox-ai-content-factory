@@ -195,6 +195,8 @@ class SpecialistWorkerTests(unittest.TestCase):
         self.assertIn("environment.glow_intensity = 0.20", source)
         self.assertIn("(1.00 if sky_fortress else 1.04)", source)
         self.assertIn("garden_reveal_progress := smoothstep(0.0, 1.0", source)
+        self.assertIn('var is_garden_scene := str(active_scene.get("beat_id", "")) == "twist"', source)
+        self.assertIn("elapsed >= garden_reveal_start + 2.8", source)
         self.assertIn("garden_gate_left.rotation.y = -garden_reveal_progress * 0.95", source)
         self.assertIn('play_motion("jump", hop_phase / 0.34)', source)
         self.assertIn('play_motion("airborne", (hop_phase - 0.34) / 0.34)', source)
