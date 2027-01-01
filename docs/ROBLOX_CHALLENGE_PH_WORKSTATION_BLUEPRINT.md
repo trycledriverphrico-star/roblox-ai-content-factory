@@ -443,3 +443,10 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - Added the canonical brand lockup to the generic SVG branch and a regression test for the non-Sky-Fortress theme.
 - The gate remains unchanged and fail-closed; all thumbnail variants must satisfy the same brand contract.
 - Implementation commit: `2cffa67d6156106561f56fa7a9b920682e081c0a`; regression test: `f4222b9dc9dcdbc979068373c05ee894affcb7fd`.
+
+## 2027-01-01 timed-caption presentation correction
+- Artifact review found the caption background remained visible during timeline gaps even when the caption text was correctly empty. This created repeated blank dark bars in the contact sheet.
+- Godot HUD now shows the caption label and backing panel only while a non-empty timed caption is active; both hide between cues and remain available for legacy fallback captions.
+- Capture-probe regression now checks both states: panel hidden at a no-caption timestamp and visible at an active cue midpoint.
+- No caption timing, narration, creative direction, QA threshold, or release safeguard was weakened. Human playback/audio review remains required; outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+- Implementation: `998e78a38ca12b03401eef008986da47f11d8e79`; regression probe: `4797489bfaa299fcefee9ce99539c33f8fe3b2c7`.
