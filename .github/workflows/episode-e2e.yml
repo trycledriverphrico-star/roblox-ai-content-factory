@@ -162,6 +162,11 @@ jobs:
           assert world_profile["episode_id"] == manifest["episode_id"]
           assert world_profile["theme"] == "lava_obby", world_profile
           assert world_profile["reuse_previous_course"] is False
+          godot_source = (folder / "assets/godot_project/hero_factory.gd").read_text()
+          assert "func _build_obstacle_bridge" in godot_source
+          assert "BridgeSweepBar_%02d" in godot_source
+          assert 'add_to_group("bridge_sweep_bars")' in godot_source
+          assert 'get_nodes_in_group("bridge_sweep_bars")' in godot_source
           assert (folder / "script/script.json").is_file(), "Episode script artifact missing"
           assert render["audio_tracks_mixed"] == [
               "voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"
