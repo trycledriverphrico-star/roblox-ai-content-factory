@@ -184,12 +184,14 @@ class SpecialistWorkerTests(unittest.TestCase):
     def test_sky_fortress_camera_prioritizes_full_hero_safe_framing(self):
         source = (Path(__file__).resolve().parents[1] / "godot" /
                   "hero_factory_prototype" / "hero_factory.gd").read_text(encoding="utf-8")
-        self.assertIn("camera.fov = 60.0", source)
+        self.assertIn("camera.fov = 54.0", source)
         self.assertIn("sky_focus = hero_focus.lerp(console_focus, 0.22)", source)
-        self.assertIn("offset = Vector3(-5.6, 4.0, -8.5)", source)
+        self.assertIn("offset = Vector3(-4.9, 3.45, -7.4)", source)
         self.assertIn("sky_focus = hero_focus.lerp(lift_focus, 0.12)", source)
-        self.assertIn("offset = Vector3(0.0, 4.6, -9.2)", source)
+        self.assertIn("offset = Vector3(0.0, 4.0, -8.0)", source)
         self.assertIn("sky_focus = hero_focus.lerp(garden_focus, 0.48)", source)
+        self.assertIn("environment.glow_intensity = 0.20", source)
+        self.assertIn("(1.00 if sky_fortress else 1.04)", source)
 
 
 if __name__ == "__main__":

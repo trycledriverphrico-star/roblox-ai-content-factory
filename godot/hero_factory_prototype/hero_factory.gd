@@ -233,16 +233,16 @@ func _build_lighting_and_camera() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
-	environment.ambient_light_energy = 1.55 if underwater else (1.05 if sky_fortress else 0.88)
+	environment.ambient_light_energy = 1.55 if underwater else (0.88 if sky_fortress else 0.88)
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.28
-	environment.glow_bloom = 0.12
+	environment.glow_intensity = 0.20
+	environment.glow_bloom = 0.08
 	environment.glow_hdr_threshold = 1.15
 	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 1.18 if underwater else (1.10 if sky_fortress else 1.04)
+	environment.adjustment_brightness = 1.18 if underwater else (1.00 if sky_fortress else 1.04)
 	environment.adjustment_contrast = 1.08
 	environment.adjustment_saturation = 1.16
 	environment_node.environment = environment
@@ -683,7 +683,7 @@ func _update_camera(delta: float) -> void:
 				var map_focus := route[0] + Vector3(2.1, 1.20, -0.5)
 				var beacon_focus := route[6] + Vector3(0.5, 3.0, 0.0)
 				sky_focus = hero_focus.lerp(map_focus, 0.38).lerp(beacon_focus, 0.06)
-				offset = Vector3(4.75, 3.6, -7.4)
+				offset = Vector3(4.2, 3.15, -6.6)
 			2:
 				# Close side-angle pickup shot; reframe each key as the hero reaches it.
 				var key_index := 0
@@ -695,13 +695,13 @@ func _update_camera(delta: float) -> void:
 				var key_side_z := 1.35 if key_index != 1 else -1.35
 				var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
 				sky_focus = hero_focus.lerp(key_focus, 0.34)
-				offset = Vector3(5.8, 4.2, -8.1)
+				offset = Vector3(5.0, 3.65, -7.2)
 			3:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
 				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
 				sky_focus = hero_focus.lerp(console_focus, 0.22)
-				offset = Vector3(-5.6, 4.0, -8.5)
+				offset = Vector3(-4.9, 3.45, -7.4)
 			4:
 				if animated_wind_lift != null:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
@@ -710,13 +710,13 @@ func _update_camera(delta: float) -> void:
 					var lift_anchor_y := route[5].y + 1.0
 					sky_focus = hero_focus.lerp(lift_focus, 0.12)
 					sky_focus.y = lerpf(hero_focus.y, lift_anchor_y, 0.12)
-				offset = Vector3(0.0, 4.6, -9.2)
+				offset = Vector3(0.0, 4.0, -8.0)
 			5:
 				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
 				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
 				sky_focus = hero_focus.lerp(garden_focus, 0.48)
-				offset = Vector3(7.0, 4.9, -9.2)
-		camera.fov = 60.0
+				offset = Vector3(6.0, 4.2, -8.0)
+		camera.fov = 54.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
 		camera.look_at(sky_focus, Vector3.UP)
