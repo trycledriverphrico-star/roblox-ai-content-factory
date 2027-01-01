@@ -475,3 +475,32 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - Removed the legacy full-brand chest patch so the clothing identity remains `RCPH`; the full channel brand remains in HUD/metadata.
 - Added a locomotion-specific pose helper with opposing arm/leg swing for walk, run and climb; resets torso/head local rotations before each state and computes sway from phase, not accumulated frame deltas.
 - Added source regression assertions for the compact identity, opposing gait, pose reset and non-accumulating sway. Fresh Godot render and human playback review remain required; all outputs stay `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+
+### 10.12 Dedicated specialist worker implementation — 2027-01-01
+
+Five dedicated, deterministic specialist handlers are now implemented in `factory/specialist_workers.py` and exposed through the Command Center:
+
+| Specialist | Executable responsibility | Evidence / boundary |
+|---|---|---|
+| Executive Producer | Creates a single-episode execution plan and quality bar from the locked manifest | `specialist_reports/executive_production_plan.json` |
+| Research Analyst | Audits source records supplied in the manifest and flags missing/unverified evidence | `specialist_reports/research_audit.json`; no fabricated live trend claims |
+| Code Preflight | Validates task graph, worker contracts, dependencies and release guard | `specialist_reports/code_preflight.json` |
+| Safe Patcher | Produces an allowlist-checked patch proposal for review | `specialist_reports/safe_patch_proposal.json`; never mutates source code |
+| Audio QA | Checks local PCM WAV duration, sample rate, channels, peak and RMS | `specialist_reports/audio_qa.json`; compressed audio and subjective listening remain human-review items |
+
+Run one specialist against the latest episode or an explicit workspace:
+
+```bash
+python -m factory specialist-run --worker executive_producer
+python -m factory specialist-run --worker research_analyst
+python -m factory specialist-run --worker code_preflight
+python -m factory specialist-run --worker safe_patcher
+python -m factory specialist-run --worker audio_qa
+python -m factory workers
+```
+
+Each invocation records output paths, byte sizes and SHA-256 evidence in the episode manifest. Specialist runs preserve `NOT_PUBLISHED`, `approved=false`, and the creator-approval requirement. They do not publish, schedule, modify project source, or invent research/audio evidence.
+
+The five specialists are independently callable and registered; they are not yet automatic dependencies in every episode task graph. Research requires supplied dated sources or a separately verified research connector. Audio QA requires local audio files; full listening, pronunciation, mix quality and caption synchronization still require playback review. Do not describe the complete 26-role roster as fully autonomous: shared production roles remain PARTIAL until dedicated handlers and evidence are separated.
