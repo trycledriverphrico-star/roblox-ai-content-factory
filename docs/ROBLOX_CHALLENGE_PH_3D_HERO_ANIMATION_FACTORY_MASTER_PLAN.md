@@ -1416,3 +1416,8 @@ This update is synchronized with the Automated Content Workstation Blueprint in 
 - This document is updated alongside those workflow changes so the blueprint and master plan stay synchronized.
 - Next acceptance gate: confirm the three workflows run automatically on the new exact PR head, inspect their logs for clean cache behavior, then retrieve and inspect the newly generated draft MP4/contact sheet and audio. If a workflow fails, fix and rerun before advancing.
 - All episode artifacts remain `DRAFT_ONLY / NOT_PUBLISHED`. Creator approval remains separate and mandatory. No merge, public upload, scheduling, or release is authorized by CI success.
+
+
+## 13. Thumbnail concept regression repair — 2027-01-01
+
+The production department's Sky Fortress thumbnail concept was visually inconsistent with the episode: its prior abstract composition retained lava-style art. Updated the Sky Fortress branch to depict the floating island, clouds, wind beacon and three wind keys. Added a regression test to ensure this theme does not regress to lava imagery. The generated asset remains an editable SVG concept only; raster export, platform preview and creator approval remain required. This change is draft-only and does not change the release gate.
