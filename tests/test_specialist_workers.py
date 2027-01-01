@@ -57,7 +57,7 @@ class SpecialistWorkerTests(unittest.TestCase):
             self.assertEqual(data["research_status"], "RESEARCH_BLOCKED_NO_VERIFIED_SOURCES")
             self.assertEqual(data["source_acquisition"]["status"], "UNAVAILABLE")
             self.assertTrue(data["originality_audit"]["human_review_required"])
-            self.assertIn("not proof of popularity", data["trend_claims"])
+            self.assertIn("not live rankings", data["trend_claims"])
             self.assertEqual(data["trend_watchlist"]["status"], "DATED_PLATFORM_SIGNALS")
             self.assertEqual(data["trend_watchlist"]["source"]["publisher"], "Roblox")
             self.assertIn("not live rankings", data["trend_claims"])
