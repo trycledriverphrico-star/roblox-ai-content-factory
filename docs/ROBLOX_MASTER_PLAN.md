@@ -244,3 +244,8 @@ The Sky Fortress thumbnail concept generator was corrected to use floating-islan
 ## 13. Automated raster thumbnail draft — 2027-01-01
 
 The thumbnail department now produces an editable SVG concept plus a 1280x720 PNG preview using Pillow (already a required dependency). Platform package metadata references the PNG draft, while the SVG remains available for editing. Tests verify that the PNG exists and has the required dimensions. This does not replace creator review or authorize upload; thumbnail composition, text fit, brand consistency and platform crop still require approval.
+
+
+## 14. Thumbnail verification in CI — 2027-01-01
+
+Both Episode E2E and the dedicated Godot Episode 3 workflow now verify the generated thumbnail PNG exists, is readable, measures exactly 1280x720, and matches the YouTube draft package reference. This closes a gap where thumbnail generation could pass as a task without the final package being checked. The check is technical only; creator review remains required.
