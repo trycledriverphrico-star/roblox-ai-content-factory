@@ -114,7 +114,7 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
         if manifest.get("workstation_contract", {}).get("enforced") is True:
             gate = evaluate_artifact_gate(folder, manifest)
             manifest["artifact_gate"] = gate
-            manifest["status"] = "AWAITING_CREATOR_REVIEW" if gate["verified"] else "BLOCKED"
+            manifest["status"] = "AWAITING_CREATOR_REVIEW" if gate["technical_verified"] else "BLOCKED"
         else:
             manifest["status"] = "AWAITING_CREATOR_REVIEW"
     elif any(state == "failed" for state in task_states):
