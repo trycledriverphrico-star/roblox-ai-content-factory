@@ -55,7 +55,7 @@ jobs:
       - name: Initialize hero identity registry when no prior cache exists
         run: |
           if [ ! -f episodes/.hero_identity_registry.json ]; then
-            printf '{"schema_version":1,"identities":{}}\\n' > episodes/.hero_identity_registry.json
+            printf '%s\n' '{"schema_version":1,"identities":{}}' > episodes/.hero_identity_registry.json
           fi
       - name: Create a test episode
         run: python -m factory create --episode "CI End-to-End Sky Fortress" --duration 48 --platforms youtube facebook tiktok

@@ -1750,3 +1750,11 @@ The 3D Hero Animation Factory consumes the selected original concept brief only 
 - The registry snapshot is included in CI review artifacts. Cache misses initialize schema v1; historical sibling-package backfill remains an additional safeguard.
 - Scope is limited to the two workflows updated here. Other workflows and local workspaces are not covered until they use the same durable store or restore/save contract.
 - Cross-run persistence is not considered proven until CI verifies restoration on a second distinct run. All three project plans are synchronized; outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; PR #12 remains OPEN / Draft / unmerged.
+
+
+## 2027-01-01 — CI registry bootstrap newline fix
+
+- The first PR E2E run on the cross-run registry change correctly reported a cache miss, then exposed a bootstrap defect in both factory workflows: the shell initializer emitted a literal \\n suffix, producing invalid JSON before the assets department could register the first hero.
+- Replaced the ambiguous printf format with an explicit `printf '%s\\n' '{"schema_version":1,"identities":{}}'` initializer in both workflows. This guarantees valid schema-v1 JSON on a cache miss without weakening fail-closed registry validation.
+- The failing run did not save a cache snapshot because the pipeline stopped before the save step. Re-verification must show a valid initial registry, successful full E2E and cache save, then a second distinct run with a cache hit and restored identities.
+- Unit tests and Godot Smoke Tests passed on the preceding head; the PR E2E failure is isolated to registry bootstrap. All three plans are synchronized with this repair. PR #12 remains OPEN / Draft / unmerged; outputs remain `DRAFT_ONLY / NOT_PUBLISHED`.
