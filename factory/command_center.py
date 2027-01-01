@@ -55,7 +55,7 @@ def _latest() -> Path:
         raise ValueError("Wala pang episode. Gumawa muna gamit ang create command.")
     return dirs[0]
 
-def create_episode(title: str, duration: int, platforms: list[str], language: str) -> Path:
+def create_episode(title: str, duration: int, platforms: list[str], language: str, world_theme: str | None = None) -> Path:
     title = title.strip()
     if not title:
         raise ValueError("Episode title cannot be empty.")
@@ -65,6 +65,8 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     platforms = list(dict.fromkeys(p.lower() for p in platforms))
     if not platforms or any(p not in allowed for p in platforms):
         raise ValueError("Platforms must be one or more of: youtube, facebook, tiktok.")
+    if world_theme is not None and world_theme not in {"lava_obby", "underwater_temple", "sky_fortress"}:
+        raise ValueError("World theme must be one of: lava_obby, underwater_temple, sky_fortress.")
     episode_id = "E" + datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:4]
     episode_number = len(_episode_dirs()) + 1
     folder = ROOT / f"{episode_id}_{_slug(title)}"
@@ -81,7 +83,7 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     manifest = {
         "schema_version": 1, "episode_id": episode_id, "episode_number": episode_number, "title": title,
         "created_at": _now(), "updated_at": _now(), "status": "IN_PROGRESS",
-        "brief": {"duration_seconds": duration, "language": language,
+        "brief": {"duration_seconds": duration, "language": language, "world_theme": world_theme,
                   "platforms": platforms, "aspect_ratio": "9:16",
                   "resolution": "720x1280", "frame_rate": 30},
         "release": {"state": "NOT_PUBLISHED", "approval_required": True,
@@ -210,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     p_create.add_argument("--duration", type=int, default=35)
     p_create.add_argument("--platforms", nargs="+", default=["youtube", "facebook", "tiktok"])
     p_create.add_argument("--language", default="English")
+    p_create.add_argument("--world-theme", choices=["lava_obby", "underwater_temple", "sky_fortress"], default=None, help="Explicitly route story generation to a validated world theme.")
     p_status = sub.add_parser("status", help="Show the latest or selected episode status.")
     p_status.add_argument("--episode-dir", type=Path)
     p_plan = sub.add_parser("plan", help="Show tasks ready to run and tasks waiting on dependencies.")
@@ -235,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"TOTAL: {len(registry)} roles; PARTIAL: {partial}; PLANNED: {planned}")
             return 0
         if args.command == "create":
-            folder = create_episode(args.episode, args.duration, args.platforms, args.language)
+            folder = create_episode(args.episode, args.duration, args.platforms, args.language, args.world_theme)
             print("COMMAND CENTER: EPISODE WORKSPACE CREATED")
             _print_status(folder)
             problems = validate(folder)
