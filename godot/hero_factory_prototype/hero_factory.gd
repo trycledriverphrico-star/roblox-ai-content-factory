@@ -628,7 +628,7 @@ func _camera_offset_for_scene() -> Vector3:
 			# occupy readable screen space instead of shrinking into the skyline.
 			"hook": return Vector3(7.0, 4.8, -8.5)
 			"challenge": return Vector3(6.4, 4.2, -7.8)
-			"near_miss": return Vector3(6.8, 4.0, -7.5)
+			"near_miss": return Vector3(10.5, 6.0, -12.5)
 			"finish": return Vector3(5.2, 3.4, -6.2)
 			# Pull back only for the garden reveal, not for the whole episode.
 			"twist": return Vector3(8.5, 5.5, -10.5)
