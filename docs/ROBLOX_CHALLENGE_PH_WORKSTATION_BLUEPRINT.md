@@ -567,3 +567,11 @@ A motion-code review found the walk cycle used mostly a primary limb swing and t
 - The complete creative brief is `docs/EPISODE_04_7_DOORS_SAFE_PATH_CREATIVE_BRIEF.md`.
 - Preserve RCPH-only chest identity, natural fluid motion, vertical framing, no watermark, original assets and semantic originality review.
 - This is a brief only. No Episode 4 render, upload, schedule, publish, merge or release approval is claimed. Keep DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## Episode 4 renderer — 2027-01-02
+- Added a separate `seven_doors` world profile and Godot course builder; the Episode 4 production path does not silently reuse lava, underwater or Sky Fortress course geometry.
+- Added the original seven-gate circle/star pattern route, decoy diamonds, checkpoint marker and cyan finish arch, with six route transitions driven by the existing articulated hero timeline.
+- The Episode 4 story/script departments generate five timed beats and English narration for the 40-second concept; asset packaging, thumbnail generation and world-profile validation recognize the new theme.
+- Added `tests/test_episode4_seven_doors.py` and a dedicated draft-render workflow that runs the complete unit suite before production.
+- This is implementation and CI verification work, not proof of natural motion or final audience quality. Full playback and human review remain required. DRAFT_ONLY / NOT_PUBLISHED.
