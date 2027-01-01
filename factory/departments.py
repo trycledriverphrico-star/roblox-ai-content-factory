@@ -388,28 +388,25 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     hero_profile = None
     for identity_salt in range(33):
         candidate = _episode_hero_profile(base_hero_profile, episode_id, title, identity_salt)
-        registry_data = {"identities": {}}
-        if registry_path.exists():
-            try:
-                registry_data = json.loads(registry_path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError) as exc:
-                raise RuntimeError(f"Hero identity registry is unreadable; refusing asset packaging: {exc}") from exc
-        prior = registry_data.get("identities", {}).get(candidate["design"]["identity_signature"])
-        if prior and prior.get("episode_id") != episode_id:
-            continue
+        if not str(candidate.get("profile_id", "")).startswith("episode_hero_") or int(candidate.get("version", 0)) < 2:
+            raise RuntimeError("Approved ROBLOX CHALLENGE PH hero profile is invalid or has an unsupported identity.")
+        required_identity = candidate.get("identity", {})
+        required_colors = candidate.get("colors", {})
+        if not all(key in required_identity for key in ("face", "hair", "outfit")):
+            raise RuntimeError("Approved hero profile is missing face, hair, or outfit identity.")
+        if not all(key in required_colors for key in ("shirt", "skin", "pants", "hair", "face_details", "cyan_accent")):
+            raise RuntimeError("Approved hero profile is missing required identity colors.")
+        try:
+            # Registration performs historical backfill before accepting this identity.
+            _register_hero_identity(folder, episode_id, candidate)
+        except RuntimeError as exc:
+            if str(exc).startswith("Hero identity collision with episode "):
+                continue
+            raise
         hero_profile = candidate
         break
     if hero_profile is None:
         raise RuntimeError("Unable to generate a historically unique hero after 33 deterministic attempts.")
-    if not str(hero_profile.get("profile_id", "")).startswith("episode_hero_") or int(hero_profile.get("version", 0)) < 2:
-        raise RuntimeError("Approved ROBLOX CHALLENGE PH hero profile is invalid or has an unsupported identity.")
-    required_identity = hero_profile.get("identity", {})
-    required_colors = hero_profile.get("colors", {})
-    if not all(key in required_identity for key in ("face", "hair", "outfit")):
-        raise RuntimeError("Approved hero profile is missing face, hair, or outfit identity.")
-    if not all(key in required_colors for key in ("shirt", "skin", "pants", "hair", "face_details", "cyan_accent")):
-        raise RuntimeError("Approved hero profile is missing required identity colors.")
-    _register_hero_identity(folder, episode_id, hero_profile)
 
     target = folder / "assets" / "godot_project"
     if target.exists():

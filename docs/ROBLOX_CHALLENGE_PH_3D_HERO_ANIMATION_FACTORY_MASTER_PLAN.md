@@ -1740,3 +1740,13 @@ The 3D Hero Animation Factory consumes the selected original concept brief only 
 - Added a regression test for a pre-populated registry plus an unregistered historical sibling package. CI must pass before this repair is treated as verified.
 - This improves shared-workspace history reconciliation only; it does not establish persistence across fresh CI workspaces. Cross-run storage remains an open gate.
 - All three project plans are synchronized. PR #12 remains OPEN / Draft / unmerged; outputs remain `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## 2027-01-01 — Cross-run hero identity persistence and retry-order repair
+
+- Hero selection now runs registry reconciliation and historical backfill before accepting a candidate. A historical cross-episode collision advances to the next deterministic identity salt instead of failing after selection.
+- Invalid profiles and non-collision registry errors remain fail-closed. Corrupt registry data, malformed historical records, and contradictory ownership are not bypassed.
+- The two active factory CI workflows restore and save the shared registry through immutable, run-specific GitHub Actions cache snapshots. A repository-wide concurrency group serializes writers across these workflows so later runs restore a completed snapshot rather than racing concurrent updates.
+- The registry snapshot is included in CI review artifacts. Cache misses initialize schema v1; historical sibling-package backfill remains an additional safeguard.
+- Scope is limited to the two workflows updated here. Other workflows and local workspaces are not covered until they use the same durable store or restore/save contract.
+- Cross-run persistence is not considered proven until CI verifies restoration on a second distinct run. All three project plans are synchronized; outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; PR #12 remains OPEN / Draft / unmerged.

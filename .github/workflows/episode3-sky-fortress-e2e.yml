@@ -13,7 +13,8 @@ on:
 
 # Push and pull_request events for the same PR head share one render slot.
 concurrency:
-  group: episode3-${{ github.head_ref || github.ref_name }}
+  # Serialize registry writers across factory workflows; cache snapshots are immutable.
+  group: roblox-hero-registry-${{ github.repository }}
   cancel-in-progress: false
 
 permissions:
@@ -57,6 +58,20 @@ jobs:
       - name: Install project
         run: |
           python -m pip install -e .
+      - name: Prepare persistent hero registry workspace
+        run: mkdir -p episodes
+      - name: Restore cross-run hero identity registry
+        uses: actions/cache/restore@v4
+        with:
+          path: episodes/.hero_identity_registry.json
+          key: hero-registry-${{ github.repository }}-${{ github.run_id }}
+          restore-keys: |
+            hero-registry-${{ github.repository }}-
+      - name: Initialize hero identity registry when no prior cache exists
+        run: |
+          if [ ! -f episodes/.hero_identity_registry.json ]; then
+            printf '{"schema_version":1,"identities":{}}\\n' > episodes/.hero_identity_registry.json
+          fi
       - name: Create Episode 3 workspace
         run: python -m factory create --episode "Sky Fortress Wind Citadel" --duration 48 --platforms youtube facebook tiktok
       - name: Set explicit Episode 3 identity and world theme
@@ -233,11 +248,18 @@ jobs:
         run: |
           folder="$(find episodes -maxdepth 1 -type d -name 'E*_sky_fortress_wind_citadel' | sort | tail -n 1)"
           ffmpeg -hide_banner -loglevel error -y -i "$folder/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4" -vf "fps=1/4,scale=180:320,tile=4x3" -frames:v 1 "$folder/renders/previews/sky-fortress-contact-sheet.jpg"
+      - name: Save cross-run hero identity registry
+        if: success() && hashFiles('episodes/.hero_identity_registry.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: episodes/.hero_identity_registry.json
+          key: hero-registry-${{ github.repository }}-${{ github.run_id }}
       - name: Upload Episode 3 draft render evidence (not a release)
         uses: actions/upload-artifact@v4
         with:
           name: EPISODE 3 SKY FORTRESS - DRAFT ONLY - NOT RELEASE
           path: |
+            episodes/.hero_identity_registry.json
             episodes/E*_sky_fortress_wind_citadel/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
             episodes/E*_sky_fortress_wind_citadel/renders/render_manifest.json
             episodes/E*_sky_fortress_wind_citadel/renders/previews/sky-fortress-contact-sheet.jpg

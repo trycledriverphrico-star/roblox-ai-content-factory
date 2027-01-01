@@ -10,8 +10,9 @@ on:
 
 # Avoid duplicate end-to-end runs for the same branch; cancel superseded work.
 concurrency:
-  group: episode-e2e-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  # Serialize registry writers across factory workflows; cache snapshots are immutable.
+  group: roblox-hero-registry-${{ github.repository }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -42,6 +43,20 @@ jobs:
       - name: Install project and renderer dependency
         run: |
           python -m pip install -e .
+      - name: Prepare persistent hero registry workspace
+        run: mkdir -p episodes
+      - name: Restore cross-run hero identity registry
+        uses: actions/cache/restore@v4
+        with:
+          path: episodes/.hero_identity_registry.json
+          key: hero-registry-${{ github.repository }}-${{ github.run_id }}
+          restore-keys: |
+            hero-registry-${{ github.repository }}-
+      - name: Initialize hero identity registry when no prior cache exists
+        run: |
+          if [ ! -f episodes/.hero_identity_registry.json ]; then
+            printf '{"schema_version":1,"identities":{}}\\n' > episodes/.hero_identity_registry.json
+          fi
       - name: Create a test episode
         run: python -m factory create --episode "CI End-to-End Sky Fortress" --duration 48 --platforms youtube facebook tiktok
       - name: Run all registered production departments with the approved Godot hero renderer
@@ -153,12 +168,19 @@ jobs:
           assert analytics["measurement_status"] == "WAITING_FOR_REAL_PLATFORM_METRICS"
           print(f"PASS: {manifest['episode_id']} | {video.stat().st_size} bytes | awaiting creator review")
           PY
+      - name: Save cross-run hero identity registry
+        if: success() && hashFiles('episodes/.hero_identity_registry.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: episodes/.hero_identity_registry.json
+          key: hero-registry-${{ github.repository }}-${{ github.run_id }}
       - name: Preserve generated media and QA evidence for creator review (not a release)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: CI GODOT HERO RENDER PREVIEW - DRAFT ONLY - NOT PUBLISHED
           path: |
+            episodes/.hero_identity_registry.json
             episodes/E*_ci_end_to_end_sky_fortress/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
             episodes/E*_ci_end_to_end_sky_fortress/episode.json
             episodes/E*_ci_end_to_end_sky_fortress/renders/render_manifest.json
