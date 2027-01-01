@@ -72,3 +72,13 @@ A run starts only after master-plan identity and every worker action card pass p
 - Capture-probe regression now checks both states: panel hidden at a no-caption timestamp and visible at an active cue midpoint.
 - No caption timing, narration, creative direction, QA threshold, or release safeguard was weakened. Human playback/audio review remains required; outputs remain DRAFT_ONLY / NOT_PUBLISHED.
 - Implementation: `998e78a38ca12b03401eef008986da47f11d8e79`; regression probe: `4797489bfaa299fcefee9ce99539c33f8fe3b2c7`.
+
+
+## Creator feedback correction — natural hero movement and compact clothing identity (2027-01-01)
+
+- Replaced the hero's long, continuous beat-wide glide with three staggered platforming hop arcs and a visible run stride during route travel.
+- Story gestures now occur near the destination (or while riding the moving lift), rather than holding one static gesture while sliding across the course.
+- Added subtle torso counter-sway and head response, with frame-rate-independent facing rotation; the lift rider remains planted on the lift.
+- Shortened the shirt/chest identity to **RCPH**. The full **ROBLOX CHALLENGE PH** brand remains in the opening HUD and project metadata.
+- Added regression coverage for hop arcs, locomotion/action timing and the compact shirt mark in `tests/test_godot_scene_choreography.py`.
+- These are source-level corrections; a fresh Godot render and visual playback review are still required before claiming the movement looks natural. Keep all outputs `DRAFT_ONLY / NOT_PUBLISHED` and require creator approval.
