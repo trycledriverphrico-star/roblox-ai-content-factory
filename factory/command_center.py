@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from .orchestrator import build_plan, retry_failed
+from .content_direction import MASTERPLAN_ID, MASTERPLAN_PATH, build_action_card
 
 TASKS = [
     ("story", "Story Room", []),
@@ -67,15 +68,13 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
                  "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         (folder / name).mkdir(parents=True, exist_ok=True)
-    tasks = [{"id": key, "name": name, "worker_id": key, "depends_on": deps,
-              "status": "pending", "attempts": 0, "outputs": [], "error": None}
-             for key, name, deps in TASKS]
+    brief_data = {"duration_seconds": duration, "language": language, "platforms": platforms, "aspect_ratio": "9:16", "resolution": "720x1280", "frame_rate": 30}
+    tasks = [{"id": key, "name": name, "worker_id": key, "depends_on": deps, "action_card": build_action_card(key, title, brief_data), "status": "pending", "attempts": 0, "outputs": [], "error": None} for key, name, deps in TASKS]
     manifest = {
         "schema_version": 2, "workstation_contract": {"version": "1.0", "enforced": True}, "episode_id": episode_id, "episode_number": episode_number, "title": title,
         "created_at": _now(), "updated_at": _now(), "status": "IN_PROGRESS",
-        "brief": {"duration_seconds": duration, "language": language,
-                  "platforms": platforms, "aspect_ratio": "9:16",
-                  "resolution": "720x1280", "frame_rate": 30},
+        "brief": brief_data,
+        "content_direction": {"master_plan_id": MASTERPLAN_ID, "master_plan_path": MASTERPLAN_PATH, "status": "LOCKED", "episode_title": title, "worker_action_cards": {task["id"]: task["action_card"] for task in tasks}},
         "release": {"state": "NOT_PUBLISHED", "approval_required": True,
                     "approved": False, "platforms": {p: {"status": "NOT_STARTED"} for p in platforms}},
         "tasks": tasks,

@@ -59,6 +59,10 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             break
 
         task = next(item for item in manifest["tasks"] if item.get("id") == task_id)
+        from .content_direction import validate_content_direction
+        direction_errors = validate_content_direction(manifest)
+        if direction_errors:
+            raise ValueError("CONTENT DIRECTION LOCK FAILED: " + "; ".join(direction_errors))
         task["status"] = "running"
         task["attempts"] = int(task.get("attempts", 0)) + 1
         task["started_at"] = _now()
@@ -80,6 +84,8 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
                 task["worker_result"] = {
                     "contract_version": WORKSTATION_CONTRACT_VERSION,
                     "worker_id": task.get("worker_id", task_id),
+                    "master_plan_id": task.get("action_card", {}).get("master_plan_id"),
+                    "action_card_task_id": task.get("action_card", {}).get("worker_task_id"),
                     "status": "passed",
                     "outputs": [item["path"] for item in verified],
                     "evidence": [item["sha256"] for item in verified],

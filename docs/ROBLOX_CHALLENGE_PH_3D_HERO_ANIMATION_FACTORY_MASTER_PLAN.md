@@ -1563,3 +1563,11 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - **Diagnostic hardening:** the E2E verification step now prints each failed central-gate check and its detail before asserting creator-review readiness. An always-run, seven-day diagnostic artifact preserves the episode manifest, gate report, QA report, release package and command-center log even when the assertion fails.
 - **Safety:** this is observability only. The gate remains fail-closed; no checks are bypassed, and diagnostic artifacts are explicitly not releases.
 - **Next verification:** use the captured failed-check detail to fix the actual gate input or producer and add a focused regression test before claiming E2E success.
+
+
+## Worker action-card / content-direction lock — 2027-01-01
+- Problem: dependency ordering and generic worker contracts did not ensure every worker received the same explicit creative direction before starting.
+- Fix: docs/ROBLOX_CONTENT_MASTER_PLAN.md is the single creative source of truth. Every episode carries a LOCKED master-plan ID and one action card per worker with mission, inputs/output, title lock, invariants and prohibited deviations.
+- Execution: preflight checks all cards before any worker runs; runtime rechecks the lock immediately before each worker starts. Passed results record master-plan ID and action-card task ID.
+- Change control: story, beat order, hero identity, visual style, platform format and release boundary cannot change silently. Direction changes require impact analysis and creator approval.
+- Regression: tests cover missing action cards and unlocked direction. Any mismatch blocks execution; DRAFT_ONLY / NOT_PUBLISHED remains mandatory.

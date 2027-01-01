@@ -50,6 +50,8 @@ def validate_worker_result(result: Any, expected_worker_id: str | None = None) -
         return errors
     if result.get("contract_version") != WORKSTATION_CONTRACT_VERSION:
         errors.append("worker_result contract_version is unsupported.")
+    if result.get("status") == "passed" and (not result.get("master_plan_id") or not result.get("action_card_task_id")):
+        errors.append("passed worker_result requires master_plan_id and action_card_task_id.")
     worker_id = result.get("worker_id")
     if not isinstance(worker_id, str) or not worker_id.strip():
         errors.append("worker_result worker_id must be a non-empty string.")

@@ -3,37 +3,41 @@ import unittest
 from factory.preflight import preflight_manifest, validate_task_graph
 from factory.worker_registry import get_worker_registry
 from factory.worker_contract import COMMON_QUALITY_GATES, WORKSTATION_CONTRACT_VERSION, get_worker_contract
+from factory.content_direction import MASTERPLAN_ID, build_action_card
 
 
 class WorkstationPreflightTests(unittest.TestCase):
+    def _locked(self, tasks, title="Test Episode"):
+        brief={"duration_seconds":35,"language":"English","platforms":["youtube","facebook","tiktok"],"aspect_ratio":"9:16","resolution":"720x1280","frame_rate":30}
+        for task in tasks: task.setdefault("action_card",build_action_card(task["id"],title,brief))
+        return {"title":title,"brief":brief,"content_direction":{"master_plan_id":MASTERPLAN_ID,"master_plan_path":"docs/ROBLOX_CONTENT_MASTER_PLAN.md","status":"LOCKED","episode_title":title,"worker_action_cards":{t["id"]:t["action_card"] for t in tasks}},"tasks":tasks,"release":{"state":"NOT_PUBLISHED","approval_required":True}}
+
     def test_accepts_acyclic_dependency_graph(self):
-        manifest = {"tasks": [
+        manifest = self._locked([
             {"id": "story", "status": "pending", "depends_on": []},
             {"id": "script", "status": "pending", "depends_on": ["story"]},
             {"id": "render", "status": "pending", "depends_on": ["script"]},
-        ], "release": {"state": "NOT_PUBLISHED", "approval_required": True}}
+        ])
         self.assertEqual(validate_task_graph(manifest), [])
         preflight_manifest(manifest)
 
     def test_rejects_unknown_dependency(self):
-        manifest = {"tasks": [
-            {"id": "render", "status": "pending", "depends_on": ["missing"]}
-        ]}
+        manifest = self._locked([{"id": "render", "status": "pending", "depends_on": ["missing"]}])
         self.assertIn("unknown task missing", " ".join(validate_task_graph(manifest)))
 
     def test_rejects_dependency_cycle_before_execution(self):
-        manifest = {"tasks": [
+        manifest = self._locked([
             {"id": "hero", "status": "pending", "depends_on": ["world"]},
             {"id": "world", "status": "pending", "depends_on": ["hero"]},
-        ]}
+        ])
         with self.assertRaisesRegex(ValueError, "cycle detected"):
             preflight_manifest(manifest)
 
     def test_rejects_duplicate_ids_and_invalid_status(self):
-        manifest = {"tasks": [
+        manifest = self._locked([
             {"id": "story", "status": "pending", "depends_on": []},
             {"id": "story", "status": "complete", "depends_on": []},
-        ]}
+        ])
         errors = " ".join(validate_task_graph(manifest))
         self.assertIn("Duplicate task id", errors)
         self.assertIn("invalid status", errors)
@@ -54,27 +58,25 @@ class WorkstationPreflightTests(unittest.TestCase):
         self.assertEqual(get_worker_contract("hero_builder")["release_state"], "DRAFT_ONLY")
 
     def test_preflight_rejects_invalid_worker_result_envelope(self):
-        manifest = {"tasks": [{"id": "hero", "worker_id": "hero_builder",
-            "worker_result": {"contract_version": "old", "worker_id": "other",
-                "status": "passed", "outputs": [], "evidence": []}}]}
+        manifest = self._locked([{"id": "hero", "worker_id": "hero_builder",
+            "worker_result": {"contract_version": "old", "worker_id": "other", "status": "passed",
+                "outputs": [], "evidence": [], "master_plan_id": MASTERPLAN_ID, "action_card_task_id": "hero"}}])
         errors = " ".join(validate_task_graph(manifest))
         self.assertIn("contract_version is unsupported", errors)
         self.assertIn("does not match task worker_id", errors)
         self.assertIn("requires at least one output", errors)
 
     def test_preflight_accepts_valid_worker_result_envelope(self):
-        manifest = {"tasks": [{"id": "hero", "worker_id": "hero_builder",
-            "worker_result": {"contract_version": WORKSTATION_CONTRACT_VERSION,
-                "worker_id": "hero_builder", "status": "passed",
-                "outputs": ["hero/profile.json"], "evidence": ["qa/hero.json"]}}],
-            "release": {"state": "NOT_PUBLISHED", "approval_required": True}}
+        manifest = self._locked([{"id": "hero", "worker_id": "hero_builder",
+            "worker_result": {"contract_version": WORKSTATION_CONTRACT_VERSION, "worker_id": "hero_builder",
+                "status": "passed", "outputs": ["hero/profile.json"], "evidence": ["qa/hero.json"],
+                "master_plan_id": MASTERPLAN_ID, "action_card_task_id": "hero"}}])
         self.assertEqual(validate_task_graph(manifest), [])
         preflight_manifest(manifest)
 
     def test_contracted_passed_task_requires_worker_envelope(self):
-        manifest = {"workstation_contract": {"enforced": True}, "tasks": [
-            {"id": "hero", "worker_id": "hero", "status": "passed", "depends_on": []}
-        ]}
+        manifest = self._locked([{"id": "hero", "worker_id": "hero", "status": "passed", "depends_on": []}])
+        manifest["workstation_contract"] = {"enforced": True}
         self.assertIn("requires worker_result", " ".join(validate_task_graph(manifest)))
 
     def test_registry_does_not_claim_planned_specialists_are_active(self):
@@ -85,6 +87,16 @@ class WorkstationPreflightTests(unittest.TestCase):
         self.assertEqual(by_id["code_preflight"]["status"], "PLANNED")
         self.assertEqual(by_id["safe_patcher"]["status"], "PLANNED")
 
+
+    def test_preflight_requires_action_cards_for_every_worker(self):
+        manifest=self._locked([{"id":"story","status":"pending","depends_on":[]}])
+        manifest["content_direction"]["worker_action_cards"].pop("story")
+        self.assertIn("no pre-start action card"," ".join(validate_task_graph(manifest)))
+
+    def test_preflight_blocks_unlocked_master_plan(self):
+        manifest=self._locked([{"id":"story","status":"pending","depends_on":[]}])
+        manifest["content_direction"]["status"]="PROPOSED"
+        with self.assertRaisesRegex(ValueError,"must be LOCKED"): preflight_manifest(manifest)
 
 if __name__ == "__main__":
     unittest.main()

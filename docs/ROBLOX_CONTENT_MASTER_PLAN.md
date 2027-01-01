@@ -1,0 +1,44 @@
+# ROBLOX CHALLENGE PH — CONTENT MASTER PLAN
+
+Status: GOVERNING DIRECTION / DRAFT ONLY / NOT PUBLISHED
+Master plan ID: roblox-challenge-ph-content-masterplan-v1
+Scope: ROBLOX CHALLENGE PH only. Single creative source of truth for every worker and production run.
+
+## Channel promise
+Original, family-friendly Roblox-inspired 3D adventure/challenge shorts with clear objectives, varied visible actions, expressive original characters and satisfying payoffs. Never misrepresent original animation as recorded Roblox gameplay.
+
+## Locked creative direction
+- Story shape: immediate visual hook, clear objective, escalating varied actions, payoff/reveal and concise ending.
+- First 1–2 seconds show the actual problem/action; no logo-only intro.
+- Original Roblox-inspired blocky 3D characters/worlds; navy, purple, cyan and white palette; vertical 9:16.
+- Preserve approved hero identity, full-body readable action and expressive face.
+- Clear English narration, synchronized readable captions, original or rights-cleared music/SFX.
+- Accurate platform-specific titles, descriptions, hashtags and YouTube tags.
+- Never copy another game's characters, maps, UI, dialogue, music, footage or proprietary assets.
+- All outputs remain DRAFT_ONLY / NOT_PUBLISHED until creator approval.
+
+## Current selected story direction
+THE LAST WIND BEACON: SKY ISLAND RESCUE is the selected researched concept, not proof of completion:
+1. Explore the fading sky island and discover a map.
+2. Collect three wind keys in distinct locations.
+3. Solve a visible symbol-console puzzle.
+4. Ride a wind lift to the beacon platform.
+5. Restore the beacon, reveal the secret sky garden and friendly cloud sprites, then celebrate.
+Every beat must appear in the actual rendered MP4. Unsupported actions/props are blocking gaps, never silently replaced by unrelated scenes or repetitive filler.
+
+## Worker alignment protocol
+Before starting, every worker receives a task-specific action card from the episode manifest. It states master-plan ID, mission, required inputs/output, episode title lock, invariants and prohibited deviations. Workers may improve execution quality but cannot silently change story promise, beat order, hero identity, visual style, format, brand or release state. Missing/conflicting direction means BLOCKED / NEEDS_REVIEW, not improvisation.
+
+## Change control
+Changes to channel promise, selected story, beat order, hero identity, visual style, platform format or release boundary require impact analysis and creator approval before downstream work. Routine implementation fixes may proceed only when they preserve the locked direction.
+
+## Acceptance
+A run starts only after master-plan identity and every worker action card pass preflight. Runtime rechecks the lock immediately before each worker starts. Passed worker results record master-plan ID and action-card task ID. QA compares actual output with the same direction. Technical pass never replaces creator review.
+
+
+## Worker action-card / content-direction lock — 2027-01-01
+- Problem: dependency ordering and generic worker contracts did not ensure every worker received the same explicit creative direction before starting.
+- Fix: docs/ROBLOX_CONTENT_MASTER_PLAN.md is the single creative source of truth. Every episode carries a LOCKED master-plan ID and one action card per worker with mission, inputs/output, title lock, invariants and prohibited deviations.
+- Execution: preflight checks all cards before any worker runs; runtime rechecks the lock immediately before each worker starts. Passed results record master-plan ID and action-card task ID.
+- Change control: story, beat order, hero identity, visual style, platform format and release boundary cannot change silently. Direction changes require impact analysis and creator approval.
+- Regression: tests cover missing action cards and unlocked direction. Any mismatch blocks execution; DRAFT_ONLY / NOT_PUBLISHED remains mandatory.
