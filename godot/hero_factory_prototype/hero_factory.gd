@@ -628,14 +628,16 @@ func _update_camera(delta: float) -> void:
 		# Fixed route-only targets previously let the hero leave frame between stations.
 		var hero_focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
 		var sky_focus := hero_focus
-		var offset := Vector3(5.0, 4.2, -8.4)
+		# Tighter portrait-safe coverage: make the hero materially larger while
+		# retaining enough room for the active prop and full head-to-shoes framing.
+		var offset := Vector3(4.1, 3.45, -6.9)
 		match scene_number:
 			1:
 				# Establishing three-quarter shot: map, explorer and distant beacon.
 				var map_focus := route[0] + Vector3(1.0, 1.35, -0.5)
 				var beacon_focus := route[6] + Vector3(0.5, 3.0, 0.0)
 				sky_focus = hero_focus.lerp(map_focus, 0.38).lerp(beacon_focus, 0.06)
-				offset = Vector3(5.8, 4.4, -9.0)
+				offset = Vector3(4.75, 3.6, -7.4)
 			2:
 				# Close side-angle pickup shot; reframe each key as the hero reaches it.
 				var key_index := 0
@@ -647,13 +649,13 @@ func _update_camera(delta: float) -> void:
 				var key_side_z := 1.35 if key_index != 1 else -1.35
 				var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
 				sky_focus = hero_focus.lerp(key_focus, 0.52)
-				offset = Vector3(6.0, 4.5, -8.2)
+				offset = Vector3(4.9, 3.7, -6.8)
 			3:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
 				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
 				sky_focus = hero_focus.lerp(console_focus, 0.62)
-				offset = Vector3(-6.0, 4.5, -8.0)
+				offset = Vector3(-4.9, 3.7, -6.7)
 			4:
 				if animated_wind_lift != null:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
@@ -662,13 +664,13 @@ func _update_camera(delta: float) -> void:
 					var lift_anchor_y := route[5].y + 1.0
 					sky_focus = hero_focus.lerp(lift_focus, 0.30)
 					sky_focus.y = lift_anchor_y
-				offset = Vector3(0.0, 6.8, -9.5)
+				offset = Vector3(0.0, 5.6, -7.8)
 			5:
 				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
 				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
 				sky_focus = hero_focus.lerp(garden_focus, 0.72)
-				offset = Vector3(8.0, 5.6, -10.0)
-		camera.fov = 60.0
+				offset = Vector3(6.5, 4.6, -8.2)
+		camera.fov = 52.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
 		camera.look_at(sky_focus, Vector3.UP)
