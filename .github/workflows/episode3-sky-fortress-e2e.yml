@@ -45,28 +45,27 @@ jobs:
         with:
           path: godot/hero_factory_prototype/.godot/imported
           key: godot-import-${{ runner.os }}-4.8-${{ hashFiles('godot/hero_factory_prototype/**/*') }}
-      - name: Verify preinstalled media and virtual-display tools
-        timeout-minutes: 3
+      - name: Install media and virtual-display tools (bounded Ubuntu 24.04 install)
+        timeout-minutes: 18
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
           set -Eeuo pipefail
+          export NEEDRESTART_MODE=a
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 update
+          sudo timeout --signal=TERM --kill-after=30s 900s apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=60 install -y --no-install-recommends ffmpeg xvfb fonts-dejavu-core libgl1-mesa-dri
           for tool in ffmpeg ffprobe xvfb-run; do
             command -v "$tool" >/dev/null 2>&1 || {
-              echo "::error::Required preinstalled runner tool is missing: $tool"
+              echo "::error::Required media tool is missing after installation: $tool"
               exit 1
             }
           done
-          dpkg-query -W -f='${Status}' fonts-dejavu-core 2>/dev/null | grep -q 'install ok installed' || {
-            echo "::error::Required runner package is missing: fonts-dejavu-core"
-            exit 1
-          }
-          dpkg-query -W -f='${Status}' libgl1-mesa-dri 2>/dev/null | grep -q 'install ok installed' || {
-            echo "::error::Required runner package is missing: libgl1-mesa-dri"
-            exit 1
-          }
+          dpkg-query -W -f='${Status}' fonts-dejavu-core 2>/dev/null | grep -q 'install ok installed'
+          dpkg-query -W -f='${Status}' libgl1-mesa-dri 2>/dev/null | grep -q 'install ok installed'
           ffmpeg -version | head -n 1
           ffprobe -version | head -n 1
           xvfb-run --help >/dev/null
-          echo "PASS: Ubuntu 24.04 preinstalled render dependencies verified"
+          echo "PASS: bounded Ubuntu 24.04 media and virtual-display dependencies verified"
       - name: Install project
         run: |
           python -m pip install -e .
