@@ -587,3 +587,6 @@ The first rerun after the seven_doors readability correction correctly stopped b
 
 ### Episode 4 camera-side softbox pass — January 2, 2027
 The earlier ambient/key/fill increase did not fully resolve the underexposed hero seen in the contact sheet. Added a Seven Doors-only camera-side neutral-cyan softbox with dedicated regression assertions, scoped so other episode lighting remains unchanged. Fresh render and visual review are mandatory; DRAFT_ONLY / NOT_PUBLISHED.
+
+
+Episode 4 visual QA refinement (2027-01-02): Contact-sheet review identified underexposed hero shadows. The Seven Doors renderer now uses a more neutral ambient fill, slightly higher ambient energy, reduced contrast, a softer key-light balance, and a stronger camera-side softbox. These changes are Episode 4-scoped; regression checks cover the lighting constants. This is a targeted render correction, not proof of final visual quality: rerender and human review remain required. DRAFT_ONLY / NOT_PUBLISHED.
