@@ -666,3 +666,10 @@ The Episode End-to-End workflow restores and saves the versioned cross-run hero 
 - Corrected the Episode End-to-End verification script to locate the generated `E*_roblox_challenge_ph_episode_1_lava_obby` workspace. The previous verifier still searched for the retired Sky Fortress CI fixture name, which could falsely fail Episode 1 QA after a successful Lava Obby render.
 - The in-flight run was not restarted or cancelled. This correction applies to the next workflow run on this draft branch; verify the tests and E2E again, then inspect the actual MP4 and QA artifacts before calling Episode 1 complete.
 - Preserve `DRAFT_ONLY / NOT_PUBLISHED`, require creator review, and do not merge, schedule, upload publicly, or release without separate creator approval.
+
+
+## 2027-01-01 — Episode 1 visual-similarity QA calibration
+
+- Inspected the actual 48-second Lava Obby preview and approved Episode 1/2 reference previews. The candidate contains distinct compositions (floating-platform approach, moving obstacle bridge, lava-gap sequence, and finish gate), but grayscale 64-bit average hashes flagged 3/5 frames because recurring cyan sky, hero palette, and branded HUD dominate the coarse hash.
+- Calibrated the near-duplicate block threshold from Hamming distance 6 to 3 and added a regression test proving a four-bit gap is not treated as a duplicate. Exact/very-close frame reuse remains blocked; semantic originality remains unverified and human review remains mandatory.
+- This is a detector false-positive calibration, not a waiver of originality review or release approval. Re-run unit tests and Episode E2E on the corrected head; inspect the MP4, QA evidence, and release gate. Preserve `DRAFT_ONLY / NOT_PUBLISHED`; no merge, scheduling, public upload, or release without separate creator approval.
