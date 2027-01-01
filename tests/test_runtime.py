@@ -23,7 +23,9 @@ class RuntimeTests(unittest.TestCase):
             card = {"master_plan_id": MASTERPLAN_ID, "master_plan_path": MASTERPLAN_PATH,
                 "worker_task_id": task["id"], "episode_title_lock": title,
                 "mission": f"Test-only mission for {task['id']}",
-                "required_output": f"{task['id']}/test-output", "invariants": list(INVARIANTS)}
+                "required_output": f"{task['id']}/test-output", "invariants": list(INVARIANTS),
+                "planned_steps": ["Read plan.", "Execute task.", "Verify output."],
+                "completion_checks": ["Output exists.", "Output evidence is recorded."]}
             task["action_card"] = card
             cards[task["id"]] = card
         manifest = {"episode_id": "E_TEST", "title": title, "status": "IN_PROGRESS",

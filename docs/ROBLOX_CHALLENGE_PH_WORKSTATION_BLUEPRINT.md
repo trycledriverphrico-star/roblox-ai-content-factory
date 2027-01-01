@@ -426,3 +426,10 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - CI found that Episode 3 changed the manifest title after card generation, leaving the central lock and all twelve action cards tied to the provisional title. Preflight correctly blocked all workers.
 - Fix: the workflow regenerates every action card and the central LOCKED direction record together when applying the canonical Episode 3 title. Runtime unit-test fixtures now include valid locked action cards.
 - Regression: tests exercise runtime with multiple workers and the release guard with a valid direction lock. Missing cards/unlocked direction remain blocking errors.
+
+
+## Worker movement/action protocol — 2027-01-01
+- Every action card contains an ordered task-specific planned-step sequence and completion checks, alongside mission, inputs, output, invariants and prohibitions.
+- Runtime records the master-plan ID, action-card ID, mission, planned steps and completion checks before invoking each department. START logs include the same identity.
+- After the handler returns, output paths are validated and hashed. Only then does the execution record become OUTPUTS_VERIFIED. Failures are recorded as FAILED with diagnostics; start alone never counts as completion.
+- Preflight blocks cards with missing/empty step sequences or completion checks. This creates an auditable worker action trail under one creative direction.

@@ -97,6 +97,11 @@ class WorkstationPreflightTests(unittest.TestCase):
         manifest["content_direction"]["worker_action_cards"].pop("story")
         self.assertIn("no pre-start action card"," ".join(validate_task_graph(manifest)))
 
+    def test_preflight_requires_planned_steps(self):
+        manifest=self._locked([{"id":"story","status":"pending","depends_on":[]}])
+        manifest["content_direction"]["worker_action_cards"]["story"]["planned_steps"]=[]
+        self.assertIn("no ordered planned steps"," ".join(validate_task_graph(manifest)))
+
     def test_preflight_blocks_unlocked_master_plan(self):
         manifest=self._locked([{"id":"story","status":"pending","depends_on":[]}])
         manifest["content_direction"]["status"]="PROPOSED"

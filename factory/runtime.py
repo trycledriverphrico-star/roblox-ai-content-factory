@@ -63,13 +63,19 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
         direction_errors = validate_content_direction(manifest)
         if direction_errors:
             raise ValueError("CONTENT DIRECTION LOCK FAILED: " + "; ".join(direction_errors))
+        card = task["action_card"]
+        task["worker_execution"] = {
+            "master_plan_id": card["master_plan_id"], "action_card_task_id": card["worker_task_id"],
+            "mission": card["mission"], "planned_steps": list(card["planned_steps"]),
+            "completion_checks": list(card["completion_checks"]), "status": "STARTED", "started_at": _now(),
+        }
         task["status"] = "running"
         task["attempts"] = int(task.get("attempts", 0)) + 1
         task["started_at"] = _now()
         task["error"] = None
         manifest["updated_at"] = _now()
         _write_json(manifest_path, manifest)
-        _append_log(folder, f"START {task_id} attempt={task['attempts']}")
+        _append_log(folder, f"START {task_id} master_plan={card['master_plan_id']} mission={card['mission']} planned_steps={len(card['planned_steps'])} attempt={task['attempts']}")
 
         try:
             outputs = HANDLERS[task_id](folder, manifest)
@@ -91,11 +97,15 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
                     "evidence": [item["sha256"] for item in verified],
                 }
             task["completed_at"] = _now()
+            if isinstance(task.get("worker_execution"), dict):
+                task["worker_execution"]["status"] = "OUTPUTS_VERIFIED"
+                task["worker_execution"]["outputs_verified"] = [item["path"] for item in verified]
+                task["worker_execution"]["completed_at"] = task["completed_at"]
             task["error"] = None
             manifest["updated_at"] = _now()
             _write_json(manifest_path, manifest)
             output_paths = ",".join(item["path"] for item in verified)
-            _append_log(folder, f"PASS {task_id} outputs={output_paths}")
+            _append_log(folder, f"PASS {task_id} master_plan={card['master_plan_id']} action_card={card['worker_task_id']} outputs={output_paths}")
             completed.append(task_id)
         except Exception as exc:
             manifest = _read_json(manifest_path)
@@ -105,6 +115,10 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             task["error"] = f"{type(exc).__name__}: {exc}"
             task["diagnostic_traceback"] = detail
             task["failed_at"] = _now()
+            if isinstance(task.get("worker_execution"), dict):
+                task["worker_execution"]["status"] = "FAILED"
+                task["worker_execution"]["failure"] = task["error"]
+                task["worker_execution"]["failed_at"] = task["failed_at"]
             manifest["updated_at"] = _now()
             _write_json(manifest_path, manifest)
             _append_log(folder, f"FAIL {task_id} error={task['error']}\\n{detail}")
