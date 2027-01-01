@@ -1713,3 +1713,12 @@ A motion-code review found the walk cycle used mostly a primary limb swing and t
 
 ### Episode 4 creative direction — January 2, 2027
 The next planned episode is **7 Doors, 1 Safe Path!**, an original, family-friendly symbol-pattern guessing obby. The documented trend signal is a dated third-party report of the “Guess the…” title format as an early-growth theme alongside continued Obby & Platformer activity; it is a hypothesis only, not a verified channel trend or view guarantee. The scene-by-scene 40-second brief, narration/caption copy, visual identity, production requirements and release gates are recorded in `docs/EPISODE_04_7_DOORS_SAFE_PATH_CREATIVE_BRIEF.md`. No render or public release is authorized by this planning note. Keep DRAFT_ONLY / NOT_PUBLISHED and require full playback plus creator approval.
+
+
+## Episode 4 — Seven Doors Safe Path renderer (2027-01-02)
+- New theme ID: `seven_doors`; layout: `seven_doors_symbol_pattern_trial_seven_gate_course`.
+- Story: seven original floating gates display geometric symbols; the hero reads an alternating circle/star clue, responds to shifting decoys, crosses six platform transitions and reaches the finish. Incorrect choices use harmless cartoon checkpoint effects only.
+- The new world has a dedicated Godot course builder, theme validation and lighting; it does not route Episode 4 into any prior episode's world.
+- Production target: 40 seconds, 720×1280, 30 FPS, English neural narration, synchronized captions, original music/SFX and an episode-specific thumbnail draft.
+- Full unit suite, Episode 4 regression tests, Godot render, audio/MP4 decode and QA report are required. CI success alone does not certify human motion quality, mix balance, caption readability, originality or watermark absence.
+- Release remains DRAFT_ONLY / NOT_PUBLISHED; creator playback review and separate approval are mandatory.
