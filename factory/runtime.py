@@ -10,6 +10,8 @@ from .command_center import _now, _read_json, _write_json
 from .departments import HANDLERS
 from .orchestrator import build_plan
 from .preflight import preflight_manifest
+from .worker_contract import WORKSTATION_CONTRACT_VERSION
+from .artifact_gate import evaluate_artifact_gate
 
 
 def _append_log(folder: Path, message: str) -> None:
@@ -74,6 +76,14 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             task["status"] = "passed"
             task["outputs"] = [item["path"] for item in verified]
             task["output_evidence"] = verified
+            if manifest.get("workstation_contract", {}).get("enforced") is True:
+                task["worker_result"] = {
+                    "contract_version": WORKSTATION_CONTRACT_VERSION,
+                    "worker_id": task.get("worker_id", task_id),
+                    "status": "passed",
+                    "outputs": [item["path"] for item in verified],
+                    "evidence": [item["sha256"] for item in verified],
+                }
             task["completed_at"] = _now()
             task["error"] = None
             manifest["updated_at"] = _now()
@@ -101,7 +111,12 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     unimplemented = [item for item in plan.ready if item not in HANDLERS]
     task_states = [item.get("status") for item in manifest.get("tasks", [])]
     if task_states and all(state == "passed" for state in task_states):
-        manifest["status"] = "AWAITING_CREATOR_REVIEW"
+        if manifest.get("workstation_contract", {}).get("enforced") is True:
+            gate = evaluate_artifact_gate(folder, manifest)
+            manifest["artifact_gate"] = gate
+            manifest["status"] = "AWAITING_CREATOR_REVIEW" if gate["verified"] else "BLOCKED"
+        else:
+            manifest["status"] = "AWAITING_CREATOR_REVIEW"
     elif any(state == "failed" for state in task_states):
         manifest["status"] = "BLOCKED"
     else:
@@ -114,4 +129,5 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
         "ready_unimplemented": unimplemented,
         "blocked": plan.blocked,
         "remaining_ready": list(plan.ready),
+        "artifact_gate": manifest.get("artifact_gate"),
     }

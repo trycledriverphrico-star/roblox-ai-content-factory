@@ -648,9 +648,9 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
         draw.rounded_rectangle((556, 165, 640, 245), radius=14,
                                fill=(242, 201, 165), outline=(17, 24, 39), width=8)
 
-    draw.rounded_rectangle((42, 42, 840, 215), radius=24, fill=(16, 26, 54))
-    draw.text((76, 72), headline, font=font_large, fill=(255, 255, 255))
-    draw.text((82, 158), subline, font=font_medium, fill=(255, 214, 90))
+    draw.rounded_rectangle((42, 36, 900, 145), radius=24, fill=(16, 26, 54))
+    draw.text((76, 42), headline, font=font_large, fill=(255, 255, 255))
+    draw.text((82, 108), subline, font=font_medium, fill=(255, 214, 90))
     draw.text((52, 680), "ROBLOX CHALLENGE PH  •  PLAY • JUMP • WIN",
               font=font_small, fill=(255, 255, 255))
     raster_path = folder / "thumbnail" / "thumbnail_preview.png"

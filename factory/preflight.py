@@ -31,6 +31,9 @@ def validate_task_graph(manifest: dict[str, Any]) -> list[str]:
         by_id[task_id] = task
         if task.get("status", "pending") not in ALLOWED_TASK_STATES:
             errors.append(f"Task {task_id} has invalid status: {task.get('status')}")
+        contracted = manifest.get("workstation_contract", {}).get("enforced") is True
+        if contracted and task.get("status") == "passed" and "worker_result" not in task:
+            errors.append(f"Task {task_id}: contracted passed task requires worker_result.")
         if "worker_result" in task:
             errors.extend(f"Task {task_id}: {error}" for error in validate_worker_result(
                 task.get("worker_result"), task.get("worker_id")

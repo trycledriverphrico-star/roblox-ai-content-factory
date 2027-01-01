@@ -67,11 +67,11 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
                  "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         (folder / name).mkdir(parents=True, exist_ok=True)
-    tasks = [{"id": key, "name": name, "depends_on": deps,
+    tasks = [{"id": key, "name": name, "worker_id": key, "depends_on": deps,
               "status": "pending", "attempts": 0, "outputs": [], "error": None}
              for key, name, deps in TASKS]
     manifest = {
-        "schema_version": 1, "episode_id": episode_id, "episode_number": episode_number, "title": title,
+        "schema_version": 2, "workstation_contract": {"version": "1.0", "enforced": True}, "episode_id": episode_id, "episode_number": episode_number, "title": title,
         "created_at": _now(), "updated_at": _now(), "status": "IN_PROGRESS",
         "brief": {"duration_seconds": duration, "language": language,
                   "platforms": platforms, "aspect_ratio": "9:16",
