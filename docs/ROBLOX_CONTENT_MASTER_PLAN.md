@@ -90,3 +90,6 @@ A run starts only after master-plan identity and every worker action card pass p
 - To ensure animation-source changes on the automation branch receive real Godot render verification, the dedicated Episode 3 Sky Fortress draft-render workflow now also runs on pushes to `automation/**`.
 - The dedicated render still uses the shared single heavy-render concurrency slot, performs technical/audio/caption/package checks, and uploads only a `DRAFT ONLY - NOT RELEASE` artifact.
 - This is a verification-path correction, not permission to publish. Creator review and explicit approval remain mandatory.
+
+
+Verification run coordination: after the workflow-trigger and documentation synchronization commits, allow the newest branch-head CI attempt to finish before making further commits, so concurrency cancellation does not invalidate the final verification.
