@@ -46,9 +46,7 @@ jobs:
           set -euo pipefail
           EPISODE_DIR="$(find episodes -maxdepth 1 -type d -name 'E*_ci_end_to_end_obby' | sort | tail -n 1)"
           test -n "$EPISODE_DIR"
-          for worker in executive_producer research_analyst code_preflight safe_patcher audio_qa; do
-            python -m factory specialist-run --worker "$worker" --episode-dir "$EPISODE_DIR"
-          done
+          # Specialists must already have run automatically inside the production runtime.
           python - <<'PY'
           import hashlib, json, re
           from pathlib import Path
