@@ -1472,3 +1472,11 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - Actual MP4 verified at 48 seconds, 720x1280, 30 fps, H.264/AAC. Narration, music bed, jump/reveal SFX, timed SRT/VTT captions, thumbnail PNG and contact sheet are packaged. Technical QA passed its automated checks.
 - Spot-check: a close/medium frame shows the eyes, nose and mouth; other frames show rear-facing poses and some foreground overlap. This does not prove all shots keep the face and full body clearly visible. Full playback and creator visual review remain required; improve shot framing only if that review confirms a material obstruction or crop.
 - The artifact remains `DRAFT_ONLY / NOT_PUBLISHED`; technical success is not creator approval or permission to publish.
+
+
+## 38. Sky Fortress camera scale refinement (2027-01-01)
+
+- Contact-sheet review identified undersized hero framing in several shots, limiting facial readability on phones.
+- Camera offsets across the five Sky Fortress beats were tightened by approximately 18–20%, and FOV reduced from 60° to 52°. The shot-specific focus remains biased toward the active story prop.
+- A fresh render must prove full head-to-shoes visibility, clear face when front-facing, and no new prop occlusion. Do not treat this code change or automated CI as visual approval.
+- Maintain `DRAFT_ONLY / NOT_PUBLISHED` pending creator review.
