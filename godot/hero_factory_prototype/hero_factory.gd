@@ -47,6 +47,7 @@ var garden_gate_right: Node3D
 var hud_title: Label
 var hud_title_panel: ColorRect
 var hud_caption: Label
+var hud_caption_panel: ColorRect
 var hud_key_progress: Label
 var success_mouth: MeshInstance3D
 var success_teeth: MeshInstance3D
@@ -162,24 +163,32 @@ func _update_hero(delta: float) -> void:
 	var finish: Vector3 = route[next_index]
 	var travel_progress := _ease_in_out(progress)
 	hero.position = start.lerp(finish, travel_progress)
-	# During beat four, board and visibly ride the moving lift. The character's
-	# world position follows the lift platform instead of merely passing beside it.
-	if beat_index == 3 and animated_wind_lift != null:
-		if progress >= 0.42:
-			hero.position = animated_wind_lift.global_position + Vector3(0.0, 0.24, 0.0)
-		else:
-			var approach := clampf(progress / 0.42, 0.0, 1.0)
-			hero.position = start.lerp(animated_wind_lift.global_position, _ease_in_out(approach))
+	# Give each route crossing a readable, repeated hop arc instead of one
+	# slow elevator-like glide across the entire story beat.
+	var riding_lift := beat_index == 3 and animated_wind_lift != null and progress >= 0.42
+	if riding_lift:
+		hero.position = animated_wind_lift.global_position + Vector3(0.0, 0.24, 0.0)
+	elif beat_index == 3 and animated_wind_lift != null:
+		var approach := clampf(progress / 0.42, 0.0, 1.0)
+		hero.position = start.lerp(animated_wind_lift.global_position, _ease_in_out(approach))
 	elif beat_index == 4:
 		# Leave the beacon landing and enter the garden instead of stopping
-		# on the same small platform beside the reveal props.
+		# beside the reveal props.
 		var garden_destination := route[6] + Vector3(4.6, 0.0, 0.0)
 		hero.position = start.lerp(garden_destination, travel_progress)
-		# Turn the hero toward the audience for the final welcome/celebration shot.
 		hero.rotation.y = 0.0
+	# Three compact, staggered hops make the route feel like platforming.
+	# Keep the lift rider planted so the lift itself communicates the ascent.
+	if not riding_lift:
+		var hop_phase := fposmod(progress * 3.0, 1.0)
+		var hop_envelope := 1.0 - smoothstep(0.72, 1.0, fposmod(progress * 3.0, 1.0))
+		hero.position.y += sin(hop_phase * PI) * 0.46 * hop_envelope
 	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
 	if direction.length() > 0.01:
-		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.0, 1.0))
+		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(-direction.x, -direction.z), 1.0 - exp(-8.0 * maxf(delta, 0.0)))
+	# Locomotion drives the limbs while the hero is travelling. Only switch to
+	# the story gesture near the destination, avoiding a frozen pose sliding
+	# across the whole platform route.
 	var cue_state := str(scene.get("motion_state", "inspect"))
 	if beat_index == 1:
 		cue_state = "collect"
@@ -188,13 +197,21 @@ func _update_hero(delta: float) -> void:
 	elif beat_index == 3:
 		cue_state = "climb"
 	elif beat_index == 4:
-		# The final story beat is an expressive dance/celebration, not a static victory pose.
 		cue_state = "dance"
-	play_motion(cue_state, fposmod(elapsed * 0.75, 1.0))
-	if cue_state == "climb" and not (beat_index == 3 and progress >= 0.42):
-		hero.position.y += sin(progress * PI * 2.0) * 0.12
-	elif cue_state == "dance":
-		hero.position.y += absf(sin(elapsed * 5.0)) * 0.08
+	var action_window := progress >= 0.84 or riding_lift
+	if action_window:
+		play_motion(cue_state, fposmod(progress * 2.0, 1.0))
+	else:
+		var stride_phase := fposmod(progress * 3.0, 1.0)
+		play_motion("run", stride_phase)
+		# Add a subtle, bounded counter-sway; assign from phase rather than
+		# accumulating rotations every frame (which caused pose drift).
+		torso.rotation.z = sin(stride_phase * TAU) * 0.045
+		head.rotation.y = sin(stride_phase * TAU + 0.7) * 0.055
+	if cue_state == "climb" and not riding_lift and action_window:
+		hero.position.y += sin(progress * PI * 2.0) * 0.08
+	elif cue_state == "dance" and action_window:
+		hero.position.y += absf(sin(elapsed * 4.2)) * 0.10
 
 func _build_lighting_and_camera() -> void:
 	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
@@ -313,11 +330,11 @@ func _build_hud() -> void:
 	hud_title.add_theme_font_size_override("font_size", 27)
 	root.add_child(hud_title)
 
-	var caption_panel := ColorRect.new()
-	caption_panel.position = Vector2(20.0, 1060.0)
-	caption_panel.size = Vector2(680.0, 190.0)
-	caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
-	root.add_child(caption_panel)
+	hud_caption_panel = ColorRect.new()
+	hud_caption_panel.position = Vector2(20.0, 1060.0)
+	hud_caption_panel.size = Vector2(680.0, 190.0)
+	hud_caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
+	root.add_child(hud_caption_panel)
 
 	hud_caption = Label.new()
 	hud_caption.position = Vector2(42.0, 1075.0)
@@ -374,11 +391,10 @@ func _update_hud() -> void:
 	if episode_scenes.is_empty():
 		hud_title_panel.visible = true
 		hud_title.text = episode_title
-		hud_caption.text = "Run, jump, and reach the finish gate!"
+		_set_hud_caption("Run, jump, and reach the finish gate!")
 		return
 	# Keep internal production beat IDs out of the viewer-facing HUD.
-	# The brand banner already identifies the channel; show only the episode title here.
-	# Show the episode title only during the opening hook; keep the brand banner throughout.
+	# Show the episode title only during the opening hook.
 	var show_episode_title := elapsed < 2.5
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 0))
@@ -405,9 +421,9 @@ func _update_hud() -> void:
 			var cue_start := float(cue.get("start_seconds", 0.0))
 			var cue_end := float(cue.get("end_seconds", 0.0))
 			if elapsed >= cue_start and elapsed < cue_end:
-				hud_caption.text = str(cue.get("caption", ""))
+				_set_hud_caption(str(cue.get("caption", "")))
 				return
-		hud_caption.text = ""
+		_set_hud_caption("")
 		return
 	# Legacy fallback for standalone scenes without a separate caption timeline.
 	for scene in episode_scenes:
@@ -416,10 +432,17 @@ func _update_hud() -> void:
 		var start_time := float(scene.get("start_seconds", 0.0))
 		var end_time := float(scene.get("end_seconds", 0.0))
 		if elapsed >= start_time and elapsed < end_time:
-			hud_caption.text = str(scene.get("caption", scene.get("narration", "")))
+			_set_hud_caption(str(scene.get("caption", scene.get("narration", ""))))
 			return
-	hud_caption.text = ""
+	_set_hud_caption("")
 
+func _set_hud_caption(text_value: String) -> void:
+	if hud_caption == null or hud_caption_panel == null:
+		return
+	hud_caption.text = text_value
+	var has_caption := not text_value.strip_edges().is_empty()
+	hud_caption.visible = has_caption
+	hud_caption_panel.visible = has_caption
 
 func _ease_in_out(value: float) -> float:
 	return value * value * (3.0 - 2.0 * value)
@@ -436,6 +459,19 @@ func _set_pose(arm_x: float, arm_z: float, leg_x: float, opposite_leg_x: float) 
 	left_knee.rotation.x = maxf(-leg_x, 0.0) * 0.65
 	right_knee.rotation.x = maxf(-opposite_leg_x, 0.0) * 0.65
 
+func _set_locomotion_pose(arm_swing: float, arm_z: float, leg_x: float, opposite_leg_x: float) -> void:
+	# Natural gait: opposite arms counter-swing against the legs.
+	left_shoulder.rotation.x = arm_swing
+	right_shoulder.rotation.x = -arm_swing
+	left_shoulder.rotation.z = arm_z
+	right_shoulder.rotation.z = -arm_z
+	left_elbow.rotation.x = -0.28
+	right_elbow.rotation.x = -0.28
+	left_hip.rotation.x = leg_x
+	right_hip.rotation.x = opposite_leg_x
+	left_knee.rotation.x = maxf(-leg_x, 0.0) * 0.72
+	right_knee.rotation.x = maxf(-opposite_leg_x, 0.0) * 0.72
+
 func _play_idle(time_value: float) -> void:
 	hero.position = route[route.size() - 1]
 	animation_state = "idle"
@@ -446,6 +482,10 @@ func _play_idle(time_value: float) -> void:
 func play_motion(state: String, phase: float = 0.0) -> void:
 	animation_state = state
 	animation_phase = phase
+	# Reset local pose offsets before applying each state so partial gestures never
+	# inherit stale rotations from the previous animation state.
+	torso.rotation = Vector3.ZERO
+	head.rotation = Vector3.ZERO
 	match state:
 		"idle": _pose_idle(phase)
 		"walk": _pose_walk(phase)
@@ -488,7 +528,7 @@ func _pose_climb(phase: float) -> void:
 	var swing := sin(phase * TAU) * 0.72
 	torso.rotation.x = -0.10
 	torso.position.y = 1.25 + absf(swing) * 0.07
-	_set_pose(-swing, 0.12, swing, -swing)
+	_set_locomotion_pose(-swing, 0.12, swing, -swing)
 	left_elbow.rotation.x = -0.55
 	right_elbow.rotation.x = -0.55
 
@@ -510,13 +550,13 @@ func _pose_walk(phase: float) -> void:
 	torso.rotation = Vector3.ZERO
 	var swing := sin(phase * TAU) * 0.48
 	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.035
-	_set_pose(swing * 0.65, 0.08, swing, -swing)
+	_set_locomotion_pose(swing * 0.65, 0.08, swing, -swing)
 
 func _pose_run(phase: float) -> void:
 	torso.rotation = Vector3(-0.12, 0.0, 0.0)
 	var swing := sin(phase * TAU) * 0.82
 	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.075
-	_set_pose(-swing, 0.18, swing, -swing)
+	_set_locomotion_pose(-swing, 0.18, swing, -swing)
 	left_knee.rotation.x = maxf(-swing, 0.0) * 0.9
 	right_knee.rotation.x = maxf(swing, 0.0) * 0.9
 
@@ -628,14 +668,16 @@ func _update_camera(delta: float) -> void:
 		# Fixed route-only targets previously let the hero leave frame between stations.
 		var hero_focus := hero.global_position + Vector3(0.0, 1.0, 0.0)
 		var sky_focus := hero_focus
-		var offset := Vector3(5.0, 4.2, -8.4)
+		# Tighter portrait-safe coverage: make the hero materially larger while
+		# retaining enough room for the active prop and full head-to-shoes framing.
+		var offset := Vector3(4.1, 3.45, -6.9)
 		match scene_number:
 			1:
 				# Establishing three-quarter shot: map, explorer and distant beacon.
 				var map_focus := route[0] + Vector3(1.0, 1.35, -0.5)
 				var beacon_focus := route[6] + Vector3(0.5, 3.0, 0.0)
 				sky_focus = hero_focus.lerp(map_focus, 0.38).lerp(beacon_focus, 0.06)
-				offset = Vector3(5.8, 4.4, -9.0)
+				offset = Vector3(4.75, 3.6, -7.4)
 			2:
 				# Close side-angle pickup shot; reframe each key as the hero reaches it.
 				var key_index := 0
@@ -647,13 +689,13 @@ func _update_camera(delta: float) -> void:
 				var key_side_z := 1.35 if key_index != 1 else -1.35
 				var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
 				sky_focus = hero_focus.lerp(key_focus, 0.52)
-				offset = Vector3(4.4, 3.2, -5.8)
+				offset = Vector3(4.9, 3.7, -6.8)
 			3:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
 				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
 				sky_focus = hero_focus.lerp(console_focus, 0.62)
-				offset = Vector3(-4.8, 3.4, -5.8)
+				offset = Vector3(-4.9, 3.7, -6.7)
 			4:
 				if animated_wind_lift != null:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
@@ -662,13 +704,13 @@ func _update_camera(delta: float) -> void:
 					var lift_anchor_y := route[5].y + 1.0
 					sky_focus = hero_focus.lerp(lift_focus, 0.30)
 					sky_focus.y = lift_anchor_y
-				offset = Vector3(0.0, 6.0, -8.0)
+				offset = Vector3(0.0, 5.6, -7.8)
 			5:
 				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
 				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
 				sky_focus = hero_focus.lerp(garden_focus, 0.72)
-				offset = Vector3(7.0, 4.8, -8.4)
-		camera.fov = 56.0
+				offset = Vector3(6.5, 4.6, -8.2)
+		camera.fov = 52.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
 		camera.look_at(sky_focus, Vector3.UP)
@@ -1483,8 +1525,10 @@ func _build_character() -> void:
 	_box(torso, "ChestBadge", Vector3(0.76, 0.42, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
 	var channel_logo := Label3D.new()
 	channel_logo.name = "ChannelLogo_RCPH"
-	channel_logo.text = "ROBLOX\nCHALLENGE PH"
-	channel_logo.font_size = 36
+	# Clothing carries the compact RCPH mark; the full channel name stays
+	# in the opening HUD so it never crowds or wraps across the chest.
+	channel_logo.text = "RCPH"
+	channel_logo.font_size = 42
 	channel_logo.pixel_size = 0.0022
 	channel_logo.modulate = Color(0.025, 0.055, 0.15)
 	channel_logo.outline_size = 5
@@ -1514,6 +1558,19 @@ func _build_character() -> void:
 	rounded_head.position = Vector3(0.0, 0.32, 0.0)
 	rounded_head.material_override = skin
 	head.add_child(rounded_head)
+
+	# Large phone-readable eyes, pupils, brows, a projecting nose and a friendly smile.
+	var eye_white := _mat(Color(0.99, 0.99, 1.0))
+	var eye_dark := _mat(Color(0.025, 0.035, 0.075))
+	var face_warm := _mat(_hero_color("skin", Color(0.94, 0.66, 0.43)))
+	for side in [-1.0, 1.0]:
+		var eye_x: float = side * 0.17
+		_joint_sphere(head, "LargeEyeWhite_%s" % ("L" if side < 0.0 else "R"), Vector3(eye_x, 0.36, -0.285), 0.105, eye_white)
+		_joint_sphere(head, "LargeEyePupil_%s" % ("L" if side < 0.0 else "R"), Vector3(eye_x, 0.355, -0.375), 0.060, eye_dark)
+		_box(head, "ExpressiveEyebrow_%s" % ("L" if side < 0.0 else "R"), Vector3(0.18, 0.045, 0.045), Vector3(eye_x, 0.505, -0.292), eye_dark)
+	_joint_sphere(head, "VisibleNose", Vector3(0.0, 0.205, -0.355), 0.065, face_warm)
+	_box(head, "FriendlySmile", Vector3(0.22, 0.055, 0.035), Vector3(0.0, 0.075, -0.33), eye_dark)
+	_box(head, "SmileTeeth", Vector3(0.13, 0.025, 0.018), Vector3(0.0, 0.088, -0.353), eye_white)
 	_box(head, "HairCap", Vector3(0.67, 0.16, 0.61), Vector3(0.0, 0.64, 0.0), hair)
 	_box(head, "HairSideLeft", Vector3(0.12, 0.30, 0.60), Vector3(-0.29, 0.48, 0.0), hair)
 	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
@@ -1645,23 +1702,27 @@ func _build_character() -> void:
 		_box(torso, "EpisodeToolBelt", Vector3(0.92, 0.16, 0.50), Vector3(0.0, -0.42, 0.0), belt_mat)
 		_box(torso, "EpisodeToolPouch", Vector3(0.22, 0.26, 0.20), Vector3(0.34, -0.34, -0.29), cyan)
 
-	# Permanent channel identity patch: place this AFTER every episode outfit layer
-	# so vests, harnesses, and diving gear cannot cover the ROBLOX CHALLENGE PH mark.
-	# The raised navy patch keeps the logo readable against every episode palette.
-	var channel_patch_mat := _mat(Color(0.025, 0.055, 0.15), true)
-	var channel_patch_trim := _mat(Color(0.08, 0.92, 1.0), true)
-	_box(torso, "PermanentChannelIdentityPatch", Vector3(0.62, 0.34, 0.035), Vector3(0.0, 0.055, -0.355), channel_patch_trim)
-	_box(torso, "PermanentChannelIdentityFace", Vector3(0.59, 0.31, 0.025), Vector3(0.0, 0.055, -0.379), channel_patch_mat)
-	var permanent_channel_logo := Label3D.new()
-	permanent_channel_logo.name = "PermanentROBLOX_CHALLENGE_PH_ChestLogo"
-	permanent_channel_logo.text = "ROBLOX\\nCHALLENGE PH"
-	permanent_channel_logo.font_size = 34
-	permanent_channel_logo.pixel_size = 0.0020
-	permanent_channel_logo.modulate = Color(0.98, 0.99, 1.0)
-	permanent_channel_logo.outline_size = 4
-	permanent_channel_logo.outline_modulate = Color(0.02, 0.08, 0.18)
-	permanent_channel_logo.position = Vector3(0.0, 0.055, -0.398)
-	permanent_channel_logo.rotation.y = PI
-	permanent_channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	permanent_channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	torso.add_child(permanent_channel_logo)
+
+	# Complete articulated head-to-toe body: arms, hands, legs and shoes.
+	left_shoulder = _pivot(torso, "LeftShoulderPivot", Vector3(-0.52, 0.27, 0.0))
+	_box(left_shoulder, "LeftUpperArm", Vector3(0.25, 0.43, 0.30), Vector3(0.0, -0.22, 0.0), shirt)
+	left_elbow = _pivot(left_shoulder, "LeftElbowPivot", Vector3(0.0, -0.43, 0.0))
+	_box(left_elbow, "LeftForearm", Vector3(0.23, 0.37, 0.27), Vector3(0.0, -0.19, 0.0), skin)
+	_build_block_hand(left_elbow, "LeftHand", skin, -1.0)
+	right_shoulder = _pivot(torso, "RightShoulderPivot", Vector3(0.52, 0.27, 0.0))
+	_box(right_shoulder, "RightUpperArm", Vector3(0.25, 0.43, 0.30), Vector3(0.0, -0.22, 0.0), shirt)
+	right_elbow = _pivot(right_shoulder, "RightElbowPivot", Vector3(0.0, -0.43, 0.0))
+	_box(right_elbow, "RightForearm", Vector3(0.23, 0.37, 0.27), Vector3(0.0, -0.19, 0.0), skin)
+	_build_block_hand(right_elbow, "RightHand", skin, 1.0)
+	left_hip = _pivot(rig, "LeftHipPivot", Vector3(-0.22, 0.82, 0.0))
+	_box(left_hip, "LeftShortsLeg", Vector3(0.31, 0.34, 0.34), Vector3(0.0, -0.17, 0.0), shorts)
+	left_knee = _pivot(left_hip, "LeftKneePivot", Vector3(0.0, -0.34, 0.0))
+	_box(left_knee, "LeftLowerLeg", Vector3(0.27, 0.43, 0.29), Vector3(0.0, -0.215, 0.0), leg_skin)
+	_box(left_knee, "LeftShoeUpper", Vector3(0.34, 0.19, 0.48), Vector3(0.0, -0.47, -0.075), shoe_upper)
+	_box(left_knee, "LeftShoeSole", Vector3(0.36, 0.075, 0.50), Vector3(0.0, -0.585, -0.075), shoe_sole)
+	right_hip = _pivot(rig, "RightHipPivot", Vector3(0.22, 0.82, 0.0))
+	_box(right_hip, "RightShortsLeg", Vector3(0.31, 0.34, 0.34), Vector3(0.0, -0.17, 0.0), shorts)
+	right_knee = _pivot(right_hip, "RightKneePivot", Vector3(0.0, -0.34, 0.0))
+	_box(right_knee, "RightLowerLeg", Vector3(0.27, 0.43, 0.29), Vector3(0.0, -0.215, 0.0), leg_skin)
+	_box(right_knee, "RightShoeUpper", Vector3(0.34, 0.19, 0.48), Vector3(0.0, -0.47, -0.075), shoe_upper)
+	_box(right_knee, "RightShoeSole", Vector3(0.36, 0.075, 0.50), Vector3(0.0, -0.585, -0.075), shoe_sole)

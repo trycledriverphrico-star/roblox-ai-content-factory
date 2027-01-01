@@ -33,7 +33,12 @@ def test_sky_island_rescue_camera_frames_each_story_location():
     assert "var lift_anchor_y := route[5].y + 1.0" in source, "Camera anchor must stay fixed so lift ascent remains visible."
     assert "sky_focus.y = lift_anchor_y" in source
     assert "sky_focus = hero_focus.lerp(garden_focus, 0.72)" in source
-    assert "camera.fov = 56.0" in source
+    assert "camera.fov = 52.0" in source
+    assert "offset = Vector3(4.75, 3.6, -7.4)" in source
+    assert "offset = Vector3(4.9, 3.7, -6.8)" in source
+    assert "offset = Vector3(-4.9, 3.7, -6.7)" in source
+    assert "offset = Vector3(0.0, 5.6, -7.8)" in source
+    assert "offset = Vector3(6.5, 4.6, -8.2)" in source
 
 
 def test_sky_island_rescue_places_all_three_keys_on_collection_route():
@@ -238,14 +243,31 @@ def test_final_audio_qa_measures_decoded_aac_true_peak_and_fails_closed():
 def test_sky_island_rescue_uses_distinct_camera_angles_for_each_action():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert 'sky_focus = hero_focus.lerp(key_focus, 0.52)' in source
-    assert 'offset = Vector3(4.4, 3.2, -5.8)' in source
+    assert 'offset = Vector3(4.9, 3.7, -6.8)' in source
     assert 'sky_focus = hero_focus.lerp(console_focus, 0.62)' in source
-    assert 'offset = Vector3(-4.8, 3.4, -5.8)' in source
-    assert 'offset = Vector3(0.0, 6.0, -8.0)' in source
+    assert 'offset = Vector3(-4.9, 3.7, -6.7)' in source
+    assert 'offset = Vector3(0.0, 5.6, -7.8)' in source
     assert 'sky_focus = hero_focus.lerp(garden_focus, 0.72)' in source
-    assert 'offset = Vector3(7.0, 4.8, -8.4)' in source
+    assert 'offset = Vector3(6.5, 4.6, -8.2)' in source
 
 def test_godot_hero_factory_defines_every_builder_called_during_ready():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "func _build_lighting_and_camera() -> void:" in source
     assert "\t_build_lighting_and_camera()" in source
+
+
+
+def test_sky_island_hero_uses_locomotion_hops_and_compact_rcph_shirt_mark():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "var hop_phase := fposmod(progress * 3.0, 1.0)" in source
+    assert "sin(hop_phase * PI) * 0.46 * hop_envelope" in source
+    assert 'play_motion("run", stride_phase)' in source
+    assert "var action_window := progress >= 0.84 or riding_lift" in source
+    assert 'channel_logo.text = "RCPH"' in source
+    assert 'channel_logo.text = "ROBLOX\\nCHALLENGE PH"' not in source
+    assert 'PermanentROBLOX_CHALLENGE_PH_ChestLogo' not in source
+    assert 'PermanentChannelIdentityPatch' not in source
+    assert 'right_shoulder.rotation.x = -arm_swing' in source
+    assert 'torso.rotation.z += sin(stride_phase' not in source
+    assert 'head.rotation.y += sin(stride_phase' not in source
+    assert 'torso.rotation = Vector3.ZERO\n\thead.rotation = Vector3.ZERO' in source

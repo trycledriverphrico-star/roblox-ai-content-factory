@@ -119,6 +119,10 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertEqual(len(camera["shots"]), 5)
                 self.assertIn("full jump arc", camera["shots"][2]["direction"])
                 self.assertTrue((folder / "thumbnail" / "thumbnail_concept.svg").is_file())
+                self.assertTrue((folder / "thumbnail" / "thumbnail_preview.png").is_file())
+                from PIL import Image
+                with Image.open(folder / "thumbnail" / "thumbnail_preview.png") as thumbnail:
+                    self.assertEqual(thumbnail.size, (1280, 720))
                 self.assertTrue((folder / "thumbnail" / "thumbnail_spec.json").is_file())
                 self.assertEqual(states["release"]["status"], "pending")
                 self.assertTrue(manifest["release"]["approval_required"])
@@ -175,6 +179,17 @@ class CommandCenterTests(unittest.TestCase):
                 profile = json.loads((folder / "assets" / "godot_project" / "episode_hero_profile.json").read_text(encoding="utf-8"))
                 self.assertTrue(profile["constraints"]["episode_specific_design"])
                 self.assertTrue(profile["constraints"]["palette_only_variation_forbidden"])
+                self.assertTrue(profile["constraints"]["complete_head_to_toe_body_required"])
+                self.assertTrue(profile["constraints"]["large_eyes_required"])
+                self.assertTrue(profile["constraints"]["visible_nose_required"])
+                self.assertTrue(profile["constraints"]["visible_hands_and_feet_required"])
+                self.assertEqual(profile["design"]["eye_scale"], "large_phone_readable")
+                self.assertEqual(profile["design"]["nose"], "visible_projecting_3d_nose")
+                self.assertEqual(profile["design"]["mouth"], "visible_smile_with_teeth")
+                renderer = (folder / "assets" / "godot_project" / "hero_factory.gd").read_text(encoding="utf-8")
+                for required_part in ("LargeEyeWhite_", "LargeEyePupil_", "VisibleNose", "FriendlySmile", "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg", "LeftShoeSole", "RightShoeSole", '_build_block_hand(left_elbow, "LeftHand"', '_build_block_hand(right_elbow, "RightHand"'):
+                    self.assertIn(required_part, renderer)
+
                 self.assertEqual(profile["approval"]["channel_identity"], "positive_confident_smile_success_aura")
                 self.assertEqual(profile["profile_id"], f"episode_hero_{episode_id}")
                 self.assertIn(profile["design"]["hair_style"], {"short_spiky", "side_swept", "curly_top", "tall_quiff", "swept_back"})
@@ -200,6 +215,25 @@ class CommandCenterTests(unittest.TestCase):
                     create_episode("Bad duration", 300, ["youtube"], "English")
             finally:
                 cc.ROOT = old_root
+
+
+    def test_sky_fortress_thumbnail_uses_matching_world_art(self):
+        from factory.departments import run_thumbnail
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "story").mkdir()
+            (folder / "story" / "story.json").write_text(json.dumps({
+                "title": "THE LAST WIND BEACON: SKY ISLAND RESCUE",
+                "world_theme": "sky_fortress"
+            }), encoding="utf-8")
+            outputs = run_thumbnail(folder, {"episode_id": "SKY_TEST"})
+            svg = (folder / "thumbnail" / "thumbnail_concept.svg").read_text(encoding="utf-8")
+            spec = json.loads((folder / "thumbnail" / "thumbnail_spec.json").read_text(encoding="utf-8"))
+            self.assertIn("floating", spec["concept"])
+            self.assertIn("wind", svg.lower())
+            self.assertIn("SAVE THE SKY ISLAND", svg)
+            self.assertNotIn("lava", svg.lower())
+            self.assertIn("thumbnail/thumbnail_concept.svg", outputs)
 
 
 if __name__ == "__main__":

@@ -270,11 +270,11 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
     result["approval"] = {"scope": "episode_specific_original_design", "reuse_across_all_episodes": False,
                           "channel_identity": "positive_confident_smile_success_aura", "status": "draft_generated"}
     result["identity"] = {"display_name": name.replace("_", " ").title(), "style": "original_friendly_block_avatar",
-                          "face": "distinct_rounded_face_with_confident_open_smile_and_raised_brows",
+                          "face": "large_expressive_eyes_visible_nose_eyebrows_and_friendly_smile",
                           "hair": hair_style, "outfit": outfit}
     result["design"] = {"archetype": name, "hair_style": hair_style, "headwear": headwear,
                         "outfit_silhouette": outfit, "face_shape": [0.68 + (digest[1] % 4) * 0.035, 0.62, 0.56 + (digest[2] % 3) * 0.035],
-                        "geometry_variant": int(digest[3] % 5), "success_expression": "confident_open_smile"}
+                        "geometry_variant": int(digest[3] % 5), "success_expression": "confident_open_smile", "eye_scale": "large_phone_readable", "nose": "visible_projecting_3d_nose", "mouth": "visible_smile_with_teeth"}
     result["colors"]["shirt"] = shirt
     result["colors"]["hair"] = hair_color
     result["colors"]["pants"] = [0.035, 0.055, 0.13]
@@ -288,7 +288,7 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
     result["colors"]["skin"] = skin_tones[digest[6] % len(skin_tones)]
     result["dimensions"]["head"] = [0.62 + (digest[7] % 4) * 0.045, 0.58 + (digest[8] % 3) * 0.04, 0.54 + (digest[9] % 3) * 0.04]
     result["constraints"] = {"episode_specific_design": True, "palette_only_variation_forbidden": True,
-                             "preserve_positive_smile_and_channel_branding": True}
+                             "preserve_positive_smile_and_channel_branding": True, "complete_head_to_toe_body_required": True, "large_eyes_required": True, "visible_nose_required": True, "visible_hands_and_feet_required": True}
     return result
 
 
@@ -315,6 +315,16 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         raise RuntimeError("Approved hero profile is missing face, hair, or outfit identity.")
     if not all(key in required_colors for key in ("shirt", "skin", "pants", "hair", "face_details", "cyan_accent")):
         raise RuntimeError("Approved hero profile is missing required identity colors.")
+    required_face = hero_profile.get("design", {})
+    required_constraints = hero_profile.get("constraints", {})
+    if not all(required_constraints.get(key) is True for key in (
+        "complete_head_to_toe_body_required", "large_eyes_required",
+        "visible_nose_required", "visible_hands_and_feet_required"
+    )):
+        raise RuntimeError("Hero profile must require a complete, expressive, head-to-toe character.")
+    if not all(required_face.get(key) for key in ("eye_scale", "nose", "mouth")):
+        raise RuntimeError("Hero profile is missing large eyes, a visible nose, or a readable mouth.")
+
 
     target = folder / "assets" / "godot_project"
     if target.exists():
@@ -497,7 +507,7 @@ def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Create an editable SVG thumbnail concept, not a final platform export."""
+    """Create an editable SVG concept and a raster thumbnail draft for creator review."""
     import html
 
     story_path = folder / "story" / "story.json"
@@ -509,11 +519,50 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
     headline = "SAVE THE SKY ISLAND" if sky_fortress else "THE LAVA OBBY"
     subline = "FIND 3 WIND KEYS" if sky_fortress else "THE FINISH IS A TRAP?"
     safe_title = html.escape(title[:48])
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+    if sky_fortress:
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a36"/><stop offset="1" stop-color="#1766a5"/></linearGradient>
+  <linearGradient id="island" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f7ff"/><stop offset="1" stop-color="#394a86"/></linearGradient>
+  <linearGradient id="beacon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#31dfff"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1280" height="720" fill="url(#sky)"/>
+<g fill="#e8f8ff" opacity=".75">
+  <ellipse cx="160" cy="300" rx="120" ry="28"/><ellipse cx="230" cy="285" rx="70" ry="35"/>
+  <ellipse cx="1000" cy="240" rx="145" ry="32"/><ellipse cx="1090" cy="220" rx="82" ry="38"/>
+  <ellipse cx="760" cy="420" rx="100" ry="22"/>
+</g>
+<g filter="url(#glow)" stroke="#5de7ff" stroke-width="10" fill="none" opacity=".85">
+  <path d="M910 270 V145 Q910 105 950 105 H1060 Q1100 105 1100 145 V270"/>
+  <path d="M1005 105 V55 M980 80 L1005 55 L1030 80"/>
+</g>
+<path d="M250 430 L1040 365 L1190 445 L410 525Z" fill="url(#island)" stroke="#d9f8ff" stroke-width="8"/>
+<path d="M410 525 L1190 445 L1115 565 L485 645Z" fill="#26365f" stroke="#9feaff" stroke-width="6"/>
+<g fill="#31dfff" filter="url(#glow)">
+  <path d="M440 385 l28 -40 28 40 -28 40Z"/><path d="M620 365 l28 -40 28 40 -28 40Z"/><path d="M800 345 l28 -40 28 40 -28 40Z"/>
+</g>
+<g transform="translate(600 305)" stroke="#101a36" stroke-width="9" stroke-linejoin="round">
+  <rect x="-42" y="0" width="84" height="105" rx="12" fill="#26b7e8"/>
+  <rect x="-38" y="-67" width="76" height="70" rx="15" fill="#f0c7a2"/>
+  <path d="M-24 -42 h12 M12 -42 h12" stroke="#101a36" stroke-width="11"/>
+  <path d="M-42 20 L-83 85 M42 20 L83 85 M-20 105 L-35 170 M20 105 L35 170" fill="none" stroke-width="22"/>
+  <path d="M-48 25 L-67 82 M48 25 L67 82" fill="none" stroke="#ffd65a" stroke-width="15"/>
+</g>
+<g fill="#ffd65a" stroke="#fff4c2" stroke-width="5">
+  <path d="M740 270 l22 -30 22 30 -22 30Z"/><path d="M820 250 l22 -30 22 30 -22 30Z"/><path d="M900 230 l22 -30 22 30 -22 30Z"/>
+</g>
+<rect x="42" y="42" width="780" height="170" rx="26" fill="#101a36" opacity=".82"/>
+<text x="78" y="122" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="68" font-weight="900">{headline}</text>
+<text x="82" y="178" fill="#ffd65a" font-family="DejaVu Sans,Arial,sans-serif" font-size="38" font-weight="800">{subline}</text>
+<text x="52" y="690" fill="#ffffff" opacity=".85" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">ROBLOX CHALLENGE PH  •  PLAY • JUMP • WIN</text>
+</svg>
+"""
+    else:
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a36"/><stop offset="1" stop-color="#29102c"/></linearGradient>
-  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{"#6cecff" if sky_fortress else "#ffb21c"}"/><stop offset="1" stop-color="{"#263b91" if sky_fortress else "#e52d18"}"/></linearGradient>
-  <linearGradient id="gate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{"#e5fdff" if sky_fortress else "#fff8a8"}"/><stop offset="1" stop-color="{"#31dfff" if sky_fortress else "#ff8c24"}"/></linearGradient>
+  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb21c"/><stop offset="1" stop-color="#e52d18"/></linearGradient>
   <filter id="glow"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect width="1280" height="720" fill="url(#bg)"/>
@@ -529,27 +578,96 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
   <rect x="-26" y="-44" width="12" height="12" fill="#111827" stroke="none"/><rect x="14" y="-44" width="12" height="12" fill="#111827" stroke="none"/>
   <path d="M-48 20 L-90 85 M48 20 L90 85 M-24 112 L-40 185 M24 112 L40 185" fill="none" stroke-width="24"/>
 </g>
-<g filter="url(#glow)" fill="none" stroke="url(#gate)" stroke-width="22">
-  <path d="M1010 230 V100 Q1010 60 1050 60 H1170 Q1210 60 1210 100 V230"/>
-</g>
 <text x="72" y="115" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="76" font-weight="900">{headline}</text>
 <text x="76" y="175" fill="#ffd65a" font-family="DejaVu Sans,Arial,sans-serif" font-size="42" font-weight="800">{subline}</text>
 <text x="76" y="670" fill="#ffffff" opacity=".8" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">{safe_title}</text>
+<text x="52" y="710" fill="#ffffff" opacity=".9" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">ROBLOX CHALLENGE PH  •  PLAY • JUMP • WIN</text>
 </svg>
 """
     target = folder / "thumbnail" / "thumbnail_concept.svg"
     _write_text(target, svg)
+
+    # Pillow is a required project dependency, so every episode also receives
+    # a real 1280x720 raster draft instead of stopping at an SVG-only concept.
+    from PIL import Image, ImageDraw, ImageFont
+
+    raster = Image.new("RGB", (1280, 720))
+    draw = ImageDraw.Draw(raster)
+    top = (16, 26, 54) if sky_fortress else (16, 26, 54)
+    bottom = (23, 102, 165) if sky_fortress else (95, 24, 24)
+    for y in range(720):
+        t = y / 719
+        color = tuple(round(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
+        draw.line((0, y, 1280, y), fill=color)
+    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+    try:
+        font_large = ImageFont.truetype(font_path, 66)
+        font_medium = ImageFont.truetype(font_path, 38)
+        font_small = ImageFont.truetype(font_path, 22)
+    except OSError:
+        font_large = font_medium = font_small = ImageFont.load_default()
+
+    if sky_fortress:
+        cloud = (226, 247, 255)
+        for cx, cy, rx, ry in [(170, 310, 120, 28), (240, 292, 72, 36),
+                               (1030, 250, 145, 30), (1110, 228, 82, 38),
+                               (760, 420, 100, 22)]:
+            draw.ellipse((cx-rx, cy-ry, cx+rx, cy+ry), fill=cloud)
+        # Floating island and its dark underside.
+        draw.polygon([(250, 430), (1040, 365), (1190, 445), (410, 525)],
+                     fill=(196, 233, 249), outline=(220, 250, 255), width=8)
+        draw.polygon([(410, 525), (1190, 445), (1115, 565), (485, 645)],
+                     fill=(38, 54, 95), outline=(100, 220, 255), width=6)
+        # Beacon arch and glowing wind-key crystals.
+        draw.rounded_rectangle((910, 95, 1100, 275), radius=54,
+                               outline=(82, 226, 255), width=16)
+        draw.line((1005, 95, 1005, 48), fill=(255, 255, 255), width=10)
+        for x, y in [(468, 370), (648, 350), (828, 330), (762, 270), (842, 250), (922, 230)]:
+            draw.polygon([(x, y-34), (x+26, y), (x, y+34), (x-26, y)],
+                         fill=(49, 223, 255), outline=(225, 250, 255))
+        # Friendly block explorer silhouette.
+        draw.rounded_rectangle((555, 245, 645, 345), radius=12,
+                               fill=(38, 183, 232), outline=(16, 26, 54), width=8)
+        draw.rounded_rectangle((558, 168, 642, 250), radius=14,
+                               fill=(240, 199, 162), outline=(16, 26, 54), width=8)
+        draw.line((578, 208, 590, 208), fill=(16, 26, 54), width=9)
+        draw.line((610, 208, 622, 208), fill=(16, 26, 54), width=9)
+        draw.line((570, 275, 530, 340), fill=(255, 214, 90), width=20)
+        draw.line((630, 275, 670, 340), fill=(255, 214, 90), width=20)
+        draw.line((580, 345, 565, 415), fill=(16, 26, 54), width=22)
+        draw.line((620, 345, 635, 415), fill=(16, 26, 54), width=22)
+    else:
+        draw.polygon([(0, 520), (180, 470), (360, 540), (600, 510),
+                      (850, 550), (1080, 490), (1280, 520), (1280, 720), (0, 720)],
+                     fill=(230, 65, 28))
+        draw.line((0, 580, 1280, 560), fill=(255, 220, 90), width=12)
+        for x, y in [(100, 450), (400, 390), (700, 330), (980, 270)]:
+            draw.polygon([(x, y), (x+180, y-35), (x+260, y+5), (x+80, y+40)],
+                         fill=(96, 115, 143), outline=(213, 230, 255))
+        draw.rounded_rectangle((550, 240, 646, 350), radius=12,
+                               fill=(45, 156, 219), outline=(17, 24, 39), width=8)
+        draw.rounded_rectangle((556, 165, 640, 245), radius=14,
+                               fill=(242, 201, 165), outline=(17, 24, 39), width=8)
+
+    draw.rounded_rectangle((42, 36, 900, 145), radius=24, fill=(16, 26, 54))
+    draw.text((76, 42), headline, font=font_large, fill=(255, 255, 255))
+    draw.text((82, 108), subline, font=font_medium, fill=(255, 214, 90))
+    draw.text((52, 680), "ROBLOX CHALLENGE PH  •  PLAY • JUMP • WIN",
+              font=font_small, fill=(255, 255, 255))
+    raster_path = folder / "thumbnail" / "thumbnail_preview.png"
+    raster.save(raster_path, format="PNG", optimize=True)
+
     spec = {
         "episode_id": manifest.get("episode_id"),
         "concept": ("Original sky explorer above a floating island with a glowing wind beacon and three wind keys" if sky_fortress else "Original block hero above a glowing lava sea with a mysterious finish gate"),
         "headline": headline,
         "supporting_text": subline,
         "canvas": {"width": 1280, "height": 720, "aspect_ratio": "16:9"},
-        "export_required": "PNG or JPEG conversion and creator review before platform upload",
-        "limitation": "SVG concept draft only; not yet a final reviewed platform thumbnail.",
+        "export_required": "PNG preview is generated; creator review and approval are still required before platform upload",
+        "limitation": "PNG is an automated thumbnail draft, not a creator-approved final; inspect text fit, composition and platform crop before upload.",
     }
     _write_json(folder / "thumbnail" / "thumbnail_spec.json", spec)
-    return ["thumbnail/thumbnail_concept.svg", "thumbnail/thumbnail_spec.json"]
+    return ["thumbnail/thumbnail_concept.svg", "thumbnail/thumbnail_preview.png", "thumbnail/thumbnail_spec.json"]
 
 
 
@@ -1455,8 +1573,8 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
             **({"tags": list(copy["tags"])} if "tags" in copy else {}),
             "video_file": "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
             "caption_files": ["captions/captions.srt", "captions/captions.vtt"],
-            "thumbnail_draft": "thumbnail/thumbnail_concept.svg",
-            "thumbnail_warning": "SVG concept only; export and review a platform-ready image before posting.",
+            "thumbnail_draft": "thumbnail/thumbnail_preview.png",
+            "thumbnail_warning": "Automated PNG draft; creator must review and approve before posting.",
             "status": "MANUAL_ACTION_REQUIRED",
             "destination": None,
             "privacy": None,
@@ -1483,7 +1601,7 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
         f"Episode: {manifest.get('episode_id')}", "",
         "- [ ] Watch the complete MP4 and approve picture, motion, narration, and sound.",
         "- [ ] Review captions and timing against the actual narration.",
-        "- [ ] Export and approve a platform-ready thumbnail (the supplied SVG is a concept draft).",
+        "- [ ] Review and approve the generated 1280x720 PNG thumbnail; use the SVG as the editable concept source.",
         "- [ ] Check each platform's title, description, and hashtags.",
         "- [ ] Select the correct creator-owned account and destination.",
         "- [ ] Choose privacy and publish-now or an exact scheduled time/timezone.",

@@ -152,6 +152,25 @@ func _capture_sequence() -> void:
 			push_error("Timed episode caption never reached the HUD: %s" % expected_caption)
 			quit(1)
 			return
+	# The caption panel must disappear in timeline gaps and return with text.
+	var caption_panel := scene.get("hud_caption_panel") as ColorRect
+	if caption_panel == null:
+		push_error("Timed caption background panel is missing")
+		quit(1)
+		return
+	scene.set("elapsed", 6.0)
+	scene.call("_update_hud")
+	if caption_panel.visible or hud_caption.visible:
+		push_error("Empty caption panel/label remained visible between timed cues")
+		quit(1)
+		return
+	scene.set("elapsed", caption_midpoints[0])
+	scene.call("_update_hud")
+	if not caption_panel.visible or not hud_caption.visible:
+		push_error("Caption panel did not appear with an active timed cue")
+		quit(1)
+		return
+
 	print("PASS: Godot captured %d changing %dx%d viewport frames at %d FPS; verified %d timed HUD captions into %s" % [
 		frame_count, capture_size.x, capture_size.y, capture_fps, expected_captions.size(), output_dir
 	])

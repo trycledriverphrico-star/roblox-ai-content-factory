@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import Iterable
 
+from factory.worker_contract import COMMON_QUALITY_GATES, WORKSTATION_CONTRACT_VERSION
+
 
 WORKER_ROLES = [
     ("executive_producer", "Executive Producer / Task Planner", None, "PLANNED"),
@@ -51,6 +53,8 @@ def get_worker_registry(registered_handlers: Iterable[str] = ()) -> list[dict[st
             "role_id": role_id,
             "name": name,
             "task_id": task_id,
+            "contract_version": WORKSTATION_CONTRACT_VERSION,
+            "required_quality_gates": list(COMMON_QUALITY_GATES),
             "status": status,
             "note": "Shared department capability; dedicated specialist handler and evidence are not yet separated."
             if status == "PARTIAL" else "Dedicated implementation not yet verified.",

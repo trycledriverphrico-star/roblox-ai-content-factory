@@ -2,9 +2,9 @@ name: Episode End-to-End
 
 on:
   push:
-    branches: [main, "feature/**", "governance/**"]
+    branches: [main, "feature/**", "governance/**", "automation/**"]
   pull_request:
-    branches: [main]
+    branches: [main, "governance/fix-sky-island-rescue-beat-choreography"]
   workflow_dispatch:
 
 # Avoid duplicate end-to-end runs for the same branch; cancel superseded work.
@@ -34,7 +34,7 @@ jobs:
         run: |
           python -m pip install -e .
       - name: Create a test episode
-        run: python -m factory create --episode "CI End-to-End Obby" --duration 48 --platforms youtube
+        run: python -m factory create --episode "CI End-to-End Obby" --duration 48 --platforms youtube facebook tiktok
       - name: Run all registered production departments with stable software renderer
         env:
           FACTORY_RENDER_ENGINE: software
@@ -49,14 +49,27 @@ jobs:
           assert episodes, "Episode workspace was not created"
           folder = episodes[-1]
           manifest = json.loads((folder / "episode.json").read_text())
+          gate_path = folder / "qa/artifact_gate_report.json"
+          if gate_path.is_file():
+              gate = json.loads(gate_path.read_text())
+              failed = [item for item in gate.get("checks", []) if not item.get("passed")]
+              print("ARTIFACT_GATE_DIAGNOSTICS:", json.dumps({"status": gate.get("status"), "failed_checks": failed}, indent=2))
           qa = json.loads((folder / "qa/qa_report.json").read_text())
           render = json.loads((folder / "renders/render_manifest.json").read_text())
           voice = json.loads((folder / "voice/voice_manifest.json").read_text())
           release = json.loads((folder / "release/release_package.json").read_text())
           analytics = json.loads((folder / "analytics/analytics_template.json").read_text())
           video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
+          thumbnail = folder / "thumbnail/thumbnail_preview.png"
+          from PIL import Image
+          assert thumbnail.is_file() and thumbnail.stat().st_size > 1000
+          with Image.open(thumbnail) as image:
+              assert image.size == (1280, 720), image.size
+          assert release["platforms"]["youtube"]["thumbnail_draft"] == "thumbnail/thumbnail_preview.png"
 
           assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
+          assert manifest["artifact_gate"]["technical_verified"] is True, manifest.get("artifact_gate")
+          assert (folder / "qa/artifact_gate_report.json").is_file()
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
           assert qa["technical_status"] == "PASSED", qa
@@ -76,11 +89,29 @@ jobs:
           PY
 
 
+      - name: Preserve failed E2E workspace diagnostics (not a release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: E2E DIAGNOSTICS - DRAFT ONLY - NOT RELEASE
+          path: |
+            episodes/E*/episode.json
+            episodes/E*/qa/artifact_gate_report.json
+            episodes/E*/qa/qa_report.json
+            episodes/E*/release/release_package.json
+            episodes/E*/logs/command-center.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # Heavy Godot rendering is handled by the dedicated Episode 3 workflow on pushes.
   # Keep this end-to-end Godot render available for explicit manual validation only,
   # avoiding two expensive full renders competing on the same workstation/runner cycle.
   godot-render-e2e:
     if: github.actor == 'trycledriverphrico-star' && github.event_name == 'workflow_dispatch'
+    # Share the same single heavy-render slot as the dedicated Episode 3 workflow.
+    concurrency:
+      group: godot-heavy-render-${{ github.repository }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -95,6 +126,13 @@ jobs:
           version: 4.8.0
           use-dotnet: false
           include-templates: false
+      - name: Prepare Godot import cache directory
+        run: mkdir -p godot/hero_factory_prototype/.godot/imported
+      - name: Restore Godot import cache
+        uses: actions/cache@v4
+        with:
+          path: godot/hero_factory_prototype/.godot/imported
+          key: godot-import-${{ runner.os }}-4.8-${{ hashFiles('godot/hero_factory_prototype/**/*') }}
       - name: Install virtual display and media tools
         run: |
           sudo apt-get update
@@ -105,7 +143,7 @@ jobs:
       - name: Import reusable Godot prototype
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Create the researched Sky Island Rescue episode
-        run: python -m factory create --episode "THE LAST WIND BEACON SKY ISLAND RESCUE" --duration 48 --platforms youtube
+        run: python -m factory create --episode "THE LAST WIND BEACON SKY ISLAND RESCUE" --duration 48 --platforms youtube facebook tiktok
       - name: Render all departments using captured Godot viewport frames
         env:
           FACTORY_RENDER_ENGINE: godot
@@ -164,6 +202,14 @@ jobs:
           assert hero_profile["approval"]["channel_identity"] == "positive_confident_smile_success_aura"
           assert hero_profile["constraints"]["episode_specific_design"] is True
           assert hero_profile["constraints"]["palette_only_variation_forbidden"] is True
+          assert hero_profile["constraints"]["complete_head_to_toe_body_required"] is True
+          assert hero_profile["constraints"]["large_eyes_required"] is True
+          assert hero_profile["constraints"]["visible_nose_required"] is True
+          assert hero_profile["constraints"]["visible_hands_and_feet_required"] is True
+          assert hero_profile["design"]["eye_scale"] == "large_phone_readable"
+          for required_geometry in ["LargeEyeWhite_", "LargeEyePupil_", "VisibleNose", "FriendlySmile", "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg", "LeftShoeSole", "RightShoeSole", '_build_block_hand(left_elbow, "LeftHand"', '_build_block_hand(right_elbow, "RightHand"']:
+              assert required_geometry in hero_source, f"Hero is missing required visible geometry: {required_geometry}"
+
           assert hero_instance["profile_id"] == hero_profile["profile_id"]
           assert hero_instance["generation"] == "fresh_episode_specific_procedural_3d_design"
           assert hero_instance["reuse_previous_render"] is False

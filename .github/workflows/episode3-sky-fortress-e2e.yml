@@ -1,13 +1,14 @@
 name: Episode 3 Sky Fortress Draft Render
 
 on:
-  push:
-    branches: ["qa/**", "governance/**"]
   pull_request:
-    branches: ["feature/**", "qa/**", "governance/universal-project-workflow"]
+    branches: ["feature/**", "qa/**", "governance/universal-project-workflow", "governance/fix-sky-island-rescue-beat-choreography"]
+  push:
+    branches: ["automation/**"]
   workflow_dispatch:
 
-# Push and pull_request events for the same PR head share one render slot.
+# New PR revisions must supersede stale queued/running workflow attempts;
+# the job-level repository-wide group below still serializes heavy Godot renders.
 concurrency:
   group: episode3-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
@@ -18,6 +19,11 @@ permissions:
 jobs:
   sky-fortress-draft-render:
     if: github.actor == 'trycledriverphrico-star'
+    # One repository-wide slot for expensive Godot production renders.
+    # Keep one heavy-render slot, but let the newest validated commit replace stale queued/stuck work.
+    concurrency:
+      group: godot-heavy-render-${{ github.repository }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -32,15 +38,55 @@ jobs:
           version: 4.8.0
           use-dotnet: false
           include-templates: false
-      - name: Install media and virtual-display tools
+      - name: Prepare Godot import cache directory
+        run: mkdir -p godot/hero_factory_prototype/.godot/imported
+      - name: Restore Godot import cache
+        uses: actions/cache@v4
+        with:
+          path: godot/hero_factory_prototype/.godot/imported
+          key: godot-import-${{ runner.os }}-4.8-${{ hashFiles('godot/hero_factory_prototype/**/*') }}
+      - name: Install media and virtual-display tools (bounded retries)
+        timeout-minutes: 10
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core xvfb libgl1-mesa-dri
+          set -Eeuo pipefail
+          export NEEDRESTART_MODE=a
+          install_with_retry() {
+            local attempt=1
+            local max_attempts=3
+            until sudo timeout --signal=TERM --kill-after=20s 240s apt-get "$@"; do
+              if (( attempt >= max_attempts )); then
+                echo "::error::apt-get $* failed after ${max_attempts} bounded attempts"
+                return 1
+              fi
+              echo "::warning::apt-get $* failed (attempt ${attempt}/${max_attempts}); repairing package indexes and retrying"
+              sudo timeout --signal=TERM --kill-after=20s 120s apt-get clean || true
+              sudo timeout --signal=TERM --kill-after=20s 180s apt-get update || true
+              sleep "$((attempt * 5))"
+              ((attempt+=1))
+            done
+          }
+          missing=()
+          command -v ffmpeg >/dev/null 2>&1 || missing+=(ffmpeg)
+          command -v xvfb-run >/dev/null 2>&1 || missing+=(xvfb)
+          dpkg-query -W -f='${Status}' fonts-dejavu-core 2>/dev/null | grep -q 'install ok installed' || missing+=(fonts-dejavu-core)
+          dpkg-query -W -f='${Status}' libgl1-mesa-dri 2>/dev/null | grep -q 'install ok installed' || missing+=(libgl1-mesa-dri)
+          if (( ${#missing[@]} )); then
+            echo "Missing runner dependencies: ${missing[*]}"
+            install_with_retry update
+            install_with_retry install -y --no-install-recommends "${missing[@]}"
+          else
+            echo "PASS: required media, font, and virtual-display dependencies are already installed; skipping apt"
+          fi
+          ffmpeg -version | head -n 1
+          xvfb-run --help >/dev/null
+          echo "PASS: media and virtual-display dependencies verified"
       - name: Install project
         run: |
           python -m pip install -e .
       - name: Create Episode 3 workspace
-        run: python -m factory create --episode "Sky Fortress Wind Citadel" --duration 48 --platforms youtube facebook tiktok
+        run: python -m factory create --episode "Sky Fortress Wind Citadel" --duration 48 --platforms youtube facebook tiktok facebook tiktok
       - name: Set explicit Episode 3 identity and world theme
         run: |
           python - <<'PY'
@@ -54,6 +100,15 @@ jobs:
           manifest = json.loads(manifest_path.read_text())
           manifest["episode_number"] = 3
           manifest["title"] = "Sky Fortress: Wind Citadel"
+          # Keep the episode-level lock and all worker action cards synchronized.
+          from factory.content_direction import build_action_card, MASTERPLAN_ID, MASTERPLAN_PATH
+          for task in manifest["tasks"]:
+              task["action_card"] = build_action_card(task["id"], manifest["title"], manifest["brief"])
+          manifest["content_direction"] = {
+              "master_plan_id": MASTERPLAN_ID, "master_plan_path": MASTERPLAN_PATH,
+              "status": "LOCKED", "episode_title": manifest["title"],
+              "worker_action_cards": {task["id"]: task["action_card"] for task in manifest["tasks"]},
+          }
           manifest["world_theme"] = "sky_fortress"
           manifest["brief"]["episode_number"] = 3
           manifest["brief"]["world_theme"] = "sky_fortress"
@@ -71,6 +126,63 @@ jobs:
           FACTORY_RENDER_ENGINE: godot
           FACTORY_REQUIRE_APPROVED_HERO: "1"
         run: python -m factory run --max-tasks 12
+      - name: Verify source audio tracks and fully decode final mix
+        run: |
+          python - <<'PY'
+          import json
+          import math
+          import re
+          import subprocess
+          from pathlib import Path
+
+          folders = sorted(Path("episodes").glob("E*_sky_fortress_wind_citadel"))
+          assert folders, "Episode 3 workspace is missing"
+          folder = folders[-1]
+          video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
+          required = [
+              folder / "voice/narration.wav",
+              folder / "audio/music_bed.wav",
+              folder / "audio/jump_and_reveal_sfx.wav",
+          ]
+          scene_voice = sorted((folder / "voice").glob("scene_*.wav"))
+          assert scene_voice, "No per-scene narration WAV files were produced"
+          tracks = required + scene_voice
+
+          def probe_audio(path):
+              result = subprocess.run(
+                  ["ffprobe", "-v", "error", "-select_streams", "a:0",
+                   "-show_entries", "stream=codec_name,sample_rate,channels,duration",
+                   "-of", "json", str(path)],
+                  check=True, capture_output=True, text=True,
+              )
+              streams = json.loads(result.stdout).get("streams", [])
+              assert streams, f"No decodable audio stream: {path}"
+              stream = streams[0]
+              duration = float(stream.get("duration") or 0)
+              assert duration > 0, f"Audio duration is zero: {path}"
+              volume = subprocess.run(
+                  ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "volumedetect",
+                   "-f", "null", "-"],
+                  check=True, capture_output=True, text=True,
+              )
+              match = re.search(r"mean_volume:\s*(-?inf|-?[0-9.]+) dB", volume.stderr)
+              assert match and match.group(1) != "-inf", f"Silent or unmeasurable audio: {path}"
+              print(f"PASS audio {path.name}: {duration:.2f}s, {stream.get('codec_name')}, "
+                    f"{stream.get('sample_rate')}Hz, {stream.get('channels')}ch, "
+                    f"mean={match.group(1)}dB")
+
+          for track in tracks:
+              assert track.is_file() and track.stat().st_size > 1000, f"Missing/empty source track: {track}"
+              probe_audio(track)
+
+          # Full container decode catches damaged packets in either video or audio.
+          subprocess.run(
+              ["ffmpeg", "-v", "error", "-i", str(video), "-f", "null", "-"],
+              check=True, capture_output=True, text=True,
+          )
+          probe_audio(video)
+          print("PASS: source narration/music/SFX and final MP4 audio are non-silent and decodable")
+          PY
       - name: Verify rendered Episode 3 package and fail-closed release state
         run: |
           python - <<'PY'
@@ -86,7 +198,20 @@ jobs:
           voice = json.loads((folder / "voice/voice_manifest.json").read_text())
           captions = json.loads((folder / "captions/caption_manifest.json").read_text())
           assets = json.loads((folder / "assets/asset_manifest.json").read_text())
+          package = json.loads((folder / "release/release_package.json").read_text())
+          visual = json.loads((folder / "qa/visual_identity_comparison.json").read_text())
+          thumbnail = folder / "thumbnail/thumbnail_preview.png"
+          from PIL import Image
+          assert thumbnail.is_file() and thumbnail.stat().st_size > 1000
+          with Image.open(thumbnail) as image:
+              assert image.size == (1280, 720), image.size
+          assert package["platforms"]["youtube"]["thumbnail_draft"] == "thumbnail/thumbnail_preview.png"
+          distances = [int(sample["hamming_distance"]) for sample in visual["samples"]]
+          assert distances and all(0 <= distance <= 64 for distance in distances), (
+              "Visual QA emitted invalid 64-bit Hamming distances; fail closed: " + str(distances)
+          )
           hero = json.loads((folder / "assets/godot_project/episode_hero_profile.json").read_text())
+          hero_source = (folder / "assets/godot_project/hero_factory.gd").read_text(encoding="utf-8")
           world = json.loads((folder / "assets/godot_project/episode_world_profile.json").read_text())
           video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
 
@@ -98,6 +223,14 @@ jobs:
           assert hero["approval"]["scope"] == "episode_specific_original_design"
           assert hero["constraints"]["episode_specific_design"] is True
           assert hero["constraints"]["palette_only_variation_forbidden"] is True
+          assert hero["constraints"]["complete_head_to_toe_body_required"] is True
+          assert hero["constraints"]["large_eyes_required"] is True
+          assert hero["constraints"]["visible_nose_required"] is True
+          assert hero["constraints"]["visible_hands_and_feet_required"] is True
+          assert hero["design"]["eye_scale"] == "large_phone_readable"
+          for required_geometry in ["LargeEyeWhite_", "LargeEyePupil_", "VisibleNose", "FriendlySmile", "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg", "LeftShoeSole", "RightShoeSole", '_build_block_hand(left_elbow, "LeftHand"', '_build_block_hand(right_elbow, "RightHand"']:
+              assert required_geometry in hero_source, f"Hero is missing required visible geometry: {required_geometry}"
+
           assert hero["design"]["hair_style"] and hero["design"]["outfit_silhouette"]
           assert assets["environment"]["type"] == "sky_fortress"
           assert render["duration_seconds"] == 48
@@ -172,6 +305,7 @@ jobs:
             episodes/E*_sky_fortress_wind_citadel/release/release_package.json
             episodes/E*_sky_fortress_wind_citadel/release/CREATOR_REVIEW_CHECKLIST.md
             episodes/E*_sky_fortress_wind_citadel/thumbnail/thumbnail_concept.svg
+            episodes/E*_sky_fortress_wind_citadel/thumbnail/thumbnail_preview.png
             episodes/E*_sky_fortress_wind_citadel/thumbnail/thumbnail_spec.json
             episodes/E*_sky_fortress_wind_citadel/qa/qa_report.json
             episodes/E*_sky_fortress_wind_citadel/qa/qa_report.md

@@ -1387,3 +1387,242 @@ Status remains `DRAFT_ONLY / NOT_PUBLISHED / NOT_CREATOR_APPROVED`. No merge, up
 
 ### Next corrective work item
 GitHub Issue [#8 — Episode 3 Sky Fortress: improve environmental depth and visual richness](https://github.com/trycledriverphrico-star/roblox-ai-content-factory/issues/8) records the remaining visual polish task: layered clouds, stronger distant fortress silhouettes, atmospheric depth, multi-scene visibility, and automated camera-clearance regressions. This is a blocking visual-quality task before creator-ready handoff. Do not weaken the no-obstruction checks or release boundary.
+
+
+## 12. Workstation reliability upgrade — 2027-01-01
+
+This update is synchronized with the Automated Content Workstation Blueprint in Section 10. It records the reliability corrections applied to the fast-path CI implementation; it does not authorize merging, publishing, scheduling, or episode release.
+
+### 12.1 Workflow trigger correctness
+- Removed the broad `.github/workflows/**` path-ignore filters from the Tests, Episode End-to-End, and Episode 3 Sky Fortress workflows.
+- Reason: workflow-only changes must trigger validation. Ignoring workflow files could allow a CI configuration change to bypass the very checks intended to validate it.
+- The workflows remain scoped to their existing branch/event filters and owner-only actor conditions. Heavy Godot rendering remains serialized in the shared repository-wide concurrency group.
+
+### 12.2 Cache reliability
+- Removed the apt archive cache step from both heavy Godot workflows because the cache action could not reliably save the root-owned `/var/cache/apt/archives` directory; this produced non-fatal permission warnings and wasted cache work.
+- Added an explicit creation step for `godot/hero_factory_prototype/.godot/imported` before cache restore so the cache path exists consistently, including on a cold first run.
+- pip caching remains enabled through setup-python. Godot import caching remains enabled and must be confirmed by restore/save evidence on the next run.
+
+### 12.3 Validation and acceptance policy
+- Every workflow configuration change must itself trigger CI; verify the exact new PR head, not an earlier commit.
+- Record cache restore/save outcomes separately from workflow success. Do not claim a cache hit until logs confirm it.
+- A successful software-render E2E run is not a substitute for the dedicated Godot render; a successful Godot render is not a substitute for full MP4 playback, visual review, and human listening.
+- Worker registry roles remain PARTIAL or PLANNED unless dedicated handlers and evidence exist. Do not inflate capability status to ACTIVE based on documentation alone.
+- Continue to require human checks for hero/world originality, action readability, camera clearance, caption timing/readability, narration intelligibility, music/SFX balance, watermark/branding, and finished thumbnail assets.
+
+### 12.4 Current change and release boundary
+- Implementation branch: `automation/fast-path-single-render-slot`; PR #11 remains DRAFT and OPEN.
+- Updated workflow files: `.github/workflows/episode3-sky-fortress-e2e.yml`, `.github/workflows/episode-e2e.yml`, and `.github/workflows/tests.yml`.
+- This document is updated alongside those workflow changes so the blueprint and master plan stay synchronized.
+- Next acceptance gate: confirm the three workflows run automatically on the new exact PR head, inspect their logs for clean cache behavior, then retrieve and inspect the newly generated draft MP4/contact sheet and audio. If a workflow fails, fix and rerun before advancing.
+- All episode artifacts remain `DRAFT_ONLY / NOT_PUBLISHED`. Creator approval remains separate and mandatory. No merge, public upload, scheduling, or release is authorized by CI success.
+
+
+## 13. Thumbnail concept regression repair — 2027-01-01
+
+The production department's Sky Fortress thumbnail concept was visually inconsistent with the episode: its prior abstract composition retained lava-style art. Updated the Sky Fortress branch to depict the floating island, clouds, wind beacon and three wind keys. Added a regression test to ensure this theme does not regress to lava imagery. The generated asset remains an editable SVG concept only; raster export, platform preview and creator approval remain required. This change is draft-only and does not change the release gate.
+
+
+## 14. Thumbnail raster output — 2027-01-01
+
+Extended thumbnail generation to create a real 1280x720 PNG draft alongside the editable SVG concept, using the project's existing Pillow dependency. Platform metadata now points to the PNG draft, and automated tests assert the raster file and dimensions. Human review remains required for visual quality, legibility, brand consistency and platform crop. The draft remains NOT_PUBLISHED.
+
+
+## 15. Thumbnail package integration check — 2027-01-01
+
+Added acceptance assertions to both the software-render E2E workflow and dedicated Godot render workflow: the PNG thumbnail draft must exist, decode successfully, be exactly 1280x720, and be referenced by the YouTube release-package draft. These assertions verify integration and file correctness, not subjective design quality. The creator review gate remains mandatory.
+
+
+## Workstation dependency-install resilience — 2027-01-01
+
+The dedicated Godot render's media-tool installation step became the active CI bottleneck. The workflow now gives dependency installation a 10-minute step ceiling, wraps each apt operation in a hard timeout, retries up to three times, cleans package state between retries, uses noninteractive/no-recommends installation, and verifies ffmpeg plus xvfb before rendering. Exhausted retries fail closed with an actionable CI error rather than occupying the single heavy-render slot indefinitely. The repository-wide Godot concurrency lock is unchanged. This is a preventive workflow correction; it cannot terminate a runner already stuck on an older commit. Re-run only after the existing heavy-render slot is released.
+
+## Workstation render-slot recovery — 2027-01-01
+- Keep expensive Godot rendering serialized through the repository-wide `godot-heavy-render` concurrency group.
+- Set `cancel-in-progress: true` for that heavy-render group so a newer validated commit supersedes stale queued or stalled render work instead of waiting indefinitely behind it.
+- This is latest-only render orchestration, not parallel rendering: one heavy-render slot remains active at a time.
+- The Episode 3 workflow's media dependency installation uses a 10-minute step timeout, hard command timeouts, and up to three bounded apt attempts; the render job retains its overall timeout.
+- Re-run unit tests and software end-to-end validation after workflow changes. The final Godot MP4, source audio, captions, thumbnail, contact sheet, and fail-closed release manifest still require artifact inspection and creator review.
+- All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; this change does not authorize merge, upload, scheduling, publishing, or release.
+
+## Draft artifact completeness correction — 2027-01-01
+- The Episode 3 render workflow now includes `thumbnail/thumbnail_preview.png` in the uploaded draft evidence artifact, alongside the editable SVG concept and thumbnail specification.
+- The render-time QA already verifies that the PNG exists, is decodable, and is exactly 1280×720; the artifact upload must preserve that verified file so the creator can inspect it.
+- A successful render is not considered a complete downloadable review package unless the MP4, narration/music/SFX, captions, QA evidence, contact sheet, release manifest, and generated PNG thumbnail are all present in the artifact.
+- Keep `DRAFT_ONLY / NOT_PUBLISHED`; human playback, thumbnail review, and creator approval remain required. No merge, upload to social platforms, scheduling, publishing, or release is authorized.
+
+## Godot render trigger deduplication — 2027-01-01
+- The dedicated Episode 3 Godot render is triggered by pull-request updates and explicit workflow dispatch, not by both branch pushes and pull-request synchronization for the same commit.
+- This avoids duplicate same-head runs competing in the single `godot-heavy-render` concurrency group and cancelling one another before a runner starts.
+- The repository-wide heavy-render slot remains serialized and latest-commit-only; unit tests and lightweight software E2E checks continue on their normal CI triggers.
+- A new dedicated render is required after this orchestration correction to verify the PNG thumbnail is present in the downloaded artifact. Keep all outputs `DRAFT_ONLY / NOT_PUBLISHED` pending human review and creator approval.
+
+## 36. Complete expressive head-to-toe character correction (2027-01-01)
+
+- Face: large readable eyes with pupils, a distinct 3D nose, expressive eyebrows, and a clear friendly mouth/smile, readable at phone size.
+- Full body: head, torso, both upper/lower arms, hands, both upper/lower legs, and shoes as actual geometry.
+- Camera: full-body shots keep the head and both shoes in the portrait frame; close-ups only when the scene plan requests them.
+- Profile validation, unit tests and both E2E workflows assert the geometry contract. Human inspection of the new render remains mandatory.
+- Preserve approved ROBLOX CHALLENGE PH identity. Remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 37. Episode 3 render evidence and visual review boundary (2027-01-01)
+
+- Successful render run at commit `8e6497e1f8418e4523f63647eb0b4a60aec3620a`; draft artifact downloaded and inspected.
+- Actual MP4 verified at 48 seconds, 720x1280, 30 fps, H.264/AAC. Narration, music bed, jump/reveal SFX, timed SRT/VTT captions, thumbnail PNG and contact sheet are packaged. Technical QA passed its automated checks.
+- Spot-check: a close/medium frame shows the eyes, nose and mouth; other frames show rear-facing poses and some foreground overlap. This does not prove all shots keep the face and full body clearly visible. Full playback and creator visual review remain required; improve shot framing only if that review confirms a material obstruction or crop.
+- The artifact remains `DRAFT_ONLY / NOT_PUBLISHED`; technical success is not creator approval or permission to publish.
+
+
+## 38. Sky Fortress camera scale refinement (2027-01-01)
+
+- Contact-sheet review identified undersized hero framing in several shots, limiting facial readability on phones.
+- Camera offsets across the five Sky Fortress beats were tightened by approximately 18–20%, and FOV reduced from 60° to 52°. The shot-specific focus remains biased toward the active story prop.
+- A fresh render must prove full head-to-shoes visibility, clear face when front-facing, and no new prop occlusion. Do not treat this code change or automated CI as visual approval.
+- Maintain `DRAFT_ONLY / NOT_PUBLISHED` pending creator review.
+
+
+### Sky Fortress camera regression-test synchronization — 2027-01-01
+
+- Reconciled the camera regression assertions with the implemented five-shot portrait camera: FOV 52° and the current scene-specific offsets. The previous assertions still expected the superseded 56° FOV and older offsets, which could falsely fail CI after the framing refinement.
+- This is a test/documentation synchronization only; it does not certify the new render visually. Re-render and inspect all shots for head-to-shoes visibility, story-prop context, and foreground obstruction.
+- Keep the output `DRAFT_ONLY / NOT_PUBLISHED`; creator review remains mandatory.
+
+
+### Latest camera regression verification and render-slot recovery — 2027-01-01
+
+- Commit `3ac92893aa5dd36e4f37b15cb9bb82e02d257a5f` passed the full Python unit-test workflow and the Episode End-to-End workflow, including production-department execution and creator-review/release-safeguard verification.
+- The dedicated Episode 3 Godot render workflow is queued behind an older runner stalled during bounded media/virtual-display dependency installation. The new render remains unverified; do not infer visual success from unit or pipeline tests.
+- The next render-triggering PR update supersedes the stale render attempt through the existing single-slot `cancel-in-progress` policy, so the newest source can use the slot without running parallel heavy renders.
+- Maintain `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload to public platforms, schedule, or release without creator approval.
+
+
+### Godot render queue deadlock correction — 2027-01-01
+
+- Fixed the workflow-level concurrency gate: same-PR revisions now use `cancel-in-progress: true`, allowing the latest PR revision to supersede stale queued or running attempts.
+- Retained the job-level repository-wide `godot-heavy-render-${{ github.repository }}` concurrency group with `cancel-in-progress: true`, so expensive Godot renders remain single-slot and newest-revision-wins.
+- Root cause: workflow-level `cancel-in-progress: false` prevented newer workflow runs from reaching the job-level replacement gate, leaving the old dependency-install attempt holding the render slot.
+- Validate that the stale run is cancelled and the latest commit enters the render job. A new MP4 and visual inspection are still required before calling Episode 3 complete.
+- Keep `DRAFT_ONLY / NOT_PUBLISHED`; no merge or public release without creator approval.
+
+
+### Render dependency preflight fast path — 2027-01-01
+
+- Added runner preflight checks for `ffmpeg`, `xvfb-run`, `fonts-dejavu-core`, and `libgl1-mesa-dri` before invoking apt.
+- When the GitHub-hosted runner already contains the required packages, the workflow skips `apt-get update/install` entirely; apt retries remain bounded and run only for missing dependencies.
+- This avoids unnecessary package-index/network work on pre-provisioned runners while preserving explicit post-install verification and the single heavy-render slot.
+- Validate with the next Episode 3 render. Do not treat dependency preflight or CI success as visual approval; keep `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## 38. Latest render evidence and visual QA follow-up — 2027-01-01
+- Latest revision `4da27dbf6c11d4b84cb987f981ab9ba3883735a6` passed Unit Tests, Episode End-to-End, and dedicated Episode 3 Sky Fortress render (run `53119258701`). Artifact `18392454366`, episode `E20270101_092811_1109`.
+- Verified MP4: H.264/AAC, 720×1280, 30 fps, 48 seconds, 9,172,797 bytes; full decode and automated audio/caption/package checks passed. Narration is Microsoft Edge neural TTS `en-US-AriaNeural`; music and synthesized SFX are included. Listening review remains open.
+- Ten English caption cues are supplied in SRT/VTT. Platform metadata drafts and fail-closed `DRAFT_ONLY / NOT_PUBLISHED` state are present.
+- Sampled contact sheet shows five distinct sky-island story beats with hero, wind keys, console, lift, and garden reveal. Do not infer full-motion quality or semantic originality from a contact sheet.
+- **Required improvement:** thumbnail text overlaps/obscures the hero head/face; thumbnail must be recomposed to show a readable expressive face and full character silhouette, with text inside safe margins. Add a thumbnail regression test and keep this as a release blocker until verified.
+- Human review still required for complete playback, motion continuity, semantic originality, narration pronunciation, music/SFX balance, captions, platform metadata, watermark/branding, and creator approval. No publication or release.
+\n\n## 39. Central worker contract and shared quality gates (2027-01-01)\n\n- A single versioned contract now governs worker result envelopes and common quality gates in `factory/worker_contract.py`.\n- The worker registry exposes the shared contract version and gates; preflight validates supplied result envelopes and rejects mismatched identity/version, invalid states, missing outputs/evidence, or empty passed results.\n- Routine quality-policy changes should be made in the central contract and regression suite, not separately in each worker. Specialist workers retain only task-specific implementation and evidence responsibilities.\n- Existing tasks can migrate incrementally; new integrations must emit the standard envelope. This is not a claim that all worker roles are fully implemented.\n- Preserve `DRAFT_ONLY / NOT_PUBLISHED`, separate creator approval, and no merge/publication/release without explicit authorization.\n
+
+## Unified control-plane regression, integration, artifact and release gate — 2027-01-01
+
+- **Root cause:** the first shared worker contract was advisory: new manifests still used schema v1, runtime did not emit standard worker-result envelopes, and successful task completion advanced directly to creator review without a central package-level verification report. Thumbnail raster text panel also overlapped the hero head/face.
+- **Fix:** new episodes now declare schema v2 and an enforced workstation contract; every task receives a stable worker_id; runtime emits a versioned result envelope with output paths and SHA-256 evidence. Preflight rejects contracted passed tasks without a valid envelope. Legacy schema-v1 workspaces remain compatible.
+- **Central artifact gate:** validates required MP4/caption/thumbnail/manifest/package files, QA report and every QA check, episode identity, 1280x720 readable PNG, platform metadata/hashtags/YouTube tags, manual-only destinations, and immutable DRAFT_ONLY / NOT_PUBLISHED plus creator approval. Failure blocks the workspace; pass only moves to AWAITING_CREATOR_REVIEW and never publishes.
+- **Thumbnail root cause/fix:** raster title panel previously extended to y=215 and obscured the character head; panel is shortened to y=145, above the hero head. Add/retain a regression assertion and inspect the generated image.
+- **Change-impact policy:** changes to contract, manifest, runtime, QA, release, renderer, audio, captions, or thumbnail require regression tests plus the complete end-to-end workflow; render/visual-affecting changes also require a fresh render and artifact inspection. No CI-only claim is visual approval.
+- **Regression evidence:** central contract/preflight/runtime/artifact-gate tests and full integration workflow must pass on the same revision. Human playback/listening/visual review remains mandatory; release remains blocked pending creator approval. No merge, upload, schedule, or publish.
+
+
+### Change-impact analyzer implementation — 2027-01-01
+
+- Added `factory/change_impact.py` as the central path-to-risk map. It classifies worker-contract/preflight, orchestration/runtime, renderer/department, artifact-gate/release, documentation, and workflow changes into affected quality domains and required acceptance checks.
+- The Tests workflow prints the change-impact report before running the complete unit/regression suite. Renderer/production changes additionally require full episode integration, a fresh render, and human artifact review; contract/orchestration/gate changes require fail-closed regression and integration coverage.
+- Added regression tests for renderer and contract change classifications. Episode End-to-End and Episode 3 workflows now assert that the central artifact gate actually verified the generated package and emitted its report.
+
+
+### Artifact QA hardening and verification semantics — 2027-01-01
+
+- **Root cause:** the first artifact gate checked file presence, metadata labels and thumbnail dimensions, but did not independently decode the final MP4, inspect source audio for silence, parse both caption formats, or validate brand identity in the thumbnail source. It also used the word `verified` for an automated pass even though creator review was still pending.
+- **Fix:** the gate now requires MP4 H.264 720x1280 with video+audio streams, full FFmpeg decode, non-empty/non-silent narration/music/SFX source tracks, valid matching SRT/VTT cue counts and episode identity, readable 1280x720 PNG, ROBLOX CHALLENGE PH / PLAY • JUMP • WIN thumbnail identity, all three platform metadata records and linked artifacts, QA pass evidence, manifest identity, and DRAFT_ONLY / NOT_PUBLISHED safeguards.
+- **Verification semantics:** machine checks produce `technical_verified=true` only. The overall `verified` flag remains false until a human has reviewed the complete video, listened to the mix, checked caption synchronization, and visually approved the branding/thumbnail. No automation may infer creator approval.
+- **Regression root cause/fix:** the first test fixture commit contained a literal escaped newline in Python source, causing test-module import failure. The fixture was rewritten with actual line continuations and mocked ffprobe/ffmpeg responses; the regression test now proves technical pass still cannot claim final verification.
+- **Acceptance:** the full unit suite and both E2E workflows must pass on the same commit; the Episode 3 workflow additionally probes source audio, fully decodes the MP4, checks vertical dimensions/frame count, voice/caption timing, hero identity and review safeguards. Inspect the uploaded contact sheet and artifact package before recording human visual QA. Keep all outputs DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## Software E2E platform-metadata fixture correction — 2027-01-01
+
+- **Root cause:** the central artifact gate correctly requires complete YouTube, Facebook, and TikTok draft metadata, but the software E2E fixture created a YouTube-only episode. Production tasks completed and the media/QA files were generated, then the fail-closed gate correctly set the episode state to BLOCKED; the workflow incorrectly expected AWAITING_CREATOR_REVIEW and failed at that stale assertion.
+- **Fix:** both software E2E and dedicated Episode 3 render fixtures now create all three platform draft records using the CLI's supported multi-value `--platforms youtube facebook tiktok` argument. This aligns test inputs with the production release-package contract; no gate was weakened and no incomplete package can pass.
+- **Regression:** the E2E assertions continue to require the central artifact-gate report, technical verification, complete task success, QA pass, human review required, and immutable DRAFT_ONLY / NOT_PUBLISHED state. The dedicated render still performs its own media decode and visual-evidence upload.
+- **Release boundary:** a technical pass only advances to creator review; it does not mark the artifact finally verified or authorize merge, upload, scheduling, publishing, or release.
+
+
+## E2E fail-closed diagnostics capture — 2027-01-01
+
+- **Observed failure:** after all 12 departments completed, the E2E assertion saw episode state `BLOCKED`. Unit tests and the dedicated Episode 3 render passed; the E2E fixture's artifact gate did not.
+- **Diagnostic hardening:** the E2E verification step now prints each failed central-gate check and its detail before asserting creator-review readiness. An always-run, seven-day diagnostic artifact preserves the episode manifest, gate report, QA report, release package and command-center log even when the assertion fails.
+- **Safety:** this is observability only. The gate remains fail-closed; no checks are bypassed, and diagnostic artifacts are explicitly not releases.
+- **Next verification:** use the captured failed-check detail to fix the actual gate input or producer and add a focused regression test before claiming E2E success.
+
+
+## Worker action-card / content-direction lock — 2027-01-01
+- Problem: dependency ordering and generic worker contracts did not ensure every worker received the same explicit creative direction before starting.
+- Fix: docs/ROBLOX_CONTENT_MASTER_PLAN.md is the single creative source of truth. Every episode carries a LOCKED master-plan ID and one action card per worker with mission, inputs/output, title lock, invariants and prohibited deviations.
+- Execution: preflight checks all cards before any worker runs; runtime rechecks the lock immediately before each worker starts. Passed results record master-plan ID and action-card task ID.
+- Change control: story, beat order, hero identity, visual style, platform format and release boundary cannot change silently. Direction changes require impact analysis and creator approval.
+- Regression: tests cover missing action cards and unlocked direction. Any mismatch blocks execution; DRAFT_ONLY / NOT_PUBLISHED remains mandatory.
+
+
+## Regression record — 2027-01-01: canonical title and worker-card synchronization
+- CI found that Episode 3 changed the manifest title after card generation, leaving the central lock and all twelve action cards tied to the provisional title. Preflight correctly blocked all workers.
+- Fix: the workflow regenerates every action card and the central LOCKED direction record together when applying the canonical Episode 3 title. Runtime unit-test fixtures now include valid locked action cards.
+- Regression: tests exercise runtime with multiple workers and the release guard with a valid direction lock. Missing cards/unlocked direction remain blocking errors.
+
+
+## Worker movement/action protocol — 2027-01-01
+- Every action card contains an ordered task-specific planned-step sequence and completion checks, alongside mission, inputs, output, invariants and prohibitions.
+- Runtime records the master-plan ID, action-card ID, mission, planned steps and completion checks before invoking each department. START logs include the same identity.
+- After the handler returns, output paths are validated and hashed. Only then does the execution record become OUTPUTS_VERIFIED. Failures are recorded as FAILED with diagnostics; start alone never counts as completion.
+- Preflight blocks cards with missing/empty step sequences or completion checks. This creates an auditable worker action trail under one creative direction.
+
+## 2027-01-01 workstation QA fix
+- Fixed artifact-gate JSON serialization to write a real newline instead of a literal `\\n`, which caused the E2E diagnostic parser to reject an otherwise generated report.
+- The gate remains fail-closed; no checks were removed or weakened. Thumbnail branding and the full E2E run must still pass before this upgrade is considered verified.
+- Commit: `40497f106ff1801aa84a56155a2511e312e4ef89`.
+## 2027-01-01 thumbnail brand-lock fix
+- The E2E artifact gate exposed that the non-Sky-Fortress thumbnail SVG omitted the required ROBLOX CHALLENGE PH / PLAY • JUMP • WIN lockup, although the Sky Fortress branch and PNG raster included it.
+- Added the canonical brand lockup to the generic SVG branch and a regression test for the non-Sky-Fortress theme.
+- The gate remains unchanged and fail-closed; all thumbnail variants must satisfy the same brand contract.
+- Implementation commit: `2cffa67d6156106561f56fa7a9b920682e081c0a`; regression test: `f4222b9dc9dcdbc979068373c05ee894affcb7fd`.
+
+## 2027-01-01 timed-caption presentation correction
+- Artifact review found the caption background remained visible during timeline gaps even when the caption text was correctly empty. This created repeated blank dark bars in the contact sheet.
+- Godot HUD now shows the caption label and backing panel only while a non-empty timed caption is active; both hide between cues and remain available for legacy fallback captions.
+- Capture-probe regression now checks both states: panel hidden at a no-caption timestamp and visible at an active cue midpoint.
+- No caption timing, narration, creative direction, QA threshold, or release safeguard was weakened. Human playback/audio review remains required; outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+- Implementation: `998e78a38ca12b03401eef008986da47f11d8e79`; regression probe: `4797489bfaa299fcefee9ce99539c33f8fe3b2c7`.
+
+
+## Creator feedback correction — natural hero movement and compact clothing identity (2027-01-01)
+
+- Replaced the hero's long, continuous beat-wide glide with three staggered platforming hop arcs and a visible run stride during route travel.
+- Story gestures now occur near the destination (or while riding the moving lift), rather than holding one static gesture while sliding across the course.
+- Added subtle torso counter-sway and head response, with frame-rate-independent facing rotation; the lift rider remains planted on the lift.
+- Shortened the shirt/chest identity to **RCPH**. The full **ROBLOX CHALLENGE PH** brand remains in the opening HUD and project metadata.
+- Added regression coverage for hop arcs, locomotion/action timing and the compact shirt mark in `tests/test_godot_scene_choreography.py`.
+- These are source-level corrections; a fresh Godot render and visual playback review are still required before claiming the movement looks natural. Keep all outputs `DRAFT_ONLY / NOT_PUBLISHED` and require creator approval.
+
+
+## Godot render verification trigger correction (2027-01-01)
+
+- The regular Episode End-to-End workflow intentionally uses the software renderer; its Godot job is manual-dispatch-only and therefore appeared as SKIPPED during a normal push.
+- To ensure animation-source changes on the automation branch receive real Godot render verification, the dedicated Episode 3 Sky Fortress draft-render workflow now also runs on pushes to `automation/**`.
+- The dedicated render still uses the shared single heavy-render concurrency slot, performs technical/audio/caption/package checks, and uploads only a `DRAFT ONLY - NOT RELEASE` artifact.
+- This is a verification-path correction, not permission to publish. Creator review and explicit approval remain mandatory.
+
+
+## Creator follow-up — fix gait drift and enforce RCPH-only chest mark (2027-01-01)
+- Artifact contact-sheet review prompted a source audit. Found two concrete regressions: an older full `ROBLOX CHALLENGE PH` chest patch was still layered after the newer `RCPH` mark, and run counter-sway used per-frame `+=` rotations that could accumulate/drift.
+- Removed the legacy full-brand chest patch so the clothing identity remains `RCPH`; the full channel brand remains in HUD/metadata.
+- Added a locomotion-specific pose helper with opposing arm/leg swing for walk, run and climb; resets torso/head local rotations before each state and computes sway from phase, not accumulated frame deltas.
+- Added source regression assertions for the compact identity, opposing gait, pose reset and non-accumulating sway. Fresh Godot render and human playback review remain required; all outputs stay `DRAFT_ONLY / NOT_PUBLISHED`.

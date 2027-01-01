@@ -1,0 +1,102 @@
+# ROBLOX CHALLENGE PH — CONTENT MASTER PLAN
+
+Status: GOVERNING DIRECTION / DRAFT ONLY / NOT PUBLISHED
+Master plan ID: roblox-challenge-ph-content-masterplan-v1
+Scope: ROBLOX CHALLENGE PH only. Single creative source of truth for every worker and production run.
+
+## Channel promise
+Original, family-friendly Roblox-inspired 3D adventure/challenge shorts with clear objectives, varied visible actions, expressive original characters and satisfying payoffs. Never misrepresent original animation as recorded Roblox gameplay.
+
+## Locked creative direction
+- Story shape: immediate visual hook, clear objective, escalating varied actions, payoff/reveal and concise ending.
+- First 1–2 seconds show the actual problem/action; no logo-only intro.
+- Original Roblox-inspired blocky 3D characters/worlds; navy, purple, cyan and white palette; vertical 9:16.
+- Preserve approved hero identity, full-body readable action and expressive face.
+- Clear English narration, synchronized readable captions, original or rights-cleared music/SFX.
+- Accurate platform-specific titles, descriptions, hashtags and YouTube tags.
+- Never copy another game's characters, maps, UI, dialogue, music, footage or proprietary assets.
+- All outputs remain DRAFT_ONLY / NOT_PUBLISHED until creator approval.
+
+## Current selected story direction
+THE LAST WIND BEACON: SKY ISLAND RESCUE is the selected researched concept, not proof of completion:
+1. Explore the fading sky island and discover a map.
+2. Collect three wind keys in distinct locations.
+3. Solve a visible symbol-console puzzle.
+4. Ride a wind lift to the beacon platform.
+5. Restore the beacon, reveal the secret sky garden and friendly cloud sprites, then celebrate.
+Every beat must appear in the actual rendered MP4. Unsupported actions/props are blocking gaps, never silently replaced by unrelated scenes or repetitive filler.
+
+## Worker alignment protocol
+Before starting, every worker receives a task-specific action card from the episode manifest. It states master-plan ID, mission, required inputs/output, episode title lock, invariants and prohibited deviations. Workers may improve execution quality but cannot silently change story promise, beat order, hero identity, visual style, format, brand or release state. Missing/conflicting direction means BLOCKED / NEEDS_REVIEW, not improvisation.
+
+## Change control
+Changes to channel promise, selected story, beat order, hero identity, visual style, platform format or release boundary require impact analysis and creator approval before downstream work. Routine implementation fixes may proceed only when they preserve the locked direction.
+
+## Acceptance
+A run starts only after master-plan identity and every worker action card pass preflight. Runtime rechecks the lock immediately before each worker starts. Passed worker results record master-plan ID and action-card task ID. QA compares actual output with the same direction. Technical pass never replaces creator review.
+
+
+## Worker action-card / content-direction lock — 2027-01-01
+- Problem: dependency ordering and generic worker contracts did not ensure every worker received the same explicit creative direction before starting.
+- Fix: docs/ROBLOX_CONTENT_MASTER_PLAN.md is the single creative source of truth. Every episode carries a LOCKED master-plan ID and one action card per worker with mission, inputs/output, title lock, invariants and prohibited deviations.
+- Execution: preflight checks all cards before any worker runs; runtime rechecks the lock immediately before each worker starts. Passed results record master-plan ID and action-card task ID.
+- Change control: story, beat order, hero identity, visual style, platform format and release boundary cannot change silently. Direction changes require impact analysis and creator approval.
+- Regression: tests cover missing action cards and unlocked direction. Any mismatch blocks execution; DRAFT_ONLY / NOT_PUBLISHED remains mandatory.
+
+
+## Regression record — 2027-01-01: canonical title and worker-card synchronization
+- CI found that Episode 3 changed the manifest title after card generation, leaving the central lock and all twelve action cards tied to the provisional title. Preflight correctly blocked all workers.
+- Fix: the workflow regenerates every action card and the central LOCKED direction record together when applying the canonical Episode 3 title. Runtime unit-test fixtures now include valid locked action cards.
+- Regression: tests exercise runtime with multiple workers and the release guard with a valid direction lock. Missing cards/unlocked direction remain blocking errors.
+
+
+## Worker movement/action protocol — 2027-01-01
+- Every action card contains an ordered task-specific planned-step sequence and completion checks, alongside mission, inputs, output, invariants and prohibitions.
+- Runtime records the master-plan ID, action-card ID, mission, planned steps and completion checks before invoking each department. START logs include the same identity.
+- After the handler returns, output paths are validated and hashed. Only then does the execution record become OUTPUTS_VERIFIED. Failures are recorded as FAILED with diagnostics; start alone never counts as completion.
+- Preflight blocks cards with missing/empty step sequences or completion checks. This creates an auditable worker action trail under one creative direction.
+
+## 2027-01-01 workstation QA fix
+- Fixed artifact-gate JSON serialization to write a real newline instead of a literal `\\n`, which caused the E2E diagnostic parser to reject an otherwise generated report.
+- The gate remains fail-closed; no checks were removed or weakened. Thumbnail branding and the full E2E run must still pass before this upgrade is considered verified.
+- Commit: `40497f106ff1801aa84a56155a2511e312e4ef89`.
+## 2027-01-01 thumbnail brand-lock fix
+- The E2E artifact gate exposed that the non-Sky-Fortress thumbnail SVG omitted the required ROBLOX CHALLENGE PH / PLAY • JUMP • WIN lockup, although the Sky Fortress branch and PNG raster included it.
+- Added the canonical brand lockup to the generic SVG branch and a regression test for the non-Sky-Fortress theme.
+- The gate remains unchanged and fail-closed; all thumbnail variants must satisfy the same brand contract.
+- Implementation commit: `2cffa67d6156106561f56fa7a9b920682e081c0a`; regression test: `f4222b9dc9dcdbc979068373c05ee894affcb7fd`.
+
+## 2027-01-01 timed-caption presentation correction
+- Artifact review found the caption background remained visible during timeline gaps even when the caption text was correctly empty. This created repeated blank dark bars in the contact sheet.
+- Godot HUD now shows the caption label and backing panel only while a non-empty timed caption is active; both hide between cues and remain available for legacy fallback captions.
+- Capture-probe regression now checks both states: panel hidden at a no-caption timestamp and visible at an active cue midpoint.
+- No caption timing, narration, creative direction, QA threshold, or release safeguard was weakened. Human playback/audio review remains required; outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+- Implementation: `998e78a38ca12b03401eef008986da47f11d8e79`; regression probe: `4797489bfaa299fcefee9ce99539c33f8fe3b2c7`.
+
+
+## Creator feedback correction — natural hero movement and compact clothing identity (2027-01-01)
+
+- Replaced the hero's long, continuous beat-wide glide with three staggered platforming hop arcs and a visible run stride during route travel.
+- Story gestures now occur near the destination (or while riding the moving lift), rather than holding one static gesture while sliding across the course.
+- Added subtle torso counter-sway and head response, with frame-rate-independent facing rotation; the lift rider remains planted on the lift.
+- Shortened the shirt/chest identity to **RCPH**. The full **ROBLOX CHALLENGE PH** brand remains in the opening HUD and project metadata.
+- Added regression coverage for hop arcs, locomotion/action timing and the compact shirt mark in `tests/test_godot_scene_choreography.py`.
+- These are source-level corrections; a fresh Godot render and visual playback review are still required before claiming the movement looks natural. Keep all outputs `DRAFT_ONLY / NOT_PUBLISHED` and require creator approval.
+
+
+## Godot render verification trigger correction (2027-01-01)
+
+- The regular Episode End-to-End workflow intentionally uses the software renderer; its Godot job is manual-dispatch-only and therefore appeared as SKIPPED during a normal push.
+- To ensure animation-source changes on the automation branch receive real Godot render verification, the dedicated Episode 3 Sky Fortress draft-render workflow now also runs on pushes to `automation/**`.
+- The dedicated render still uses the shared single heavy-render concurrency slot, performs technical/audio/caption/package checks, and uploads only a `DRAFT ONLY - NOT RELEASE` artifact.
+- This is a verification-path correction, not permission to publish. Creator review and explicit approval remain mandatory.
+
+
+Verification run coordination: after the workflow-trigger and documentation synchronization commits, allow the newest branch-head CI attempt to finish before making further commits, so concurrency cancellation does not invalidate the final verification.
+
+
+## Creator follow-up — fix gait drift and enforce RCPH-only chest mark (2027-01-01)
+- Artifact contact-sheet review prompted a source audit. Found two concrete regressions: an older full `ROBLOX CHALLENGE PH` chest patch was still layered after the newer `RCPH` mark, and run counter-sway used per-frame `+=` rotations that could accumulate/drift.
+- Removed the legacy full-brand chest patch so the clothing identity remains `RCPH`; the full channel brand remains in HUD/metadata.
+- Added a locomotion-specific pose helper with opposing arm/leg swing for walk, run and climb; resets torso/head local rotations before each state and computes sway from phase, not accumulated frame deltas.
+- Added source regression assertions for the compact identity, opposing gait, pose reset and non-accumulating sway. Fresh Godot render and human playback review remain required; all outputs stay `DRAFT_ONLY / NOT_PUBLISHED`.
