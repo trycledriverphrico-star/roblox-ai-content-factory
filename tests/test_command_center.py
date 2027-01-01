@@ -116,7 +116,7 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertTrue((folder / "scenes" / "scene_plan.json").is_file())
                 self.assertTrue((folder / "scenes" / "camera_plan.json").is_file())
                 camera = json.loads((folder / "scenes" / "camera_plan.json").read_text(encoding="utf-8"))
-                self.assertEqual(len(camera["shots"]), 5)
+                self.assertEqual(len(camera["shots"]), 6)
                 self.assertIn("full jump arc", camera["shots"][2]["direction"])
                 self.assertTrue((folder / "thumbnail" / "thumbnail_concept.svg").is_file())
                 self.assertTrue((folder / "thumbnail" / "thumbnail_spec.json").is_file())
