@@ -263,3 +263,10 @@ GitHub Issue [#8 — Episode 3 Sky Fortress: improve environmental depth and vis
 - Keep the worker registry honest: roles remain PARTIAL or PLANNED until dedicated handlers and evidence exist. Documentation or a shared department handler alone does not make a specialist ACTIVE.
 - Human review remains mandatory for visual originality, full motion/story continuity, full audio listening and mix, caption sync/readability, branding/watermark, thumbnail quality and platform metadata. Machine checks may pass while the creator-review gate remains open.
 - All output remains `DRAFT_ONLY / NOT_PUBLISHED`. No merge, public upload, scheduling, publishing, or release is authorized by CI success.
+
+
+### 10.11 Thumbnail concept correctness — 2027-01-01
+- Corrected the Sky Fortress thumbnail SVG so the art depicts the actual floating-island setting, wind beacon, cloud elements, and wind keys instead of reusing the generic lava-course composition.
+- Added a regression test requiring the Sky Fortress thumbnail concept to include episode-matched wind/island content and exclude lava references.
+- The SVG remains a concept draft, not a final raster export or approved platform thumbnail. Full review and platform-ready export remain outstanding.
+- The change does not alter publishing behavior: all outputs remain DRAFT_ONLY / NOT_PUBLISHED.
