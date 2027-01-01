@@ -1520,7 +1520,7 @@ func _build_character() -> void:
 	var eye_dark := _mat(Color(0.025, 0.035, 0.075))
 	var face_warm := _mat(_hero_color("skin", Color(0.94, 0.66, 0.43)))
 	for side in [-1.0, 1.0]:
-		var eye_x := side * 0.17
+		var eye_x: float = side * 0.17
 		_joint_sphere(head, "LargeEyeWhite_%s" % ("L" if side < 0.0 else "R"), Vector3(eye_x, 0.36, -0.285), 0.105, eye_white)
 		_joint_sphere(head, "LargeEyePupil_%s" % ("L" if side < 0.0 else "R"), Vector3(eye_x, 0.355, -0.375), 0.060, eye_dark)
 		_box(head, "ExpressiveEyebrow_%s" % ("L" if side < 0.0 else "R"), Vector3(0.18, 0.045, 0.045), Vector3(eye_x, 0.505, -0.292), eye_dark)
