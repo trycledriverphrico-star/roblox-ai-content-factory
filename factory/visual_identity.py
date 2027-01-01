@@ -14,7 +14,7 @@ from typing import Any
 from PIL import Image, ImageOps
 
 SAMPLE_FRACTIONS = (0.10, 0.30, 0.50, 0.70, 0.90)
-MAX_HAMMING_DISTANCE = 6
+MAX_HAMMING_DISTANCE = 3  # Avoid false positives from shared palette/HUD in distinct 3D scenes.
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 
 
