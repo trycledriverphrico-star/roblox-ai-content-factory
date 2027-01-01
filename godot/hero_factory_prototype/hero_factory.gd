@@ -74,6 +74,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
+	for sweep_bar in get_tree().get_nodes_in_group("bridge_sweep_bars"):
+		sweep_bar.rotation.y += delta * float(sweep_bar.get_meta("sweep_speed", 1.8))
 	for rotor in get_tree().get_nodes_in_group("wind_gate_rotors"):
 		# Blades are built in the vertical XY plane, so rotate around their Z axis.
 		rotor.rotation.z += delta * 1.25
@@ -1402,6 +1404,16 @@ func _build_obstacle_bridge(platform_mats: Array[Material]) -> void:
 			var support_t := float(support_index) / float(support_count - 1)
 			var support_x := lerpf(bridge_start.x, bridge_end.x, support_t)
 			_box(self, "BridgeRailSupport_%s_%02d" % [str(side), support_index], Vector3(0.12, 0.60, 0.12), Vector3(support_x, 0.31, rail_center_z + side * 1.12), rail_mat)
+
+	# Three independently phased sweep bars create a timed-dodge obstacle.
+	var sweep_mat := _mat(Color(1.0, 0.30, 0.08), true)
+	for sweep_index in range(3):
+		var sweep_t := float(sweep_index + 1) / 4.0
+		var sweep_x := lerpf(bridge_start.x + 0.65, bridge_end.x - 0.65, sweep_t)
+		var sweep_z := lerpf(bridge_start.z, bridge_end.z, sweep_t)
+		var sweep_bar := _box(self, "BridgeSweepBar_%02d" % sweep_index, Vector3(0.18, 0.18, 2.05), Vector3(sweep_x, 0.58, sweep_z), sweep_mat)
+		sweep_bar.add_to_group("bridge_sweep_bars")
+		sweep_bar.set_meta("sweep_speed", 1.55 + float(sweep_index) * 0.22)
 
 
 func _load_world_profile() -> void:

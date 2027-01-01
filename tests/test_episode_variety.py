@@ -13,10 +13,26 @@ class EpisodeVarietyTests(unittest.TestCase):
         self.assertGreaterEqual(len(set(activities)), 4)
         self.assertIn("jump", motion_states)
         self.assertIn("platform_jumping", activities)
-        self.assertIn("lava_leap", activities)
+        self.assertIn("obstacle_bridge", activities)
+        self.assertIn("lava_challenge", activities)
         self.assertIn("finish_run", activities)
         self.assertIn("glowing lava basin", story["premise"])
 
+
+    def test_explicit_lava_episode_one_route_has_all_approved_challenge_stages(self):
+        manifest = {"episode_id": "E_EPISODE_ONE", "title": "ROBLOX CHALLENGE PH EPISODE 1", "world_theme": "lava_obby", "brief": {"duration_seconds": 48, "language": "English", "world_theme": "lava_obby"}}
+        story = _story_data(manifest)
+        self.assertEqual(story["world_theme"], "lava_obby")
+        self.assertEqual([beat["activity"] for beat in story["scene_beats"]], ["explore", "platform_jumping", "obstacle_bridge", "lava_challenge", "finish_run", "celebrate"])
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            run_story(folder, manifest)
+            run_script(folder, manifest)
+            import json
+            script = json.loads((folder / "script/script.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(script["scenes"]), 6)
+        self.assertIn("obstacle bridge", script["full_narration"].lower())
+        self.assertIn("lava gap", script["full_narration"].lower())
 
     def test_last_wind_beacon_story_is_selected_from_its_title(self):
         story = _story_data({

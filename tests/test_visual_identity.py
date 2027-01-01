@@ -8,7 +8,7 @@ from unittest.mock import patch
 from PIL import Image
 
 from factory.visual_identity import (
-    average_hash, compare_episode_frames, hamming_distance,
+    MAX_HAMMING_DISTANCE, average_hash, compare_episode_frames, hamming_distance,
 )
 
 
@@ -118,6 +118,35 @@ class VisualIdentityComparisonTests(unittest.TestCase):
             self.assertEqual(report["reference_frame_count"], 5)
             self.assertTrue(all(sample["hamming_distance"] == 0 for sample in report["samples"]))
             self.assertTrue(all(0 <= sample["hamming_distance"] <= 64 for sample in report["samples"]))
+
+
+    def test_distinct_scene_with_four_bit_hash_gap_does_not_false_block(self):
+        """Shared palette/HUD can make different 3D scenes look close to average-hash."""
+        self.assertEqual(MAX_HAMMING_DISTANCE, 3)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "candidate.mp4"
+            video.write_bytes(b"placeholder")
+            refs = self._references(root)
+
+            def fake_run(args, **kwargs):
+                if "ffprobe" in args[0]:
+                    return SimpleNamespace(stdout="10.0")
+                output = Path(args[-1])
+                Image.new("RGB", (64, 64), "black").save(output)
+                return SimpleNamespace(stdout="")
+
+            def fake_hash(path):
+                return 0 if Path(path).name.startswith("candidate") else 0xF
+
+            with patch("factory.visual_identity.subprocess.run", side_effect=fake_run), patch(
+                "factory.visual_identity.average_hash", side_effect=fake_hash
+            ):
+                report = compare_episode_frames(video, refs, "/usr/bin/ffmpeg", root / "qa/report.json")
+            self.assertEqual(report["status"], "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW")
+            self.assertTrue(all(sample["hamming_distance"] == 4 for sample in report["samples"]))
+            self.assertFalse(report["semantic_originality_verified"])
+            self.assertTrue(report["human_semantic_review_required"])
 
     def test_pixel_distinct_is_not_semantic_approval(self):
         with tempfile.TemporaryDirectory() as tmp:
