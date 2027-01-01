@@ -90,13 +90,13 @@ func _run_sky_fortress_checks() -> void:
 
 	# Keep console and garden reveal cameras on a chest-mark-safe front axis.
 	scene.set("episode_scenes", [{ "start_seconds": 0.0, "end_seconds": 48.0, "scene": 3, "beat_id": "challenge" }])
-	var console_camera := scene.call("_camera_offset_for_scene") as Vector3
+	var console_camera: Vector3 = scene.call("_camera_offset_for_scene")
 	if console_camera.x <= 0.0:
 		push_error("Console camera must retain a front three-quarter view of the RCPH chest mark.")
 		quit(1)
 		return
 	scene.set("episode_scenes", [{ "start_seconds": 0.0, "end_seconds": 48.0, "scene": 5, "beat_id": "twist" }])
-	var garden_camera := scene.call("_camera_offset_for_scene") as Vector3
+	var garden_camera: Vector3 = scene.call("_camera_offset_for_scene")
 	if garden_camera.x > 5.0 or garden_camera.z > -7.0:
 		push_error("Garden reveal camera must preserve hero scale and avoid foreground gate occlusion.")
 		quit(1)
