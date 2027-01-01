@@ -283,3 +283,6 @@ The approved working concept is **7 Doors, 1 Safe Path!**: an original symbol-pa
 
 ### Episode 4 — 7 Doors, 1 Safe Path!
 Episode 4 now has a separate, original Godot course renderer for seven symbol gates, alternating circle/star clues, six platform transitions, harmless checkpoint bounce-back effects, and a cyan finish arch. The production path supports a 40-second vertical draft with the existing articulated RCPH hero, English neural narration, timed captions, original music/SFX, thumbnail draft and automated technical QA. The Episode 4 pipeline is isolated in `.github/workflows/episode4-seven-doors-e2e.yml`; its full unit suite and Episode 4 regression tests run before rendering. The output remains DRAFT_ONLY / NOT_PUBLISHED and requires full human playback, motion, audio, caption, originality and watermark review.
+
+
+Episode 4 implementation is maintained as a separate draft PR until its dedicated render and QA gates complete.
