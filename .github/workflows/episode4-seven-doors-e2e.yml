@@ -2,7 +2,7 @@ name: Episode 4 Seven Doors Safe Path Draft Render
 
 on:
   pull_request:
-    branches: ["feature/**", "qa/**", "governance/universal-project-workflow", "governance/fix-sky-island-rescue-beat-choreography"]
+    branches: ["automation/specialist-worker-quality-batch"]
   push:
     branches: ["production/episode4-*"]
   workflow_dispatch:
