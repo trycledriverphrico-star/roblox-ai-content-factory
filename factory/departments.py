@@ -509,11 +509,50 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
     headline = "SAVE THE SKY ISLAND" if sky_fortress else "THE LAVA OBBY"
     subline = "FIND 3 WIND KEYS" if sky_fortress else "THE FINISH IS A TRAP?"
     safe_title = html.escape(title[:48])
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+    if sky_fortress:
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a36"/><stop offset="1" stop-color="#1766a5"/></linearGradient>
+  <linearGradient id="island" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8f7ff"/><stop offset="1" stop-color="#394a86"/></linearGradient>
+  <linearGradient id="beacon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#31dfff"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="16" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1280" height="720" fill="url(#sky)"/>
+<g fill="#e8f8ff" opacity=".75">
+  <ellipse cx="160" cy="300" rx="120" ry="28"/><ellipse cx="230" cy="285" rx="70" ry="35"/>
+  <ellipse cx="1000" cy="240" rx="145" ry="32"/><ellipse cx="1090" cy="220" rx="82" ry="38"/>
+  <ellipse cx="760" cy="420" rx="100" ry="22"/>
+</g>
+<g filter="url(#glow)" stroke="#5de7ff" stroke-width="10" fill="none" opacity=".85">
+  <path d="M910 270 V145 Q910 105 950 105 H1060 Q1100 105 1100 145 V270"/>
+  <path d="M1005 105 V55 M980 80 L1005 55 L1030 80"/>
+</g>
+<path d="M250 430 L1040 365 L1190 445 L410 525Z" fill="url(#island)" stroke="#d9f8ff" stroke-width="8"/>
+<path d="M410 525 L1190 445 L1115 565 L485 645Z" fill="#26365f" stroke="#9feaff" stroke-width="6"/>
+<g fill="#31dfff" filter="url(#glow)">
+  <path d="M440 385 l28 -40 28 40 -28 40Z"/><path d="M620 365 l28 -40 28 40 -28 40Z"/><path d="M800 345 l28 -40 28 40 -28 40Z"/>
+</g>
+<g transform="translate(600 305)" stroke="#101a36" stroke-width="9" stroke-linejoin="round">
+  <rect x="-42" y="0" width="84" height="105" rx="12" fill="#26b7e8"/>
+  <rect x="-38" y="-67" width="76" height="70" rx="15" fill="#f0c7a2"/>
+  <path d="M-24 -42 h12 M12 -42 h12" stroke="#101a36" stroke-width="11"/>
+  <path d="M-42 20 L-83 85 M42 20 L83 85 M-20 105 L-35 170 M20 105 L35 170" fill="none" stroke-width="22"/>
+  <path d="M-48 25 L-67 82 M48 25 L67 82" fill="none" stroke="#ffd65a" stroke-width="15"/>
+</g>
+<g fill="#ffd65a" stroke="#fff4c2" stroke-width="5">
+  <path d="M740 270 l22 -30 22 30 -22 30Z"/><path d="M820 250 l22 -30 22 30 -22 30Z"/><path d="M900 230 l22 -30 22 30 -22 30Z"/>
+</g>
+<rect x="42" y="42" width="780" height="170" rx="26" fill="#101a36" opacity=".82"/>
+<text x="78" y="122" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="68" font-weight="900">{headline}</text>
+<text x="82" y="178" fill="#ffd65a" font-family="DejaVu Sans,Arial,sans-serif" font-size="38" font-weight="800">{subline}</text>
+<text x="52" y="690" fill="#ffffff" opacity=".85" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">ROBLOX CHALLENGE PH  •  PLAY • JUMP • WIN</text>
+</svg>
+"""
+    else:
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a36"/><stop offset="1" stop-color="#29102c"/></linearGradient>
-  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{"#6cecff" if sky_fortress else "#ffb21c"}"/><stop offset="1" stop-color="{"#263b91" if sky_fortress else "#e52d18"}"/></linearGradient>
-  <linearGradient id="gate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{"#e5fdff" if sky_fortress else "#fff8a8"}"/><stop offset="1" stop-color="{"#31dfff" if sky_fortress else "#ff8c24"}"/></linearGradient>
+  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb21c"/><stop offset="1" stop-color="#e52d18"/></linearGradient>
   <filter id="glow"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect width="1280" height="720" fill="url(#bg)"/>
@@ -529,9 +568,6 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
   <rect x="-26" y="-44" width="12" height="12" fill="#111827" stroke="none"/><rect x="14" y="-44" width="12" height="12" fill="#111827" stroke="none"/>
   <path d="M-48 20 L-90 85 M48 20 L90 85 M-24 112 L-40 185 M24 112 L40 185" fill="none" stroke-width="24"/>
 </g>
-<g filter="url(#glow)" fill="none" stroke="url(#gate)" stroke-width="22">
-  <path d="M1010 230 V100 Q1010 60 1050 60 H1170 Q1210 60 1210 100 V230"/>
-</g>
 <text x="72" y="115" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="76" font-weight="900">{headline}</text>
 <text x="76" y="175" fill="#ffd65a" font-family="DejaVu Sans,Arial,sans-serif" font-size="42" font-weight="800">{subline}</text>
 <text x="76" y="670" fill="#ffffff" opacity=".8" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">{safe_title}</text>
@@ -545,8 +581,8 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "headline": headline,
         "supporting_text": subline,
         "canvas": {"width": 1280, "height": 720, "aspect_ratio": "16:9"},
-        "export_required": "PNG or JPEG conversion and creator review before platform upload",
-        "limitation": "SVG concept draft only; not yet a final reviewed platform thumbnail.",
+        "export_required": "SVG concept only; render a platform-ready PNG/JPEG and creator review before platform upload",
+        "limitation": "Episode-themed SVG concept draft only; not yet a final reviewed platform thumbnail.",
     }
     _write_json(folder / "thumbnail" / "thumbnail_spec.json", spec)
     return ["thumbnail/thumbnail_concept.svg", "thumbnail/thumbnail_spec.json"]
