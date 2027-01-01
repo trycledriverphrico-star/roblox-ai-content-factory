@@ -2,9 +2,9 @@ name: Godot Smoke Tests
 
 on:
   push:
-    branches: [main, "feature/**", "qa/**", "repair/**"]
+    branches: [main, "feature/**", "qa/**", "repair/**", "fix/**"]
   pull_request:
-    branches: [main, "feature/**", "qa/**", "automation/**"]
+    branches: [main, "feature/**", "qa/**", "automation/**", "repair/**"]
   workflow_dispatch:
 
 permissions:

@@ -1859,6 +1859,6 @@ The Episode End-to-End workflow restores and saves the versioned cross-run hero 
 
 ## 2027-01-01 — Workstation CI trigger alignment
 
-- The Episode End-to-End workflow must run for repair branches used as PR base targets and for `fix/**` worker branches. The previous trigger filters omitted the active `fix/story-driven-motion-qa` push branch and the `repair/**` PR base branch, leaving renderer changes without an automated verification run.
+- The Tests, Godot Smoke Tests, and Episode End-to-End workflows must run for repair branches used as PR base targets and for `fix/**` worker branches. The previous trigger filters omitted the active `fix/story-driven-motion-qa` push branch and the `repair/**` PR base branch, leaving renderer changes without an automated verification run.
 - Keep `push` coverage for `fix/**` and `pull_request` base-branch coverage for `repair/**`; verify that Tests, Godot Smoke Tests, and Episode End-to-End start on the updated head before treating the workstation repair as verified.
 - This is a CI-trigger reliability repair only. All episode outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; creator review is mandatory. No merge, release, upload, scheduling, or publishing is authorized.
