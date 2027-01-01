@@ -1730,3 +1730,7 @@ Review of the actual Episode 4 contact sheet found the hero silhouette and dark 
 
 ### Episode 4 lighting regression compatibility — January 2, 2027
 The first rerun after the seven_doors readability correction correctly stopped before rendering because a pre-existing cross-episode test still expected the generic lighting expression and did not account for the new Episode 4-only branch. Updated that assertion to preserve the Sky Fortress and legacy expectations while explicitly recognizing the seven_doors brightness profile. No release gate was relaxed. Rerun the complete suite and draft render; DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 camera-side softbox pass — January 2, 2027
+The first brightness correction was insufficient in the contact-sheet review. Add a dedicated camera-side softbox only to `seven_doors` to improve face, hands and RCPH chest-mark readability; add regression coverage. Re-render and inspect before acceptance; do not claim quality from source changes or CI alone. DRAFT_ONLY / NOT_PUBLISHED.
