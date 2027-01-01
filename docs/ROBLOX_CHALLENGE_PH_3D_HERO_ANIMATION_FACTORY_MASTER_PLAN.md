@@ -1480,3 +1480,10 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - Camera offsets across the five Sky Fortress beats were tightened by approximately 18–20%, and FOV reduced from 60° to 52°. The shot-specific focus remains biased toward the active story prop.
 - A fresh render must prove full head-to-shoes visibility, clear face when front-facing, and no new prop occlusion. Do not treat this code change or automated CI as visual approval.
 - Maintain `DRAFT_ONLY / NOT_PUBLISHED` pending creator review.
+
+
+### Sky Fortress camera regression-test synchronization — 2027-01-01
+
+- Reconciled the camera regression assertions with the implemented five-shot portrait camera: FOV 52° and the current scene-specific offsets. The previous assertions still expected the superseded 56° FOV and older offsets, which could falsely fail CI after the framing refinement.
+- This is a test/documentation synchronization only; it does not certify the new render visually. Re-render and inspect all shots for head-to-shoes visibility, story-prop context, and foreground obstruction.
+- Keep the output `DRAFT_ONLY / NOT_PUBLISHED`; creator review remains mandatory.

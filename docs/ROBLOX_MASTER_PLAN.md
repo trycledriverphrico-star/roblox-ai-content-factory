@@ -291,3 +291,10 @@ The previous half-body/cropped character and unclear face are blocking defects. 
 ## 17. Sky Fortress portrait camera readability refinement — 2027-01-01
 
 Contact-sheet QA found the hero too small in several wide shots for phone-first readability. The Godot camera was tightened across all five story beats (offsets reduced approximately 18–20%; FOV 60° → 52°) to improve face/body visibility while retaining prop context. Re-render and full visual inspection must verify head-to-shoes framing and absence of obstruction before creator handoff. Keep all output `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+### Sky Fortress camera regression-test synchronization — 2027-01-01
+
+- Reconciled the camera regression assertions with the implemented five-shot portrait camera: FOV 52° and the current scene-specific offsets. The previous assertions still expected the superseded 56° FOV and older offsets, which could falsely fail CI after the framing refinement.
+- This is a test/documentation synchronization only; it does not certify the new render visually. Re-render and inspect all shots for head-to-shoes visibility, story-prop context, and foreground obstruction.
+- Keep the output `DRAFT_ONLY / NOT_PUBLISHED`; creator review remains mandatory.

@@ -327,3 +327,10 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - Contact-sheet review showed the hero was too small in several wide shots for phone-first facial readability, despite the full-body geometry being present. Tightened all five Sky Fortress shot offsets by approximately 18–20% and reduced camera FOV from 60° to 52° while preserving story-prop focus and portrait-safe head-to-shoes framing.
 - Re-render and inspect the complete contact sheet/video before accepting the change. Confirm no head/shoe crops, prop obstruction, or loss of story context. Automated tests passing alone do not certify visual quality.
 - Remain `DRAFT_ONLY / NOT_PUBLISHED`; no creator approval or public release implied.
+
+
+### Sky Fortress camera regression-test synchronization — 2027-01-01
+
+- Reconciled the camera regression assertions with the implemented five-shot portrait camera: FOV 52° and the current scene-specific offsets. The previous assertions still expected the superseded 56° FOV and older offsets, which could falsely fail CI after the framing refinement.
+- This is a test/documentation synchronization only; it does not certify the new render visually. Re-render and inspect all shots for head-to-shoes visibility, story-prop context, and foreground obstruction.
+- Keep the output `DRAFT_ONLY / NOT_PUBLISHED`; creator review remains mandatory.

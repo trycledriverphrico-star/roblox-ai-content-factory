@@ -33,7 +33,12 @@ def test_sky_island_rescue_camera_frames_each_story_location():
     assert "var lift_anchor_y := route[5].y + 1.0" in source, "Camera anchor must stay fixed so lift ascent remains visible."
     assert "sky_focus.y = lift_anchor_y" in source
     assert "sky_focus = hero_focus.lerp(garden_focus, 0.72)" in source
-    assert "camera.fov = 56.0" in source
+    assert "camera.fov = 52.0" in source
+    assert "offset = Vector3(4.75, 3.6, -7.4)" in source
+    assert "offset = Vector3(4.9, 3.7, -6.8)" in source
+    assert "offset = Vector3(-4.9, 3.7, -6.7)" in source
+    assert "offset = Vector3(0.0, 5.6, -7.8)" in source
+    assert "offset = Vector3(6.5, 4.6, -8.2)" in source
 
 
 def test_sky_island_rescue_places_all_three_keys_on_collection_route():
@@ -238,12 +243,12 @@ def test_final_audio_qa_measures_decoded_aac_true_peak_and_fails_closed():
 def test_sky_island_rescue_uses_distinct_camera_angles_for_each_action():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert 'sky_focus = hero_focus.lerp(key_focus, 0.52)' in source
-    assert 'offset = Vector3(4.4, 3.2, -5.8)' in source
+    assert 'offset = Vector3(4.9, 3.7, -6.8)' in source
     assert 'sky_focus = hero_focus.lerp(console_focus, 0.62)' in source
-    assert 'offset = Vector3(-4.8, 3.4, -5.8)' in source
-    assert 'offset = Vector3(0.0, 6.0, -8.0)' in source
+    assert 'offset = Vector3(-4.9, 3.7, -6.7)' in source
+    assert 'offset = Vector3(0.0, 5.6, -7.8)' in source
     assert 'sky_focus = hero_focus.lerp(garden_focus, 0.72)' in source
-    assert 'offset = Vector3(7.0, 4.8, -8.4)' in source
+    assert 'offset = Vector3(6.5, 4.6, -8.2)' in source
 
 def test_godot_hero_factory_defines_every_builder_called_during_ready():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
