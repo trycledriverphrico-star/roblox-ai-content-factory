@@ -82,3 +82,11 @@ A run starts only after master-plan identity and every worker action card pass p
 - Shortened the shirt/chest identity to **RCPH**. The full **ROBLOX CHALLENGE PH** brand remains in the opening HUD and project metadata.
 - Added regression coverage for hop arcs, locomotion/action timing and the compact shirt mark in `tests/test_godot_scene_choreography.py`.
 - These are source-level corrections; a fresh Godot render and visual playback review are still required before claiming the movement looks natural. Keep all outputs `DRAFT_ONLY / NOT_PUBLISHED` and require creator approval.
+
+
+## Godot render verification trigger correction (2027-01-01)
+
+- The regular Episode End-to-End workflow intentionally uses the software renderer; its Godot job is manual-dispatch-only and therefore appeared as SKIPPED during a normal push.
+- To ensure animation-source changes on the automation branch receive real Godot render verification, the dedicated Episode 3 Sky Fortress draft-render workflow now also runs on pushes to `automation/**`.
+- The dedicated render still uses the shared single heavy-render concurrency slot, performs technical/audio/caption/package checks, and uploads only a `DRAFT ONLY - NOT RELEASE` artifact.
+- This is a verification-path correction, not permission to publish. Creator review and explicit approval remain mandatory.
