@@ -1679,3 +1679,6 @@ Branding correction: the latest Episode 3 contact sheet showed the ROBLOX CHALLE
 
 Release gate: branding visibility, original hero/world review, full-video playback, natural motion, narration/audio mix, caption readability and platform metadata all remain required human checks. Keep DRAFT_ONLY / NOT_PUBLISHED until the creator approves the exact export.
 
+
+## 11. Operational trend evidence input
+The Research Analyst now loads `data/roblox_2027_trend_watchlist.json`, a dated official Roblox Replay baseline (published 2026-12-15). It supplies creative hypotheses for role-play, non-graphic mystery/survival, action/RPG, avatar/emote comedy, family co-play and sports/music. It is explicitly not a live trend ranking or a view predictor. Refresh current evidence before scripting and use approved channel analytics to evaluate hypotheses after creator-approved release.
