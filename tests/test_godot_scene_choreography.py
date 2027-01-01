@@ -265,3 +265,9 @@ def test_sky_island_hero_uses_locomotion_hops_and_compact_rcph_shirt_mark():
     assert "var action_window := progress >= 0.84 or riding_lift" in source
     assert 'channel_logo.text = "RCPH"' in source
     assert 'channel_logo.text = "ROBLOX\\nCHALLENGE PH"' not in source
+    assert 'PermanentROBLOX_CHALLENGE_PH_ChestLogo' not in source
+    assert 'PermanentChannelIdentityPatch' not in source
+    assert 'right_shoulder.rotation.x = -arm_swing' in source
+    assert 'torso.rotation.z += sin(stride_phase' not in source
+    assert 'head.rotation.y += sin(stride_phase' not in source
+    assert 'torso.rotation = Vector3.ZERO\n\thead.rotation = Vector3.ZERO' in source
