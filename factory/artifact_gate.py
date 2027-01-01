@@ -175,5 +175,5 @@ def evaluate_artifact_gate(folder: Path, manifest: dict[str, Any]) -> dict[str, 
     }
     (folder / "qa").mkdir(parents=True, exist_ok=True)
     (folder / "qa/artifact_gate_report.json").write_text(
-        json.dumps(result, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return result
