@@ -73,6 +73,9 @@ jobs:
           assert manifest["release"]["approved"] is False
           research = json.loads((folder / "specialist_reports/research_audit.json").read_text())
           assert research["trend_claims"].startswith("NONE;"), research
+          assert research["source_acquisition"]["feed"] == "https://devforum.roblox.com/c/updates/45.rss"
+          assert research["originality_audit"]["human_review_required"] is True
+          assert research["originality_audit"]["status"] != "POTENTIAL_DUPLICATE_REQUIRES_REVISION", research
           audio = json.loads((folder / "specialist_reports/audio_qa.json").read_text())
           assert audio["human_listening_required"] is True, audio
           print("PASS: five specialists executed; all outputs and SHA-256 hashes verified; release remains NOT_PUBLISHED")
