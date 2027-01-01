@@ -254,3 +254,11 @@ Both Episode E2E and the dedicated Godot Episode 3 workflow now verify the gener
 ## Workstation dependency-install resilience — 2027-01-01
 
 The dedicated Godot render's media-tool installation step became the active CI bottleneck. The workflow now gives dependency installation a 10-minute step ceiling, wraps each apt operation in a hard timeout, retries up to three times, cleans package state between retries, uses noninteractive/no-recommends installation, and verifies ffmpeg plus xvfb before rendering. Exhausted retries fail closed with an actionable CI error rather than occupying the single heavy-render slot indefinitely. The repository-wide Godot concurrency lock is unchanged. This is a preventive workflow correction; it cannot terminate a runner already stuck on an older commit. Re-run only after the existing heavy-render slot is released.
+
+## Workstation render-slot recovery — 2027-01-01
+- Keep expensive Godot rendering serialized through the repository-wide `godot-heavy-render` concurrency group.
+- Set `cancel-in-progress: true` for that heavy-render group so a newer validated commit supersedes stale queued or stalled render work instead of waiting indefinitely behind it.
+- This is latest-only render orchestration, not parallel rendering: one heavy-render slot remains active at a time.
+- The Episode 3 workflow's media dependency installation uses a 10-minute step timeout, hard command timeouts, and up to three bounded apt attempts; the render job retains its overall timeout.
+- Re-run unit tests and software end-to-end validation after workflow changes. The final Godot MP4, source audio, captions, thumbnail, contact sheet, and fail-closed release manifest still require artifact inspection and creator review.
+- All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; this change does not authorize merge, upload, scheduling, publishing, or release.
