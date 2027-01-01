@@ -630,3 +630,12 @@ This section records the approved target architecture and acceptance criteria on
 - Replaced the ambiguous printf format with an explicit `printf '%s\\n' '{"schema_version":1,"identities":{}}'` initializer in both workflows. This guarantees valid schema-v1 JSON on a cache miss without weakening fail-closed registry validation.
 - The failing run did not save a cache snapshot because the pipeline stopped before the save step. Re-verification must show a valid initial registry, successful full E2E and cache save, then a second distinct run with a cache hit and restored identities.
 - Unit tests and Godot Smoke Tests passed on the preceding head; the PR E2E failure is isolated to registry bootstrap. All three plans are synchronized with this repair. PR #12 remains OPEN / Draft / unmerged; outputs remain `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## 2027-01-01 — Hero registry cache namespace isolation and validation
+
+- The first rerun after the newline initializer repair showed that the restored registry cache could still contain a malformed JSON file created by the earlier initializer defect. Because the file existed, the cache-miss initializer correctly did not overwrite it; the assets department then failed closed on JSON parsing.
+- Both active factory workflows now use a versioned hero-registry-v2 cache namespace and a matching roblox-hero-registry-v2 concurrency group. This prevents restoration of legacy v1 cache snapshots and avoids waiting behind stale v1 registry-writer queue entries.
+- After restore/initialization, each workflow explicitly parses and validates schema version 1 and the identities object before creating an episode. A malformed or unsupported v2 cache fails closed with a clear validation error; it is never silently reset.
+- The v2 namespace intentionally starts from a clean registry. Historical sibling episode package backfill remains responsible for rebuilding known identities before accepting new hero candidates; the first successful v2 run must save a cache, and a second distinct run must prove cache restoration.
+- The previous pending/failed runs are not counted as verification. Required evidence: successful E2E on v2, successful cache save, then a separate run reporting a v2 cache hit and passing historical collision checks. All three plans are synchronized; PR #12 remains OPEN / Draft / unmerged; all output remains DRAFT_ONLY / NOT_PUBLISHED.

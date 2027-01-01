@@ -14,7 +14,7 @@ on:
 # Push and pull_request events for the same PR head share one render slot.
 concurrency:
   # Serialize registry writers across factory workflows; cache snapshots are immutable.
-  group: roblox-hero-registry-${{ github.repository }}
+  group: roblox-hero-registry-v2-${{ github.repository }}
   cancel-in-progress: false
 
 permissions:
@@ -64,14 +64,27 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: episodes/.hero_identity_registry.json
-          key: hero-registry-${{ github.repository }}-${{ github.run_id }}
+          key: hero-registry-v2-${{ github.repository }}-${{ github.run_id }}
           restore-keys: |
-            hero-registry-${{ github.repository }}-
+            hero-registry-v2-${{ github.repository }}-
       - name: Initialize hero identity registry when no prior cache exists
         run: |
           if [ ! -f episodes/.hero_identity_registry.json ]; then
             printf '%s\n' '{"schema_version":1,"identities":{}}' > episodes/.hero_identity_registry.json
           fi
+      - name: Validate restored hero registry schema
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("episodes/.hero_identity_registry.json")
+          registry = json.loads(path.read_text(encoding="utf-8"))
+          assert isinstance(registry, dict), "Hero identity registry root must be an object"
+          assert registry.get("schema_version") == 1, "Unsupported hero identity registry schema"
+          assert isinstance(registry.get("identities"), dict), "Hero identity registry identities must be an object"
+          print(f"PASS: valid schema-v1 hero registry ({len(registry['identities'])} identities)")
+          PY
       - name: Create Episode 3 workspace
         run: python -m factory create --episode "Sky Fortress Wind Citadel" --duration 48 --platforms youtube facebook tiktok
       - name: Set explicit Episode 3 identity and world theme
@@ -253,7 +266,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: episodes/.hero_identity_registry.json
-          key: hero-registry-${{ github.repository }}-${{ github.run_id }}
+          key: hero-registry-v2-${{ github.repository }}-${{ github.run_id }}
       - name: Upload Episode 3 draft render evidence (not a release)
         uses: actions/upload-artifact@v4
         with:
