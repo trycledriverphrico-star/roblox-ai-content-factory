@@ -608,3 +608,8 @@ The research pipeline becomes a prerequisite for topic selection, not a prerequi
 ## Visual QA follow-up — 2027-01-01
 
 The inspected 48-second Sky Fortress E2E preview exposed two composition defects despite passing technical CI: the scene-3 reverse camera was too close and cropped the hero in portrait framing, and the chest channel mark was too small to read at phone size. The repair candidate pulls the reverse shot back and raises its camera offset, and replaces the tiny two-line chest text with a larger single-line `RCPH` mark. This is a targeted visual correction, not creator approval. Re-run Godot viewport capture and Episode E2E, inspect the same scene-3 frame and the full contact sheet, and retain `DRAFT_ONLY / NOT_PUBLISHED`; human review remains required.
+
+
+## Chest branding correction — 2027-01-01
+
+The latest actual E2E render still showed the permanent chest identity mark as small and garbled. Source inspection found that the Label3D text contained a double-escaped newline, so the intended two-line brand was being emitted as a single literal string. The next repair corrects the source to a real GDScript newline escape and modestly increases the label font and pixel scale while keeping the existing navy/cyan patch and portrait-safe camera framing. This is a render candidate only: rerun CI, inspect the new chest crop at phone scale, and verify the full video/audio review artifact. The standard E2E success does not mean the separately gated Godot production-render job ran; full playback and listening remain creator-review gates. Keep PR #12 OPEN / Draft / unmerged and all release outputs DRAFT_ONLY / NOT_PUBLISHED.
