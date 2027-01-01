@@ -1487,3 +1487,11 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - Reconciled the camera regression assertions with the implemented five-shot portrait camera: FOV 52° and the current scene-specific offsets. The previous assertions still expected the superseded 56° FOV and older offsets, which could falsely fail CI after the framing refinement.
 - This is a test/documentation synchronization only; it does not certify the new render visually. Re-render and inspect all shots for head-to-shoes visibility, story-prop context, and foreground obstruction.
 - Keep the output `DRAFT_ONLY / NOT_PUBLISHED`; creator review remains mandatory.
+
+
+### Latest camera regression verification and render-slot recovery — 2027-01-01
+
+- Commit `3ac92893aa5dd36e4f37b15cb9bb82e02d257a5f` passed the full Python unit-test workflow and the Episode End-to-End workflow, including production-department execution and creator-review/release-safeguard verification.
+- The dedicated Episode 3 Godot render workflow is queued behind an older runner stalled during bounded media/virtual-display dependency installation. The new render remains unverified; do not infer visual success from unit or pipeline tests.
+- The next render-triggering PR update supersedes the stale render attempt through the existing single-slot `cancel-in-progress` policy, so the newest source can use the slot without running parallel heavy renders.
+- Maintain `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload to public platforms, schedule, or release without creator approval.
