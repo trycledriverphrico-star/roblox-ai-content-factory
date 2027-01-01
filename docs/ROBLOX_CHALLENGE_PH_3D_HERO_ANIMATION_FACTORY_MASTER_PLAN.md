@@ -1682,3 +1682,6 @@ Release gate: branding visibility, original hero/world review, full-video playba
 
 ## 11. Operational trend evidence input
 The Research Analyst now loads `data/roblox_2027_trend_watchlist.json`, a dated official Roblox Replay baseline (published 2026-12-15). It supplies creative hypotheses for role-play, non-graphic mystery/survival, action/RPG, avatar/emote comedy, family co-play and sports/music. It is explicitly not a live trend ranking or a view predictor. Refresh current evidence before scripting and use approved channel analytics to evaluate hypotheses after creator-approved release.
+
+## 12. Stable CI render environment
+The dedicated Episode 3 render job now targets the Ubuntu 24.04 hosted image, whose runner toolchain supplies FFmpeg, Xvfb, DejaVu fonts and Mesa runtime. A bounded preflight verifies these executables/packages before any production task. The previous Ubuntu 26.04 attempt spent its 10-minute dependency step repeatedly downloading a 66.4 MB FFmpeg dependency set and timed out before the episode workspace was created; it did not reach rendering. The new strategy removes that repeated apt download from the render path. This is an environment reliability change only: no originality, motion quality, RCPH visibility or final MP4 claim is considered verified until a fresh artifact is generated and inspected.
