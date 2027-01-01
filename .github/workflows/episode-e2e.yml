@@ -63,6 +63,8 @@ jobs:
           assert release["platforms"]["youtube"]["thumbnail_draft"] == "thumbnail/thumbnail_preview.png"
 
           assert manifest["status"] == "AWAITING_CREATOR_REVIEW", manifest["status"]
+          assert manifest["artifact_gate"]["verified"] is True, manifest.get("artifact_gate")
+          assert (folder / "qa/artifact_gate_report.json").is_file()
           assert all(task["status"] == "passed" for task in manifest["tasks"])
           assert qa["status"] == "PASSED", qa
           assert qa["technical_status"] == "PASSED", qa
