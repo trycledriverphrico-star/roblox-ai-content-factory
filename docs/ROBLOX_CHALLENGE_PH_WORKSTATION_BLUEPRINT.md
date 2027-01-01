@@ -575,3 +575,7 @@ A motion-code review found the walk cycle used mostly a primary limb swing and t
 - The Episode 4 story/script departments generate five timed beats and English narration for the 40-second concept; asset packaging, thumbnail generation and world-profile validation recognize the new theme.
 - Added `tests/test_episode4_seven_doors.py` and a dedicated draft-render workflow that runs the complete unit suite before production.
 - This is implementation and CI verification work, not proof of natural motion or final audience quality. Full playback and human review remain required. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 hero-readability correction — January 2, 2027
+Review of the actual Episode 4 contact sheet found the hero silhouette and dark clothing underexposed against the navy course. The seven_doors lighting profile now raises ambient/key/fill illumination, adds portrait-distance fill reach, increases scene brightness and slightly reduces contrast without changing the established navy/purple/cyan palette or other episode themes. Regression assertions guard the Episode 4-only values. This is a targeted source correction: rerender and inspect new frames plus full-speed playback before claiming visual acceptance. Keep DRAFT_ONLY / NOT_PUBLISHED; human originality, motion, audio, caption and watermark review remain release gates.
