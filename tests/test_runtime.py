@@ -6,20 +6,30 @@ from unittest.mock import patch
 
 from factory.departments import HANDLERS
 from factory.runtime import run_available_tasks
+from factory.content_direction import MASTERPLAN_ID, MASTERPLAN_PATH, INVARIANTS
 
 
 class RuntimeTests(unittest.TestCase):
     def _workspace(self, root: Path) -> Path:
         folder = root / "episode"
         (folder / "logs").mkdir(parents=True)
-        manifest = {
-            "episode_id": "E_TEST",
-            "status": "IN_PROGRESS",
-            "tasks": [
-                {"id": "first", "depends_on": [], "status": "pending", "attempts": 0},
-                {"id": "second", "depends_on": ["first"], "status": "pending", "attempts": 0},
-            ],
-        }
+        title = "Runtime Test Episode"
+        tasks = [
+            {"id": "first", "depends_on": [], "status": "pending", "attempts": 0},
+            {"id": "second", "depends_on": ["first"], "status": "pending", "attempts": 0},
+        ]
+        cards = {}
+        for task in tasks:
+            card = {"master_plan_id": MASTERPLAN_ID, "master_plan_path": MASTERPLAN_PATH,
+                "worker_task_id": task["id"], "episode_title_lock": title,
+                "mission": f"Test-only mission for {task['id']}",
+                "required_output": f"{task['id']}/test-output", "invariants": list(INVARIANTS)}
+            task["action_card"] = card
+            cards[task["id"]] = card
+        manifest = {"episode_id": "E_TEST", "title": title, "status": "IN_PROGRESS",
+            "content_direction": {"master_plan_id": MASTERPLAN_ID, "master_plan_path": MASTERPLAN_PATH,
+                "status": "LOCKED", "episode_title": title, "worker_action_cards": cards},
+            "tasks": tasks}
         (folder / "episode.json").write_text(json.dumps(manifest), encoding="utf-8")
         return folder
 

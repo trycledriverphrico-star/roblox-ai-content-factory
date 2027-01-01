@@ -98,6 +98,15 @@ jobs:
           manifest = json.loads(manifest_path.read_text())
           manifest["episode_number"] = 3
           manifest["title"] = "Sky Fortress: Wind Citadel"
+          # Keep the episode-level lock and all worker action cards synchronized.
+          from factory.content_direction import build_action_card, MASTERPLAN_ID, MASTERPLAN_PATH
+          for task in manifest["tasks"]:
+              task["action_card"] = build_action_card(task["id"], manifest["title"], manifest["brief"])
+          manifest["content_direction"] = {
+              "master_plan_id": MASTERPLAN_ID, "master_plan_path": MASTERPLAN_PATH,
+              "status": "LOCKED", "episode_title": manifest["title"],
+              "worker_action_cards": {task["id"]: task["action_card"] for task in manifest["tasks"]},
+          }
           manifest["world_theme"] = "sky_fortress"
           manifest["brief"]["episode_number"] = 3
           manifest["brief"]["world_theme"] = "sky_fortress"

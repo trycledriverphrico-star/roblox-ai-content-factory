@@ -43,8 +43,8 @@ class WorkstationPreflightTests(unittest.TestCase):
         self.assertIn("invalid status", errors)
 
     def test_release_guard_cannot_be_disabled(self):
-        manifest = {"tasks": [{"id": "story", "status": "pending", "depends_on": []}],
-                    "release": {"state": "NOT_PUBLISHED", "approval_required": False}}
+        manifest = self._locked([{"id": "story", "status": "pending", "depends_on": []}])
+        manifest["release"] = {"state": "NOT_PUBLISHED", "approval_required": False}
         with self.assertRaisesRegex(ValueError, "approval gate cannot be disabled"):
             preflight_manifest(manifest)
 
