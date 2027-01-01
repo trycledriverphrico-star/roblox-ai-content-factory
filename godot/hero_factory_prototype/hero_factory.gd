@@ -204,10 +204,10 @@ func _update_hero(delta: float) -> void:
 	else:
 		var stride_phase := fposmod(progress * 3.0, 1.0)
 		play_motion("run", stride_phase)
-		# Add a subtle counter-rotation and head response to break the rigid
-		# mannequin silhouette without changing the approved hero design.
-		torso.rotation.z += sin(stride_phase * TAU) * 0.045
-		head.rotation.y += sin(stride_phase * TAU + 0.7) * 0.055
+		# Add a subtle, bounded counter-sway; assign from phase rather than
+		# accumulating rotations every frame (which caused pose drift).
+		torso.rotation.z = sin(stride_phase * TAU) * 0.045
+		head.rotation.y = sin(stride_phase * TAU + 0.7) * 0.055
 	if cue_state == "climb" and not riding_lift and action_window:
 		hero.position.y += sin(progress * PI * 2.0) * 0.08
 	elif cue_state == "dance" and action_window:
@@ -459,6 +459,19 @@ func _set_pose(arm_x: float, arm_z: float, leg_x: float, opposite_leg_x: float) 
 	left_knee.rotation.x = maxf(-leg_x, 0.0) * 0.65
 	right_knee.rotation.x = maxf(-opposite_leg_x, 0.0) * 0.65
 
+func _set_locomotion_pose(arm_swing: float, arm_z: float, leg_x: float, opposite_leg_x: float) -> void:
+	# Natural gait: opposite arms counter-swing against the legs.
+	left_shoulder.rotation.x = arm_swing
+	right_shoulder.rotation.x = -arm_swing
+	left_shoulder.rotation.z = arm_z
+	right_shoulder.rotation.z = -arm_z
+	left_elbow.rotation.x = -0.28
+	right_elbow.rotation.x = -0.28
+	left_hip.rotation.x = leg_x
+	right_hip.rotation.x = opposite_leg_x
+	left_knee.rotation.x = maxf(-leg_x, 0.0) * 0.72
+	right_knee.rotation.x = maxf(-opposite_leg_x, 0.0) * 0.72
+
 func _play_idle(time_value: float) -> void:
 	hero.position = route[route.size() - 1]
 	animation_state = "idle"
@@ -469,6 +482,10 @@ func _play_idle(time_value: float) -> void:
 func play_motion(state: String, phase: float = 0.0) -> void:
 	animation_state = state
 	animation_phase = phase
+	# Reset local pose offsets before applying each state so partial gestures never
+	# inherit stale rotations from the previous animation state.
+	torso.rotation = Vector3.ZERO
+	head.rotation = Vector3.ZERO
 	match state:
 		"idle": _pose_idle(phase)
 		"walk": _pose_walk(phase)
@@ -511,7 +528,7 @@ func _pose_climb(phase: float) -> void:
 	var swing := sin(phase * TAU) * 0.72
 	torso.rotation.x = -0.10
 	torso.position.y = 1.25 + absf(swing) * 0.07
-	_set_pose(-swing, 0.12, swing, -swing)
+	_set_locomotion_pose(-swing, 0.12, swing, -swing)
 	left_elbow.rotation.x = -0.55
 	right_elbow.rotation.x = -0.55
 
@@ -533,13 +550,13 @@ func _pose_walk(phase: float) -> void:
 	torso.rotation = Vector3.ZERO
 	var swing := sin(phase * TAU) * 0.48
 	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.035
-	_set_pose(swing * 0.65, 0.08, swing, -swing)
+	_set_locomotion_pose(swing * 0.65, 0.08, swing, -swing)
 
 func _pose_run(phase: float) -> void:
 	torso.rotation = Vector3(-0.12, 0.0, 0.0)
 	var swing := sin(phase * TAU) * 0.82
 	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.075
-	_set_pose(-swing, 0.18, swing, -swing)
+	_set_locomotion_pose(-swing, 0.18, swing, -swing)
 	left_knee.rotation.x = maxf(-swing, 0.0) * 0.9
 	right_knee.rotation.x = maxf(swing, 0.0) * 0.9
 
@@ -1685,26 +1702,6 @@ func _build_character() -> void:
 		_box(torso, "EpisodeToolBelt", Vector3(0.92, 0.16, 0.50), Vector3(0.0, -0.42, 0.0), belt_mat)
 		_box(torso, "EpisodeToolPouch", Vector3(0.22, 0.26, 0.20), Vector3(0.34, -0.34, -0.29), cyan)
 
-	# Permanent channel identity patch: place this AFTER every episode outfit layer
-	# so vests, harnesses, and diving gear cannot cover the ROBLOX CHALLENGE PH mark.
-	# The raised navy patch keeps the logo readable against every episode palette.
-	var channel_patch_mat := _mat(Color(0.025, 0.055, 0.15), true)
-	var channel_patch_trim := _mat(Color(0.08, 0.92, 1.0), true)
-	_box(torso, "PermanentChannelIdentityPatch", Vector3(0.62, 0.34, 0.035), Vector3(0.0, 0.055, -0.355), channel_patch_trim)
-	_box(torso, "PermanentChannelIdentityFace", Vector3(0.59, 0.31, 0.025), Vector3(0.0, 0.055, -0.379), channel_patch_mat)
-	var permanent_channel_logo := Label3D.new()
-	permanent_channel_logo.name = "PermanentROBLOX_CHALLENGE_PH_ChestLogo"
-	permanent_channel_logo.text = "ROBLOX\\nCHALLENGE PH"
-	permanent_channel_logo.font_size = 34
-	permanent_channel_logo.pixel_size = 0.0020
-	permanent_channel_logo.modulate = Color(0.98, 0.99, 1.0)
-	permanent_channel_logo.outline_size = 4
-	permanent_channel_logo.outline_modulate = Color(0.02, 0.08, 0.18)
-	permanent_channel_logo.position = Vector3(0.0, 0.055, -0.398)
-	permanent_channel_logo.rotation.y = PI
-	permanent_channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	permanent_channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	torso.add_child(permanent_channel_logo)
 
 	# Complete articulated head-to-toe body: arms, hands, legs and shoes.
 	left_shoulder = _pivot(torso, "LeftShoulderPivot", Vector3(-0.52, 0.27, 0.0))
