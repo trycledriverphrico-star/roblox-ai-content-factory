@@ -1832,3 +1832,10 @@ The Episode End-to-End workflow restores and saves the versioned cross-run hero 
 
 - Corrected the sweep-bar construction so it runs inside `_build_obstacle_bridge`, where the local `bridge_start` and `bridge_end` route points are defined. The earlier placement caused a GDScript parse failure and was not considered verified.
 - Re-run Godot Smoke, unit tests, and Episode E2E on the corrected commit; inspect the actual Episode 1 render and retain `DRAFT_ONLY / NOT_PUBLISHED` with creator approval required.
+
+
+## 2027-01-01 — Episode 1 E2E workspace-path correction
+
+- Corrected the Episode End-to-End verification script to locate the generated `E*_roblox_challenge_ph_episode_1_lava_obby` workspace. The previous verifier still searched for the retired Sky Fortress CI fixture name, which could falsely fail Episode 1 QA after a successful Lava Obby render.
+- The in-flight run was not restarted or cancelled. This correction applies to the next workflow run on this draft branch; verify the tests and E2E again, then inspect the actual MP4 and QA artifacts before calling Episode 1 complete.
+- Preserve `DRAFT_ONLY / NOT_PUBLISHED`, require creator review, and do not merge, schedule, upload publicly, or release without separate creator approval.
