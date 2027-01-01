@@ -71,7 +71,7 @@ jobs:
           print(f"PASS: valid schema-v1 hero registry ({len(registry['identities'])} identities)")
           PY
       - name: Create a test episode
-        run: python -m factory create --episode "CI End-to-End Sky Fortress" --duration 48 --platforms youtube facebook tiktok
+        run: python -m factory create --episode "ROBLOX CHALLENGE PH EPISODE 1 LAVA OBBY" --duration 48 --platforms youtube facebook tiktok --world-theme lava_obby
       - name: Run all registered production departments with the approved Godot hero renderer
         env:
           FACTORY_RENDER_ENGINE: godot
@@ -154,8 +154,13 @@ jobs:
           assert asset_manifest["hero"]["profile_id"] == hero_profile["profile_id"]
           assert asset_manifest["hero"]["design_profile"] == "episode_hero_profile.json"
           assert asset_manifest["environment"]["world_profile"] == "episode_world_profile.json"
+          story = json.loads((folder / "story/story.json").read_text())
+          assert story["world_theme"] == "lava_obby", story
+          assert [beat["activity"] for beat in story["scene_beats"]] == [
+              "explore", "platform_jumping", "obstacle_bridge", "lava_challenge", "finish_run", "celebrate"
+          ], story["scene_beats"]
           assert world_profile["episode_id"] == manifest["episode_id"]
-          assert world_profile["theme"] == "sky_fortress", world_profile
+          assert world_profile["theme"] == "lava_obby", world_profile
           assert world_profile["reuse_previous_course"] is False
           assert (folder / "script/script.json").is_file(), "Episode script artifact missing"
           assert render["audio_tracks_mixed"] == [
@@ -191,36 +196,36 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: CI GODOT HERO RENDER PREVIEW - DRAFT ONLY - NOT PUBLISHED
+          name: CI EPISODE 1 LAVA OBBY PREVIEW - DRAFT ONLY - NOT PUBLISHED
           path: |
             episodes/.hero_identity_registry.json
-            episodes/E*_ci_end_to_end_sky_fortress/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
-            episodes/E*_ci_end_to_end_sky_fortress/episode.json
-            episodes/E*_ci_end_to_end_sky_fortress/renders/render_manifest.json
-            episodes/E*_ci_end_to_end_sky_fortress/qa/qa_report.json
-            episodes/E*_ci_end_to_end_sky_fortress/qa/qa_report.md
-            episodes/E*_ci_end_to_end_sky_fortress/qa/visual_identity_comparison.json
-            episodes/E*_ci_end_to_end_sky_fortress/qa/visual_qa_report.json
-            episodes/E*_ci_end_to_end_sky_fortress/assets/asset_manifest.json
-            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/episode_hero_profile.json
-            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/episode_world_profile.json
-            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/hero_instance.json
-            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/episode_script.json
-            episodes/E*_ci_end_to_end_sky_fortress/scenes/scene_plan.json
-            episodes/E*_ci_end_to_end_sky_fortress/story/story.json
-            episodes/E*_ci_end_to_end_sky_fortress/script/script.json
-            episodes/E*_ci_end_to_end_sky_fortress/qa/audio_qa_report.json
-            episodes/E*_ci_end_to_end_sky_fortress/qa/caption_metadata_qa_report.json
-            episodes/E*_ci_end_to_end_sky_fortress/release/release_gatekeeper_report.json
-            episodes/E*_ci_end_to_end_sky_fortress/captions/captions.srt
-            episodes/E*_ci_end_to_end_sky_fortress/captions/captions.vtt
-            episodes/E*_ci_end_to_end_sky_fortress/captions/caption_manifest.json
-            episodes/E*_ci_end_to_end_sky_fortress/release/release_package.json
-            episodes/E*_ci_end_to_end_sky_fortress/voice/voice_manifest.json
-            episodes/E*_ci_end_to_end_sky_fortress/audio/audio_manifest.json
-            episodes/E*_ci_end_to_end_sky_fortress/voice/narration.wav
-            episodes/E*_ci_end_to_end_sky_fortress/audio/music_bed.wav
-            episodes/E*_ci_end_to_end_sky_fortress/audio/jump_and_reveal_sfx.wav
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/episode.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/renders/render_manifest.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/qa/qa_report.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/qa/qa_report.md
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/qa/visual_identity_comparison.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/qa/visual_qa_report.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/assets/asset_manifest.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/assets/godot_project/episode_hero_profile.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/assets/godot_project/episode_world_profile.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/assets/godot_project/hero_instance.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/assets/godot_project/episode_script.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/scenes/scene_plan.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/story/story.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/script/script.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/qa/audio_qa_report.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/qa/caption_metadata_qa_report.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/release/release_gatekeeper_report.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/captions/captions.srt
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/captions/captions.vtt
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/captions/caption_manifest.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/release/release_package.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/voice/voice_manifest.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/audio/audio_manifest.json
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/voice/narration.wav
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/audio/music_bed.wav
+            episodes/E*_roblox_challenge_ph_episode_1_lava_obby/audio/jump_and_reveal_sfx.wav
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 7
@@ -313,7 +318,7 @@ jobs:
               "explore", "collect_items", "solve_puzzle", "ride_lift", "discover_and_celebrate"
           ]
           assert "This sky island is losing its light" in script["scenes"][0]["narration"]
-          assert world_profile["theme"] == "sky_fortress"
+          assert world_profile["theme"] == "lava_obby"
           for required_visual in [
               "WindKeyRing_", "WindSymbolConsoleBase", "AnimatedWindLift",
               "SecretSkyGardenDeck", "FriendlyCloudSprite_"
