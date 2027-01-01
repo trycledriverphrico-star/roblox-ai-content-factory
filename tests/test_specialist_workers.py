@@ -132,6 +132,15 @@ class SpecialistWorkerTests(unittest.TestCase):
             data = json.loads((folder / "specialist_reports/research_audit.json").read_text())
             self.assertEqual(data["originality_audit"]["status"], "DISTINCT_FROM_APPROVED_STORY_REFERENCES_REQUIRES_HUMAN_REVIEW")
             self.assertEqual(data["research_status"], "RESEARCH_BLOCKED_NO_VERIFIED_SOURCES")
+
+    def test_rcph_chest_mark_is_layered_in_front_of_episode_outfit(self):
+        source = (Path(__file__).resolve().parents[1] / "godot" /
+                  "hero_factory_prototype" / "hero_factory.gd").read_text(encoding="utf-8")
+        self.assertIn('channel_logo.name = "ChannelLogo_RCPH"', source)
+        self.assertIn('channel_logo.text = "RCPH"', source)
+        self.assertIn('channel_logo.position = Vector3(0.0, 0.12, -0.34)', source)
+        self.assertIn("front of episode-specific vest/harness layers", source)
+
     def test_code_preflight_passes_locked_safe_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self.workspace(Path(tmp))
