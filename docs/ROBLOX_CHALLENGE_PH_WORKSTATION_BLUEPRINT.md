@@ -531,3 +531,6 @@ Trend validation: Research Analyst records dated official Roblox trend evidence 
 
 ### 10.8 Implemented trend evidence input
 The Research Analyst reads `data/roblox_2027_trend_watchlist.json`, a dated baseline from Roblox's 2026 Replay published 2026-12-15. It records role-play, safe mystery/survival, action/RPG, avatar/emote expression, family co-play, and sports/music signals with the creative use and evidence limits for each. The report labels these as dated platform signals—not live rankings, episode-specific demand, or view guarantees. Refresh evidence before each new episode; keep source provenance and creator analytics separate.
+
+### 10.9 Stable render-runner dependency strategy
+The Episode 3 draft-render workflow is pinned to the GitHub-hosted Ubuntu 24.04 image and uses its preinstalled FFmpeg, Xvfb, DejaVu fonts and Mesa runtime. It performs a short fail-fast dependency preflight instead of downloading a large FFmpeg dependency tree during every run. This removes the observed Ubuntu 26.04 apt-install timeout from the critical path; it does not bypass media validation. Missing tools stop the job before production with a named diagnostic. The render remains draft-only, and a successful runner setup is not proof of a finished or human-approved episode.
