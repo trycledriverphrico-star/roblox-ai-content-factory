@@ -154,7 +154,14 @@ jobs:
           voice = json.loads((folder / "voice/voice_manifest.json").read_text())
           captions = json.loads((folder / "captions/caption_manifest.json").read_text())
           assets = json.loads((folder / "assets/asset_manifest.json").read_text())
+          package = json.loads((folder / "release/release_package.json").read_text())
           visual = json.loads((folder / "qa/visual_identity_comparison.json").read_text())
+          thumbnail = folder / "thumbnail/thumbnail_preview.png"
+          from PIL import Image
+          assert thumbnail.is_file() and thumbnail.stat().st_size > 1000
+          with Image.open(thumbnail) as image:
+              assert image.size == (1280, 720), image.size
+          assert package["platforms"]["youtube"]["thumbnail_draft"] == "thumbnail/thumbnail_preview.png"
           distances = [int(sample["hamming_distance"]) for sample in visual["samples"]]
           assert distances and all(0 <= distance <= 64 for distance in distances), (
               "Visual QA emitted invalid 64-bit Hamming distances; fail closed: " + str(distances)
