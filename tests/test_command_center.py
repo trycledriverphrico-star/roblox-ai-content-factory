@@ -88,6 +88,22 @@ class CommandCenterTests(unittest.TestCase):
                 self.assertEqual(result["completed"], ["story", "script", "assets", "camera", "voice", "captions", "audio", "thumbnail"])
                 self.assertEqual(result["failed"], [])
                 self.assertEqual(result["ready_unimplemented"], ["render"])
+                self.assertEqual(
+                    result["specialists_completed"],
+                    ["research_analyst", "executive_producer", "code_preflight"],
+                )
+                specialist_runs = {item["worker_id"]: item for item in json.loads(
+                    (folder / "episode.json").read_text(encoding="utf-8")
+                ).get("specialist_runs", [])}
+                self.assertEqual(
+                    set(specialist_runs),
+                    {"research_analyst", "executive_producer", "code_preflight"},
+                )
+                self.assertTrue(all(
+                    item["status"] == "OUTPUTS_VERIFIED"
+                    for item in specialist_runs.values()
+                ))
+
                 manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
                 states = {task["id"]: task for task in manifest["tasks"]}
                 self.assertEqual(states["story"]["status"], "passed")
