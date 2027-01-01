@@ -93,3 +93,10 @@ A run starts only after master-plan identity and every worker action card pass p
 
 
 Verification run coordination: after the workflow-trigger and documentation synchronization commits, allow the newest branch-head CI attempt to finish before making further commits, so concurrency cancellation does not invalidate the final verification.
+
+
+## Creator follow-up — fix gait drift and enforce RCPH-only chest mark (2027-01-01)
+- Artifact contact-sheet review prompted a source audit. Found two concrete regressions: an older full `ROBLOX CHALLENGE PH` chest patch was still layered after the newer `RCPH` mark, and run counter-sway used per-frame `+=` rotations that could accumulate/drift.
+- Removed the legacy full-brand chest patch so the clothing identity remains `RCPH`; the full channel brand remains in HUD/metadata.
+- Added a locomotion-specific pose helper with opposing arm/leg swing for walk, run and climb; resets torso/head local rotations before each state and computes sway from phase, not accumulated frame deltas.
+- Added source regression assertions for the compact identity, opposing gait, pose reset and non-accumulating sway. Fresh Godot render and human playback review remain required; all outputs stay `DRAFT_ONLY / NOT_PUBLISHED`.
