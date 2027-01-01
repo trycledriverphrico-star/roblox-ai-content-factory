@@ -210,7 +210,7 @@ class SpecialistWorkerTests(unittest.TestCase):
         self.assertIn("hud_caption_panel.size = Vector2(672.0, 132.0)", source)
         self.assertIn("Color(0.025, 0.035, 0.09, 0.82)", source)
         self.assertIn('hud_caption.add_theme_font_size_override("font_size", 22)', source)
-        self.assertIn("(1.00 if sky_fortress else 1.04)", source)
+        self.assertIn("(1.00 if sky_fortress else (1.16 if seven_doors else 1.04))", source)
         self.assertIn("garden_reveal_progress := smoothstep(0.0, 1.0", source)
         self.assertIn('var is_garden_scene := str(active_scene.get("beat_id", "")) == "twist"', source)
         self.assertIn("elapsed >= garden_reveal_start + 2.8", source)
