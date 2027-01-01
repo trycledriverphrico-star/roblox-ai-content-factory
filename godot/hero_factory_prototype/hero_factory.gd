@@ -694,29 +694,29 @@ func _update_camera(delta: float) -> void:
 				var key_route_index := key_index + 1
 				var key_side_z := 1.35 if key_index != 1 else -1.35
 				var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
-				sky_focus = hero_focus.lerp(key_focus, 0.52)
-				offset = Vector3(4.9, 3.7, -6.8)
+				sky_focus = hero_focus.lerp(key_focus, 0.34)
+				offset = Vector3(5.8, 4.2, -8.1)
 			3:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
 				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
-				sky_focus = hero_focus.lerp(console_focus, 0.62)
-				offset = Vector3(-4.9, 3.7, -6.7)
+				sky_focus = hero_focus.lerp(console_focus, 0.22)
+				offset = Vector3(-5.6, 4.0, -8.5)
 			4:
 				if animated_wind_lift != null:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
 					# through the frame instead of the camera cancelling their movement.
 					var lift_focus := animated_wind_lift.global_position + Vector3(0.0, 1.0, 0.0)
 					var lift_anchor_y := route[5].y + 1.0
-					sky_focus = hero_focus.lerp(lift_focus, 0.30)
-					sky_focus.y = lift_anchor_y
-				offset = Vector3(0.0, 5.6, -7.8)
+					sky_focus = hero_focus.lerp(lift_focus, 0.12)
+					sky_focus.y = lerpf(hero_focus.y, lift_anchor_y, 0.12)
+				offset = Vector3(0.0, 4.6, -9.2)
 			5:
 				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
 				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
-				sky_focus = hero_focus.lerp(garden_focus, 0.72)
-				offset = Vector3(6.5, 4.6, -8.2)
-		camera.fov = 52.0
+				sky_focus = hero_focus.lerp(garden_focus, 0.48)
+				offset = Vector3(7.0, 4.9, -9.2)
+		camera.fov = 60.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
 		camera.look_at(sky_focus, Vector3.UP)

@@ -181,6 +181,16 @@ class SpecialistWorkerTests(unittest.TestCase):
             data = json.loads((folder / "specialist_reports/audio_qa.json").read_text())
             self.assertEqual(data["status"], "BLOCKED_NO_AUDIO")
 
+    def test_sky_fortress_camera_prioritizes_full_hero_safe_framing(self):
+        source = (Path(__file__).resolve().parents[1] / "godot" /
+                  "hero_factory_prototype" / "hero_factory.gd").read_text(encoding="utf-8")
+        self.assertIn("camera.fov = 60.0", source)
+        self.assertIn("sky_focus = hero_focus.lerp(console_focus, 0.22)", source)
+        self.assertIn("offset = Vector3(-5.6, 4.0, -8.5)", source)
+        self.assertIn("sky_focus = hero_focus.lerp(lift_focus, 0.12)", source)
+        self.assertIn("offset = Vector3(0.0, 4.6, -9.2)", source)
+        self.assertIn("sky_focus = hero_focus.lerp(garden_focus, 0.48)", source)
+
 
 if __name__ == "__main__":
     unittest.main()
