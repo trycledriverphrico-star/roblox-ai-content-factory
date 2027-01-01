@@ -99,11 +99,12 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
             "ending": "The pearl gate awakens as the explorer reaches the temple chamber and celebrates a successful expedition.",
             "duration_seconds": duration,
             "scene_beats": [
-                {"id": "hook", "purpose": "Reveal a mysterious new world", "visual": "A wide underwater reveal shows the explorer before ancient stepped temple ruins and a glowing pearl gate.", "action": "The explorer surveys the submerged route and prepares to dive into the ruins."},
-                {"id": "challenge", "purpose": "Navigate the temple entrance", "visual": "The hero crosses staggered stone steps beneath carved arches as bubbles rise through shafts of blue light.", "action": "The explorer hops between uneven stone landings and passes beneath the first ancient arch."},
-                {"id": "near_miss", "purpose": "Overcome a living obstacle maze", "visual": "Tall kelp fronds and branching coral form a twisting corridor around the temple pillars.", "action": "The explorer weaves through the kelp maze and clears a coral-lined gap."},
-                {"id": "finish", "purpose": "Reach the pearl chamber", "visual": "A sequence of pearl-lit stepping stones leads to a monumental double-door chamber guarded by a giant pearl.", "action": "The explorer makes the final leap and touches down before the pearl gate."},
-                {"id": "twist", "purpose": "Celebrate the completed expedition", "visual": "The temple pearl glows, the ancient doors illuminate, and the explorer celebrates in the underwater victory chamber.", "action": "The explorer raises both arms as bubbles and cyan-purple light fill the temple entrance."},
+                {"id": "hook", "purpose": "Reveal the impossible lava obby", "visual": "Colorful floating platforms hang above a glowing lava basin and a distant cyan finish gate.", "action": "The hero steps onto the first platform and studies the route.", "activity": "explore", "motion_state": "inspect"},
+                {"id": "challenge", "purpose": "Cross the floating platforms", "visual": "Alternating cyan and purple platforms float over the lava as the camera follows the hero.", "action": "The hero makes controlled jumps across the floating platforms.", "activity": "platform_jumping", "motion_state": "jump"},
+                {"id": "obstacle_bridge", "purpose": "Navigate the obstacle bridge", "visual": "A narrow suspended bridge has moving sweep bars and alternating safe panels above the lava.", "action": "The hero times the moving bars, weaves across the bridge, and reaches its far landing.", "activity": "obstacle_bridge", "motion_state": "dodge"},
+                {"id": "near_miss", "purpose": "Survive the final lava challenge", "visual": "A broad lava gap separates the obstacle bridge from a stable landing platform.", "action": "The hero makes one carefully timed leap over the lava and lands safely.", "activity": "lava_challenge", "motion_state": "jump"},
+                {"id": "finish", "purpose": "Reach the finish gate", "visual": "The cyan finish gate fills the frame as the hero runs across the final safe platform.", "action": "The hero runs through the glowing finish gate.", "activity": "finish_run", "motion_state": "run"},
+                {"id": "twist", "purpose": "Celebrate the victory", "visual": "The finish gate shines above the lava basin as the hero celebrates.", "action": "The hero raises both arms and performs a short victory dance.", "activity": "celebrate", "motion_state": "dance"},
             ],
         }
     return {
@@ -170,9 +171,10 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
         [
             "An impossible lava obby! Can our hero reach the finish?",
             "Jump across the floating platforms. Don't fall!",
-            "The lava gap is huge! Time the final leap!",
+            "Watch the moving bars! Cross the obstacle bridge!",
+            "The lava gap is next! Time your leap!",
             "The finish gate is ahead! Run for the goal!",
-            "We made it! The lava obby is complete!",
+            "We made it! Challenge complete!",
         ] if world_theme == "lava_obby" else [
             "This sky island is losing its light... can one explorer save it?",
             "Search the island and collect all three missing wind keys!",
@@ -195,8 +197,9 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     scenes = []
     motion_states = {
         "hook": "inspect",
-        "challenge": "collect",
-        "near_miss": "interact",
+        "challenge": "jump",
+        "obstacle_bridge": "dodge",
+        "near_miss": "jump",
         "finish": "climb",
         "twist": "dance",
     }
