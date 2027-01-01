@@ -93,7 +93,6 @@ def _run_eligible_specialists(folder: Path, manifest: dict[str, Any]) -> list[st
                 "prerequisite": prerequisite,
             })
             _append_log(folder, f"SPECIALIST FAIL {worker_id} error={type(exc).__name__}: {exc}")
-            raise
     manifest["release"]["state"] = "NOT_PUBLISHED"
     manifest["release"]["approval_required"] = True
     manifest["release"]["approved"] = False
@@ -162,6 +161,9 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             task["error"] = None
             manifest["updated_at"] = _now()
             _write_json(manifest_path, manifest)
+            latest_manifest = _read_json(manifest_path)
+            _run_eligible_specialists(folder, latest_manifest)
+            _write_json(manifest_path, latest_manifest)
             output_paths = ",".join(item["path"] for item in verified)
             _append_log(folder, f"PASS {task_id} master_plan={card['master_plan_id']} action_card={card['worker_task_id']} outputs={output_paths}")
             completed.append(task_id)
