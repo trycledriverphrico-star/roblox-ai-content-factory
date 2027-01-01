@@ -400,3 +400,8 @@ Contact-sheet QA found the hero too small in several wide shots for phone-first 
 - Fixed artifact-gate JSON serialization to write a real newline instead of a literal `\\n`, which caused the E2E diagnostic parser to reject an otherwise generated report.
 - The gate remains fail-closed; no checks were removed or weakened. Thumbnail branding and the full E2E run must still pass before this upgrade is considered verified.
 - Commit: `40497f106ff1801aa84a56155a2511e312e4ef89`.
+## 2027-01-01 thumbnail brand-lock fix
+- The E2E artifact gate exposed that the non-Sky-Fortress thumbnail SVG omitted the required ROBLOX CHALLENGE PH / PLAY • JUMP • WIN lockup, although the Sky Fortress branch and PNG raster included it.
+- Added the canonical brand lockup to the generic SVG branch and a regression test for the non-Sky-Fortress theme.
+- The gate remains unchanged and fail-closed; all thumbnail variants must satisfy the same brand contract.
+- Implementation commit: `2cffa67d6156106561f56fa7a9b920682e081c0a`; regression test: `f4222b9dc9dcdbc979068373c05ee894affcb7fd`.
