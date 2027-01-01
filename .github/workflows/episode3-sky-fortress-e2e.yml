@@ -189,6 +189,7 @@ jobs:
               "Visual QA emitted invalid 64-bit Hamming distances; fail closed: " + str(distances)
           )
           hero = json.loads((folder / "assets/godot_project/episode_hero_profile.json").read_text())
+          hero_source = (folder / "assets/godot_project/hero_factory.gd").read_text(encoding="utf-8")
           world = json.loads((folder / "assets/godot_project/episode_world_profile.json").read_text())
           video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
 
