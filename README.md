@@ -290,3 +290,7 @@ Episode 4 implementation is maintained as a separate draft PR until its dedicate
 
 ### Episode 4 hero-readability correction — January 2, 2027
 Review of the actual Episode 4 contact sheet found the hero silhouette and dark clothing underexposed against the navy course. The seven_doors lighting profile now raises ambient/key/fill illumination, adds portrait-distance fill reach, increases scene brightness and slightly reduces contrast without changing the established navy/purple/cyan palette or other episode themes. Regression assertions guard the Episode 4-only values. This is a targeted source correction: rerender and inspect new frames plus full-speed playback before claiming visual acceptance. Keep DRAFT_ONLY / NOT_PUBLISHED; human originality, motion, audio, caption and watermark review remain release gates.
+
+
+### Episode 4 camera-side softbox pass — January 2, 2027
+The first lighting correction was not sufficient in the reviewed contact sheet. Added an Episode 4-only camera-side neutral-cyan softbox, positioned to lift the hero's face, hands and RCPH chest mark against the navy course without changing other episode profiles. Regression tests guard its presence and intensity. This source change still requires a fresh full render and visual review; do not infer final readability from code or CI alone. DRAFT_ONLY / NOT_PUBLISHED.
