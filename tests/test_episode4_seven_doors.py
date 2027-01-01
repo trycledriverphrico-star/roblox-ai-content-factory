@@ -68,6 +68,9 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertIn("SevenDoorsHeroFrontSoftbox", source)
         self.assertIn("hero_front_softbox.light_energy = 2.6", source)
         self.assertIn("hero_front_softbox.omni_range = 18.0", source)
+        self.assertIn('var is_seven_doors := str(world_profile.get("theme", "")) == "seven_doors"', source)
+        self.assertIn('hud_key_progress.visible = false', source)
+        self.assertIn('hud_key_progress.text = ""', source)
 
 
 if __name__ == "__main__":
