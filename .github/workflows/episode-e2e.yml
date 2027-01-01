@@ -3,12 +3,8 @@ name: Episode End-to-End
 on:
   push:
     branches: [main, "feature/**", "governance/**", "automation/**"]
-    paths-ignore:
-      - '.github/workflows/**'
   pull_request:
     branches: [main, "governance/fix-sky-island-rescue-beat-choreography"]
-    paths-ignore:
-      - '.github/workflows/**'
   workflow_dispatch:
 
 # Avoid duplicate end-to-end runs for the same branch; cancel superseded work.
@@ -103,16 +99,13 @@ jobs:
           version: 4.8.0
           use-dotnet: false
           include-templates: false
+      - name: Prepare Godot import cache directory
+        run: mkdir -p godot/hero_factory_prototype/.godot/imported
       - name: Restore Godot import cache
         uses: actions/cache@v4
         with:
           path: godot/hero_factory_prototype/.godot/imported
           key: godot-import-${{ runner.os }}-4.8-${{ hashFiles('godot/hero_factory_prototype/**/*') }}
-      - name: Cache downloaded apt packages
-        uses: actions/cache@v4
-        with:
-          path: /var/cache/apt/archives
-          key: ${{ runner.os }}-apt-godot-render-v1
       - name: Install virtual display and media tools
         run: |
           sudo apt-get update
