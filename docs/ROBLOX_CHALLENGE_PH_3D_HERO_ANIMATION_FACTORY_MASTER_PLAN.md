@@ -1807,3 +1807,11 @@ The Episode End-to-End workflow restores and saves the versioned cross-run hero 
 - This is an implemented evidence-ledger/scoring foundation only. It does **not** fetch live Roblox/YouTube/TikTok/Meta trends, scrape platform pages, calculate real demand metrics, or automatically feed story generation. R1–R6 live collectors, audience-question mining, archive similarity/originality analysis, and end-to-end research-to-story orchestration remain NOT IMPLEMENTED until source-specific collectors, real-source dry runs, rate/robots/terms safeguards, and integration tests exist.
 - No trend claim may be made from an empty or unverified ledger. Two independent source domains are required for HIGH confidence; single-domain evidence is LOW; absent evidence is UNVERIFIED. HIGH confidence is not a guarantee of performance. Originality risk other than LOW blocks creator-review eligibility.
 - All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; human originality review and creator approval remain mandatory. PR #12 is unchanged and remains OPEN / Draft / unmerged.
+
+
+## 2027-01-01 — Explicit Episode 1 story routing
+
+- The command center accepts an optional `--world-theme` selector and persists the validated selection in the episode brief, avoiding title-only story routing.
+- The approved Episode 1 route is explicitly `lava_obby`: opening hook, floating-platform jumps, moving-bar obstacle bridge, lava challenge, finish-gate run, and victory celebration. Story/script regression tests verify the ordered activity sequence and narration coverage.
+- The Sky Fortress E2E fixture remains separate; its success is not evidence that Episode 1 has been produced. A dedicated Episode 1 run must use `--world-theme lava_obby` and verify rendered visuals, audio, captions, QA, and release safeguards.
+- This repairs deterministic story selection only. It does not prove the Godot renderer visually depicts every new obstacle mechanic; visual verification remains a separate gate. Outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; no merge or public release.
