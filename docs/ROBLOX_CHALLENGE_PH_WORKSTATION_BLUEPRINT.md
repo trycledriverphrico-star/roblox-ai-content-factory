@@ -518,3 +518,13 @@ The Episode 3 Sky Fortress near-miss camera profile was adjusted to a wider and 
 - A flagged repeat-story result blocks release-package preparation. A distinct metadata result is only a preliminary screen: human review must still compare actual hero design, world/course geometry, camera language, scene choreography, audio and third-party similarities. No system can guarantee global uniqueness from metadata alone.
 - The reference set may be expanded only with creator-approved episodes. Unapproved drafts must never become baselines.
 - If the official feed is unavailable, the research report records the failure and avoids unsupported factual/trend claims. Creative production may continue only with a clearly marked research limitation.
+
+### 10.10 Trend-led story selection and channel identity (2027)
+Use Roblox's official annual Replay as a directional signal, not a guarantee of views. The 2026 Replay highlighted Brookhaven RP, Steal An Egg, 99 Nights in the Forest, Blox Fruits and Adopt Me! among the most-played experiences; action, shooter and RPG playtime grew quickly, while horror searches also rose. Roblox's 2027 outlook points to avatar self-expression/emotes, family play, music and soccer as areas to watch. Translate these audience interests into original, age-appropriate animated stories—do not copy game maps, characters, titles, assets or exact mechanics.
+
+Priority editorial lanes: (1) mystery/survival adventure with non-graphic suspense; (2) role-play and family/friendship stories; (3) action/obby challenge with a clear rule and twist; (4) avatar/emote-led comedy or character moments; (5) seasonal sports/music-inspired stories using original or properly cleared audio and no unlicensed likenesses. Choose one lane per episode and validate it against current platform signals before scripting.
+
+Channel identity gate: every frame must preserve the ROBLOX CHALLENGE PH header/brand palette and the recurring original hero must visibly carry the compact RCPH chest mark. Episode-specific gear may layer over the shirt, but may not obscure the mark. QA must inspect front-facing hero close-ups and the complete contact sheet at phone size; missing/hidden/unreadable RCPH is a branding failure and blocks the draft.
+
+Trend validation: Research Analyst records dated official Roblox trend evidence and separately labels third-party creator-performance evidence. Do not infer million-view potential from search interest, game popularity or hashtags. Record source/date/region where available, distinguish official platform data from creator outliers, and select a testable hypothesis. After publishing only with creator approval, compare retention, viewed-vs-swiped, comments and shares to the channel's own baseline.
+
