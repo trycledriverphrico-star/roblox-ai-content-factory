@@ -85,7 +85,7 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          episodes = sorted(Path("episodes").glob("E*_ci_end_to_end_sky_fortress"))
+          episodes = sorted(Path("episodes").glob("E*_roblox_challenge_ph_episode_1_lava_obby"))
           assert episodes, "Episode workspace was not created"
           folder = episodes[-1]
           manifest = json.loads((folder / "episode.json").read_text())
