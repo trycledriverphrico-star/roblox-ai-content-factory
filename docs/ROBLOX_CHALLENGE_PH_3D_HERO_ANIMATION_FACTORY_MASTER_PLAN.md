@@ -1643,3 +1643,7 @@ Command Center entry point: `python -m factory specialist-run --worker <worker_i
 Originality and international-quality requirements are now explicit in the Executive Producer quality bar: distinct premise and visual identity, no repeated episode scene template, physically motivated animation, clear English narration, synchronized readable captions, balanced original/cleared audio, 9:16 framing, no watermark, complete QA and creator playback review.
 
 This is a deterministic local worker layer, not five independent generative AI agents. Research source verification, full compressed-audio listening, semantic originality review, and creator approval remain separate gates. All worker invocations preserve `DRAFT_ONLY / NOT_PUBLISHED`; no upload, scheduling or merge is authorized by this change.
+
+
+### Camera QA correction — 2027-01-01
+The Sky Fortress near-miss camera offset was increased to satisfy the explicit smoke-test clearance threshold for pulling back and rising above wind-gate pylons. Re-run the Godot scene test and inspect a new render before accepting the composition; a passing numeric offset assertion does not replace visual review.
