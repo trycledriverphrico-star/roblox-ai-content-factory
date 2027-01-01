@@ -138,7 +138,9 @@ class SpecialistWorkerTests(unittest.TestCase):
                   "hero_factory_prototype" / "hero_factory.gd").read_text(encoding="utf-8")
         self.assertIn('channel_logo.name = "ChannelLogo_RCPH"', source)
         self.assertIn('channel_logo.text = "RCPH"', source)
-        self.assertIn('channel_logo.position = Vector3(0.0, 0.12, -0.34)', source)
+        self.assertIn('channel_logo.position = Vector3(0.0, 0.12, -0.365)', source)
+        self.assertIn("channel_logo.font_size = 54", source)
+        self.assertIn("channel_logo.pixel_size = 0.0028", source)
         self.assertIn("front of episode-specific vest/harness layers", source)
         self.assertIn("Vector3(2.35, 1.12, -0.72)", source)
         self.assertIn("Natural arm follow-through", source)
@@ -192,6 +194,12 @@ class SpecialistWorkerTests(unittest.TestCase):
         self.assertIn("sky_focus = hero_focus.lerp(garden_focus, 0.48)", source)
         self.assertIn("environment.glow_intensity = 0.20", source)
         self.assertIn("(1.00 if sky_fortress else 1.04)", source)
+        self.assertIn("garden_reveal_progress := smoothstep(0.0, 1.0", source)
+        self.assertIn("garden_gate_left.rotation.y = -garden_reveal_progress * 0.95", source)
+        self.assertIn('play_motion("jump", hop_phase / 0.34)', source)
+        self.assertIn('play_motion("airborne", (hop_phase - 0.34) / 0.34)', source)
+        self.assertIn('play_motion("landing", (hop_phase - 0.68) / 0.32)', source)
+        self.assertIn("var hop_arc := sin(PI * clampf(hop_phase / 0.82", source)
 
 
 if __name__ == "__main__":
