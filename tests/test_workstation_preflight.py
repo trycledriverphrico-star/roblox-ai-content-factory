@@ -3,13 +3,17 @@ import unittest
 from factory.preflight import preflight_manifest, validate_task_graph
 from factory.worker_registry import get_worker_registry
 from factory.worker_contract import COMMON_QUALITY_GATES, WORKSTATION_CONTRACT_VERSION, get_worker_contract
-from factory.content_direction import MASTERPLAN_ID, build_action_card
+from factory.content_direction import MASTERPLAN_ID, MASTERPLAN_PATH, INVARIANTS
 
 
 class WorkstationPreflightTests(unittest.TestCase):
     def _locked(self, tasks, title="Test Episode"):
         brief={"duration_seconds":35,"language":"English","platforms":["youtube","facebook","tiktok"],"aspect_ratio":"9:16","resolution":"720x1280","frame_rate":30}
-        for task in tasks: task.setdefault("action_card",build_action_card(task["id"],title,brief))
+        for task in tasks:
+            task.setdefault("action_card", {"master_plan_id": MASTERPLAN_ID,
+                "master_plan_path": MASTERPLAN_PATH, "worker_task_id": task["id"],
+                "episode_title_lock": title, "mission": f"Test mission for {task['id']}",
+                "required_output": f"{task['id']}/test-output", "invariants": list(INVARIANTS)})
         return {"title":title,"brief":brief,"content_direction":{"master_plan_id":MASTERPLAN_ID,"master_plan_path":"docs/ROBLOX_CONTENT_MASTER_PLAN.md","status":"LOCKED","episode_title":title,"worker_action_cards":{t["id"]:t["action_card"] for t in tasks}},"tasks":tasks,"release":{"state":"NOT_PUBLISHED","approval_required":True}}
 
     def test_accepts_acyclic_dependency_graph(self):
