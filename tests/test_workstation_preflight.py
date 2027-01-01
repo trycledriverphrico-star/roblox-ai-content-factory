@@ -2,6 +2,7 @@ import unittest
 
 from factory.preflight import preflight_manifest, validate_task_graph
 from factory.worker_registry import get_worker_registry
+from factory.worker_contract import COMMON_QUALITY_GATES, WORKSTATION_CONTRACT_VERSION, get_worker_contract
 
 
 class WorkstationPreflightTests(unittest.TestCase):
@@ -42,6 +43,33 @@ class WorkstationPreflightTests(unittest.TestCase):
                     "release": {"state": "NOT_PUBLISHED", "approval_required": False}}
         with self.assertRaisesRegex(ValueError, "approval gate cannot be disabled"):
             preflight_manifest(manifest)
+
+
+    def test_all_workers_share_one_versioned_quality_contract(self):
+        registry = get_worker_registry({"story", "script", "assets", "camera"})
+        self.assertTrue(registry)
+        for worker in registry:
+            self.assertEqual(worker["contract_version"], WORKSTATION_CONTRACT_VERSION)
+            self.assertEqual(worker["required_quality_gates"], list(COMMON_QUALITY_GATES))
+        self.assertEqual(get_worker_contract("hero_builder")["release_state"], "DRAFT_ONLY")
+
+    def test_preflight_rejects_invalid_worker_result_envelope(self):
+        manifest = {"tasks": [{"id": "hero", "worker_id": "hero_builder",
+            "worker_result": {"contract_version": "old", "worker_id": "other",
+                "status": "passed", "outputs": [], "evidence": []}}]}
+        errors = " ".join(validate_task_graph(manifest))
+        self.assertIn("contract_version is unsupported", errors)
+        self.assertIn("does not match task worker_id", errors)
+        self.assertIn("requires at least one output", errors)
+
+    def test_preflight_accepts_valid_worker_result_envelope(self):
+        manifest = {"tasks": [{"id": "hero", "worker_id": "hero_builder",
+            "worker_result": {"contract_version": WORKSTATION_CONTRACT_VERSION,
+                "worker_id": "hero_builder", "status": "passed",
+                "outputs": ["hero/profile.json"], "evidence": ["qa/hero.json"]}}],
+            "release": {"state": "NOT_PUBLISHED", "approval_required": True}}
+        self.assertEqual(validate_task_graph(manifest), [])
+        preflight_manifest(manifest)
 
     def test_registry_does_not_claim_planned_specialists_are_active(self):
         registry = get_worker_registry({"story", "script", "assets", "camera"})

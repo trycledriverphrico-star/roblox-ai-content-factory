@@ -4,6 +4,8 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from typing import Any
 
+from factory.worker_contract import validate_worker_result
+
 
 ALLOWED_TASK_STATES = {"pending", "running", "passed", "failed", "needs-review", "skipped"}
 
@@ -29,6 +31,10 @@ def validate_task_graph(manifest: dict[str, Any]) -> list[str]:
         by_id[task_id] = task
         if task.get("status", "pending") not in ALLOWED_TASK_STATES:
             errors.append(f"Task {task_id} has invalid status: {task.get('status')}")
+        if "worker_result" in task:
+            errors.extend(f"Task {task_id}: {error}" for error in validate_worker_result(
+                task.get("worker_result"), task.get("worker_id")
+            ))
         deps = task.get("depends_on", [])
         if not isinstance(deps, list) or any(not isinstance(dep, str) for dep in deps):
             errors.append(f"Task {task_id} dependencies must be a list of task IDs.")
