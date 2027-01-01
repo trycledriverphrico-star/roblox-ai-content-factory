@@ -670,3 +670,12 @@ The latest actual E2E render still showed the permanent chest identity mark as s
 ## 2027-01-01 — Hero registry evidence preservation
 
 The Episode End-to-End workflow restores and saves the versioned cross-run hero registry through GitHub Actions cache keys. The registry is a dotfile, and Actions artifact uploads exclude hidden files unless explicitly enabled. The creator-review artifact step now sets `include-hidden-files: true` so the exact registry snapshot is retained alongside the MP4 and QA evidence. This improves auditability; it does not by itself prove that a later run restored the prior cache. Cross-run persistence is only confirmed when a subsequent run reports a non-empty restored registry and the registry contains the prior run's episode identity. Keep the cache restore/save, serialized registry-writer concurrency, schema validation, and fail-closed collision behavior intact. No release permissions are added.
+
+
+## 2027-01-01 — Evidence-first research ledger foundation (R0)
+
+- Added `factory/research.py` to validate timezone-aware source observations, retain exact source URLs and checked timestamps, group independent source domains, score supplied concept criteria, and emit a ranked opportunity report with explicit confidence and limitations.
+- Added regression tests for independent-source confidence, weak/no evidence, originality-risk blocking, timestamp validation, score validation, and URL validation.
+- This is an implemented evidence-ledger/scoring foundation only. It does **not** fetch live Roblox/YouTube/TikTok/Meta trends, scrape platform pages, calculate real demand metrics, or automatically feed story generation. R1–R6 live collectors, audience-question mining, archive similarity/originality analysis, and end-to-end research-to-story orchestration remain NOT IMPLEMENTED until source-specific collectors, real-source dry runs, rate/robots/terms safeguards, and integration tests exist.
+- No trend claim may be made from an empty or unverified ledger. Two independent source domains are required for HIGH confidence; single-domain evidence is LOW; absent evidence is UNVERIFIED. HIGH confidence is not a guarantee of performance. Originality risk other than LOW blocks creator-review eligibility.
+- All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; human originality review and creator approval remain mandatory. PR #12 is unchanged and remains OPEN / Draft / unmerged.
