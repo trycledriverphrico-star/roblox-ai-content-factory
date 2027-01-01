@@ -8,8 +8,11 @@ from typing import Any
 
 REQUIRED_ARTIFACTS = (
     "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
-    "captions/final.srt",
-    "captions/final.vtt",
+    "captions/captions.srt",
+    "captions/captions.vtt",
+    "voice/narration.wav",
+    "audio/music_bed.wav",
+    "audio/jump_and_reveal_sfx.wav",
     "thumbnail/thumbnail_preview.png",
     "thumbnail/thumbnail_spec.json",
     "qa/qa_report.json",
