@@ -24,7 +24,7 @@ jobs:
     concurrency:
       group: godot-heavy-render-${{ github.repository }}
       cancel-in-progress: true
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -45,48 +45,33 @@ jobs:
         with:
           path: godot/hero_factory_prototype/.godot/imported
           key: godot-import-${{ runner.os }}-4.8-${{ hashFiles('godot/hero_factory_prototype/**/*') }}
-      - name: Install media and virtual-display tools (bounded retries)
-        timeout-minutes: 10
-        env:
-          DEBIAN_FRONTEND: noninteractive
+      - name: Verify preinstalled media and virtual-display tools
+        timeout-minutes: 3
         run: |
           set -Eeuo pipefail
-          export NEEDRESTART_MODE=a
-          install_with_retry() {
-            local attempt=1
-            local max_attempts=3
-            until sudo timeout --signal=TERM --kill-after=20s 240s apt-get "$@"; do
-              if (( attempt >= max_attempts )); then
-                echo "::error::apt-get $* failed after ${max_attempts} bounded attempts"
-                return 1
-              fi
-              echo "::warning::apt-get $* failed (attempt ${attempt}/${max_attempts}); repairing package indexes and retrying"
-              sudo timeout --signal=TERM --kill-after=20s 120s apt-get clean || true
-              sudo timeout --signal=TERM --kill-after=20s 180s apt-get update || true
-              sleep "$((attempt * 5))"
-              ((attempt+=1))
-            done
+          for tool in ffmpeg ffprobe xvfb-run; do
+            command -v "$tool" >/dev/null 2>&1 || {
+              echo "::error::Required preinstalled runner tool is missing: $tool"
+              exit 1
+            }
+          done
+          dpkg-query -W -f='${Status}' fonts-dejavu-core 2>/dev/null | grep -q 'install ok installed' || {
+            echo "::error::Required runner package is missing: fonts-dejavu-core"
+            exit 1
           }
-          missing=()
-          command -v ffmpeg >/dev/null 2>&1 || missing+=(ffmpeg)
-          command -v xvfb-run >/dev/null 2>&1 || missing+=(xvfb)
-          dpkg-query -W -f='${Status}' fonts-dejavu-core 2>/dev/null | grep -q 'install ok installed' || missing+=(fonts-dejavu-core)
-          dpkg-query -W -f='${Status}' libgl1-mesa-dri 2>/dev/null | grep -q 'install ok installed' || missing+=(libgl1-mesa-dri)
-          if (( ${#missing[@]} )); then
-            echo "Missing runner dependencies: ${missing[*]}"
-            install_with_retry update
-            install_with_retry install -y --no-install-recommends "${missing[@]}"
-          else
-            echo "PASS: required media, font, and virtual-display dependencies are already installed; skipping apt"
-          fi
+          dpkg-query -W -f='${Status}' libgl1-mesa-dri 2>/dev/null | grep -q 'install ok installed' || {
+            echo "::error::Required runner package is missing: libgl1-mesa-dri"
+            exit 1
+          }
           ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
           xvfb-run --help >/dev/null
-          echo "PASS: media and virtual-display dependencies verified"
+          echo "PASS: Ubuntu 24.04 preinstalled render dependencies verified"
       - name: Install project
         run: |
           python -m pip install -e .
       - name: Create Episode 3 workspace
-        run: python -m factory create --episode "Sky Fortress Wind Citadel" --duration 48 --platforms youtube facebook tiktok facebook tiktok
+        run: python -m factory create --episode "Sky Fortress Wind Citadel" --duration 48 --platforms youtube facebook tiktok
       - name: Set explicit Episode 3 identity and world theme
         run: |
           python - <<'PY'
