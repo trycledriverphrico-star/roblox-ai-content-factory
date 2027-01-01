@@ -2,9 +2,9 @@ name: Episode End-to-End
 
 on:
   push:
-    branches: [main, "feature/**", "governance/**", "automation/**", "repair/**"]
+    branches: [main, "feature/**", "governance/**", "automation/**", "repair/**", "fix/**"]
   pull_request:
-    branches: [main, "governance/**", "automation/**"]
+    branches: [main, "governance/**", "automation/**", "repair/**"]
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
