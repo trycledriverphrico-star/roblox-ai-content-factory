@@ -34,7 +34,7 @@ jobs:
         run: |
           python -m pip install -e .
       - name: Create a test episode
-        run: python -m factory create --episode "CI End-to-End Obby" --duration 48 --platforms youtube
+        run: python -m factory create --episode "CI End-to-End Obby" --duration 48 --platforms youtube facebook tiktok
       - name: Run all registered production departments with stable software renderer
         env:
           FACTORY_RENDER_ENGINE: software
@@ -124,7 +124,7 @@ jobs:
       - name: Import reusable Godot prototype
         run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Create the researched Sky Island Rescue episode
-        run: python -m factory create --episode "THE LAST WIND BEACON SKY ISLAND RESCUE" --duration 48 --platforms youtube
+        run: python -m factory create --episode "THE LAST WIND BEACON SKY ISLAND RESCUE" --duration 48 --platforms youtube facebook tiktok
       - name: Render all departments using captured Godot viewport frames
         env:
           FACTORY_RENDER_ENGINE: godot

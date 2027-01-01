@@ -84,7 +84,7 @@ jobs:
         run: |
           python -m pip install -e .
       - name: Create Episode 3 workspace
-        run: python -m factory create --episode "Sky Fortress Wind Citadel" --duration 48 --platforms youtube facebook tiktok
+        run: python -m factory create --episode "Sky Fortress Wind Citadel" --duration 48 --platforms youtube facebook tiktok facebook tiktok
       - name: Set explicit Episode 3 identity and world theme
         run: |
           python - <<'PY'
