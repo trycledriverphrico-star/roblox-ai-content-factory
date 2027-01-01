@@ -1426,3 +1426,8 @@ The production department's Sky Fortress thumbnail concept was visually inconsis
 ## 14. Thumbnail raster output — 2027-01-01
 
 Extended thumbnail generation to create a real 1280x720 PNG draft alongside the editable SVG concept, using the project's existing Pillow dependency. Platform metadata now points to the PNG draft, and automated tests assert the raster file and dimensions. Human review remains required for visual quality, legibility, brand consistency and platform crop. The draft remains NOT_PUBLISHED.
+
+
+## 15. Thumbnail package integration check — 2027-01-01
+
+Added acceptance assertions to both the software-render E2E workflow and dedicated Godot render workflow: the PNG thumbnail draft must exist, decode successfully, be exactly 1280x720, and be referenced by the YouTube release-package draft. These assertions verify integration and file correctness, not subjective design quality. The creator review gate remains mandatory.
