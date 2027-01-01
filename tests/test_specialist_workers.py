@@ -183,6 +183,19 @@ class SpecialistWorkerTests(unittest.TestCase):
             data = json.loads((folder / "specialist_reports/audio_qa.json").read_text())
             self.assertEqual(data["status"], "BLOCKED_NO_AUDIO")
 
+    def test_walk_and_jump_poses_include_secondary_motion_for_natural_gait(self):
+        source = (Path(__file__).resolve().parents[1] / "godot" /
+                  "hero_factory_prototype" / "hero_factory.gd").read_text(encoding="utf-8")
+        walk = source.split("func _pose_walk(phase: float) -> void:", 1)[1].split("func _pose_run", 1)[0]
+        jump = source.split("func _pose_jump(phase: float) -> void:", 1)[1].split("func _pose_fall", 1)[0]
+        self.assertIn("var follow_through := sin(phase * TAU - 0.42)", walk)
+        self.assertIn("head.rotation.y = -stride * 0.035", walk)
+        self.assertIn("left_elbow.rotation.x", walk)
+        self.assertIn("left_knee.rotation.x", walk)
+        self.assertIn("var anticipation := 1.0 - smoothstep(0.0, 0.34, phase)", jump)
+        self.assertIn("var tuck := smoothstep(0.28, 0.82, phase)", jump)
+        self.assertIn("left_knee.rotation.x = -tuck * 0.30", jump)
+
     def test_sky_fortress_camera_prioritizes_full_hero_safe_framing(self):
         source = (Path(__file__).resolve().parents[1] / "godot" /
                   "hero_factory_prototype" / "hero_factory.gd").read_text(encoding="utf-8")
