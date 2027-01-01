@@ -306,3 +306,12 @@ Contact-sheet QA found the hero too small in several wide shots for phone-first 
 - The dedicated Episode 3 Godot render workflow is queued behind an older runner stalled during bounded media/virtual-display dependency installation. The new render remains unverified; do not infer visual success from unit or pipeline tests.
 - The next render-triggering PR update supersedes the stale render attempt through the existing single-slot `cancel-in-progress` policy, so the newest source can use the slot without running parallel heavy renders.
 - Maintain `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload to public platforms, schedule, or release without creator approval.
+
+
+### Godot render queue deadlock correction — 2027-01-01
+
+- Fixed the workflow-level concurrency gate: same-PR revisions now use `cancel-in-progress: true`, allowing the latest PR revision to supersede stale queued or running attempts.
+- Retained the job-level repository-wide `godot-heavy-render-${{ github.repository }}` concurrency group with `cancel-in-progress: true`, so expensive Godot renders remain single-slot and newest-revision-wins.
+- Root cause: workflow-level `cancel-in-progress: false` prevented newer workflow runs from reaching the job-level replacement gate, leaving the old dependency-install attempt holding the render slot.
+- Validate that the stale run is cancelled and the latest commit enters the render job. A new MP4 and visual inspection are still required before calling Episode 3 complete.
+- Keep `DRAFT_ONLY / NOT_PUBLISHED`; no merge or public release without creator approval.
