@@ -51,6 +51,33 @@ class RuntimeTests(unittest.TestCase):
             self.assertIn("PASS first outputs=first.txt", log)
             self.assertIn("PASS second outputs=second.txt", log)
 
+    def test_contracted_worker_emits_envelope_and_artifact_gate_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._workspace(Path(tmp))
+            manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            manifest["workstation_contract"] = {"version": "1.0", "enforced": True}
+            for task in manifest["tasks"]:
+                task["worker_id"] = task["id"]
+            (folder / "episode.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+            def first(workspace, _manifest):
+                (workspace / "first.txt").write_text("first", encoding="utf-8")
+                return ["first.txt"]
+
+            def second(workspace, _manifest):
+                (workspace / "second.txt").write_text("second", encoding="utf-8")
+                return ["second.txt"]
+
+            with patch.dict(HANDLERS, {"first": first, "second": second}, clear=True):
+                result = run_available_tasks(folder)
+            saved = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["tasks"][0]["worker_result"]["status"], "passed")
+            self.assertEqual(saved["tasks"][0]["worker_result"]["worker_id"], "first")
+            self.assertEqual(len(saved["tasks"][0]["worker_result"]["evidence"][0]), 64)
+            self.assertEqual(saved["status"], "BLOCKED")
+            self.assertFalse(result["artifact_gate"]["verified"])
+            self.assertTrue((folder / "qa/artifact_gate_report.json").is_file())
+
     def test_failure_stops_pipeline_and_marks_workspace_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self._workspace(Path(tmp))

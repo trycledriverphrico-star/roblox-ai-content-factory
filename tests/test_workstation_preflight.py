@@ -71,6 +71,12 @@ class WorkstationPreflightTests(unittest.TestCase):
         self.assertEqual(validate_task_graph(manifest), [])
         preflight_manifest(manifest)
 
+    def test_contracted_passed_task_requires_worker_envelope(self):
+        manifest = {"workstation_contract": {"enforced": True}, "tasks": [
+            {"id": "hero", "worker_id": "hero", "status": "passed", "depends_on": []}
+        ]}
+        self.assertIn("requires worker_result", " ".join(validate_task_graph(manifest)))
+
     def test_registry_does_not_claim_planned_specialists_are_active(self):
         registry = get_worker_registry({"story", "script", "assets", "camera"})
         by_id = {item["role_id"]: item for item in registry}
