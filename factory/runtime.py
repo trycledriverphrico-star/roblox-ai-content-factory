@@ -8,6 +8,11 @@ from typing import Any
 
 from .command_center import _now, _read_json, _write_json
 from .departments import HANDLERS
+from .qa_workers import run_audio_qa, run_caption_metadata_qa, run_visual_qa
+from .release_gatekeeper import run_release_gatekeeper
+
+# Register dedicated QA specialists without changing creative/render handlers.
+HANDLERS.update({"visual_qa": run_visual_qa, "audio_qa": run_audio_qa, "caption_metadata_qa": run_caption_metadata_qa, "release_gatekeeper": run_release_gatekeeper})
 from .orchestrator import build_plan
 from .preflight import preflight_manifest
 
@@ -40,7 +45,7 @@ def _verify_outputs(folder: Path, outputs: list[str]) -> list[dict[str, Any]]:
     return verified
 
 
-def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
+def run_available_tasks(folder: Path, max_tasks: int = 20) -> dict[str, Any]:
     """Execute only registered handlers whose dependencies have passed."""
     completed: list[str] = []
     failures: list[str] = []

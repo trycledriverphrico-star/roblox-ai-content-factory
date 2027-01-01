@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from .orchestrator import build_plan, retry_failed
+from .preflight import validate_task_graph
 
 TASKS = [
     ("story", "Story Room", []),
@@ -19,9 +20,13 @@ TASKS = [
     ("audio", "Music & Sound", ["script"]),
     ("thumbnail", "Thumbnail & Packaging", ["story"]),
     ("render", "Video Render", ["assets", "camera", "voice", "captions", "audio"]),
-    ("qa", "Quality Assurance", ["render"]),
-    ("release", "Publishing & Scheduling", ["qa"]),
-    ("analytics", "Analytics & Learning", ["release"]),
+    ("visual_qa", "Visual Continuity QA", ["render"]),
+    ("audio_qa", "Audio QA", ["render"]),
+    ("caption_metadata_qa", "Caption & Metadata QA", ["render"]),
+    ("qa", "Final Technical QA", ["visual_qa", "audio_qa", "caption_metadata_qa"]),
+    ("release", "Draft Release Packaging", ["qa"]),
+    ("release_gatekeeper", "Release Safety Gatekeeper", ["release"]),
+    ("analytics", "Analytics & Learning", ["release_gatekeeper"]),
 ]
 ROOT = Path("episodes")
 
@@ -63,13 +68,16 @@ def create_episode(title: str, duration: int, platforms: list[str], language: st
     episode_id = "E" + datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:4]
     episode_number = len(_episode_dirs()) + 1
     folder = ROOT / f"{episode_id}_{_slug(title)}"
+    tasks = [{"id": key, "name": name, "depends_on": deps,
+              "status": "pending", "attempts": 0, "outputs": [], "error": None}
+             for key, name, deps in TASKS]
+    graph_errors = validate_task_graph({"tasks": tasks})
+    if graph_errors:
+        raise ValueError("Invalid built-in task graph: " + "; ".join(graph_errors))
     folder.mkdir(parents=True, exist_ok=False)
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
                  "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         (folder / name).mkdir(parents=True, exist_ok=True)
-    tasks = [{"id": key, "name": name, "depends_on": deps,
-              "status": "pending", "attempts": 0, "outputs": [], "error": None}
-             for key, name, deps in TASKS]
     manifest = {
         "schema_version": 1, "episode_id": episode_id, "episode_number": episode_number, "title": title,
         "created_at": _now(), "updated_at": _now(), "status": "IN_PROGRESS",
@@ -106,23 +114,81 @@ def validate(folder: Path) -> list[str]:
         m = _read_json(manifest_path)
     except (OSError, json.JSONDecodeError) as exc:
         return [f"Cannot read episode.json: {exc}"]
+    if not isinstance(m, dict):
+        return ["Episode manifest must be a JSON object."]
     for key in ("schema_version", "episode_id", "title", "brief", "tasks", "release"):
         if key not in m: errors.append(f"Missing manifest field: {key}")
-    if not isinstance(m.get("tasks"), list) or not m.get("tasks"):
+    tasks = m.get("tasks")
+    if not isinstance(tasks, list) or not tasks:
         errors.append("Task ledger must be a non-empty list.")
     else:
-        ids = {t.get("id") for t in m["tasks"]}
-        for t in m["tasks"]:
-            if t.get("status") not in {"pending", "running", "passed", "failed", "needs-review", "skipped"}:
-                errors.append(f"Invalid task status: {t.get('id')}")
-            for dep in t.get("depends_on", []):
-                if dep not in ids: errors.append(f"Unknown dependency {dep} in task {t.get('id')}")
-    brief = m.get("brief", {})
-    if not isinstance(brief.get("duration_seconds"), int) or not 15 <= brief["duration_seconds"] <= 180:
-        errors.append("Brief duration_seconds must be an integer from 15 to 180.")
-    if brief.get("aspect_ratio") != "9:16": errors.append("Expected 9:16 aspect ratio.")
-    if not m.get("release", {}).get("approval_required", False):
-        errors.append("Publishing approval gate must remain enabled.")
+        valid_tasks = [task for task in tasks if isinstance(task, dict)]
+        for index, task in enumerate(tasks):
+            if not isinstance(task, dict):
+                errors.append(f"Task at index {index} must be an object.")
+        task_ids = [
+            task.get("id") for task in valid_tasks
+            if isinstance(task.get("id"), str) and task.get("id").strip()
+            and task.get("id") == task.get("id").strip()
+        ]
+        ids = set(task_ids)
+        if len(task_ids) != len(ids):
+            errors.append("Task IDs must be unique.")
+        for task in valid_tasks:
+            task_id = task.get("id")
+            if not isinstance(task_id, str) or not task_id.strip() or task_id != task_id.strip():
+                errors.append("Task has no valid id; IDs must be non-empty and trimmed.")
+            task_status = task.get("status", "pending")
+            if not isinstance(task_status, str) or task_status not in {"pending", "running", "passed", "failed", "needs-review", "skipped"}:
+                errors.append(f"Invalid task status: {task_id}")
+            dependencies = task.get("depends_on", [])
+            if not isinstance(dependencies, list):
+                errors.append(f"Task dependencies must be a list: {task_id}")
+                continue
+            if any(not isinstance(dep, str) or not dep.strip() or dep != dep.strip() for dep in dependencies):
+                errors.append(f"Task dependencies must be non-empty, trimmed IDs: {task_id}")
+                continue
+            if len(dependencies) != len(set(dependencies)):
+                errors.append(f"Duplicate task dependencies: {task_id}")
+            for dep in dependencies:
+                if dep not in ids:
+                    errors.append(f"Unknown or invalid dependency {dep!r} in task {task_id}")
+    brief = m.get("brief")
+    if not isinstance(brief, dict):
+        errors.append("Episode brief must be an object.")
+    else:
+        duration = brief.get("duration_seconds")
+        if not isinstance(duration, int) or isinstance(duration, bool) or not 15 <= duration <= 180:
+            errors.append("Brief duration_seconds must be an integer from 15 to 180.")
+        if brief.get("aspect_ratio") != "9:16":
+            errors.append("Expected 9:16 aspect ratio.")
+    release = m.get("release")
+    if not isinstance(release, dict):
+        errors.append("Release approval manifest must be an object.")
+    else:
+        release_state = release.get("state")
+        if not isinstance(release_state, str) or release_state not in {"NOT_PUBLISHED", "DRAFT_ONLY"}:
+            errors.append("Release state must remain DRAFT_ONLY / NOT_PUBLISHED.")
+        if release.get("approval_required") is not True:
+            errors.append("Publishing approval gate must remain explicitly enabled.")
+        if release.get("approved") is not False:
+            errors.append("Creator approval must remain false until explicit human review.")
+        platform_states = release.get("platforms", {})
+        if not isinstance(platform_states, dict):
+            errors.append("Release platform states must be an object.")
+        else:
+            forbidden_states = {"UPLOADED", "SCHEDULED", "PUBLISHED", "RELEASED"}
+            for platform, details in platform_states.items():
+                if not isinstance(details, dict):
+                    errors.append(f"Invalid release state for {platform}.")
+                    continue
+                platform_status = details.get("status", "NOT_STARTED")
+                if not isinstance(platform_status, str):
+                    errors.append(f"Invalid release status for {platform}.")
+                elif platform_status.upper() in forbidden_states:
+                    errors.append(f"{platform} cannot be uploaded, scheduled, or published by the workstation.")
+    graph_errors = validate_task_graph(m)
+    errors.extend(graph_errors)
     for name in ("story", "script", "scenes", "assets", "voice", "captions", "audio",
                  "thumbnail", "renders/previews", "renders/final", "qa", "release", "analytics", "logs"):
         if not (folder / name).is_dir(): errors.append(f"Missing workspace folder: {name}")
@@ -152,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     p_retry.add_argument("--episode-dir", type=Path)
     p_run = sub.add_parser("run", help="Execute registered local departments whose dependencies are passed.")
     p_run.add_argument("--episode-dir", type=Path)
-    p_run.add_argument("--max-tasks", type=int, default=12)
+    p_run.add_argument("--max-tasks", type=int, default=20)
     p_workers = sub.add_parser("workers", help="Show honest specialist worker implementation status.")
     p_validate = sub.add_parser("validate", help="Validate the latest or selected episode manifest.")
     p_validate.add_argument("--episode-dir", type=Path)

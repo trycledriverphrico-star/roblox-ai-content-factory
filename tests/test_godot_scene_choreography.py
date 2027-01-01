@@ -249,3 +249,38 @@ def test_godot_hero_factory_defines_every_builder_called_during_ready():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "func _build_lighting_and_camera() -> void:" in source
     assert "\t_build_lighting_and_camera()" in source
+
+
+def test_sky_fortress_interaction_props_stay_out_of_hero_travel_corridor():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    # The console is placed beside, not in front of, the hero's route endpoint.
+    assert "var console_pos: Vector3 = route_points[4] + Vector3(2.6, 0.0, 0.0)" in source
+    assert "var console_focus := route[4] + Vector3(2.6, 1.0, 0.0)" in source
+    # Wind rotors are offset laterally from the hero's centerline so they remain
+    # visible timing hazards without intersecting the character in the camera corridor.
+    assert "lerp(route[gate_index + 3], 0.5) + Vector3(0.0, 0.0, 3.2)" in source
+    assert "Vector3(0.0, 1.05, -1.20)" in source
+    assert "Vector3(0.0, 1.05, 1.20)" in source
+
+
+def test_sky_island_rescue_puzzle_camera_keeps_hero_inside_portrait_frame():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "sky_focus = hero_focus.lerp(console_focus, 0.08)" in source
+    assert "offset = Vector3(-3.8, 3.0, -7.0)" in source
+    assert "The previous" in source and "reverse-angle prop bias pushed the hero beyond the right portrait edge." in source
+
+
+def test_toy_hero_pose_resets_rotations_to_prevent_bending_drift():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "torso.rotation = Vector3.ZERO\n\thead.rotation = Vector3.ZERO\n\tmatch state:" in source
+    assert "head.rotation.x = sin(gait_phase * TAU + 0.7) * 0.025" in source
+    assert "torso.rotation.z += sin(gait_phase * TAU)" not in source
+    assert "head.rotation.x += sin(gait_phase * TAU" not in source
+
+
+def test_toy_hero_face_has_clear_balanced_eyes_and_compact_smile():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "eye_sclera.scale = Vector3(0.125, 0.105, 0.05)" in source
+    assert "pupil.scale = Vector3(0.052, 0.062, 0.028)" in source
+    assert 'FaceSmileOpen", Vector3(0.225, 0.082, 0.045)' in source
+    assert 'FaceSmileTeeth", Vector3(0.178, 0.028, 0.018)' in source

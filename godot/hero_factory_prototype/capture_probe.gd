@@ -116,6 +116,8 @@ func _capture_sequence() -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var captured := window.get_texture().get_image()
+		# ViewportTexture.get_image() is already returned in display orientation here;
+		# an additional vertical flip inverts the entire scene and HUD in the encoded video.
 		if captured == null or captured.is_empty():
 			push_error("Viewport returned an empty image at frame %d" % frame_index)
 			quit(1)

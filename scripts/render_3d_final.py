@@ -30,13 +30,41 @@ def project(p,cam,target):
     f=norm(sub(target,cam)); right=norm((f[2],0,-f[0])); up=norm((right[1]*f[2]-right[2]*f[1],right[2]*f[0]-right[0]*f[2],right[0]*f[1]-right[1]*f[0]))
     q=sub(p,cam); z=dot(q,f)
     if z<0.2: return None
-    x= W/2 + dot(q,right)*470/z
-    y= H*0.48 - dot(q,up)*470/z
+    x= W/2 + dot(q,right)*690/z
+    y= H*0.48 - dot(q,up)*690/z
     return (int(x),int(y),z)
-def box_faces(center,size,color,cam,target):
+def _rotate_offset(offset, rotation):
+    """Rotate a local vertex around its own part center for readable limb articulation."""
+    x, y, z = offset
+    rx, ry, rz = rotation
+    cy, sy = math.cos(rx), math.sin(rx)
+    y, z = y * cy - z * sy, y * sy + z * cy
+    cx, sx = math.cos(ry), math.sin(ry)
+    x, z = x * cx + z * sx, -x * sx + z * cx
+    cz, sz = math.cos(rz), math.sin(rz)
+    x, y = x * cz - y * sz, x * sz + y * cz
+    return x, y, z
+
+def hero_pose(t, segment_progress):
+    """Deterministic takeoff/air/landing gait; returns visible limb and torso rotations."""
+    phase = 2.0 * math.pi * segment_progress
+    stride = math.sin(phase)
+    airtime = math.sin(math.pi * max(0.0, min(1.0, segment_progress)))
+    landing = max(0.0, 1.0 - abs(segment_progress - 0.88) / 0.12)
+    return {
+        "arm_left": (-0.42 + airtime * 0.92 + stride * 0.34, 0.0, 0.18 + airtime * 0.20),
+        "arm_right": (-0.42 + airtime * 0.92 - stride * 0.34, 0.0, -0.18 - airtime * 0.20),
+        "leg_left": (stride * 0.78 + landing * 0.30, 0.0, 0.0),
+        "leg_right": (-stride * 0.78 + landing * 0.30, 0.0, 0.0),
+        "torso": (0.10 + airtime * 0.18 - landing * 0.22, 0.0, stride * 0.055),
+        "head": (-airtime * 0.07, 0.0, -stride * 0.035),
+    }
+
+def box_faces(center,size,color,cam,target,rotation=(0.0,0.0,0.0)):
     x,y,z=center; sx,sy,sz=[v/2 for v in size]
-    pts=[(x+dx*sx,y+dy*sy,z+dz*sz) for dx,dy,dz in
+    local=[_rotate_offset((dx*sx,dy*sy,dz*sz),rotation) for dx,dy,dz in
          [(-1,-1,-1),(1,-1,-1),(1,1,-1),(-1,1,-1),(-1,-1,1),(1,-1,1),(1,1,1),(-1,1,1)]]
+    pts=[(x+v[0],y+v[1],z+v[2]) for v in local]
     faces=[(0,1,2,3),(4,7,6,5),(0,4,5,1),(3,2,6,7),(0,3,7,4),(1,5,6,2)]
     shade=[.55,.8,.68,1.0,.48,.72]
     out=[]
@@ -60,14 +88,14 @@ def draw_frame(t):
     a,b=pts[seg],pts[seg+1]
     hx=a[0]+(b[0]-a[0])*u; hz=a[2]+(b[2]-a[2])*u
     hy=a[1]+(b[1]-a[1])*u+math.sin(u*math.pi)*1.75
-    cam=(hx-8,hy+6,hz+11); target=(hx,hy+0.5,hz)
+    cam=(hx-3.3,hy+2.7,hz+4.6); target=(hx,hy+0.82,hz)
     items=[]
     # lava basin
-    items += box_faces((8,-1.05,-1.5),(24,.35,11),(255,65,18),cam,target)
+    items += box_faces((8,-1.05,-1.5),(24,.28,3.8),(255,65,18),cam,target)
     # floating course platforms
     for i,p in enumerate(pts):
         col=[(30,190,255),(135,70,255),(255,45,55),(30,190,255),(135,70,255),(40,230,145),(255,195,35)][i]
-        items += box_faces((p[0],p[1]-.55,p[2]),(2.5,.45,2.5),col,cam,target)
+        items += box_faces((p[0],p[1]-.55,p[2]),(2.15,.38,2.15),col,cam,target)
     # finish gate on final platform
     fx,fy,fz=pts[-1]
     for c,s in [((fx-1.15,fy+.9,fz),(.18,2.2,.18)),((fx+1.15,fy+.9,fz),(.18,2.2,.18)),((fx,fy+2,fz),(2.45,.18,.18))]:
@@ -75,15 +103,18 @@ def draw_frame(t):
     for dep,poly,col in sorted(items,key=lambda x:x[0],reverse=True):
         d.polygon(poly,fill=col)
         d.line(poly+[poly[0]],fill=tuple(min(255,v+35) for v in col),width=2)
-    # blocky hero (body parts in 3D)
+    # Blocky hero with an explicit six-phase jump gait. The torso, head, arms,
+    # and legs rotate independently so motion is visible in the silhouette,
+    # not merely implied by camera tracking or changing background geometry.
     hero=[]
-    hero += box_faces((hx,hy+.45,hz),(.78,.95,.48),(35,105,255),cam,target)
-    hero += box_faces((hx,hy+1.18,hz),(.62,.62,.58),(255,190,135),cam,target)
-    hero += box_faces((hx,hy+1.52,hz),(.66,.18,.62),(30,24,55),cam,target)
-    swing=math.sin(t*10)*.28
-    for side in (-1,1):
-        hero += box_faces((hx+side*.52,hy+.42,hz+side*swing),(.25,.78,.28),(255,190,135),cam,target)
-        hero += box_faces((hx+side*.2,hy-.35,hz-side*swing),(.28,.72,.3),(20,35,80),cam,target)
+    pose=hero_pose(t,u)
+    hero += box_faces((hx,hy+.52,hz),(1.42,1.62,.88),(35,105,255),cam,target,pose["torso"])
+    hero += box_faces((hx,hy+1.42,hz),(1.18,1.18,1.02),(255,190,135),cam,target,pose["head"])
+    hero += box_faces((hx,hy+1.88,hz),(1.22,.30,1.08),(30,24,55),cam,target)
+    hero += box_faces((hx-.64,hy+.48,hz),(.48,1.32,.5),(255,190,135),cam,target,pose["arm_left"])
+    hero += box_faces((hx+.64,hy+.48,hz),(.48,1.32,.5),(255,190,135),cam,target,pose["arm_right"])
+    hero += box_faces((hx-.25,hy-.42,hz),(.54,1.28,.56),(20,35,80),cam,target,pose["leg_left"])
+    hero += box_faces((hx+.25,hy-.42,hz),(.54,1.28,.56),(20,35,80),cam,target,pose["leg_right"])
     for dep,poly,col in sorted(hero,key=lambda x:x[0],reverse=True):
         d.polygon(poly,fill=col); d.line(poly+[poly[0]],fill=(20,25,55),width=1)
     beat=next((q for q in BEATS if q[0]<=t<q[1]),BEATS[-1])

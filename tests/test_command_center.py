@@ -25,7 +25,7 @@ class CommandCenterTests(unittest.TestCase):
             try:
                 self.assertEqual(validate(folder), [])
                 snapshot = status(folder)
-                self.assertEqual(snapshot["tasks"]["pending"], 12)
+                self.assertEqual(snapshot["tasks"]["pending"], 16)
                 self.assertEqual(snapshot["release"], "NOT_PUBLISHED")
                 self.assertTrue((folder / "analytics").is_dir())
             finally:

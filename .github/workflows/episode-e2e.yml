@@ -2,19 +2,17 @@ name: Episode End-to-End
 
 on:
   push:
-    branches: [main, "feature/**", "governance/**", "automation/**"]
-    paths-ignore:
-      - '.github/workflows/**'
+    branches: [main, "feature/**", "governance/**", "automation/**", "repair/**"]
   pull_request:
-    branches: [main, "governance/fix-sky-island-rescue-beat-choreography"]
-    paths-ignore:
-      - '.github/workflows/**'
+    branches: [main, "governance/**", "automation/**"]
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 # Avoid duplicate end-to-end runs for the same branch; cancel superseded work.
 concurrency:
-  group: episode-e2e-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  # Serialize registry writers across factory workflows; cache snapshots are immutable.
+  group: roblox-hero-registry-v2-${{ github.repository }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -30,32 +28,75 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install media and narration tools
+      - name: Install Godot 4.8
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+      - name: Install media, virtual display, and software OpenGL tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          sudo apt-get install -y xvfb libgl1-mesa-dri ffmpeg fonts-dejavu-core
+      - name: Import approved Godot hero project
+        run: godot --headless --editor --path godot/hero_factory_prototype --quit
       - name: Install project and renderer dependency
         run: |
           python -m pip install -e .
-      - name: Create a test episode
-        run: python -m factory create --episode "CI End-to-End Obby" --duration 48 --platforms youtube
-      - name: Run all registered production departments with stable software renderer
-        env:
-          FACTORY_RENDER_ENGINE: software
-        run: python -m factory run --max-tasks 12
-      - name: Verify creator-review state and release safeguards
+      - name: Prepare persistent hero registry workspace
+        run: mkdir -p episodes
+      - name: Restore cross-run hero identity registry
+        uses: actions/cache/restore@v4
+        with:
+          path: episodes/.hero_identity_registry.json
+          key: hero-registry-v2-${{ github.repository }}-${{ github.run_id }}
+          restore-keys: |
+            hero-registry-v2-${{ github.repository }}-
+      - name: Initialize hero identity registry when no prior cache exists
+        run: |
+          if [ ! -f episodes/.hero_identity_registry.json ]; then
+            printf '%s\n' '{"schema_version":1,"identities":{}}' > episodes/.hero_identity_registry.json
+          fi
+      - name: Validate restored hero registry schema
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
 
-          episodes = sorted(Path("episodes").glob("E*_ci_end_to_end_obby"))
+          path = Path("episodes/.hero_identity_registry.json")
+          registry = json.loads(path.read_text(encoding="utf-8"))
+          assert isinstance(registry, dict), "Hero identity registry root must be an object"
+          assert registry.get("schema_version") == 1, "Unsupported hero identity registry schema"
+          assert isinstance(registry.get("identities"), dict), "Hero identity registry identities must be an object"
+          print(f"PASS: valid schema-v1 hero registry ({len(registry['identities'])} identities)")
+          PY
+      - name: Create a test episode
+        run: python -m factory create --episode "CI End-to-End Sky Fortress" --duration 48 --platforms youtube facebook tiktok
+      - name: Run all registered production departments with the approved Godot hero renderer
+        env:
+          FACTORY_RENDER_ENGINE: godot
+          FACTORY_REQUIRE_APPROVED_HERO: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: python -m factory run --max-tasks 20
+      - name: Verify creator-review state and release safeguards
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          episodes = sorted(Path("episodes").glob("E*_ci_end_to_end_sky_fortress"))
           assert episodes, "Episode workspace was not created"
           folder = episodes[-1]
           manifest = json.loads((folder / "episode.json").read_text())
           qa = json.loads((folder / "qa/qa_report.json").read_text())
+          visual_qa = json.loads((folder / "qa/visual_qa_report.json").read_text())
+          audio_qa = json.loads((folder / "qa/audio_qa_report.json").read_text())
+          caption_metadata_qa = json.loads((folder / "qa/caption_metadata_qa_report.json").read_text())
+          gatekeeper = json.loads((folder / "release/release_gatekeeper_report.json").read_text())
           render = json.loads((folder / "renders/render_manifest.json").read_text())
           voice = json.loads((folder / "voice/voice_manifest.json").read_text())
+          captions = json.loads((folder / "captions/caption_manifest.json").read_text())
           release = json.loads((folder / "release/release_package.json").read_text())
           analytics = json.loads((folder / "analytics/analytics_template.json").read_text())
           video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
@@ -67,24 +108,131 @@ jobs:
           assert qa["creator_review_status"] == "REQUIRED", qa
           assert qa["human_review_required"] is True, qa
           assert qa["release_blocked"] is True, qa
+          for specialist in (visual_qa, audio_qa, caption_metadata_qa, gatekeeper):
+              assert specialist["status"] == "PASSED", specialist
+              assert specialist["episode_id"] == manifest["episode_id"], specialist
+          assert gatekeeper["public_actions_invoked"] is False, gatekeeper
+          assert gatekeeper["release_state"] == "DRAFT_ONLY / NOT_PUBLISHED", gatekeeper
+          expected_platforms = {"youtube", "facebook", "tiktok"}
+          assert set(release["platforms"]) == expected_platforms, release["platforms"]
+          for platform, package in release["platforms"].items():
+              assert package["title"].strip(), (platform, package)
+              assert package["description"].strip(), (platform, package)
+              assert package["hashtags"] and all(tag.startswith("#") for tag in package["hashtags"]), (platform, package)
+              assert package["status"] == "MANUAL_ACTION_REQUIRED", (platform, package)
+              assert package["destination"] is None and package["privacy"] is None and package["publish_at"] is None, (platform, package)
+          assert release["platforms"]["youtube"]["tags"], release["platforms"]["youtube"]
           assert voice["engine"] == "Microsoft Edge neural TTS (edge-tts)", voice
           assert voice["voice"] == "en-US-AriaNeural", voice
           assert voice["offline"] is False, voice
-          assert "software-rendered" in render["visual_source"], render["visual_source"]
-          assert (folder / "assets/godot_project/episode_script.json").is_file()
+          assert "Godot 4 original 3D hero" in render["visual_source"], render["visual_source"]
+          assert render["frame_rate"] == 30, render["frame_rate"]
+          hero_profile_path = folder / "assets/godot_project/episode_hero_profile.json"
+          world_profile_path = folder / "assets/godot_project/episode_world_profile.json"
+          hero_instance_path = folder / "assets/godot_project/hero_instance.json"
+          asset_manifest_path = folder / "assets/asset_manifest.json"
+          assert hero_profile_path.is_file(), f"Episode-specific hero profile missing: {hero_profile_path}"
+          assert world_profile_path.is_file(), f"Episode-specific world profile missing: {world_profile_path}"
+          assert hero_instance_path.is_file(), f"Episode hero instance missing: {hero_instance_path}"
+          assert asset_manifest_path.is_file(), f"Asset manifest missing: {asset_manifest_path}"
+          hero_profile = json.loads(hero_profile_path.read_text())
+          world_profile = json.loads(world_profile_path.read_text())
+          hero_instance = json.loads(hero_instance_path.read_text())
+          asset_manifest = json.loads(asset_manifest_path.read_text())
+          assert hero_profile["profile_id"] == f"episode_hero_{manifest['episode_id']}"
+          assert hero_profile["approval"]["scope"] == "episode_specific_original_design"
+          assert hero_profile["approval"]["reuse_across_all_episodes"] is False
+          assert hero_profile["constraints"]["episode_specific_design"] is True
+          assert hero_profile["constraints"]["palette_only_variation_forbidden"] is True
+          assert hero_profile["design"]["hair_style"]
+          assert hero_profile["design"]["headwear"]
+          assert hero_profile["design"]["outfit_silhouette"]
+          assert hero_instance["profile_id"] == hero_profile["profile_id"]
+          assert hero_instance["episode_id"] == manifest["episode_id"]
+          assert hero_instance["generation"] == "fresh_episode_specific_procedural_3d_design"
+          assert hero_instance["reuse_previous_render"] is False
+          assert asset_manifest["hero"]["profile_id"] == hero_profile["profile_id"]
+          assert asset_manifest["hero"]["design_profile"] == "episode_hero_profile.json"
+          assert asset_manifest["environment"]["world_profile"] == "episode_world_profile.json"
+          assert world_profile["episode_id"] == manifest["episode_id"]
+          assert world_profile["theme"] == "sky_fortress", world_profile
+          assert world_profile["reuse_previous_course"] is False
+          assert (folder / "script/script.json").is_file(), "Episode script artifact missing"
+          assert render["audio_tracks_mixed"] == [
+              "voice/narration.wav", "audio/music_bed.wav", "audio/jump_and_reveal_sfx.wav"
+          ]
+          assert captions["cue_count"] > 0, captions
+          assert (folder / "captions/captions.srt").is_file()
+          assert (folder / "captions/captions.vtt").is_file()
           assert video.is_file() and video.stat().st_size > 100_000
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height",
+               "-show_entries", "format=duration", "-of", "json", str(video)],
+              check=True, capture_output=True, text=True,
+          )
+          media = json.loads(probe.stdout)
+          video_streams = [stream for stream in media.get("streams", []) if stream.get("codec_type") == "video"]
+          audio_streams = [stream for stream in media.get("streams", []) if stream.get("codec_type") == "audio"]
+          assert len(video_streams) == 1 and (video_streams[0]["width"], video_streams[0]["height"]) == (720, 1280), video_streams
+          assert audio_streams, "Final MP4 is missing its mixed narration/music/SFX audio stream."
+          assert 47.0 <= float(media["format"]["duration"]) <= 49.0, media.get("format")
           assert release["package_status"] == "DRAFT_ONLY"
           assert release["publish_state"] == "NOT_PUBLISHED"
           assert analytics["measurement_status"] == "WAITING_FOR_REAL_PLATFORM_METRICS"
           print(f"PASS: {manifest['episode_id']} | {video.stat().st_size} bytes | awaiting creator review")
           PY
+      - name: Save cross-run hero identity registry
+        if: success() && hashFiles('episodes/.hero_identity_registry.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: episodes/.hero_identity_registry.json
+          key: hero-registry-v2-${{ github.repository }}-${{ github.run_id }}
+      - name: Preserve generated media and QA evidence for creator review (not a release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CI GODOT HERO RENDER PREVIEW - DRAFT ONLY - NOT PUBLISHED
+          path: |
+            episodes/.hero_identity_registry.json
+            episodes/E*_ci_end_to_end_sky_fortress/renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4
+            episodes/E*_ci_end_to_end_sky_fortress/episode.json
+            episodes/E*_ci_end_to_end_sky_fortress/renders/render_manifest.json
+            episodes/E*_ci_end_to_end_sky_fortress/qa/qa_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/qa/qa_report.md
+            episodes/E*_ci_end_to_end_sky_fortress/qa/visual_identity_comparison.json
+            episodes/E*_ci_end_to_end_sky_fortress/qa/visual_qa_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/assets/asset_manifest.json
+            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/episode_hero_profile.json
+            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/episode_world_profile.json
+            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/hero_instance.json
+            episodes/E*_ci_end_to_end_sky_fortress/assets/godot_project/episode_script.json
+            episodes/E*_ci_end_to_end_sky_fortress/scenes/scene_plan.json
+            episodes/E*_ci_end_to_end_sky_fortress/story/story.json
+            episodes/E*_ci_end_to_end_sky_fortress/script/script.json
+            episodes/E*_ci_end_to_end_sky_fortress/qa/audio_qa_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/qa/caption_metadata_qa_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/release/release_gatekeeper_report.json
+            episodes/E*_ci_end_to_end_sky_fortress/captions/captions.srt
+            episodes/E*_ci_end_to_end_sky_fortress/captions/captions.vtt
+            episodes/E*_ci_end_to_end_sky_fortress/captions/caption_manifest.json
+            episodes/E*_ci_end_to_end_sky_fortress/release/release_package.json
+            episodes/E*_ci_end_to_end_sky_fortress/voice/voice_manifest.json
+            episodes/E*_ci_end_to_end_sky_fortress/audio/audio_manifest.json
+            episodes/E*_ci_end_to_end_sky_fortress/voice/narration.wav
+            episodes/E*_ci_end_to_end_sky_fortress/audio/music_bed.wav
+            episodes/E*_ci_end_to_end_sky_fortress/audio/jump_and_reveal_sfx.wav
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
 
 
   # Heavy Godot rendering is handled by the dedicated Episode 3 workflow on pushes.
   # Keep this end-to-end Godot render available for explicit manual validation only,
   # avoiding two expensive full renders competing on the same workstation/runner cycle.
   godot-render-e2e:
-    if: github.actor == 'trycledriverphrico-star' && github.event_name == 'workflow_dispatch'
+    # One-shot production-render opt-in: apply the existing enhancement label to this PR.
+    # The label is read from the pull_request event payload; remove it after dispatch to avoid future runs.
+    if: github.actor == 'trycledriverphrico-star' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'enhancement'))
     # Share the same single heavy-render slot as the dedicated Episode 3 workflow.
     concurrency:
       group: godot-heavy-render-${{ github.repository }}
@@ -128,7 +276,7 @@ jobs:
         env:
           FACTORY_RENDER_ENGINE: godot
           FACTORY_REQUIRE_APPROVED_HERO: "1"
-        run: python -m factory run --max-tasks 12
+        run: python -m factory run --max-tasks 20
       - name: Verify full Godot MP4, audio, captions, QA and release safeguards
         run: |
           python - <<'PY'
@@ -221,6 +369,10 @@ jobs:
             episodes/E*/qa/qa_report.json
             episodes/E*/qa/qa_report.md
             episodes/E*/qa/visual_identity_comparison.json
+            episodes/E*/qa/visual_qa_report.json
+            episodes/E*/qa/audio_qa_report.json
+            episodes/E*/qa/caption_metadata_qa_report.json
+            episodes/E*/release/release_gatekeeper_report.json
             episodes/E*/captions/captions.srt
             episodes/E*/captions/captions.vtt
             episodes/E*/captions/caption_manifest.json

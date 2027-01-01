@@ -47,6 +47,7 @@ var garden_gate_right: Node3D
 var hud_title: Label
 var hud_title_panel: ColorRect
 var hud_caption: Label
+var hud_caption_panel: ColorRect
 var hud_key_progress: Label
 var success_mouth: MeshInstance3D
 var success_teeth: MeshInstance3D
@@ -162,6 +163,14 @@ func _update_hero(delta: float) -> void:
 	var finish: Vector3 = route[next_index]
 	var travel_progress := _ease_in_out(progress)
 	hero.position = start.lerp(finish, travel_progress)
+	# Give every route transfer a readable obby hop. The old straight-line
+	# interpolation drove the hero through foreground props and bridge details.
+	# A smooth clearance arc keeps the body above route-level geometry; the
+	# separate motion pose below supplies takeoff, airborne and landing articulation.
+	var route_hop_height := 0.92 if beat_index < 3 else 0.72
+	var riding_lift := beat_index == 3 and progress >= 0.42
+	if not riding_lift:
+		hero.position.y += sin(progress * PI) * route_hop_height
 	# During beat four, board and visibly ride the moving lift. The character's
 	# world position follows the lift platform instead of merely passing beside it.
 	if beat_index == 3 and animated_wind_lift != null:
@@ -170,11 +179,13 @@ func _update_hero(delta: float) -> void:
 		else:
 			var approach := clampf(progress / 0.42, 0.0, 1.0)
 			hero.position = start.lerp(animated_wind_lift.global_position, _ease_in_out(approach))
+			hero.position.y += sin(approach * PI) * 0.72
 	elif beat_index == 4:
 		# Leave the beacon landing and enter the garden instead of stopping
 		# on the same small platform beside the reveal props.
 		var garden_destination := route[6] + Vector3(4.6, 0.0, 0.0)
 		hero.position = start.lerp(garden_destination, travel_progress)
+		hero.position.y += sin(progress * PI) * route_hop_height
 		# Turn the hero toward the audience for the final welcome/celebration shot.
 		hero.rotation.y = 0.0
 	var direction := Vector3(finish.x - start.x, 0.0, finish.z - start.z).normalized()
@@ -190,7 +201,21 @@ func _update_hero(delta: float) -> void:
 	elif beat_index == 4:
 		# The final story beat is an expressive dance/celebration, not a static victory pose.
 		cue_state = "dance"
-	play_motion(cue_state, fposmod(elapsed * 0.75, 1.0))
+	var motion_rate := 0.75
+	if cue_state == "walk":
+		motion_rate = 1.8
+	elif cue_state == "run":
+		motion_rate = 2.8
+	# Add a continuous secondary body rhythm while crossing the course. Keep
+	# collection/interact gestures readable, but remove the frozen mannequin feel.
+	var gait_phase := fposmod(progress * 2.0 + elapsed * 0.18, 1.0)
+	play_motion(cue_state, fposmod(elapsed * motion_rate, 1.0))
+	if progress > 0.04 and progress < 0.96 and not riding_lift:
+		# Bounded secondary motion is assigned from phase; it never accumulates.
+		# Keep the toy torso upright and allow only a tiny head bob and arm swing.
+		head.rotation.x = sin(gait_phase * TAU + 0.7) * 0.025
+		left_shoulder.rotation.x += sin(gait_phase * TAU) * 0.08
+		right_shoulder.rotation.x -= sin(gait_phase * TAU) * 0.08
 	if cue_state == "climb" and not (beat_index == 3 and progress >= 0.42):
 		hero.position.y += sin(progress * PI * 2.0) * 0.12
 	elif cue_state == "dance":
@@ -216,24 +241,24 @@ func _build_lighting_and_camera() -> void:
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
-	environment.ambient_light_energy = 1.55 if underwater else (1.05 if sky_fortress else 0.88)
+	environment.ambient_light_energy = 1.35 if underwater else (0.88 if sky_fortress else 0.82)
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.glow_enabled = true
-	environment.glow_intensity = 0.28
-	environment.glow_bloom = 0.12
+	environment.glow_intensity = 0.18
+	environment.glow_bloom = 0.08
 	environment.glow_hdr_threshold = 1.15
 	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 1.18 if underwater else (1.10 if sky_fortress else 1.04)
+	environment.adjustment_brightness = 1.10 if underwater else (1.02 if sky_fortress else 1.00)
 	environment.adjustment_contrast = 1.08
-	environment.adjustment_saturation = 1.16
+	environment.adjustment_saturation = 1.08
 	environment_node.environment = environment
 	add_child(environment_node)
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else 1.35)
+	key_light.light_energy = 1.55 if underwater else (1.25 if sky_fortress else 1.20)
 	key_light.shadow_enabled = not underwater
 	key_light.directional_shadow_max_distance = 48.0
 	add_child(key_light)
@@ -242,14 +267,14 @@ func _build_lighting_and_camera() -> void:
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(0.0, 4.2, 3.0)
 	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else (Color(0.22, 0.68, 1.0) if sky_fortress else Color(0.12, 0.72, 1.0))
-	fill_light.light_energy = 1.9 if underwater else 1.1
+	fill_light.light_energy = 1.5 if underwater else 0.9
 	fill_light.omni_range = 15.0 if underwater else 10.0
 	add_child(fill_light)
 
 	var rim_light := OmniLight3D.new()
 	rim_light.position = Vector3(1.5, 3.6, -2.8)
 	rim_light.light_color = Color(0.12, 0.42, 0.82) if underwater else (Color(1.0, 0.62, 0.22) if sky_fortress else Color(0.58, 0.22, 1.0))
-	rim_light.light_energy = 1.65 if underwater else 1.35
+	rim_light.light_energy = 1.4 if underwater else 1.1
 	rim_light.omni_range = 9.0
 	add_child(rim_light)
 
@@ -313,11 +338,12 @@ func _build_hud() -> void:
 	hud_title.add_theme_font_size_override("font_size", 27)
 	root.add_child(hud_title)
 
-	var caption_panel := ColorRect.new()
-	caption_panel.position = Vector2(20.0, 1060.0)
-	caption_panel.size = Vector2(680.0, 190.0)
-	caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
-	root.add_child(caption_panel)
+	self.hud_caption_panel = ColorRect.new()
+	self.hud_caption_panel.set_visible(false)
+	self.hud_caption_panel.position = Vector2(20.0, 1060.0)
+	self.hud_caption_panel.size = Vector2(680.0, 190.0)
+	self.hud_caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
+	root.add_child(self.hud_caption_panel)
 
 	hud_caption = Label.new()
 	hud_caption.position = Vector2(42.0, 1075.0)
@@ -374,7 +400,7 @@ func _update_hud() -> void:
 	if episode_scenes.is_empty():
 		hud_title_panel.visible = true
 		hud_title.text = episode_title
-		hud_caption.text = "Run, jump, and reach the finish gate!"
+		_set_caption("Run, jump, and reach the finish gate!")
 		return
 	# Keep internal production beat IDs out of the viewer-facing HUD.
 	# The brand banner already identifies the channel; show only the episode title here.
@@ -405,9 +431,9 @@ func _update_hud() -> void:
 			var cue_start := float(cue.get("start_seconds", 0.0))
 			var cue_end := float(cue.get("end_seconds", 0.0))
 			if elapsed >= cue_start and elapsed < cue_end:
-				hud_caption.text = str(cue.get("caption", ""))
+				_set_caption(str(cue.get("caption", "")))
 				return
-		hud_caption.text = ""
+		_set_caption("")
 		return
 	# Legacy fallback for standalone scenes without a separate caption timeline.
 	for scene in episode_scenes:
@@ -416,9 +442,16 @@ func _update_hud() -> void:
 		var start_time := float(scene.get("start_seconds", 0.0))
 		var end_time := float(scene.get("end_seconds", 0.0))
 		if elapsed >= start_time and elapsed < end_time:
-			hud_caption.text = str(scene.get("caption", scene.get("narration", "")))
+			_set_caption(str(scene.get("caption", scene.get("narration", ""))))
 			return
-	hud_caption.text = ""
+	_set_caption("")
+
+
+func _set_caption(value: String) -> void:
+	if hud_caption == null or hud_caption_panel == null:
+		return
+	hud_caption.text = value
+	hud_caption_panel.visible = not value.strip_edges().is_empty()
 
 
 func _ease_in_out(value: float) -> float:
@@ -446,6 +479,9 @@ func _play_idle(time_value: float) -> void:
 func play_motion(state: String, phase: float = 0.0) -> void:
 	animation_state = state
 	animation_phase = phase
+	# Reset before every pose so residual rotations cannot accumulate into a bent toy silhouette.
+	torso.rotation = Vector3.ZERO
+	head.rotation = Vector3.ZERO
 	match state:
 		"idle": _pose_idle(phase)
 		"walk": _pose_walk(phase)
@@ -588,7 +624,7 @@ func _camera_offset_for_scene() -> Vector3:
 			# occupy readable screen space instead of shrinking into the skyline.
 			"hook": return Vector3(7.0, 4.8, -8.5)
 			"challenge": return Vector3(6.4, 4.2, -7.8)
-			"near_miss": return Vector3(6.8, 4.0, -7.5)
+			"near_miss": return Vector3(10.4, 6.0, -11.0)
 			"finish": return Vector3(5.2, 3.4, -6.2)
 			# Pull back only for the garden reveal, not for the whole episode.
 			"twist": return Vector3(8.5, 5.5, -10.5)
@@ -646,14 +682,18 @@ func _update_camera(delta: float) -> void:
 				var key_route_index := key_index + 1
 				var key_side_z := 1.35 if key_index != 1 else -1.35
 				var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
-				sky_focus = hero_focus.lerp(key_focus, 0.52)
+				# Keep the explorer dominant in portrait framing; the key remains visible without pulling the hero off-screen.
+				sky_focus = hero_focus.lerp(key_focus, 0.24)
 				offset = Vector3(4.4, 3.2, -5.8)
 			3:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
-				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
-				sky_focus = hero_focus.lerp(console_focus, 0.62)
-				offset = Vector3(-4.8, 3.4, -5.8)
+				var console_focus := route[4] + Vector3(2.6, 1.0, 0.0)
+				# Keep the explorer centered during the puzzle interaction. The previous
+				# reverse-angle prop bias pushed the hero beyond the right portrait edge.
+				# The console remains in frame as secondary context, not as the camera anchor.
+				sky_focus = hero_focus.lerp(console_focus, 0.08)
+				offset = Vector3(-4.2, 4.2, -10.5)
 			4:
 				if animated_wind_lift != null:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
@@ -666,9 +706,10 @@ func _update_camera(delta: float) -> void:
 			5:
 				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
 				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
-				sky_focus = hero_focus.lerp(garden_focus, 0.72)
+				# Reveal the garden while retaining the hero as the visual subject in the portrait frame.
+				sky_focus = hero_focus.lerp(garden_focus, 0.42)
 				offset = Vector3(7.0, 4.8, -8.4)
-		camera.fov = 56.0
+		camera.fov = 51.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
 		camera.look_at(sky_focus, Vector3.UP)
@@ -918,13 +959,13 @@ func _build_sky_fortress_course() -> void:
 		bridge.rotation.y = atan2(-(b.z - a.z), b.x - a.x)
 	# Three rotating wind gates: paired pylons and animated cross-blade rotors.
 	for gate_index in range(3):
-		var gate_point: Vector3 = route[gate_index + 2].lerp(route[gate_index + 3], 0.5)
+		var gate_point: Vector3 = route[gate_index + 2].lerp(route[gate_index + 3], 0.5) + Vector3(0.0, 0.0, 3.2)
 		# Keep the moving gate compact and cyan. Oversized luminous gold blades
 		# can fill the portrait camera when the tracking shot passes close by.
 		# The smaller rotor remains a readable timing obstacle without hiding the hero.
 		var gate_mat := cyan
-		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.18, 2.35, 0.22), gate_point + Vector3(0.0, 1.05, -1.85), stone)
-		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.18, 2.35, 0.22), gate_point + Vector3(0.0, 1.05, 1.85), stone)
+		_box(self, "WindGatePylonL_%02d" % gate_index, Vector3(0.18, 2.35, 0.22), gate_point + Vector3(0.0, 1.05, -1.20), stone)
+		_box(self, "WindGatePylonR_%02d" % gate_index, Vector3(0.18, 2.35, 0.22), gate_point + Vector3(0.0, 1.05, 1.20), stone)
 		var rotor := Node3D.new()
 		rotor.name = "AnimatedWindGateRotor_%02d" % gate_index
 		rotor.position = gate_point + Vector3(0.0, 1.85, 0.0)
@@ -1042,7 +1083,7 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 	map_route.rotation.z = deg_to_rad(24.0)
 
 	# The symbol console has three independently visible rotating rune dials.
-	var console_pos: Vector3 = route_points[4] + Vector3(0.0, 0.0, -2.0)
+	var console_pos: Vector3 = route_points[4] + Vector3(2.6, 0.0, 0.0)
 	_box(self, "WindSymbolConsoleBase", Vector3(2.6, 1.55, 0.48), console_pos + Vector3(0.0, 0.78, 0.0), navy)
 	_box(self, "WindSymbolConsoleScreen", Vector3(2.28, 0.92, 0.08), console_pos + Vector3(0.0, 0.90, -0.28), cyan)
 	for symbol_index in range(3):
@@ -1483,9 +1524,9 @@ func _build_character() -> void:
 	_box(torso, "ChestBadge", Vector3(0.76, 0.42, 0.035), Vector3(0.0, 0.12, -0.225), cyan)
 	var channel_logo := Label3D.new()
 	channel_logo.name = "ChannelLogo_RCPH"
-	channel_logo.text = "ROBLOX\nCHALLENGE PH"
-	channel_logo.font_size = 36
-	channel_logo.pixel_size = 0.0022
+	channel_logo.text = "RCPH"
+	channel_logo.font_size = 64
+	channel_logo.pixel_size = 0.0032
 	channel_logo.modulate = Color(0.025, 0.055, 0.15)
 	channel_logo.outline_size = 5
 	channel_logo.outline_modulate = Color(0.96, 0.99, 1.0)
@@ -1597,6 +1638,76 @@ func _build_character() -> void:
 			_box(head, "TallQuiff", Vector3(0.36, 0.42, 0.34), Vector3(-0.12, 0.82, 0.02), hair)
 		"swept_back":
 			_box(head, "SweptBackHair", Vector3(0.72, 0.24, 0.50), Vector3(0.0, 0.68, 0.12), hair)
+
+	# Permanent, camera-facing facial geometry. These features are deliberately
+	# created after hair/headwear so no episode accessory can cover the eyes,
+	# nose, or mouth. The face points toward -Z, the hero camera-facing side. Facial geometry is seated just beyond the rounded head surface (head depth radius about 0.29); do not place facial parts at the old detached -0.56 to -0.63 depth.
+	var eye_white := _mat(Color(0.985, 0.99, 1.0))
+	var pupil_mat := _mat(Color(0.012, 0.018, 0.035))
+	var nose_mat := _skin_material(_hero_color("skin", Color(0.94, 0.66, 0.43)))
+	var mouth_mat := _mat(Color(0.12, 0.035, 0.045))
+	for eye_side in [-1.0, 1.0]:
+		var eye_sclera := MeshInstance3D.new()
+		eye_sclera.name = "FaceEyeWhiteLeft" if eye_side < 0.0 else "FaceEyeWhiteRight"
+		var sclera_mesh := SphereMesh.new()
+		sclera_mesh.radius = 0.5
+		sclera_mesh.height = 1.0
+		sclera_mesh.radial_segments = 20
+		sclera_mesh.rings = 12
+		eye_sclera.mesh = sclera_mesh
+		# Larger matched toy eyes remain readable in portrait video.
+		eye_sclera.scale = Vector3(0.125, 0.105, 0.05)
+		eye_sclera.position = Vector3(eye_side * 0.16, 0.405, -0.307)
+		eye_sclera.material_override = eye_white
+		head.add_child(eye_sclera)
+		var pupil := MeshInstance3D.new()
+		pupil.name = "FacePupilLeft" if eye_side < 0.0 else "FacePupilRight"
+		var pupil_mesh := SphereMesh.new()
+		pupil_mesh.radius = 0.5
+		pupil_mesh.height = 1.0
+		pupil_mesh.radial_segments = 16
+		pupil_mesh.rings = 10
+		pupil.mesh = pupil_mesh
+		pupil.scale = Vector3(0.052, 0.062, 0.028)
+		pupil.position = Vector3(eye_side * 0.16, 0.402, -0.359)
+		pupil.material_override = pupil_mat
+		head.add_child(pupil)
+		# Bright catchlights give the eyes a lively, focused expression.
+		var eye_glint := MeshInstance3D.new()
+		eye_glint.name = "FaceEyeCatchlightLeft" if eye_side < 0.0 else "FaceEyeCatchlightRight"
+		var glint_mesh := SphereMesh.new()
+		glint_mesh.radius = 0.5
+		glint_mesh.height = 1.0
+		glint_mesh.radial_segments = 12
+		glint_mesh.rings = 8
+		eye_glint.mesh = glint_mesh
+		eye_glint.scale = Vector3(0.026, 0.028, 0.016)
+		eye_glint.position = Vector3(eye_side * 0.16 - 0.020, 0.432, -0.389)
+		eye_glint.material_override = eye_white
+		head.add_child(eye_glint)
+	var nose := MeshInstance3D.new()
+	nose.name = "FaceNose"
+	var nose_mesh := SphereMesh.new()
+	nose_mesh.radius = 0.5
+	nose_mesh.height = 1.0
+	nose_mesh.radial_segments = 16
+	nose_mesh.rings = 10
+	nose.mesh = nose_mesh
+	nose.scale = Vector3(0.052, 0.065, 0.052)
+	nose.position = Vector3(0.0, 0.285, -0.325)
+	nose.material_override = nose_mat
+	head.add_child(nose)
+	# Friendly open smile with clearly visible upper teeth and a subtle tongue.
+	_box(head, "FaceSmileOpen", Vector3(0.225, 0.082, 0.045), Vector3(0.0, 0.155, -0.338), mouth_mat)
+	_box(head, "FaceSmileTeeth", Vector3(0.178, 0.028, 0.018), Vector3(0.0, 0.183, -0.369), eye_white)
+	_box(head, "FaceSmileTongue", Vector3(0.088, 0.014, 0.012), Vector3(0.0, 0.128, -0.369), _mat(Color(0.92, 0.28, 0.38)))
+	# Slight raised smile corners keep the expression readable at a distance.
+	for smile_side in [-1.0, 1.0]:
+		_joint_sphere(head, "FaceSmileCornerLeft" if smile_side < 0.0 else "FaceSmileCornerRight",
+			Vector3(smile_side * 0.112, 0.185, -0.345), 0.025, mouth_mat)
+	# Face details are opaque; the only intentionally translucent part of the
+	# head is the optional diving-helmet shell, never skin, eyes, or body parts.
+
 	# Outfit silhouette cues add real geometry while keeping the channel chest mark.
 	var outfit_shape := str(design.get("outfit_silhouette", "sport_jacket"))
 	if outfit_shape in ["sport_jacket", "hoodie", "padded_vest"]:
@@ -1654,9 +1765,11 @@ func _build_character() -> void:
 	_box(torso, "PermanentChannelIdentityFace", Vector3(0.59, 0.31, 0.025), Vector3(0.0, 0.055, -0.379), channel_patch_mat)
 	var permanent_channel_logo := Label3D.new()
 	permanent_channel_logo.name = "PermanentROBLOX_CHALLENGE_PH_ChestLogo"
-	permanent_channel_logo.text = "ROBLOX\\nCHALLENGE PH"
-	permanent_channel_logo.font_size = 34
-	permanent_channel_logo.pixel_size = 0.0020
+	# Use the compact channel monogram on the hero chest; the full channel name
+	# remains clearly visible in the persistent top HUD banner at phone scale.
+	permanent_channel_logo.text = "RCPH"
+	permanent_channel_logo.font_size = 68
+	permanent_channel_logo.pixel_size = 0.0034
 	permanent_channel_logo.modulate = Color(0.98, 0.99, 1.0)
 	permanent_channel_logo.outline_size = 4
 	permanent_channel_logo.outline_modulate = Color(0.02, 0.08, 0.18)
@@ -1665,3 +1778,29 @@ func _build_character() -> void:
 	permanent_channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	permanent_channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	torso.add_child(permanent_channel_logo)
+
+
+	# Build the complete procedural limb rig before any animation state is applied.
+	# Each joint pivot owns its geometry so the shared motion functions never
+	# dereference an uninitialized arm/leg node.
+	left_shoulder = _pivot(torso, "LeftShoulderPivot", Vector3(-0.48, 0.30, 0.0))
+	right_shoulder = _pivot(torso, "RightShoulderPivot", Vector3(0.48, 0.30, 0.0))
+	_box(left_shoulder, "LeftUpperArm", Vector3(0.24, 0.56, 0.30), Vector3(0.0, -0.28, 0.0), skin)
+	_box(right_shoulder, "RightUpperArm", Vector3(0.24, 0.56, 0.30), Vector3(0.0, -0.28, 0.0), skin)
+	left_elbow = _pivot(left_shoulder, "LeftElbowPivot", Vector3(0.0, -0.54, 0.0))
+	right_elbow = _pivot(right_shoulder, "RightElbowPivot", Vector3(0.0, -0.54, 0.0))
+	_box(left_elbow, "LeftForearm", Vector3(0.21, 0.42, 0.26), Vector3(0.0, -0.21, 0.0), skin)
+	_box(right_elbow, "RightForearm", Vector3(0.21, 0.42, 0.26), Vector3(0.0, -0.21, 0.0), skin)
+	_joint_sphere(left_elbow, "LeftHand", Vector3(0.0, -0.45, 0.0), 0.13, skin)
+	_joint_sphere(right_elbow, "RightHand", Vector3(0.0, -0.45, 0.0), 0.13, skin)
+
+	left_hip = _pivot(rig, "LeftHipPivot", Vector3(-0.22, 0.82, 0.0))
+	right_hip = _pivot(rig, "RightHipPivot", Vector3(0.22, 0.82, 0.0))
+	_box(left_hip, "LeftUpperLeg", Vector3(0.30, 0.52, 0.34), Vector3(0.0, -0.26, 0.0), shorts)
+	_box(right_hip, "RightUpperLeg", Vector3(0.30, 0.52, 0.34), Vector3(0.0, -0.26, 0.0), shorts)
+	left_knee = _pivot(left_hip, "LeftKneePivot", Vector3(0.0, -0.52, 0.0))
+	right_knee = _pivot(right_hip, "RightKneePivot", Vector3(0.0, -0.52, 0.0))
+	_box(left_knee, "LeftLowerLeg", Vector3(0.25, 0.42, 0.28), Vector3(0.0, -0.21, 0.0), leg_skin)
+	_box(right_knee, "RightLowerLeg", Vector3(0.25, 0.42, 0.28), Vector3(0.0, -0.21, 0.0), leg_skin)
+	_box(left_knee, "LeftCyanSole", Vector3(0.34, 0.10, 0.48), Vector3(0.0, -0.44, -0.06), shoe_sole)
+	_box(right_knee, "RightCyanSole", Vector3(0.34, 0.10, 0.48), Vector3(0.0, -0.44, -0.06), shoe_sole)

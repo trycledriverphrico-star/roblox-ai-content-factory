@@ -108,24 +108,24 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
         }
     return {
         "title": title,
-        "format": "3D Adventure Challenge Story",
+        "format": "3D Lava Obby Adventure",
         "world_theme": "lava_obby",
-        "logline": "A clever adventurer explores a volcanic workshop, gathers energy crystals, solves a control puzzle, rides a moving lift, and opens the finish gate.",
-        "premise": "Inside a volcanic adventure workshop, the hero must explore ancient machinery, collect three glowing crystals, restore a control console, cross a moving cargo lift, and unlock the exit. The challenge is about discovery, timing, and problem-solving—not a sequence of jumps.",
+        "logline": "A brave block-style explorer races across floating platforms, crosses an obstacle bridge above glowing lava, and reaches the finish gate.",
+        "premise": "A volcanic obby stretches over a glowing lava basin. The explorer must cross shifting floating platforms, navigate a narrow obstacle bridge, leap over the hottest lava gap, and reach the bright cyan finish gate. The challenge is a clear, action-led platform adventure.",
         "characters": [
-            {"name": "Hero", "role": "A fresh episode-specific adventurer with a distinct face, hair silhouette, headgear, outfit and gear"},
-            {"name": "Workshop Keeper", "role": "A friendly guide represented by a glowing hologram"},
+            {"name": "Hero", "role": "An original cheerful block-style explorer with an episode-specific face, hair silhouette, outfit and gear"},
+            {"name": "Finish Gate", "role": "A bright cyan portal marking the end of the lava obby"},
         ],
-        "ending": "The restored workshop powers the exit gate. The hero celebrates as the volcanic machinery lights up in cyan and gold.",
+        "ending": "The explorer lands safely on the final platform and celebrates at the glowing finish gate.",
         "duration_seconds": duration,
         "scene_beats": [
-            {"id": "hook", "purpose": "Explore a mysterious workshop", "visual": "A cinematic reveal shows a volcanic workshop with giant gears, suspended chains, crystal lamps and a sealed exit gate.", "action": "The hero walks in, studies a holographic map and points toward the crystal stations.", "activity": "explore", "motion_state": "inspect"},
-            {"id": "challenge", "purpose": "Collect energy crystals", "visual": "Three bright energy crystals glow in separate workshop alcoves beside turning machinery.", "action": "The hero searches the alcoves, picks up the crystals one by one and places them in a glowing carry case.", "activity": "collect_items", "motion_state": "collect"},
-            {"id": "near_miss", "purpose": "Solve the power-control puzzle", "visual": "A large mechanical console displays three rotating symbols while gears and indicator lights react to each selection.", "action": "The hero turns the console dials into the correct sequence, pauses as the mechanism rumbles, then celebrates when the power indicator turns green.", "activity": "solve_puzzle", "motion_state": "interact"},
-            {"id": "finish", "purpose": "Ride the cargo lift to the exit", "visual": "A sturdy moving cargo lift rises beside a giant gear wall toward the newly powered exit platform.", "action": "The hero steps onto the lift, holds the safety rail and rides upward before walking through the open gate.", "activity": "ride_lift", "motion_state": "climb"},
-            {"id": "twist", "purpose": "Reveal the workshop's secret", "visual": "The exit opens onto a hidden crystal garden glowing above the lava chamber, with tiny friendly helper bots switching on the lights.", "action": "The hero waves to the helper bots, does a short victory dance and gives a cheerful thumbs-up.", "activity": "discover_and_celebrate", "motion_state": "dance"},
+            {"id": "hook", "purpose": "Reveal the impossible lava obby", "visual": "A wide cinematic view shows a chain of colorful floating platforms suspended above a glowing orange lava basin, with a cyan finish gate in the distance.", "action": "The hero steps onto the first platform and looks across the dangerous route.", "activity": "explore", "motion_state": "inspect"},
+            {"id": "challenge", "purpose": "Cross the floating platform bridge", "visual": "The hero runs and jumps across alternating cyan and purple platforms as the camera follows the route.", "action": "The hero makes a sequence of controlled jumps, landing on each floating platform.", "activity": "platform_jumping", "motion_state": "jump"},
+            {"id": "near_miss", "purpose": "Clear the lava gap", "visual": "A wide lava gap opens beneath the final red and purple platforms; the hero is framed clearly during the leap.", "action": "The hero times one final leap over the lava and lands safely on the next platform.", "activity": "lava_leap", "motion_state": "jump"},
+            {"id": "finish", "purpose": "Reach the finish gate", "visual": "The cyan finish gate grows larger as the hero crosses the last platforms toward the goal.", "action": "The hero runs across the final platform and passes through the glowing gate.", "activity": "finish_run", "motion_state": "run"},
+            {"id": "twist", "purpose": "Celebrate the completed challenge", "visual": "The finish gate glows brightly above the lava basin while the hero celebrates on the final platform.", "action": "The hero raises both arms and performs a short victory dance.", "activity": "celebrate", "motion_state": "dance"},
         ],
-        "activity_variety": {"required_distinct_activities": 4, "jumping_is_optional_not_default": True},
+        "activity_variety": {"required_distinct_activities": 4, "jumping_is_required_for_this_lava_obby": True},
     }
 
 
@@ -168,11 +168,11 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     sky_fortress = world_theme == "sky_fortress"
     narration = (
         [
-            "A hidden volcanic workshop! What is behind that sealed gate?",
-            "Find the three energy crystals and bring them back!",
-            "Match the symbols. Can our explorer restore the power?",
-            "The cargo lift is moving! Ride it up to the exit!",
-            "A secret crystal garden! The workshop is saved!",
+            "An impossible lava obby! Can our hero reach the finish?",
+            "Jump across the floating platforms. Don't fall!",
+            "The lava gap is huge! Time the final leap!",
+            "The finish gate is ahead! Run for the goal!",
+            "We made it! The lava obby is complete!",
         ] if world_theme == "lava_obby" else [
             "This sky island is losing its light... can one explorer save it?",
             "Search the island and collect all three missing wind keys!",
@@ -220,6 +220,7 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
         })
 
     script = {
+        "episode_id": manifest.get("episode_id"),
         "title": story.get("title", manifest.get("title", "Episode")),
         "language": manifest.get("brief", {}).get("language", "English"),
         "duration_seconds": duration,
@@ -251,10 +252,11 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 
-def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: str) -> dict[str, Any]:
+def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: str, identity_salt: int = 0) -> dict[str, Any]:
     """Create a deterministic, episode-scoped original hero design (not a recolor)."""
     import hashlib
-    digest = hashlib.sha256(f"{episode_id}:{title}".encode("utf-8")).digest()
+    seed_text = f"{episode_id}:{title}" if identity_salt == 0 else f"{episode_id}:{title}:identity-retry:{identity_salt}"
+    digest = hashlib.sha256(seed_text.encode("utf-8")).digest()
     archetypes = [
         ("sky_sprinter", "short_spiky", "visor", "sport_jacket", [0.10, 0.24, 0.62], [0.08, 0.08, 0.16]),
         ("neon_explorer", "side_swept", "headband", "utility_vest", [0.28, 0.12, 0.58], [0.045, 0.07, 0.14]),
@@ -289,7 +291,82 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
     result["dimensions"]["head"] = [0.62 + (digest[7] % 4) * 0.045, 0.58 + (digest[8] % 3) * 0.04, 0.54 + (digest[9] % 3) * 0.04]
     result["constraints"] = {"episode_specific_design": True, "palette_only_variation_forbidden": True,
                              "preserve_positive_smile_and_channel_branding": True}
+    # Fingerprint only the axes that the Godot renderer turns into visible geometry.
+    # This makes palette-only changes insufficient to count as a new hero.
+    visible_identity = {
+        "archetype": result["design"]["archetype"],
+        "hair_style": result["design"]["hair_style"],
+        "headwear": result["design"]["headwear"],
+        "outfit_silhouette": result["design"]["outfit_silhouette"],
+        "face_shape": result["design"]["face_shape"],
+        "geometry_variant": result["design"]["geometry_variant"],
+        "accessory_set": result["design"]["accessory_set"],
+        "head_dimensions": result["dimensions"]["head"],
+        "torso_dimensions": result["dimensions"]["torso"],
+    }
+    result["design"]["identity_signature"] = hashlib.sha256(
+        json.dumps(visible_identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    result["design"]["identity_axes"] = list(visible_identity.keys())
     return result
+
+
+
+
+def _register_hero_identity(folder: Path, episode_id: str, hero_profile: dict[str, Any]) -> Path:
+    """Persist visible hero signatures across runs and reject cross-episode collisions."""
+    registry_path = folder.parent / ".hero_identity_registry.json"
+    registry: dict[str, Any] = {"schema_version": 1, "identities": {}}
+    if registry_path.exists():
+        try:
+            registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"Hero identity registry is unreadable; refusing asset packaging: {exc}") from exc
+        if registry.get("schema_version") != 1 or not isinstance(registry.get("identities"), dict):
+            raise RuntimeError("Hero identity registry schema is invalid; refusing asset packaging.")
+    identities = registry["identities"]
+    # Reconcile sibling history on every registry write, not only when empty.
+    # A partially populated registry must not hide older packages from collision checks.
+    for sibling in folder.parent.iterdir():
+        if not sibling.is_dir() or sibling.resolve() == folder.resolve():
+            continue
+        for candidate in (sibling / "assets/godot_project/hero_instance.json",
+                          sibling / "assets/godot_project/episode_hero_profile.json"):
+            if not candidate.is_file():
+                continue
+            try:
+                prior = json.loads(candidate.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise RuntimeError(f"Cannot backfill hero identity from {candidate}: {exc}") from exc
+            if not isinstance(prior, dict):
+                raise RuntimeError(f"Cannot backfill hero identity from {candidate}: expected a JSON object.")
+            prior_episode = str(prior.get("episode_id") or sibling.name)
+            signature = prior.get("identity_signature")
+            if not signature and isinstance(prior.get("design"), dict):
+                signature = prior["design"].get("identity_signature")
+            if signature:
+                signature = str(signature)
+                existing = identities.get(signature)
+                if existing and existing.get("episode_id") != prior_episode:
+                    raise RuntimeError("Historical hero identity collision found during registry initialization.")
+                identities.setdefault(signature, {"episode_id": prior_episode, "source": "historical_backfill"})
+    signature = str(hero_profile.get("design", {}).get("identity_signature", ""))
+    if len(signature) != 64:
+        raise RuntimeError("Hero identity signature is malformed; refusing asset packaging.")
+    existing = identities.get(signature)
+    if existing and existing.get("episode_id") != episode_id:
+        raise RuntimeError(f"Hero identity collision with episode {existing.get('episode_id')}; refusing asset packaging.")
+    if existing:
+        return registry_path
+    identities[signature] = {"episode_id": episode_id, "profile_id": hero_profile.get("profile_id"),
+                             "identity_axes": hero_profile.get("design", {}).get("identity_axes", []),
+                             "source": "generated"}
+    registry_path.parent.mkdir(parents=True, exist_ok=True)
+    temp = registry_path.with_suffix(registry_path.suffix + ".tmp")
+    temp.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    temp.replace(registry_path)
+    return registry_path
+
 
 
 def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
@@ -306,15 +383,30 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         )
     base_hero_profile = json.loads((source / "hero_profile.json").read_text(encoding="utf-8"))
     episode_id = str(manifest.get("episode_id") or folder.name)
-    hero_profile = _episode_hero_profile(base_hero_profile, episode_id, str(manifest.get("title") or "Obby Challenge"))
-    if not str(hero_profile.get("profile_id", "")).startswith("episode_hero_") or int(hero_profile.get("version", 0)) < 2:
-        raise RuntimeError("Approved ROBLOX CHALLENGE PH hero profile is invalid or has an unsupported identity.")
-    required_identity = hero_profile.get("identity", {})
-    required_colors = hero_profile.get("colors", {})
-    if not all(key in required_identity for key in ("face", "hair", "outfit")):
-        raise RuntimeError("Approved hero profile is missing face, hair, or outfit identity.")
-    if not all(key in required_colors for key in ("shirt", "skin", "pants", "hair", "face_details", "cyan_accent")):
-        raise RuntimeError("Approved hero profile is missing required identity colors.")
+    title = str(manifest.get("title") or "Obby Challenge")
+    registry_path = folder.parent / ".hero_identity_registry.json"
+    hero_profile = None
+    for identity_salt in range(33):
+        candidate = _episode_hero_profile(base_hero_profile, episode_id, title, identity_salt)
+        if not str(candidate.get("profile_id", "")).startswith("episode_hero_") or int(candidate.get("version", 0)) < 2:
+            raise RuntimeError("Approved ROBLOX CHALLENGE PH hero profile is invalid or has an unsupported identity.")
+        required_identity = candidate.get("identity", {})
+        required_colors = candidate.get("colors", {})
+        if not all(key in required_identity for key in ("face", "hair", "outfit")):
+            raise RuntimeError("Approved hero profile is missing face, hair, or outfit identity.")
+        if not all(key in required_colors for key in ("shirt", "skin", "pants", "hair", "face_details", "cyan_accent")):
+            raise RuntimeError("Approved hero profile is missing required identity colors.")
+        try:
+            # Registration performs historical backfill before accepting this identity.
+            _register_hero_identity(folder, episode_id, candidate)
+        except RuntimeError as exc:
+            if str(exc).startswith("Hero identity collision with episode "):
+                continue
+            raise
+        hero_profile = candidate
+        break
+    if hero_profile is None:
+        raise RuntimeError("Unable to generate a historically unique hero after 33 deterministic attempts.")
 
     target = folder / "assets" / "godot_project"
     if target.exists():
@@ -368,6 +460,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "identity_policy": "new_episode_design_preserve_channel_smile_success_aura_and_branding",
         "design_archetype": hero_profile["design"]["archetype"],
         "geometry_variant": hero_profile["design"]["geometry_variant"],
+        "identity_signature": hero_profile["design"]["identity_signature"],
         "reuse_previous_render": False,
         "created_for_episode": True,
     }
@@ -387,6 +480,8 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "design_profile": "episode_hero_profile.json",
             "design_archetype": hero_profile["design"]["archetype"],
             "geometry_variant": hero_profile["design"]["geometry_variant"],
+            "identity_signature": hero_profile["design"]["identity_signature"],
+            "identity_axes": hero_profile["design"]["identity_axes"],
             "reuse_previous_render": False,
             "type": "original_blocky_3d_character",
             "rig": ["torso", "head", "shoulders", "elbows", "hips", "knees"],
@@ -447,8 +542,7 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
 def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Create a timed cinematography plan; this is not a rendered camera pass."""
     scene_path = folder / "scenes" / "scene_plan.json"
-    if not scene_path.is_file():
-        raise FileNotFoundError("Scene plan is required before cinematography planning.")
+    if not scene_path.is_file():        raise FileNotFoundError("Scene plan is required before cinematography planning.")
     scene_plan = json.loads(scene_path.read_text(encoding="utf-8"))
     scenes = scene_plan.get("scenes", [])
     if not scenes:
@@ -459,7 +553,7 @@ def run_camera(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "challenge": ("three_quarter_tracking", "forward_track", "Keep the hero and the next two platforms visible; preserve screen direction."),
         "near_miss": ("side_profile_action", "brief_track_then_hold", "Keep the full jump arc and landing platform inside frame; do not cut during flight."),
         "finish": ("low_angle_hero", "gentle_dolly_in", "Frame the hero and finish gate together; hold long enough to read the victory."),
-        "twist": ("wide_reveal", "pull_back_and_tilt_up", "Reveal the second, taller obby behind the gate; end on a clear readable silhouette."),
+        "twist": ("wide_reveal", "gentle_pull_back", "Keep the hero clearly visible celebrating on the final platform beneath the glowing finish gate; hold on the completed lava obby."),
     }
     shots = []
     for scene in scenes:
@@ -792,54 +886,86 @@ def _caption_chunks(line: str, max_chars: int = 42) -> list[str]:
 
 
 def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Generate scene-synchronized SRT and WebVTT caption files."""
+    """Generate captions only when every captioned scene has measured voice timing."""
+    if not isinstance(manifest, dict):
+        raise ValueError("Episode manifest must be an object.")
     script_path = folder / "script" / "script.json"
     voice_path = folder / "voice" / "voice_manifest.json"
     if not script_path.is_file() or not voice_path.is_file():
         raise FileNotFoundError("Script and voice manifest are required.")
     script = json.loads(script_path.read_text(encoding="utf-8"))
     voice = json.loads(voice_path.read_text(encoding="utf-8"))
+    if not isinstance(script, dict) or not isinstance(voice, dict):
+        raise ValueError("Script and voice manifest must both be JSON objects.")
     if voice.get("episode_id") != manifest.get("episode_id"):
         raise ValueError("Voice manifest episode ID does not match.")
+    scenes = script.get("scenes")
+    segments = voice.get("segments")
+    if not isinstance(scenes, list) or not isinstance(segments, list):
+        raise ValueError("Script scenes and voice segments must both be lists.")
+
+    def scene_id(value: Any, label: str) -> int:
+        if isinstance(value, bool) or not (
+            isinstance(value, int) or (isinstance(value, str) and value.isdigit())
+        ):
+            raise ValueError(f"{label} has an invalid scene identity.")
+        return int(value)
+
+    voice_by_scene = {}
+    for segment in segments:
+        if not isinstance(segment, dict):
+            raise ValueError("Voice manifest contains an invalid segment.")
+        number = scene_id(segment.get("scene"), "Voice segment")
+        if number in voice_by_scene:
+            raise ValueError(f"Voice manifest contains duplicate scene {number}.")
+        voice_by_scene[number] = segment
+
     def ts(value: float, sep: str) -> str:
         ms = max(0, round(value * 1000))
         h, ms = divmod(ms, 3600000)
         m, ms = divmod(ms, 60000)
         sec, ms = divmod(ms, 1000)
         return f"{h:02d}:{m:02d}:{sec:02d}{sep}{ms:03d}"
+
+    import math
     cues = []
-    used_scene_timing_fallback = False
-    for scene in script.get("scenes", []):
+    for scene in scenes:
+        if not isinstance(scene, dict):
+            raise ValueError("Script contains an invalid scene.")
         line = " ".join(str(scene.get("caption") or scene.get("narration") or "").split())
         if not line:
             continue
+        number = scene_id(scene.get("scene"), "Script scene")
         chunks = _caption_chunks(line, max_chars=42)
-        start, end = float(scene["start_seconds"]), float(scene["end_seconds"])
-        if end <= start:
-            raise ValueError("Invalid caption scene time range.")
-        scene_number = int(scene["scene"])
-        voice_segment = next(
-            (item for item in voice.get("segments", []) if int(item.get("scene", -1)) == scene_number),
-            None,
-        )
+        raw_start, raw_end = scene.get("start_seconds"), scene.get("end_seconds")
+        if (isinstance(raw_start, bool) or not isinstance(raw_start, (int, float))
+                or isinstance(raw_end, bool) or not isinstance(raw_end, (int, float))):
+            raise ValueError(f"Caption scene {number} has invalid timing values.")
+        start, end = float(raw_start), float(raw_end)
+        if not math.isfinite(start) or not math.isfinite(end) or start < 0 or end <= start:
+            raise ValueError(f"Invalid caption scene time range for scene {number}.")
+        voice_segment = voice_by_scene.get(number)
         if voice_segment is None:
-            used_scene_timing_fallback = True
-            speech_end = end
-        else:
-            speech_duration = float(voice_segment.get("audio_duration_seconds", 0.0))
-            if speech_duration <= 0:
-                raise ValueError(f"Voice segment {scene_number} has no valid measured audio duration.")
-            # Keep captions on screen for a brief readability hold after the spoken line.
-            speech_end = min(end, start + speech_duration + 0.25)
+            raise ValueError(f"Measured voice segment is missing for caption scene {number}.")
+        raw_voice_start = voice_segment.get("start_seconds")
+        raw_duration = voice_segment.get("audio_duration_seconds")
+        if (isinstance(raw_voice_start, bool) or not isinstance(raw_voice_start, (int, float))
+                or isinstance(raw_duration, bool) or not isinstance(raw_duration, (int, float))):
+            raise ValueError(f"Voice segment {number} has invalid measured timing.")
+        voice_start, speech_duration = float(raw_voice_start), float(raw_duration)
+        if (not math.isfinite(voice_start) or not math.isfinite(speech_duration)
+                or speech_duration <= 0 or abs(voice_start - start) > 0.001):
+            raise ValueError(f"Voice segment {number} has invalid or misaligned measured timing.")
+        speech_end = min(end, start + speech_duration + 0.25)
         if speech_end <= start:
-            raise ValueError(f"Caption speech window is empty for scene {scene_number}.")
+            raise ValueError(f"Caption speech window is empty for scene {number}.")
         weights = [len(chunk.split()) for chunk in chunks]
         total, cursor = sum(weights), start
         speech_window = speech_end - start
         for i, (chunk, weight) in enumerate(zip(chunks, weights)):
-            finish = speech_end if i == len(chunks)-1 else cursor + speech_window*weight/total
-            cues.append({"index": len(cues)+1, "scene": scene_number,
-                         "start_seconds": round(cursor,3), "end_seconds": round(finish,3),
+            finish = speech_end if i == len(chunks) - 1 else cursor + speech_window * weight / total
+            cues.append({"index": len(cues) + 1, "scene": number,
+                         "start_seconds": round(cursor, 3), "end_seconds": round(finish, 3),
                          "text": chunk})
             cursor = finish
     if not cues:
@@ -858,18 +984,10 @@ def run_captions(folder: Path, manifest: dict[str, Any]) -> list[str]:
         "episode_id": manifest.get("episode_id"), "language": script.get("language", "English"),
         "duration_seconds": script.get("duration_seconds"), "cue_count": len(cues),
         "max_line_characters": 42, "cues": cues, "review_required": True,
-        "timing_basis": (
-            "scene_duration_fallback_missing_voice_segment" if used_scene_timing_fallback
-            else "measured_neural_voice_segment_duration_plus_0.25s_readability_hold"
-        ),
-        "timing_note": (
-            "At least one scene used scene-duration fallback because its measured voice segment was missing; block release for review."
-            if used_scene_timing_fallback else
-            "Caption cue windows follow measured narration segment duration; verify word-level synchronization before release."
-        )
+        "timing_basis": "measured_neural_voice_segment_duration_plus_0.25s_readability_hold",
+        "timing_note": "Caption cue windows follow measured narration segment duration; verify word-level synchronization before release.",
     })
     return ["captions/captions.srt", "captions/captions.vtt", "captions/caption_manifest.json"]
-
 
 def _build_godot_caption_timeline(script: dict[str, Any], caption_manifest: dict[str, Any]) -> list[dict[str, Any]]:
     """Build the exact timed HUD timeline from the caption cues and scene motion metadata."""
@@ -1036,7 +1154,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 raise RuntimeError(
                     "Godot viewport frame-sequence capture failed. Command: "
                     + " ".join(capture_command)
-                    + "\\n"
+                    + "\n"
                     + detail[-6000:]
                 ) from exc
             except subprocess.TimeoutExpired as exc:
@@ -1061,7 +1179,7 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 "challenge": "THE COURSE IS SHIFTING!",
                 "near_miss": "DON'T MISS THIS JUMP!",
                 "finish": "THE FINISH IS SO CLOSE!",
-                "twist": "WAIT… ANOTHER LEVEL?!",
+                "twist": "OBBY COMPLETE!",
             }
             render_beats = []
             for scene in scenes:
@@ -1175,30 +1293,276 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
 
 def _caption_cues_align_to_voice_segments(caption_info: dict[str, Any], voice_info: dict[str, Any]) -> bool:
-    """Require caption windows to track measured narration audio, not just scene durations."""
+    """Check caption timing against measured voice segments; malformed data fails closed."""
+    import math
+
+    if not isinstance(caption_info, dict) or not isinstance(voice_info, dict):
+        return False
     if caption_info.get("timing_basis") != "measured_neural_voice_segment_duration_plus_0.25s_readability_hold":
         return False
-    cues = caption_info.get("cues", [])
-    voice_by_scene = {
-        int(item["scene"]): item
-        for item in voice_info.get("segments", [])
-        if isinstance(item, dict) and "scene" in item
-    }
-    if not cues:
+    cues = caption_info.get("cues")
+    segments = voice_info.get("segments")
+    if not isinstance(cues, list) or not cues or not isinstance(segments, list) or not segments:
         return False
-    for cue in cues:
-        try:
-            scene_number = int(cue["scene"])
-            voice_segment = voice_by_scene[scene_number]
-            start = float(cue["start_seconds"])
-            end = float(cue["end_seconds"])
-            voice_start = float(voice_segment["start_seconds"])
-            voice_end = voice_start + float(voice_segment["audio_duration_seconds"]) + 0.251
-        except (KeyError, TypeError, ValueError):
-            return False
-        if start < voice_start - 0.001 or end > voice_end:
-            return False
+    voice_by_scene = {}
+    try:
+        for item in segments:
+            if not isinstance(item, dict):
+                return False
+            scene_value = item.get("scene")
+            if isinstance(scene_value, bool) or not (
+                isinstance(scene_value, int)
+                or (isinstance(scene_value, str) and scene_value.isdigit())
+            ):
+                return False
+            scene_number = int(scene_value)
+            raw_start = item["start_seconds"]
+            raw_duration = item["audio_duration_seconds"]
+            if (isinstance(raw_start, bool) or not isinstance(raw_start, (int, float))
+                    or isinstance(raw_duration, bool) or not isinstance(raw_duration, (int, float))):
+                return False
+            start = float(raw_start)
+            duration = float(raw_duration)
+            if not math.isfinite(start) or not math.isfinite(duration) or start < 0 or duration <= 0:
+                return False
+            if scene_number in voice_by_scene:
+                return False
+            voice_by_scene[scene_number] = (start, start + duration + 0.251)
+        for cue in cues:
+            if not isinstance(cue, dict):
+                return False
+            scene_value = cue.get("scene")
+            if isinstance(scene_value, bool) or not (
+                isinstance(scene_value, int)
+                or (isinstance(scene_value, str) and scene_value.isdigit())
+            ):
+                return False
+            scene_number = int(scene_value)
+            raw_start = cue["start_seconds"]
+            raw_end = cue["end_seconds"]
+            if (isinstance(raw_start, bool) or not isinstance(raw_start, (int, float))
+                    or isinstance(raw_end, bool) or not isinstance(raw_end, (int, float))):
+                return False
+            start = float(raw_start)
+            end = float(raw_end)
+            if not math.isfinite(start) or not math.isfinite(end) or start < 0 or end <= start:
+                return False
+            voice_start, voice_end = voice_by_scene[scene_number]
+            if start < voice_start - 0.001 or end > voice_end:
+                return False
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return False
     return True
+
+def _caption_manifest_requires_human_review(caption_info: dict[str, Any]) -> bool:
+    """Require generated caption metadata to preserve the mandatory human-review flag."""
+    return isinstance(caption_info, dict) and caption_info.get("review_required") is True
+
+
+def _caption_exports_match_manifest(folder: Path, caption_info: dict[str, Any]) -> tuple[bool, str]:
+    """Verify exported SRT/VTT cues match the timed caption manifest."""
+    import math
+    import re
+
+    if not isinstance(caption_info, dict):
+        return False, "Caption manifest must be an object."
+    cues = caption_info.get("cues", [])
+    if not isinstance(cues, list) or not cues:
+        return False, "Caption manifest contains no cues."
+    if any(not isinstance(cue, dict) for cue in cues):
+        return False, "Caption manifest contains an invalid cue."
+    parsed_exports = {}
+    patterns = {
+        "captions.srt": re.compile(
+            r"(?m)^\d+\s*\n(\d{2}:\d{2}:\d{2},\d{3}) --> "
+            r"(\d{2}:\d{2}:\d{2},\d{3})\s*\n([^\n]+)"
+        ),
+        "captions.vtt": re.compile(
+            r"(?m)^(\d{2}:\d{2}:\d{2}\.\d{3}) --> "
+            r"(\d{2}:\d{2}:\d{2}\.\d{3})\s*\n([^\n]+)"
+        ),
+    }
+
+    def milliseconds(value: str) -> int:
+        hours, minutes, seconds = value.replace(",", ".").split(":")
+        whole, fraction = seconds.split(".")
+        return ((int(hours) * 60 + int(minutes)) * 60 + int(whole)) * 1000 + int(fraction)
+
+    try:
+        expected = []
+        for cue in cues:
+            start_value = cue.get("start_seconds")
+            end_value = cue.get("end_seconds")
+            text_value = cue.get("text")
+            if (isinstance(start_value, bool) or not isinstance(start_value, (int, float))
+                    or isinstance(end_value, bool) or not isinstance(end_value, (int, float))
+                    or not isinstance(text_value, str)):
+                return False, "Caption manifest contains invalid cue field types."
+            start_seconds = float(start_value)
+            end_seconds = float(end_value)
+            if not math.isfinite(start_seconds) or not math.isfinite(end_seconds):
+                return False, "Caption manifest contains non-finite cue timing."
+            expected.append((
+                round(start_seconds * 1000),
+                round(end_seconds * 1000),
+                " ".join(text_value.split()),
+            ))
+        if any(start < 0 or end <= start or not text for start, end, text in expected):
+            return False, "Caption manifest contains invalid cue timing or text."
+        for filename, pattern in patterns.items():
+            path = folder / "captions" / filename
+            if not path.is_file():
+                return False, f"Missing exported caption file: {filename}."
+            exported_text = path.read_text(encoding="utf-8-sig")
+            if filename == "captions.vtt" and (
+                not exported_text.splitlines() or exported_text.splitlines()[0] != "WEBVTT"
+            ):
+                return False, "captions.vtt is missing its required WEBVTT header."
+            matches = pattern.findall(exported_text)
+            timing_lines = [line for line in exported_text.splitlines() if "-->" in line]
+            if len(timing_lines) != len(matches):
+                return False, f"{filename} contains a malformed caption timing line."
+            if filename == "captions.srt":
+                exported_lines = exported_text.splitlines()
+                cue_numbers = [
+                    int(line.strip())
+                    for index, line in enumerate(exported_lines[:-1])
+                    if re.fullmatch(r"\d+", line.strip())
+                    and "-->" in exported_lines[index + 1]
+                ]
+                if cue_numbers != list(range(1, len(matches) + 1)):
+                    return False, "captions.srt cue numbering is missing, duplicated, or out of order."
+            actual = [(milliseconds(start), milliseconds(end), " ".join(line.split()))
+                      for start, end, line in matches]
+            if actual != expected:
+                return False, f"{filename} cues do not exactly match caption_manifest.json."
+            parsed_exports[filename] = len(actual)
+    except (OSError, KeyError, TypeError, ValueError, OverflowError):
+        return False, "Caption manifest or exported caption file is malformed."
+    return True, f"SRT and VTT both contain {len(expected)} cues matching the caption manifest."
+
+def _voice_manifest_is_complete(folder: Path, voice_info: dict[str, Any],
+                                episode_id: str, script_info: dict[str, Any]) -> tuple[bool, str]:
+    """Require a measured, non-empty narration segment for every scripted scene."""
+    if not isinstance(voice_info, dict) or not isinstance(script_info, dict):
+        return False, "Voice manifest and script must both be objects."
+    segments = voice_info.get("segments", [])
+    scenes = script_info.get("scenes", [])
+    if voice_info.get("episode_id") != episode_id or not isinstance(segments, list) or not isinstance(scenes, list):
+        return False, "Voice manifest identity or segment list is invalid."
+    import struct
+    import wave
+
+    narration_name = voice_info.get("narration_file", "narration.wav")
+    if not isinstance(narration_name, str) or not narration_name or Path(narration_name).name != narration_name:
+        return False, "Combined narration filename is invalid."
+    narration_path = folder / "voice" / narration_name
+    if not narration_path.is_file():
+        return False, "Combined narration WAV is missing."
+
+    def wav_metrics(path: Path) -> tuple[bool, float]:
+        try:
+            with wave.open(str(path), "rb") as wav_file:
+                channels = wav_file.getnchannels()
+                sample_width = wav_file.getsampwidth()
+                sample_rate = wav_file.getframerate()
+                frame_count = wav_file.getnframes()
+                if channels < 1 or sample_width != 2 or sample_rate < 8000 or frame_count <= 0:
+                    return False, 0.0
+                duration = frame_count / sample_rate
+                frames = wav_file.readframes(frame_count)
+            audible = bool(frames) and max(
+                abs(sample[0]) for sample in struct.iter_unpack("<h", frames)
+            ) >= 32
+            return audible, duration
+        except (OSError, wave.Error, EOFError, struct.error):
+            return False, 0.0
+
+    narration_audible, narration_duration = wav_metrics(narration_path)
+    if not narration_audible:
+        return False, "Combined narration WAV is invalid, empty, or near-silent."
+    by_scene = {}
+    used_segment_files = set()
+    for segment in segments:
+        if not isinstance(segment, dict):
+            return False, "Voice manifest contains an invalid segment."
+        try:
+            scene_value = segment["scene"]
+            if isinstance(scene_value, bool) or not (
+                isinstance(scene_value, int)
+                or (isinstance(scene_value, str) and scene_value.isdigit())
+            ):
+                return False, "Voice segment has an invalid scene identity."
+            scene = int(scene_value)
+            raw_duration = segment["audio_duration_seconds"]
+            raw_start = segment["start_seconds"]
+            filename = segment["file"]
+            if (isinstance(raw_duration, bool) or not isinstance(raw_duration, (int, float))
+                    or isinstance(raw_start, bool) or not isinstance(raw_start, (int, float))
+                    or not isinstance(filename, str)):
+                return False, "Voice segment has invalid timing or filename types."
+            duration = float(raw_duration)
+            start = float(raw_start)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            return False, "Voice segment is missing measured timing or file metadata."
+        import math
+        if (scene in by_scene or filename in used_segment_files
+                or not math.isfinite(duration) or not math.isfinite(start)
+                or duration <= 0 or start < 0 or not filename or Path(filename).name != filename):
+            return False, f"Voice segment {scene} has duplicate or invalid metadata."
+        used_segment_files.add(filename)
+        segment_path = folder / "voice" / filename
+        if not segment_path.is_file():
+            return False, f"Voice segment audio file is missing for scene {scene}."
+        audible, measured_duration = wav_metrics(segment_path)
+        if not audible:
+            return False, f"Voice segment audio for scene {scene} is invalid, empty, or near-silent."
+        if abs(measured_duration - duration) > 0.25:
+            return False, f"Voice segment duration for scene {scene} does not match its measured WAV duration."
+        if start + measured_duration > narration_duration + 0.001:
+            return False, f"Voice segment for scene {scene} extends beyond the combined narration WAV."
+        by_scene[scene] = segment
+    try:
+        expected_scenes = set()
+        for scene_info in scenes:
+            if not isinstance(scene_info, dict):
+                return False, "Script contains a scene with invalid identity metadata."
+            scene_value = scene_info.get("scene")
+            if isinstance(scene_value, bool) or not (
+                isinstance(scene_value, int)
+                or (isinstance(scene_value, str) and scene_value.isdigit())
+            ):
+                return False, "Script contains invalid scene identity metadata."
+            expected_scenes.add(int(scene_value))
+    except (TypeError, ValueError, OverflowError):
+        return False, "Script contains invalid scene identity metadata."
+    if not expected_scenes or len(expected_scenes) != len(scenes) or set(by_scene) != expected_scenes:
+        return False, "Every scripted scene must have exactly one measured voice segment."
+    return True, f"Measured narration segments are present for all {len(expected_scenes)} scenes."
+
+def _safe_visual_comparison(compare_fn: Any, **kwargs: Any) -> dict[str, Any]:
+    """Convert visual-comparison crashes or malformed output into a blocking result."""
+    try:
+        result = compare_fn(**kwargs)
+    except Exception as exc:
+        return {
+            "status": "FAILED",
+            "summary": f"Visual comparison failed: {type(exc).__name__}: {exc}",
+        }
+    if not isinstance(result, dict):
+        return {"status": "FAILED", "summary": "Visual comparison returned malformed output."}
+    return result
+
+
+def _run_media_command(command: list[str]) -> tuple[Any | None, str]:
+    """Run a media inspection command without letting tool failures bypass QA reporting."""
+    import subprocess
+
+    try:
+        result = subprocess.run(command, check=True, capture_output=True, text=True)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, f"Media inspection command failed: {type(exc).__name__}: {exc}"
+    return result, ""
 
 
 def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
@@ -1225,85 +1589,153 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         })
         raise FileNotFoundError("QA prerequisites missing: " + ", ".join(missing))
 
-    render_info = json.loads(render_manifest_path.read_text(encoding="utf-8"))
-    caption_info = json.loads(caption_manifest_path.read_text(encoding="utf-8"))
+    def read_json_object(path: Path) -> dict[str, Any]:
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            return {}
+        return value if isinstance(value, dict) else {}
+
+    render_info = read_json_object(render_manifest_path)
+    caption_info = read_json_object(caption_manifest_path)
+    record("render_manifest_json", bool(render_info),
+           "Render manifest must be valid JSON containing an object.")
+    record("caption_manifest_json", bool(caption_info),
+           "Caption manifest must be valid JSON containing an object.")
     record("episode_identity", render_info.get("episode_id") == manifest.get("episode_id")
            and caption_info.get("episode_id") == manifest.get("episode_id"),
            "Render and caption manifests must match the current episode ID.")
 
-    expected_duration = int(manifest.get("brief", {}).get("duration_seconds", 0))
-    reported_duration = float(render_info.get("duration_seconds", 0))
+    brief = manifest.get("brief", {})
+    duration_value = brief.get("duration_seconds", 0) if isinstance(brief, dict) else 0
+    expected_duration = duration_value if isinstance(duration_value, int) and not isinstance(duration_value, bool) else 0
+    import math
+    try:
+        reported_duration = float(render_info.get("duration_seconds", 0))
+    except (TypeError, ValueError, OverflowError):
+        reported_duration = float("nan")
+    if not math.isfinite(reported_duration):
+        reported_duration = float("nan")
     record("render_manifest", render_info.get("resolution") == "720x1280"
            and abs(reported_duration - expected_duration) <= 1.0
            and render_info.get("verification") is not None,
            f"Manifest reports {render_info.get('resolution')} and {reported_duration:.2f}s; expected 720x1280 and {expected_duration}s.")
 
     ffprobe = shutil.which("ffprobe")
+    ffmpeg = shutil.which("ffmpeg")
+    probe_valid = False
     if not ffprobe:
         record("ffprobe_streams", False, "ffprobe is unavailable; install FFmpeg before QA.")
+        record("audio_true_peak", False, "ffprobe is unavailable; decoded AAC true-peak verification cannot run.")
     else:
-        probe = subprocess.run(
+        probe, probe_error = _run_media_command(
             [ffprobe, "-v", "error", "-show_entries",
              "format=duration,size:stream=codec_type,width,height",
-             "-of", "json", str(video)],
-            check=True, capture_output=True, text=True,
+             "-of", "json", str(video)]
         )
-        details = json.loads(probe.stdout)
-        streams = details.get("streams", [])
-        video_stream = next((item for item in streams if item.get("codec_type") == "video"), None)
-        audio_stream = next((item for item in streams if item.get("codec_type") == "audio"), None)
-        actual_duration = float(details.get("format", {}).get("duration", 0))
-        actual_size = int(details.get("format", {}).get("size", 0))
-        valid = bool(video_stream and audio_stream
-                     and video_stream.get("width") == 720
-                     and video_stream.get("height") == 1280
-                     and actual_size > 100_000
-                     and abs(actual_duration - expected_duration) <= 1.0)
-        record("ffprobe_streams", valid,
-               f"Actual file: {actual_size} bytes, {actual_duration:.2f}s, "
-               f"video={video_stream}, audio={'present' if audio_stream else 'missing'}.")
-
-        ffmpeg = shutil.which("ffmpeg")
-        if not ffmpeg:
-            record("audio_true_peak", False, "ffmpeg is unavailable; decoded AAC true-peak verification cannot run.")
+        if probe is None:
+            record("ffprobe_streams", False, probe_error)
+            record("audio_true_peak", False, "Audio peak check skipped because ffprobe failed.")
         else:
-            peak_check = subprocess.run(
-                [ffmpeg, "-hide_banner", "-i", str(video), "-filter_complex",
-                 "ebur128=peak=true", "-f", "null", "-"],
-                check=True, capture_output=True, text=True,
-            )
-            import re
-            peak_match = re.search(
-                r"True peak:\s*Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS",
-                peak_check.stderr,
-                flags=re.DOTALL,
-            )
-            true_peak_dbfs = float(peak_match.group(1)) if peak_match else None
-            peak_valid = true_peak_dbfs is not None and true_peak_dbfs <= -1.0
-            record(
-                "audio_true_peak",
-                peak_valid,
-                f"Decoded AAC true peak: {true_peak_dbfs:.1f} dBFS (required <= -1.0 dBFS)."
-                if true_peak_dbfs is not None else
-                "Could not parse decoded AAC true-peak measurement; audio gate fails closed.",
-            )
+            try:
+                details = json.loads(probe.stdout)
+                if not isinstance(details, dict):
+                    raise ValueError("ffprobe output must be a JSON object")
+                streams = details.get("streams")
+                format_info = details.get("format")
+                if not isinstance(streams, list) or not isinstance(format_info, dict):
+                    raise ValueError("ffprobe output is missing valid streams or format metadata")
+                video_stream = next(
+                    (item for item in streams if isinstance(item, dict) and item.get("codec_type") == "video"),
+                    None,
+                )
+                audio_stream = next(
+                    (item for item in streams if isinstance(item, dict) and item.get("codec_type") == "audio"),
+                    None,
+                )
+                actual_duration = float(format_info.get("duration", "nan"))
+                actual_size = int(format_info.get("size", 0))
+                if not math.isfinite(actual_duration):
+                    raise ValueError("ffprobe duration is not finite")
+                probe_valid = bool(
+                    video_stream and audio_stream
+                    and video_stream.get("width") == 720
+                    and video_stream.get("height") == 1280
+                    and actual_size > 100_000
+                    and abs(actual_duration - expected_duration) <= 1.0
+                )
+                record(
+                    "ffprobe_streams", probe_valid,
+                    f"Actual file: {actual_size} bytes, {actual_duration:.2f}s, "
+                    f"video={video_stream}, audio={'present' if audio_stream else 'missing'}.",
+                )
+            except (TypeError, ValueError, OverflowError, json.JSONDecodeError) as exc:
+                record("ffprobe_streams", False, f"Malformed ffprobe output: {type(exc).__name__}: {exc}")
+                record("audio_true_peak", False, "Audio peak check skipped because ffprobe metadata was invalid.")
+            if not probe_valid:
+                record("audio_true_peak", False, "Audio peak check skipped because ffprobe stream or file validation failed.")
+            else:
+                if not ffmpeg:
+                    record("audio_true_peak", False, "ffmpeg is unavailable; decoded AAC true-peak verification cannot run.")
+                else:
+                    peak_check, peak_error = _run_media_command(
+                        [ffmpeg, "-hide_banner", "-i", str(video), "-filter_complex",
+                         "ebur128=peak=true", "-f", "null", "-"]
+                    )
+                    if peak_check is None:
+                        record("audio_true_peak", False, peak_error)
+                    else:
+                        import re
+                        peak_match = re.search(
+                            r"True peak:\s*Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS",
+                            peak_check.stderr,
+                            flags=re.DOTALL,
+                        )
+                        try:
+                            true_peak_dbfs = float(peak_match.group(1)) if peak_match else None
+                        except (TypeError, ValueError, OverflowError):
+                            true_peak_dbfs = None
+                        peak_valid = true_peak_dbfs is not None and math.isfinite(true_peak_dbfs) and true_peak_dbfs <= -1.0
+                        record(
+                            "audio_true_peak",
+                            peak_valid,
+                            f"Decoded AAC true peak: {true_peak_dbfs:.1f} dBFS (required <= -1.0 dBFS)."
+                            if true_peak_dbfs is not None else
+                            "Could not parse decoded AAC true-peak measurement; audio gate fails closed.",
+                        )
     cues = caption_info.get("cues", [])
-    cue_valid = bool(cues) and all(
-        isinstance(cue.get("start_seconds"), (int, float))
+    cue_valid = isinstance(cues, list) and bool(cues) and all(
+        isinstance(cue, dict)
+        and isinstance(cue.get("start_seconds"), (int, float))
+        and not isinstance(cue.get("start_seconds"), bool)
         and isinstance(cue.get("end_seconds"), (int, float))
+        and not isinstance(cue.get("end_seconds"), bool)
         and 0 <= cue["start_seconds"] < cue["end_seconds"] <= expected_duration + 0.05
         for cue in cues
     )
     record("caption_timing", cue_valid,
            f"{len(cues)} caption cues; all cue ranges must fit within 0–{expected_duration}s.")
+    record(
+        "caption_review_required_flag",
+        _caption_manifest_requires_human_review(caption_info),
+        "Caption manifest must explicitly preserve review_required=true; automated QA never replaces creator review.",
+    )
     voice_manifest_path = folder / "voice" / "voice_manifest.json"
-    voice_info = json.loads(voice_manifest_path.read_text(encoding="utf-8")) if voice_manifest_path.is_file() else {}
+    script_path = folder / "script" / "script.json"
+    voice_info = read_json_object(voice_manifest_path) if voice_manifest_path.is_file() else {}
+    script_info = read_json_object(script_path) if script_path.is_file() else {}
+    voice_complete, voice_detail = _voice_manifest_is_complete(
+        folder, voice_info, str(manifest.get("episode_id", "")), script_info
+    )
+    record("voice_segment_completeness", voice_complete, voice_detail)
     caption_voice_aligned = _caption_cues_align_to_voice_segments(caption_info, voice_info)
     record(
         "caption_narration_alignment",
         caption_voice_aligned,
         "Caption cues must use measured voice-segment durations and remain within each spoken segment plus a 0.25s readability hold.",
     )
+    caption_exports_valid, caption_exports_detail = _caption_exports_match_manifest(folder, caption_info)
+    record("caption_export_integrity", caption_exports_valid, caption_exports_detail)
     is_godot_render = "Godot 4" in str(render_info.get("visual_source", ""))
     expected_caption_validation = (
         "Godot capture probe verified every timed episode caption reached the visible HUD label."
@@ -1329,7 +1761,8 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
         # Checked-in, provenance-tracked hashes from the two creator-approved
         # preview artifacts. Missing file still fails closed in the comparator.
         reference_path = Path(__file__).resolve().parents[1] / "data" / "approved_episode_visual_references.json"
-    comparison = compare_episode_frames(
+    comparison = _safe_visual_comparison(
+        compare_episode_frames,
         video_path=video,
         reference_frames_dir=reference_path,
         ffmpeg_path=shutil.which("ffmpeg"),
@@ -1398,60 +1831,89 @@ def run_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     return ["qa/qa_report.json", "qa/qa_report.md"]
 
 
+def _release_platform_copy(
+    story: dict[str, Any], platform: str, manifest_title: str | None = None
+) -> dict[str, Any]:
+    """Build episode-aware platform copy without borrowing another episode's plot."""
+    title = str(manifest_title or story.get("title") or "Roblox Challenge").strip()
+    logline = str(story.get("logline") or title).strip()
+    premise = str(story.get("premise") or logline).strip()
+    theme = str(story.get("world_theme") or "").strip().lower()
+    theme_tags = {
+        "lava_obby": ["#LavaObby", "#ObbyChallenge"],
+        "underwater_temple": ["#UnderwaterAdventure", "#TempleObby"],
+        "sky_fortress": ["#SkyIsland", "#AdventureChallenge"],
+    }.get(theme, ["#GamingChallenge"])
+    common = ["#Roblox", "#RobloxChallengePH"]
+    if platform == "youtube":
+        return {
+            "title": f"{title} | Roblox Challenge PH"[:95],
+            "description": f"{logline} {premise} Original family-friendly animation from ROBLOX CHALLENGE PH.",
+            "hashtags": ["#Shorts", *common, *theme_tags],
+            "tags": [
+                "Roblox", "Roblox Challenge PH", "Gaming Challenge",
+                "Family Friendly Animation",
+                *({"lava_obby": ["Lava Obby Challenge"],
+                   "underwater_temple": ["Underwater Temple Adventure"],
+                   "sky_fortress": ["Sky Island Rescue"]}.get(theme, [])),
+                *[tag.lstrip("#") for tag in theme_tags],
+            ],
+        }
+    if platform == "facebook":
+        return {
+            "title": title[:95],
+            "description": f"{premise} Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
+            "hashtags": ["#FacebookReels", *common, *theme_tags],
+        }
+    if platform == "tiktok":
+        return {
+            "title": f"Can You Beat {title}?"[:95],
+            "description": f"{logline} Which part of {title} would you try first? Follow for the next original animated challenge.",
+            "hashtags": ["#TikTokGaming", *common, *theme_tags],
+        }
+    raise ValueError(f"Unsupported release platform: {platform}")
+
+
 def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
-    """Prepare a creator-review package; never upload, schedule, or publish."""
+    """Prepare episode-aware creator-review metadata; never upload, schedule, or publish."""
+    if not isinstance(manifest, dict):
+        raise ValueError("Release package blocked: episode manifest must be an object.")
     qa_path = folder / "qa" / "qa_report.json"
     story_path = folder / "story" / "story.json"
     script_path = folder / "script" / "script.json"
     if not all(path.is_file() for path in (qa_path, story_path, script_path)):
         raise FileNotFoundError("QA report, story, and script are required before release packaging.")
-    qa = json.loads(qa_path.read_text(encoding="utf-8"))
+
+    def read_release_object(path: Path, label: str) -> dict[str, Any]:
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise ValueError(f"Release package blocked: {label} is not valid readable JSON.") from exc
+        if not isinstance(value, dict):
+            raise ValueError(f"Release package blocked: {label} must be a JSON object.")
+        return value
+
+    qa = read_release_object(qa_path, "QA report")
     if qa.get("status") != "PASSED":
         raise ValueError("Release package blocked: technical QA has not passed.")
-    story = json.loads(story_path.read_text(encoding="utf-8"))
-    script = json.loads(script_path.read_text(encoding="utf-8"))
+    story = read_release_object(story_path, "story")
+    script = read_release_object(script_path, "script")
     allowed = {"youtube", "facebook", "tiktok"}
-    requested_platforms = manifest.get("brief", {}).get("platforms", [])
-    if not requested_platforms or any(item not in allowed for item in requested_platforms):
-        raise ValueError("Release platforms must be selected from youtube, facebook, and tiktok.")
-    # The channel's standing distribution plan covers all three creator-owned
-    # destinations. Prepare metadata for each, while still requiring the creator
-    # to select the actual account/destination and approve each action manually.
-    platforms = ["youtube", "facebook", "tiktok"]
+    brief = manifest.get("brief", {})
+    requested_platforms = brief.get("platforms", []) if isinstance(brief, dict) else []
+    if not isinstance(requested_platforms, list) or not requested_platforms or any(
+        not isinstance(item, str) or item.lower() not in allowed for item in requested_platforms
+    ):
+        raise ValueError("Platforms must be selected from youtube, facebook, and tiktok.")
+    platforms = list(dict.fromkeys(item.lower() for item in requested_platforms))
     title = str(manifest.get("title") or story.get("title") or "Untitled episode").strip()
-    logline = str(story.get("logline", "")).strip()
-    premise = str(story.get("premise", "")).strip()
-    # Platform-specific copy is intentionally adapted to each feed rather
-    # than cloning identical metadata across all destinations.
-    platform_copy = {
-        "youtube": {
-            "title": "Can You Save This Sky Island? | Wind Key Challenge",
-            "description": f"{logline} Find all three wind keys, solve the beacon puzzle, and reveal the hidden sky garden. Original family-friendly 3D animation from ROBLOX CHALLENGE PH.",
-            "hashtags": ["#Shorts", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#GamingShorts"],
-            "tags": [
-                "Roblox", "Roblox Challenge PH", "Roblox Obby", "Obby Challenge",
-                "Gaming Challenge", "Roblox Philippines", "Wind Key Challenge",
-                "Sky Island Rescue",
-            ],
-        },
-        "facebook": {
-            "title": "The Last Wind Beacon: Sky Island Rescue",
-            "description": f"{premise} Watch the explorer restore the beacon and discover the secret garden. Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
-            "hashtags": ["#FacebookReels", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#FamilyFriendly"],
-        },
-        "tiktok": {
-            "title": "3 Wind Keys. 1 Fading Beacon. Can You Save It?",
-            "description": f"{logline} Which wind key station would you visit first? Follow for the next original animated challenge.",
-            "hashtags": ["#TikTokGaming", "#Roblox", "#RobloxChallengePH", "#GamingChallenge", "#SkyIsland"],
-        },
-    }
     platforms_data = {}
     for platform in platforms:
-        copy = platform_copy[platform]
+        copy = _release_platform_copy(story, platform, title)
         platforms_data[platform] = {
-            "title": copy["title"][:95],
+            "title": copy["title"],
             "description": copy["description"],
-            "hashtags": [f"#{tag.lstrip('#')}" for tag in copy["hashtags"]],
+            "hashtags": copy["hashtags"],
             **({"tags": list(copy["tags"])} if "tags" in copy else {}),
             "video_file": "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4",
             "caption_files": ["captions/captions.srt", "captions/captions.vtt"],
@@ -1493,7 +1955,6 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
     ]
     _write_text(folder / "release" / "CREATOR_REVIEW_CHECKLIST.md", "\n".join(checklist))
     return ["release/release_package.json", "release/CREATOR_REVIEW_CHECKLIST.md"]
-
 
 def run_analytics(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Create a measurement template; never fabricate metrics or access platform accounts."""

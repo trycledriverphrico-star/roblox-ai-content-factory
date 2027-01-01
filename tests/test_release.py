@@ -14,7 +14,7 @@ class ReleasePackageTests(unittest.TestCase):
                 (folder / name).mkdir()
             (folder / "qa/qa_report.json").write_text(json.dumps({"status": "PASSED"}), encoding="utf-8")
             (folder / "story/story.json").write_text(json.dumps({
-                "title": "Lava Obby", "logline": "A hero crosses a lava course.",
+                "title": "Lava Obby", "world_theme": "sky_fortress", "logline": "A hero crosses a lava course.",
                 "premise": "The platforms shift above a moving lava sea."
             }), encoding="utf-8")
             (folder / "script/script.json").write_text(json.dumps({"language": "English"}), encoding="utf-8")

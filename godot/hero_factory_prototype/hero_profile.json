@@ -10,8 +10,8 @@
   },
   "identity": {
     "display_name": "ROBLOX CHALLENGE PH Original Hero",
-    "style": "original_friendly_block_avatar",
-    "face": "two_dark_eyes_and_simple_smile",
+    "style": "roblox_inspired_stylized_3d_game_avatar",
+    "face": "handsome friendly stylized game-avatar face with expressive eyes, defined brows, natural smile and balanced facial proportions; not toy-like",
     "hair": "dark_block_cap_with_side_locks",
     "outfit": "blue branded sports tee with RCPH channel chest logo, navy athletic shorts, exposed skin-tone lower legs, and navy sneakers with cyan soles"
   },
@@ -103,8 +103,8 @@
   },
   "visual_reference_direction": {
     "cap": "dark backward cap with existing side-lock silhouette",
-    "face": "approved minimalist friendly face; identity unchanged",
-    "style": "polished stylized 3D block-avatar proportions",
+    "face": "clear expressive eyes with visible pupils and catchlights, defined brows, natural confident smile and balanced facial proportions; features attached cleanly to the face",
+    "style": "Roblox-inspired polished 3D game character; softly defined non-square head and jaw, expressive readable face, proportional stylized avatar anatomy, confident friendly presence; no toy, collectible figure, action-figure, plastic-toy or photoreal-human finish",
     "outfit": "blue branded shirt and dark navy lower outfit",
     "source_policy": "style inspiration only; do not copy third-party avatars or replace the original approved hero"
   },
@@ -131,5 +131,12 @@
       "retain navy depth and grounded shadows",
       "avoid pasted-on compositing"
     ]
+  },
+  "appearance_direction": {
+    "head_shape": "softly rounded stylized game-avatar head with a defined jaw; avoid a perfect cube or square silhouette",
+    "body": "proportional stylized 3D game-avatar anatomy, neither exaggerated block geometry nor realistic human anatomy",
+    "render_finish": "polished Roblox-inspired game graphics; smooth game-material shading, not plastic toy or collectible-figure finish",
+    "expression": "handsome, friendly and confident; expressive eyes and natural smile",
+    "identity": "must remain recognizably Roblox-inspired while preserving approved cap, outfit, colors and branding"
   }
 }
