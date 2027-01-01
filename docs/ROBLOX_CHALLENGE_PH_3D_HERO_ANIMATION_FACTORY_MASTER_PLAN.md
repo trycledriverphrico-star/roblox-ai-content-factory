@@ -1387,3 +1387,32 @@ Status remains `DRAFT_ONLY / NOT_PUBLISHED / NOT_CREATOR_APPROVED`. No merge, up
 
 ### Next corrective work item
 GitHub Issue [#8 — Episode 3 Sky Fortress: improve environmental depth and visual richness](https://github.com/trycledriverphrico-star/roblox-ai-content-factory/issues/8) records the remaining visual polish task: layered clouds, stronger distant fortress silhouettes, atmospheric depth, multi-scene visibility, and automated camera-clearance regressions. This is a blocking visual-quality task before creator-ready handoff. Do not weaken the no-obstruction checks or release boundary.
+
+
+## 12. Workstation reliability upgrade — 2027-01-01
+
+This update is synchronized with the Automated Content Workstation Blueprint in Section 10. It records the reliability corrections applied to the fast-path CI implementation; it does not authorize merging, publishing, scheduling, or episode release.
+
+### 12.1 Workflow trigger correctness
+- Removed the broad `.github/workflows/**` path-ignore filters from the Tests, Episode End-to-End, and Episode 3 Sky Fortress workflows.
+- Reason: workflow-only changes must trigger validation. Ignoring workflow files could allow a CI configuration change to bypass the very checks intended to validate it.
+- The workflows remain scoped to their existing branch/event filters and owner-only actor conditions. Heavy Godot rendering remains serialized in the shared repository-wide concurrency group.
+
+### 12.2 Cache reliability
+- Removed the apt archive cache step from both heavy Godot workflows because the cache action could not reliably save the root-owned `/var/cache/apt/archives` directory; this produced non-fatal permission warnings and wasted cache work.
+- Added an explicit creation step for `godot/hero_factory_prototype/.godot/imported` before cache restore so the cache path exists consistently, including on a cold first run.
+- pip caching remains enabled through setup-python. Godot import caching remains enabled and must be confirmed by restore/save evidence on the next run.
+
+### 12.3 Validation and acceptance policy
+- Every workflow configuration change must itself trigger CI; verify the exact new PR head, not an earlier commit.
+- Record cache restore/save outcomes separately from workflow success. Do not claim a cache hit until logs confirm it.
+- A successful software-render E2E run is not a substitute for the dedicated Godot render; a successful Godot render is not a substitute for full MP4 playback, visual review, and human listening.
+- Worker registry roles remain PARTIAL or PLANNED unless dedicated handlers and evidence exist. Do not inflate capability status to ACTIVE based on documentation alone.
+- Continue to require human checks for hero/world originality, action readability, camera clearance, caption timing/readability, narration intelligibility, music/SFX balance, watermark/branding, and finished thumbnail assets.
+
+### 12.4 Current change and release boundary
+- Implementation branch: `automation/fast-path-single-render-slot`; PR #11 remains DRAFT and OPEN.
+- Updated workflow files: `.github/workflows/episode3-sky-fortress-e2e.yml`, `.github/workflows/episode-e2e.yml`, and `.github/workflows/tests.yml`.
+- This document is updated alongside those workflow changes so the blueprint and master plan stay synchronized.
+- Next acceptance gate: confirm the three workflows run automatically on the new exact PR head, inspect their logs for clean cache behavior, then retrieve and inspect the newly generated draft MP4/contact sheet and audio. If a workflow fails, fix and rerun before advancing.
+- All episode artifacts remain `DRAFT_ONLY / NOT_PUBLISHED`. Creator approval remains separate and mandatory. No merge, public upload, scheduling, or release is authorized by CI success.
