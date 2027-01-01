@@ -282,3 +282,8 @@ GitHub Issue [#8 — Episode 3 Sky Fortress: improve environmental depth and vis
 ### 10.13 Thumbnail acceptance check in CI — 2027-01-01
 - Both the software-render Episode E2E and dedicated Godot Episode 3 workflows now verify that `thumbnail/thumbnail_preview.png` exists, is a valid image, is exactly 1280x720, and is the thumbnail referenced by the YouTube draft package.
 - This verifies file generation and metadata consistency only; human visual approval remains required.
+
+
+## Workstation dependency-install resilience — 2027-01-01
+
+The dedicated Godot render's media-tool installation step became the active CI bottleneck. The workflow now gives dependency installation a 10-minute step ceiling, wraps each apt operation in a hard timeout, retries up to three times, cleans package state between retries, uses noninteractive/no-recommends installation, and verifies ffmpeg plus xvfb before rendering. Exhausted retries fail closed with an actionable CI error rather than occupying the single heavy-render slot indefinitely. The repository-wide Godot concurrency lock is unchanged. This is a preventive workflow correction; it cannot terminate a runner already stuck on an older commit. Re-run only after the existing heavy-render slot is released.
