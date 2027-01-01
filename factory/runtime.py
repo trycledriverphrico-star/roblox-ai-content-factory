@@ -93,6 +93,7 @@ def _run_eligible_specialists(folder: Path, manifest: dict[str, Any]) -> list[st
                 "prerequisite": prerequisite,
             })
             _append_log(folder, f"SPECIALIST FAIL {worker_id} error={type(exc).__name__}: {exc}")
+            print(f"SPECIALIST FAILURE [{worker_id}]: {type(exc).__name__}: {exc}")
     release = manifest.setdefault("release", {})
     release["state"] = "NOT_PUBLISHED"
     release["approval_required"] = True
