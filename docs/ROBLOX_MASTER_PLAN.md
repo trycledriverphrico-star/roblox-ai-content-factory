@@ -217,3 +217,20 @@ All outputs remain DRAFT_ONLY / NOT_PUBLISHED. No merge, schedule, upload, or re
 - Do not claim an incident is fixed until the exact repaired commit has passed its required tests and the resulting outputs have been verified. Report uncertainty and blocked checks explicitly.
 - The workstation automation must follow this protocol on every scheduled or manually triggered run; it must not merely report an error and stop when a safe, deterministic repair is available.
 
+
+
+## 11. Workstation reliability update — 2027-01-01
+
+The workstation reliability changes are recorded here alongside the detailed production blueprint and technical master plan:
+
+- Removed broad workflow-file path exclusions from the Tests, Episode End-to-End, and Episode 3 Godot workflows so workflow-only changes run CI validation.
+- Created the Godot import-cache directory before restore to avoid missing-path behavior on clean runners.
+- Removed the apt archive cache from heavy Godot workflows after root-owned directory permission warnings; retained pip cache and Godot import cache.
+- Preserved a single repository-wide concurrency slot for expensive Godot renders to avoid runner contention and duplicate heavy renders.
+- Required exact-head validation after workflow edits and separate inspection of cache restore/save logs.
+- Kept specialist worker statuses honest: PARTIAL/PLANNED until dedicated handlers are implemented and tested.
+- Kept human QA and creator approval distinct from automated technical QA. A passing CI run never authorizes release.
+
+**Verification snapshot:** PR #11 exact head `69101f0d5571c3a2b540b5ec3417cdea6524885e`; Tests #1206 PASSED; Episode E2E #998 PASSED; dedicated Episode 3 Godot render #228 was queued behind earlier heavy render work at the time of this update. These are interim results, not workstation acceptance.
+
+**Release boundary:** `DRAFT_ONLY / NOT_PUBLISHED`. No merge, upload, scheduling, publishing, or release without separate creator approval.
