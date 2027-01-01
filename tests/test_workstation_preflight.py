@@ -13,7 +13,9 @@ class WorkstationPreflightTests(unittest.TestCase):
             task.setdefault("action_card", {"master_plan_id": MASTERPLAN_ID,
                 "master_plan_path": MASTERPLAN_PATH, "worker_task_id": task["id"],
                 "episode_title_lock": title, "mission": f"Test mission for {task['id']}",
-                "required_output": f"{task['id']}/test-output", "invariants": list(INVARIANTS)})
+                "required_output": f"{task['id']}/test-output", "invariants": list(INVARIANTS),
+                "planned_steps": ["Read plan.", "Execute task.", "Verify output."],
+                "completion_checks": ["Output exists.", "Evidence is recorded."]})
         return {"title":title,"brief":brief,"content_direction":{"master_plan_id":MASTERPLAN_ID,"master_plan_path":"docs/ROBLOX_CONTENT_MASTER_PLAN.md","status":"LOCKED","episode_title":title,"worker_action_cards":{t["id"]:t["action_card"] for t in tasks}},"tasks":tasks,"release":{"state":"NOT_PUBLISHED","approval_required":True}}
 
     def test_accepts_acyclic_dependency_graph(self):
@@ -96,6 +98,11 @@ class WorkstationPreflightTests(unittest.TestCase):
         manifest=self._locked([{"id":"story","status":"pending","depends_on":[]}])
         manifest["content_direction"]["worker_action_cards"].pop("story")
         self.assertIn("no pre-start action card"," ".join(validate_task_graph(manifest)))
+
+    def test_preflight_requires_planned_steps(self):
+        manifest=self._locked([{"id":"story","status":"pending","depends_on":[]}])
+        manifest["content_direction"]["worker_action_cards"]["story"]["planned_steps"]=[]
+        self.assertIn("no ordered planned steps"," ".join(validate_task_graph(manifest)))
 
     def test_preflight_requires_planned_steps(self):
         manifest=self._locked([{"id":"story","status":"pending","depends_on":[]}])
