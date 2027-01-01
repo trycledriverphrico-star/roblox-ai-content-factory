@@ -311,3 +311,12 @@ The dedicated Godot render's media-tool installation step became the active CI b
 ### 10.17 Complete expressive hero and full-body framing — 2027-01-01
 
 - Treat the half-body/cropped-character defect as blocking. Require large phone-readable eyes with pupils, a distinct projecting nose, expressive eyebrows, and a clear friendly smile. Require actual 3D geometry for head, torso, both articulated arms/hands, both legs, and shoes. Widen portrait camera framing for full-body shots. Asset validation, unit tests, and both E2E workflows enforce the geometry contract; inspect new rendered frames and full playback before creator handoff. Preserve approved channel identity and remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### 10.18 Episode 3 render artifact verification — 2027-01-01
+
+- Latest-only Sky Fortress render run completed successfully at commit `8e6497e1f8418e4523f63647eb0b4a60aec3620a`; artifact: `EPISODE 3 SKY FORTRESS - DRAFT ONLY - NOT RELEASE` (11,135,099 bytes).
+- Downloaded artifact inspected: MP4 is 48.00 seconds, 720x1280, 30 fps H.264 with AAC audio (8,158,776 bytes); voice narration, music bed, jump/reveal SFX, SRT/VTT captions, 1280x720 thumbnail PNG, contact sheet and release package are present.
+- Automated QA passed file/identity/stream/duration/dimension/audio-peak/caption timing checks. It explicitly does not certify semantic originality, full motion, voice/music/SFX quality, caption readability, watermark, or creator approval.
+- Initial visual spot-check: face features are visibly readable in a close/medium hero shot; several other shots show the hero from behind or with foreground key/gate overlap. This is a review note, not a failure of the technical render. Full-video playback and creator review remain blocking before handoff/release.
+- Keep the package `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload, or scheduling is authorized by this verification.
