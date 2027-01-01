@@ -1279,7 +1279,7 @@ func _build_seven_doors_course() -> void:
 		var point: Vector3 = route[index]
 		var door_root := Node3D.new()
 		door_root.name = "SevenDoorGate_%02d" % (index + 1)
-		door_root.position = point + Vector3(0.0, 0.0, -1.48)
+		door_root.position = point + Vector3(0.0, 0.0, 1.48)
 		add_child(door_root)
 		var frame_mat: Material = cyan if index % 2 == 0 else violet
 		_box(door_root, "DoorLeftPost", Vector3(0.18, 2.45, 0.22), Vector3(-0.92, 1.20, 0.0), frame_mat)
@@ -1309,7 +1309,7 @@ func _build_seven_doors_course() -> void:
 		var ring := _scenic_sphere("SafePathFloatingAccent_%02d" % index,
 			Vector3(2.0 + float(index) * 3.2, 3.7 + float(index % 2) * 0.45, 4.8),
 			Vector3(0.22, 0.22, 0.22), cyan)
-		 ring.rotation.z = deg_to_rad(float(index) * 18.0)
+		ring.rotation.z = deg_to_rad(float(index) * 18.0)
 
 
 func _build_underwater_temple_course() -> void:
