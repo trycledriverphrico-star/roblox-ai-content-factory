@@ -1620,28 +1620,44 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
     premise = str(story.get("premise", "")).strip()
     # Platform-specific copy is intentionally adapted to each feed rather
     # than cloning identical metadata across all destinations.
-    platform_copy = {
-        "youtube": {
-            "title": "Can You Save This Sky Island? | Wind Key Challenge",
-            "description": f"{logline} Find all three wind keys, solve the beacon puzzle, and reveal the hidden sky garden. Original family-friendly 3D animation from ROBLOX CHALLENGE PH.",
-            "hashtags": ["#Shorts", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#GamingShorts"],
-            "tags": [
-                "Roblox", "Roblox Challenge PH", "Roblox Obby", "Obby Challenge",
-                "Gaming Challenge", "Roblox Philippines", "Wind Key Challenge",
-                "Sky Island Rescue",
-            ],
-        },
-        "facebook": {
-            "title": "The Last Wind Beacon: Sky Island Rescue",
-            "description": f"{premise} Watch the explorer restore the beacon and discover the secret garden. Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
-            "hashtags": ["#FacebookReels", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#FamilyFriendly"],
-        },
-        "tiktok": {
-            "title": "3 Wind Keys. 1 Fading Beacon. Can You Save It?",
-            "description": f"{logline} Which wind key station would you visit first? Follow for the next original animated challenge.",
-            "hashtags": ["#TikTokGaming", "#Roblox", "#RobloxChallengePH", "#GamingChallenge", "#SkyIsland"],
-        },
-    }
+    if story.get("world_theme") == "seven_doors":
+        platform_copy = {
+            "youtube": {
+                "title": "7 Doors, 1 Safe Path! Can You Spot the Pattern?",
+                "description": f"{logline} Follow the circle-star clue, avoid the decoy gates, and reach the cyan finish arch. An original family-friendly animated obby challenge from ROBLOX CHALLENGE PH.",
+                "hashtags": ["#Shorts", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#PuzzleChallenge"],
+                "tags": ["Roblox", "Roblox Challenge PH", "Seven Doors", "Obby Challenge", "Pattern Puzzle", "Gaming Shorts", "Family Friendly"],
+            },
+            "facebook": {
+                "title": "Seven Doors. One Safe Path.",
+                "description": f"{premise} Can you solve the circle-star pattern before the final gate? Follow ROBLOX CHALLENGE PH for original animated challenges.",
+                "hashtags": ["#FacebookReels", "#Roblox", "#RobloxChallengePH", "#PuzzleChallenge", "#FamilyFriendly"],
+            },
+            "tiktok": {
+                "title": "Circle. Star. Circle. Which Door Is Safe?",
+                "description": f"{logline} Spot the repeating clue and choose the safe path. Which gate would you pick?",
+                "hashtags": ["#TikTokGaming", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#PuzzleTok"],
+            },
+        }
+    else:
+        platform_copy = {
+            "youtube": {
+                "title": "Can You Save This Sky Island? | Wind Key Challenge",
+                "description": f"{logline} Find all three wind keys, solve the beacon puzzle, and reveal the hidden sky garden. Original family-friendly 3D animation from ROBLOX CHALLENGE PH.",
+                "hashtags": ["#Shorts", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#GamingShorts"],
+                "tags": ["Roblox", "Roblox Challenge PH", "Roblox Obby", "Obby Challenge", "Gaming Challenge", "Roblox Philippines", "Wind Key Challenge", "Sky Island Rescue"],
+            },
+            "facebook": {
+                "title": "The Last Wind Beacon: Sky Island Rescue",
+                "description": f"{premise} Watch the explorer restore the beacon and discover the secret garden. Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
+                "hashtags": ["#FacebookReels", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#FamilyFriendly"],
+            },
+            "tiktok": {
+                "title": "3 Wind Keys. 1 Fading Beacon. Can You Save It?",
+                "description": f"{logline} Which wind key station would you visit first? Follow for the next original animated challenge.",
+                "hashtags": ["#TikTokGaming", "#Roblox", "#RobloxChallengePH", "#GamingChallenge", "#SkyIsland"],
+            },
+        }
     platforms_data = {}
     for platform in platforms:
         copy = platform_copy[platform]
