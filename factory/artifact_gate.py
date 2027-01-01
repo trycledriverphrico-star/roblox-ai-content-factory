@@ -119,7 +119,7 @@ def evaluate_artifact_gate(folder: Path, manifest: dict[str, Any]) -> dict[str, 
                     volume = subprocess.run([ffmpeg, "-hide_banner", "-i", str(track),
                         "-af", "volumedetect", "-f", "null", "-"],
                         check=True, capture_output=True, text=True)
-                    match = re.search(r"mean_volume:\\s*(-?inf|-?[0-9.]+) dB", volume.stderr)
+                    match = re.search(r"mean_volume:\s*(-?inf|-?[0-9.]+) dB", volume.stderr)
                     if not match or match.group(1) == "-inf":
                         media_ok = False
                         break
@@ -134,8 +134,8 @@ def evaluate_artifact_gate(folder: Path, manifest: dict[str, Any]) -> dict[str, 
         srt = (folder / "captions/captions.srt").read_text(encoding="utf-8")
         vtt = (folder / "captions/captions.vtt").read_text(encoding="utf-8")
         caption_data = json.loads((folder / "captions/caption_manifest.json").read_text(encoding="utf-8"))
-        srt_cues = re.findall(r"(?m)^\\d+\\s*\\n\\d{2}:\\d{2}:\\d{2},\\d{3} --> \\d{2}:\\d{2}:\\d{2},\\d{3}\\s*\\n(.+)$", srt)
-        vtt_cues = re.findall(r"(?m)^\\d{2}:\\d{2}:\\d{2}\\.\\d{3} --> \\d{2}:\\d{2}:\\d{2}\\.\\d{3}\\s*\\n(.+)$", vtt)
+        srt_cues = re.findall(r"(?m)^\d+\s*\n\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}\s*\n(.+)$", srt)
+        vtt_cues = re.findall(r"(?m)^\d{2}:\d{2}:\d{2}\.\d{3} --> \d{2}:\d{2}:\d{2}\.\d{3}\s*\n(.+)$", vtt)
         caption_ok = (vtt.startswith("WEBVTT") and bool(srt_cues) and bool(vtt_cues)
                       and len(srt_cues) == len(vtt_cues)
                       and len(srt_cues) == int(caption_data.get("cue_count", -1))
