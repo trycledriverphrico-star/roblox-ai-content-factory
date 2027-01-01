@@ -72,7 +72,7 @@ jobs:
           assert manifest["release"]["approval_required"] is True
           assert manifest["release"]["approved"] is False
           research = json.loads((folder / "specialist_reports/research_audit.json").read_text())
-          assert research["trend_claims"].startswith("NONE;"), research
+          assert research["trend_watchlist"]["status"] == "DATED_PLATFORM_SIGNALS", research\n          assert "not live rankings" in research["trend_claims"], research\n          assert research["trend_watchlist"]["source"]["publisher"] == "Roblox", research
           assert research["source_acquisition"]["feed"] == "https://devforum.roblox.com/c/updates/45.rss"
           assert research["originality_audit"]["human_review_required"] is True
           assert research["originality_audit"]["status"] != "POTENTIAL_DUPLICATE_REQUIRES_REVISION", research
