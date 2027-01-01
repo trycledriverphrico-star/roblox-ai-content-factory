@@ -555,3 +555,7 @@ A frame-by-frame review of the actual 48-second render found two concrete compos
 
 ### Episode 3 portrait caption-composition refinement — January 2, 2027
 Review of the actual 9:16 contact sheet found the opaque lower caption block occupied too much of the action area. The HUD now uses a shorter, more translucent navy subtitle panel with the same centered text alignment and a 22 px type size, preserving additional view of the hero and course while retaining a 32 px bottom margin. Regression assertions guard panel placement, dimensions, opacity, and type size. This is a composition refinement, not proof of final readability: phone-size caption review and full playback remain required. Originality and creator approval remain separate release gates. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Hero gait and jump secondary-motion refinement — January 2, 2027
+A motion-code review found the walk cycle used mostly a primary limb swing and the jump pose held a relatively uniform shape through its phases. The walk now adds restrained torso counter-rotation, head stabilization, elbow flex, knee lift and phase-offset follow-through. The jump now transitions through anticipation, reach and tuck instead of holding one static airborne silhouette. Source-level regression tests guard these motion cues. This is a procedural animation improvement, not proof of natural motion in the rendered episode; a fresh render and full-speed playback review remain mandatory. DRAFT_ONLY / NOT_PUBLISHED.
