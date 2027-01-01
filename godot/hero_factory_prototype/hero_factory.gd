@@ -427,18 +427,25 @@ func _update_hud() -> void:
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 0))
 	if hud_key_progress != null:
-		var key_count := 0
-		if active_scene_number == 2:
-			var key_start := float(active_scene.get("start_seconds", 0.0))
-			var key_end := maxf(float(active_scene.get("end_seconds", key_start + 1.0)), key_start + 1.0)
-			var key_progress := clampf((elapsed - key_start) / (key_end - key_start), 0.0, 1.0)
-			for key_index in range(3):
-				if key_progress >= (float(key_index + 1) / 3.0 - 0.05):
-					key_count += 1
-		elif active_scene_number > 2:
-			key_count = 3
-		hud_key_progress.visible = active_scene_number >= 2 and active_scene_number <= 4
-		hud_key_progress.text = "WIND KEYS: %d / 3" % key_count
+		# The legacy collectible counter belongs only to the Sky Fortress story.
+		# Episode 4 is a symbol-pattern puzzle and must never show wind-key UI.
+		var is_seven_doors := str(world_profile.get("theme", "")) == "seven_doors"
+		if is_seven_doors:
+			hud_key_progress.visible = false
+			hud_key_progress.text = ""
+		else:
+			var key_count := 0
+			if active_scene_number == 2:
+				var key_start := float(active_scene.get("start_seconds", 0.0))
+				var key_end := maxf(float(active_scene.get("end_seconds", key_start + 1.0)), key_start + 1.0)
+				var key_progress := clampf((elapsed - key_start) / (key_end - key_start), 0.0, 1.0)
+				for key_index in range(3):
+					if key_progress >= (float(key_index + 1) / 3.0 - 0.05):
+						key_count += 1
+			elif active_scene_number > 2:
+				key_count = 3
+			hud_key_progress.visible = active_scene_number >= 2 and active_scene_number <= 4
+			hud_key_progress.text = "WIND KEYS: %d / 3" % key_count
 	hud_title_panel.visible = show_episode_title
 	hud_title.visible = show_episode_title
 	hud_title.text = episode_title if show_episode_title else ""
