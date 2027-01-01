@@ -654,3 +654,8 @@ The Episode End-to-End workflow restores and saves the versioned cross-run hero 
 - The Godot Lava Obby course now builds three independently phased orange sweep bars across the obstacle bridge. The bars are registered in `bridge_sweep_bars` and rotate continuously during the render, converting the previously static plank bridge into a visible timed-dodge obstacle.
 - The Episode 1 E2E workflow now asserts that the production Godot project contains the bridge builder, sweep-bar instances, and animation group update. This source-level assertion complements (but does not replace) inspection of rendered frames.
 - Verification remains pending until the updated workflow completes and the generated Lava Obby MP4 is inspected. All artifacts remain `DRAFT_ONLY / NOT_PUBLISHED`; creator review is mandatory.
+
+## 2027-01-01 — Godot bridge scope correction
+
+- Corrected the sweep-bar construction so it runs inside `_build_obstacle_bridge`, where the local `bridge_start` and `bridge_end` route points are defined. The earlier placement caused a GDScript parse failure and was not considered verified.
+- Re-run Godot Smoke, unit tests, and Episode E2E on the corrected commit; inspect the actual Episode 1 render and retain `DRAFT_ONLY / NOT_PUBLISHED` with creator approval required.
