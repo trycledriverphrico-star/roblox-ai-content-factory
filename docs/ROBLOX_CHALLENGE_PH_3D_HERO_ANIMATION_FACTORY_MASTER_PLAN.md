@@ -1793,3 +1793,8 @@ The latest actual E2E render still showed the permanent chest identity mark as s
 - The latest run-943 contact sheet showed that the full two-line channel name remained too small on the 3D chest badge even after the newline and scale correction. The permanent chest mark is therefore simplified to the compact `RCPH` monogram with larger Label3D typography; the full `ROBLOX CHALLENGE PH` name remains in the persistent top HUD banner.
 - This is a targeted legibility adjustment only. Re-run Godot render E2E and inspect the chest crop/contact sheet at phone scale before marking visual QA complete.
 - Keep PR #12 OPEN / Draft / unmerged. All outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; no upload, scheduling, publishing, merge, or release is authorized. Human playback, listening, caption review, semantic originality review, and creator approval remain mandatory.
+
+
+## 2027-01-01 — Hero registry evidence preservation
+
+The Episode End-to-End workflow restores and saves the versioned cross-run hero registry through GitHub Actions cache keys. The registry is a dotfile, and Actions artifact uploads exclude hidden files unless explicitly enabled. The creator-review artifact step now sets `include-hidden-files: true` so the exact registry snapshot is retained alongside the MP4 and QA evidence. This improves auditability; it does not by itself prove that a later run restored the prior cache. Cross-run persistence is only confirmed when a subsequent run reports a non-empty restored registry and the registry contains the prior run's episode identity. Keep the cache restore/save, serialized registry-writer concurrency, schema validation, and fail-closed collision behavior intact. No release permissions are added.
