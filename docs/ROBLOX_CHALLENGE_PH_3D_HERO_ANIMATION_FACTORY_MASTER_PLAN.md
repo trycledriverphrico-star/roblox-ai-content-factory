@@ -1815,3 +1815,9 @@ The Episode End-to-End workflow restores and saves the versioned cross-run hero 
 - The approved Episode 1 route is explicitly `lava_obby`: opening hook, floating-platform jumps, moving-bar obstacle bridge, lava challenge, finish-gate run, and victory celebration. Story/script regression tests verify the ordered activity sequence and narration coverage.
 - The Sky Fortress E2E fixture remains separate; its success is not evidence that Episode 1 has been produced. A dedicated Episode 1 run must use `--world-theme lava_obby` and verify rendered visuals, audio, captions, QA, and release safeguards.
 - This repairs deterministic story selection only. It does not prove the Godot renderer visually depicts every new obstacle mechanic; visual verification remains a separate gate. Outputs remain `DRAFT_ONLY / NOT_PUBLISHED`; no merge or public release.
+
+## 2027-01-01 — Episode 1 E2E fixture alignment
+
+- Updated the primary Episode End-to-End workflow fixture to create the approved Episode 1 with `--world-theme lava_obby`, use the corresponding episode workspace/artifact paths, and assert the exact six-beat activity order plus `episode_world_profile.json` theme.
+- The test fixture now validates the floating-platform, obstacle-bridge, lava-challenge, finish-run, and celebration sequence rather than treating a Sky Fortress run as Episode 1 evidence.
+- This is a CI fixture and verification alignment only. A passing run is still required before claiming a finished Episode 1; inspect the generated MP4 and QA evidence. Keep `DRAFT_ONLY / NOT_PUBLISHED`, require creator review, and do not merge or release without separate approval.
