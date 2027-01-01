@@ -47,6 +47,7 @@ var garden_gate_right: Node3D
 var hud_title: Label
 var hud_title_panel: ColorRect
 var hud_caption: Label
+var hud_caption_panel: ColorRect
 var hud_key_progress: Label
 var success_mouth: MeshInstance3D
 var success_teeth: MeshInstance3D
@@ -313,11 +314,11 @@ func _build_hud() -> void:
 	hud_title.add_theme_font_size_override("font_size", 27)
 	root.add_child(hud_title)
 
-	var caption_panel := ColorRect.new()
-	caption_panel.position = Vector2(20.0, 1060.0)
-	caption_panel.size = Vector2(680.0, 190.0)
-	caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
-	root.add_child(caption_panel)
+	hud_caption_panel = ColorRect.new()
+	hud_caption_panel.position = Vector2(20.0, 1060.0)
+	hud_caption_panel.size = Vector2(680.0, 190.0)
+	hud_caption_panel.color = Color(0.025, 0.035, 0.09, 0.94)
+	root.add_child(hud_caption_panel)
 
 	hud_caption = Label.new()
 	hud_caption.position = Vector2(42.0, 1075.0)
@@ -374,7 +375,7 @@ func _update_hud() -> void:
 	if episode_scenes.is_empty():
 		hud_title_panel.visible = true
 		hud_title.text = episode_title
-		hud_caption.text = "Run, jump, and reach the finish gate!"
+		_set_hud_caption("Run, jump, and reach the finish gate!"
 		return
 	# Keep internal production beat IDs out of the viewer-facing HUD.
 	# The brand banner already identifies the channel; show only the episode title here.
@@ -405,9 +406,9 @@ func _update_hud() -> void:
 			var cue_start := float(cue.get("start_seconds", 0.0))
 			var cue_end := float(cue.get("end_seconds", 0.0))
 			if elapsed >= cue_start and elapsed < cue_end:
-				hud_caption.text = str(cue.get("caption", ""))
+				_set_hud_caption(str(cue.get("caption", ""))
 				return
-		hud_caption.text = ""
+		_set_hud_caption(""
 		return
 	# Legacy fallback for standalone scenes without a separate caption timeline.
 	for scene in episode_scenes:
@@ -416,12 +417,20 @@ func _update_hud() -> void:
 		var start_time := float(scene.get("start_seconds", 0.0))
 		var end_time := float(scene.get("end_seconds", 0.0))
 		if elapsed >= start_time and elapsed < end_time:
-			hud_caption.text = str(scene.get("caption", scene.get("narration", "")))
+			_set_hud_caption(str(scene.get("caption", scene.get("narration", "")))
 			return
-	hud_caption.text = ""
+	_set_hud_caption(""
 
 
-func _ease_in_out(value: float) -> float:
+func _eas
+func _set_hud_caption(text_value: String) -> void:
+	if hud_caption == null or hud_caption_panel == null:
+		return
+	hud_caption.text = text_value
+	var has_caption := not text_value.strip_edges().is_empty()
+	hud_caption.visible = has_caption
+	hud_caption_panel.visible = has_caption
+e_in_out(value: float) -> float:
 	return value * value * (3.0 - 2.0 * value)
 
 func _set_pose(arm_x: float, arm_z: float, leg_x: float, opposite_leg_x: float) -> void:
