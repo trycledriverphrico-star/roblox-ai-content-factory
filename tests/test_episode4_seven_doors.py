@@ -1,0 +1,66 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from factory.departments import _story_data, run_story, run_script
+
+
+class Episode4SevenDoorsTests(unittest.TestCase):
+    def setUp(self):
+        self.manifest = {
+            "episode_id": "E20270102_000000_e4a4",
+            "episode_number": 4,
+            "title": "7 Doors, 1 Safe Path!",
+            "world_theme": "seven_doors",
+            "brief": {
+                "duration_seconds": 40,
+                "language": "English",
+                "platforms": ["youtube", "facebook"],
+                "world_theme": "seven_doors",
+            },
+        }
+
+    def test_episode4_has_distinct_seven_door_world_and_safe_pattern(self):
+        story = _story_data(self.manifest)
+        self.assertEqual(story["world_theme"], "seven_doors")
+        self.assertEqual(story["duration_seconds"], 40)
+        self.assertEqual(len(story["scene_beats"]), 5)
+        self.assertIn("seven floating gates", story["premise"])
+        self.assertIn("harmless cartoon", story["premise"].lower())
+        self.assertNotIn("lava", story["premise"].lower())
+        self.assertNotIn("underwater", story["premise"].lower())
+        self.assertNotIn("sky island", story["premise"].lower())
+
+    def test_episode4_script_has_five_timed_beats_and_original_narration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            run_story(folder, self.manifest)
+            run_script(folder, self.manifest)
+            script = json.loads((folder / "script" / "script.json").read_text())
+        self.assertEqual(script["duration_seconds"], 40)
+        self.assertEqual(len(script["scenes"]), 5)
+        self.assertEqual(script["scenes"][0]["narration"],
+                         "Seven doors. One safe path! Can you spot the pattern?")
+        self.assertEqual(script["scenes"][-1]["end_seconds"], 40)
+        self.assertTrue(all(scene["caption"] == scene["narration"] for scene in script["scenes"]))
+
+    def test_episode4_refuses_unapproved_or_unknown_worlds(self):
+        invalid = dict(self.manifest, world_theme="sky_fortress")
+        with self.assertRaises(ValueError):
+            _story_data(invalid)
+        later = dict(self.manifest, episode_number=5)
+        with self.assertRaises(ValueError):
+            _story_data(later)
+
+    def test_godot_renderer_has_separate_episode4_course_and_profile_gate(self):
+        source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+        self.assertIn('if theme == "seven_doors":', source)
+        self.assertIn("func _build_seven_doors_course() -> void:", source)
+        self.assertIn('"seven_doors"]', source)
+        self.assertIn("SevenDoorGate_", source)
+        self.assertIn("SafePathFinishHeader", source)
+
+
+if __name__ == "__main__":
+    unittest.main()
