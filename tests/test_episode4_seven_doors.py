@@ -63,6 +63,9 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertIn("1.32 if seven_doors else 0.88", source)
         self.assertIn("1.16 if seven_doors else 1.04", source)
         self.assertIn("1.85 if seven_doors else 1.35", source)
+        self.assertIn("SevenDoorsHeroFrontSoftbox", source)
+        self.assertIn("hero_front_softbox.light_energy = 2.35", source)
+        self.assertIn("hero_front_softbox.omni_range = 18.0", source)
 
 
 if __name__ == "__main__":
