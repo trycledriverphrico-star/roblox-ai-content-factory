@@ -58,6 +58,17 @@ class SpecialistWorkerTests(unittest.TestCase):
             self.assertEqual(data["source_acquisition"]["status"], "UNAVAILABLE")
             self.assertTrue(data["originality_audit"]["human_review_required"])
             self.assertIn("not proof of popularity", data["trend_claims"])
+            self.assertEqual(data["trend_watchlist"]["status"], "DATED_PLATFORM_SIGNALS")
+            self.assertEqual(data["trend_watchlist"]["source"]["publisher"], "Roblox")
+            self.assertIn("not live rankings", data["trend_claims"])
+
+    def test_trend_watchlist_is_dated_and_explicitly_not_a_view_guarantee(self):
+        from factory.specialist_workers import _load_trend_watchlist
+        data = _load_trend_watchlist()
+        self.assertEqual(data["status"], "DATED_PLATFORM_SIGNALS")
+        self.assertEqual(data["source"]["published_at"], "2026-12-15")
+        self.assertTrue(any(item["id"] == "avatar_emotes" for item in data["signals"]))
+        self.assertTrue(any("No view-count" in item for item in data["limitations"]))
 
     def test_official_feed_accepts_only_dated_allowlisted_roblox_staff_links(self):
         published = format_datetime(datetime.now(timezone.utc))
