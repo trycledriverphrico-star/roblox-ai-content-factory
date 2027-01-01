@@ -276,6 +276,7 @@ jobs:
             episodes/E*_sky_fortress_wind_citadel/release/release_package.json
             episodes/E*_sky_fortress_wind_citadel/release/CREATOR_REVIEW_CHECKLIST.md
             episodes/E*_sky_fortress_wind_citadel/thumbnail/thumbnail_concept.svg
+            episodes/E*_sky_fortress_wind_citadel/thumbnail/thumbnail_preview.png
             episodes/E*_sky_fortress_wind_citadel/thumbnail/thumbnail_spec.json
             episodes/E*_sky_fortress_wind_citadel/qa/qa_report.json
             episodes/E*_sky_fortress_wind_citadel/qa/qa_report.md
