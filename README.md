@@ -286,3 +286,7 @@ Episode 4 now has a separate, original Godot course renderer for seven symbol ga
 
 
 Episode 4 implementation is maintained as a separate draft PR until its dedicated render and QA gates complete.
+
+
+### Episode 4 hero-readability correction — January 2, 2027
+Review of the actual Episode 4 contact sheet found the hero silhouette and dark clothing underexposed against the navy course. The seven_doors lighting profile now raises ambient/key/fill illumination, adds portrait-distance fill reach, increases scene brightness and slightly reduces contrast without changing the established navy/purple/cyan palette or other episode themes. Regression assertions guard the Episode 4-only values. This is a targeted source correction: rerender and inspect new frames plus full-speed playback before claiming visual acceptance. Keep DRAFT_ONLY / NOT_PUBLISHED; human originality, motion, audio, caption and watermark review remain release gates.
