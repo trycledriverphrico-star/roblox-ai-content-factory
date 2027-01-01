@@ -1456,3 +1456,11 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - This avoids duplicate same-head runs competing in the single `godot-heavy-render` concurrency group and cancelling one another before a runner starts.
 - The repository-wide heavy-render slot remains serialized and latest-commit-only; unit tests and lightweight software E2E checks continue on their normal CI triggers.
 - A new dedicated render is required after this orchestration correction to verify the PNG thumbnail is present in the downloaded artifact. Keep all outputs `DRAFT_ONLY / NOT_PUBLISHED` pending human review and creator approval.
+
+## 36. Complete expressive head-to-toe character correction (2027-01-01)
+
+- Face: large readable eyes with pupils, a distinct 3D nose, expressive eyebrows, and a clear friendly mouth/smile, readable at phone size.
+- Full body: head, torso, both upper/lower arms, hands, both upper/lower legs, and shoes as actual geometry.
+- Camera: full-body shots keep the head and both shoes in the portrait frame; close-ups only when the scene plan requests them.
+- Profile validation, unit tests and both E2E workflows assert the geometry contract. Human inspection of the new render remains mandatory.
+- Preserve approved ROBLOX CHALLENGE PH identity. Remain DRAFT_ONLY / NOT_PUBLISHED.

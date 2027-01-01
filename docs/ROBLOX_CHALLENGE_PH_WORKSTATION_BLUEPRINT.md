@@ -307,3 +307,7 @@ The dedicated Godot render's media-tool installation step became the active CI b
 - This avoids duplicate same-head runs competing in the single `godot-heavy-render` concurrency group and cancelling one another before a runner starts.
 - The repository-wide heavy-render slot remains serialized and latest-commit-only; unit tests and lightweight software E2E checks continue on their normal CI triggers.
 - A new dedicated render is required after this orchestration correction to verify the PNG thumbnail is present in the downloaded artifact. Keep all outputs `DRAFT_ONLY / NOT_PUBLISHED` pending human review and creator approval.
+
+### 10.17 Complete expressive hero and full-body framing — 2027-01-01
+
+- Treat the half-body/cropped-character defect as blocking. Require large phone-readable eyes with pupils, a distinct projecting nose, expressive eyebrows, and a clear friendly smile. Require actual 3D geometry for head, torso, both articulated arms/hands, both legs, and shoes. Widen portrait camera framing for full-body shots. Asset validation, unit tests, and both E2E workflows enforce the geometry contract; inspect new rendered frames and full playback before creator handoff. Preserve approved channel identity and remain DRAFT_ONLY / NOT_PUBLISHED.

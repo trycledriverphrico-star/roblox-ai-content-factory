@@ -270,11 +270,11 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
     result["approval"] = {"scope": "episode_specific_original_design", "reuse_across_all_episodes": False,
                           "channel_identity": "positive_confident_smile_success_aura", "status": "draft_generated"}
     result["identity"] = {"display_name": name.replace("_", " ").title(), "style": "original_friendly_block_avatar",
-                          "face": "distinct_rounded_face_with_confident_open_smile_and_raised_brows",
+                          "face": "large_expressive_eyes_visible_nose_eyebrows_and_friendly_smile",
                           "hair": hair_style, "outfit": outfit}
     result["design"] = {"archetype": name, "hair_style": hair_style, "headwear": headwear,
                         "outfit_silhouette": outfit, "face_shape": [0.68 + (digest[1] % 4) * 0.035, 0.62, 0.56 + (digest[2] % 3) * 0.035],
-                        "geometry_variant": int(digest[3] % 5), "success_expression": "confident_open_smile"}
+                        "geometry_variant": int(digest[3] % 5), "success_expression": "confident_open_smile", "eye_scale": "large_phone_readable", "nose": "visible_projecting_3d_nose", "mouth": "visible_smile_with_teeth"}
     result["colors"]["shirt"] = shirt
     result["colors"]["hair"] = hair_color
     result["colors"]["pants"] = [0.035, 0.055, 0.13]
@@ -288,7 +288,7 @@ def _episode_hero_profile(base_profile: dict[str, Any], episode_id: str, title: 
     result["colors"]["skin"] = skin_tones[digest[6] % len(skin_tones)]
     result["dimensions"]["head"] = [0.62 + (digest[7] % 4) * 0.045, 0.58 + (digest[8] % 3) * 0.04, 0.54 + (digest[9] % 3) * 0.04]
     result["constraints"] = {"episode_specific_design": True, "palette_only_variation_forbidden": True,
-                             "preserve_positive_smile_and_channel_branding": True}
+                             "preserve_positive_smile_and_channel_branding": True, "complete_head_to_toe_body_required": True, "large_eyes_required": True, "visible_nose_required": True, "visible_hands_and_feet_required": True}
     return result
 
 
@@ -315,6 +315,16 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
         raise RuntimeError("Approved hero profile is missing face, hair, or outfit identity.")
     if not all(key in required_colors for key in ("shirt", "skin", "pants", "hair", "face_details", "cyan_accent")):
         raise RuntimeError("Approved hero profile is missing required identity colors.")
+    required_face = hero_profile.get("design", {})
+    required_constraints = hero_profile.get("constraints", {})
+    if not all(required_constraints.get(key) is True for key in (
+        "complete_head_to_toe_body_required", "large_eyes_required",
+        "visible_nose_required", "visible_hands_and_feet_required"
+    )):
+        raise RuntimeError("Hero profile must require a complete, expressive, head-to-toe character.")
+    if not all(required_face.get(key) for key in ("eye_scale", "nose", "mouth")):
+        raise RuntimeError("Hero profile is missing large eyes, a visible nose, or a readable mouth.")
+
 
     target = folder / "assets" / "godot_project"
     if target.exists():

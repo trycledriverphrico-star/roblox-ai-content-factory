@@ -179,6 +179,17 @@ class CommandCenterTests(unittest.TestCase):
                 profile = json.loads((folder / "assets" / "godot_project" / "episode_hero_profile.json").read_text(encoding="utf-8"))
                 self.assertTrue(profile["constraints"]["episode_specific_design"])
                 self.assertTrue(profile["constraints"]["palette_only_variation_forbidden"])
+                self.assertTrue(profile["constraints"]["complete_head_to_toe_body_required"])
+                self.assertTrue(profile["constraints"]["large_eyes_required"])
+                self.assertTrue(profile["constraints"]["visible_nose_required"])
+                self.assertTrue(profile["constraints"]["visible_hands_and_feet_required"])
+                self.assertEqual(profile["design"]["eye_scale"], "large_phone_readable")
+                self.assertEqual(profile["design"]["nose"], "visible_projecting_3d_nose")
+                self.assertEqual(profile["design"]["mouth"], "visible_smile_with_teeth")
+                renderer = (folder / "assets" / "godot_project" / "hero_factory.gd").read_text(encoding="utf-8")
+                for required_part in ("LargeEyeWhite_", "LargeEyePupil_", "VisibleNose", "FriendlySmile", "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg", "LeftShoeSole", "RightShoeSole", "LeftHandPalm", "RightHandPalm"):
+                    self.assertIn(required_part, renderer)
+
                 self.assertEqual(profile["approval"]["channel_identity"], "positive_confident_smile_success_aura")
                 self.assertEqual(profile["profile_id"], f"episode_hero_{episode_id}")
                 self.assertIn(profile["design"]["hair_style"], {"short_spiky", "side_swept", "curly_top", "tall_quiff", "swept_back"})

@@ -647,13 +647,13 @@ func _update_camera(delta: float) -> void:
 				var key_side_z := 1.35 if key_index != 1 else -1.35
 				var key_focus := route[key_route_index] + Vector3(0.0, 1.0, key_side_z * 0.45)
 				sky_focus = hero_focus.lerp(key_focus, 0.52)
-				offset = Vector3(4.4, 3.2, -5.8)
+				offset = Vector3(6.0, 4.5, -8.2)
 			3:
 				# Reverse angle on the console makes the hero's interaction distinct
 				# from the collection shot and keeps the three rune dials central.
 				var console_focus := route[4] + Vector3(0.0, 1.0, -2.0)
 				sky_focus = hero_focus.lerp(console_focus, 0.62)
-				offset = Vector3(-4.8, 3.4, -5.8)
+				offset = Vector3(-6.0, 4.5, -8.0)
 			4:
 				if animated_wind_lift != null:
 					# Keep a stable vertical anchor so the lift and rider visibly climb
@@ -662,13 +662,13 @@ func _update_camera(delta: float) -> void:
 					var lift_anchor_y := route[5].y + 1.0
 					sky_focus = hero_focus.lerp(lift_focus, 0.30)
 					sky_focus.y = lift_anchor_y
-				offset = Vector3(0.0, 6.0, -8.0)
+				offset = Vector3(0.0, 6.8, -9.5)
 			5:
 				# Wider oblique reveal exposes the opening garden gate, sprites and hero.
 				var garden_focus := route[6] + Vector3(4.6, 1.4, 0.0)
 				sky_focus = hero_focus.lerp(garden_focus, 0.72)
-				offset = Vector3(7.0, 4.8, -8.4)
-		camera.fov = 56.0
+				offset = Vector3(8.0, 5.6, -10.0)
+		camera.fov = 60.0
 		var sky_smoothing := 1.0 - exp(-5.0 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(sky_focus + offset, sky_smoothing)
 		camera.look_at(sky_focus, Vector3.UP)
@@ -1514,6 +1514,19 @@ func _build_character() -> void:
 	rounded_head.position = Vector3(0.0, 0.32, 0.0)
 	rounded_head.material_override = skin
 	head.add_child(rounded_head)
+
+	# Large phone-readable eyes, pupils, brows, a projecting nose and a friendly smile.
+	var eye_white := _mat(Color(0.99, 0.99, 1.0))
+	var eye_dark := _mat(Color(0.025, 0.035, 0.075))
+	var face_warm := _mat(_hero_color("skin", Color(0.94, 0.66, 0.43)))
+	for side in [-1.0, 1.0]:
+		var eye_x := side * 0.17
+		_joint_sphere(head, "LargeEyeWhite_%s" % ("L" if side < 0.0 else "R"), Vector3(eye_x, 0.36, -0.285), 0.105, eye_white)
+		_joint_sphere(head, "LargeEyePupil_%s" % ("L" if side < 0.0 else "R"), Vector3(eye_x, 0.355, -0.375), 0.060, eye_dark)
+		_box(head, "ExpressiveEyebrow_%s" % ("L" if side < 0.0 else "R"), Vector3(0.18, 0.045, 0.045), Vector3(eye_x, 0.505, -0.292), eye_dark)
+	_joint_sphere(head, "VisibleNose", Vector3(0.0, 0.205, -0.355), 0.065, face_warm)
+	_box(head, "FriendlySmile", Vector3(0.22, 0.055, 0.035), Vector3(0.0, 0.075, -0.33), eye_dark)
+	_box(head, "SmileTeeth", Vector3(0.13, 0.025, 0.018), Vector3(0.0, 0.088, -0.353), eye_white)
 	_box(head, "HairCap", Vector3(0.67, 0.16, 0.61), Vector3(0.0, 0.64, 0.0), hair)
 	_box(head, "HairSideLeft", Vector3(0.12, 0.30, 0.60), Vector3(-0.29, 0.48, 0.0), hair)
 	_box(head, "HairSideRight", Vector3(0.12, 0.30, 0.60), Vector3(0.29, 0.48, 0.0), hair)
@@ -1665,3 +1678,27 @@ func _build_character() -> void:
 	permanent_channel_logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	permanent_channel_logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	torso.add_child(permanent_channel_logo)
+
+	# Complete articulated head-to-toe body: arms, hands, legs and shoes.
+	left_shoulder = _pivot(torso, "LeftShoulderPivot", Vector3(-0.52, 0.27, 0.0))
+	_box(left_shoulder, "LeftUpperArm", Vector3(0.25, 0.43, 0.30), Vector3(0.0, -0.22, 0.0), shirt)
+	left_elbow = _pivot(left_shoulder, "LeftElbowPivot", Vector3(0.0, -0.43, 0.0))
+	_box(left_elbow, "LeftForearm", Vector3(0.23, 0.37, 0.27), Vector3(0.0, -0.19, 0.0), skin)
+	_build_block_hand(left_elbow, "LeftHand", skin, -1.0)
+	right_shoulder = _pivot(torso, "RightShoulderPivot", Vector3(0.52, 0.27, 0.0))
+	_box(right_shoulder, "RightUpperArm", Vector3(0.25, 0.43, 0.30), Vector3(0.0, -0.22, 0.0), shirt)
+	right_elbow = _pivot(right_shoulder, "RightElbowPivot", Vector3(0.0, -0.43, 0.0))
+	_box(right_elbow, "RightForearm", Vector3(0.23, 0.37, 0.27), Vector3(0.0, -0.19, 0.0), skin)
+	_build_block_hand(right_elbow, "RightHand", skin, 1.0)
+	left_hip = _pivot(rig, "LeftHipPivot", Vector3(-0.22, 0.82, 0.0))
+	_box(left_hip, "LeftShortsLeg", Vector3(0.31, 0.34, 0.34), Vector3(0.0, -0.17, 0.0), shorts)
+	left_knee = _pivot(left_hip, "LeftKneePivot", Vector3(0.0, -0.34, 0.0))
+	_box(left_knee, "LeftLowerLeg", Vector3(0.27, 0.43, 0.29), Vector3(0.0, -0.215, 0.0), leg_skin)
+	_box(left_knee, "LeftShoeUpper", Vector3(0.34, 0.19, 0.48), Vector3(0.0, -0.47, -0.075), shoe_upper)
+	_box(left_knee, "LeftShoeSole", Vector3(0.36, 0.075, 0.50), Vector3(0.0, -0.585, -0.075), shoe_sole)
+	right_hip = _pivot(rig, "RightHipPivot", Vector3(0.22, 0.82, 0.0))
+	_box(right_hip, "RightShortsLeg", Vector3(0.31, 0.34, 0.34), Vector3(0.0, -0.17, 0.0), shorts)
+	right_knee = _pivot(right_hip, "RightKneePivot", Vector3(0.0, -0.34, 0.0))
+	_box(right_knee, "RightLowerLeg", Vector3(0.27, 0.43, 0.29), Vector3(0.0, -0.215, 0.0), leg_skin)
+	_box(right_knee, "RightShoeUpper", Vector3(0.34, 0.19, 0.48), Vector3(0.0, -0.47, -0.075), shoe_upper)
+	_box(right_knee, "RightShoeSole", Vector3(0.36, 0.075, 0.50), Vector3(0.0, -0.585, -0.075), shoe_sole)

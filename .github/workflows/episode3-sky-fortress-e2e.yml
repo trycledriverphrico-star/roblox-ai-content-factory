@@ -200,6 +200,14 @@ jobs:
           assert hero["approval"]["scope"] == "episode_specific_original_design"
           assert hero["constraints"]["episode_specific_design"] is True
           assert hero["constraints"]["palette_only_variation_forbidden"] is True
+          assert hero["constraints"]["complete_head_to_toe_body_required"] is True
+          assert hero["constraints"]["large_eyes_required"] is True
+          assert hero["constraints"]["visible_nose_required"] is True
+          assert hero["constraints"]["visible_hands_and_feet_required"] is True
+          assert hero["design"]["eye_scale"] == "large_phone_readable"
+          for required_geometry in ["LargeEyeWhite_", "LargeEyePupil_", "VisibleNose", "FriendlySmile", "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg", "LeftShoeSole", "RightShoeSole", "LeftHandPalm", "RightHandPalm"]:
+              assert required_geometry in hero_source, f"Hero is missing required visible geometry: {required_geometry}"
+
           assert hero["design"]["hair_style"] and hero["design"]["outfit_silhouette"]
           assert assets["environment"]["type"] == "sky_fortress"
           assert render["duration_seconds"] == 48

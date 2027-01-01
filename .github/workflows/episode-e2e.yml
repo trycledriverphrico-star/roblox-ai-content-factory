@@ -181,6 +181,14 @@ jobs:
           assert hero_profile["approval"]["channel_identity"] == "positive_confident_smile_success_aura"
           assert hero_profile["constraints"]["episode_specific_design"] is True
           assert hero_profile["constraints"]["palette_only_variation_forbidden"] is True
+          assert hero_profile["constraints"]["complete_head_to_toe_body_required"] is True
+          assert hero_profile["constraints"]["large_eyes_required"] is True
+          assert hero_profile["constraints"]["visible_nose_required"] is True
+          assert hero_profile["constraints"]["visible_hands_and_feet_required"] is True
+          assert hero_profile["design"]["eye_scale"] == "large_phone_readable"
+          for required_geometry in ["LargeEyeWhite_", "LargeEyePupil_", "VisibleNose", "FriendlySmile", "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg", "LeftShoeSole", "RightShoeSole", "LeftHandPalm", "RightHandPalm"]:
+              assert required_geometry in hero_source, f"Hero is missing required visible geometry: {required_geometry}"
+
           assert hero_instance["profile_id"] == hero_profile["profile_id"]
           assert hero_instance["generation"] == "fresh_episode_specific_procedural_3d_design"
           assert hero_instance["reuse_previous_render"] is False
