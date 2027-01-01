@@ -12,9 +12,9 @@ from factory.worker_contract import COMMON_QUALITY_GATES, WORKSTATION_CONTRACT_V
 
 
 WORKER_ROLES = [
-    ("executive_producer", "Executive Producer / Task Planner", None, "PLANNED"),
+    ("executive_producer", "Executive Producer / Task Planner", "executive_producer", "PLANNED"),
     ("production_coordinator", "Production Coordinator / Orchestrator", None, "PARTIAL"),
-    ("research_analyst", "Research and Trend Analyst", None, "PLANNED"),
+    ("research_analyst", "Research and Trend Analyst", "research_analyst", "PLANNED"),
     ("creative_director", "Creative Director / Story Architect", "story", "PARTIAL"),
     ("script_continuity", "Script and Continuity Worker", "script", "PARTIAL"),
     ("hero_builder", "Hero Designer / Hero Builder", "assets", "PARTIAL"),
@@ -30,25 +30,30 @@ WORKER_ROLES = [
     ("video_editor", "Video Editor / Compositor", "render", "PARTIAL"),
     ("thumbnail_designer", "Thumbnail and Brand Designer", "thumbnail", "PARTIAL"),
     ("platform_packager", "Platform Packaging Editor", "release", "PARTIAL"),
-    ("code_preflight", "Code Preflight / Build Validator", None, "PLANNED"),
-    ("safe_patcher", "Safe Code Patcher / Repair Worker", None, "PLANNED"),
+    ("code_preflight", "Code Preflight / Build Validator", "code_preflight", "PLANNED"),
+    ("safe_patcher", "Safe Code Patcher / Repair Worker", "safe_patcher", "PLANNED"),
     ("render_engineer", "Godot / Render Engineer", "render", "PARTIAL"),
     ("visual_qa", "Visual QA / Continuity Auditor", "qa", "PARTIAL"),
-    ("audio_qa", "Audio QA Auditor", "qa", "PLANNED"),
+    ("audio_qa", "Audio QA Auditor", "audio_qa", "PLANNED"),
     ("caption_metadata_qa", "Caption and Metadata Auditor", "qa", "PARTIAL"),
     ("release_gatekeeper", "Release Safety Officer", "release", "PARTIAL"),
     ("analytics_analyst", "Analytics and Learning Analyst", "analytics", "PARTIAL"),
 ]
 
 
-def get_worker_registry(registered_handlers: Iterable[str] = ()) -> list[dict[str, str | None]]:
-    """Return role status without overstating bundled departments as specialists."""
+def get_worker_registry(
+    registered_handlers: Iterable[str] = (),
+    specialist_handlers: Iterable[str] = (),
+) -> list[dict[str, str | None]]:
+    """Return ACTIVE only for dedicated registered specialists; shared departments stay PARTIAL."""
     handlers = set(registered_handlers)
+    specialists = set(specialist_handlers)
     registry = []
     for role_id, name, task_id, baseline in WORKER_ROLES:
-        status = "PARTIAL" if baseline == "PARTIAL" and task_id in handlers else (
-            "PLANNED" if baseline == "PLANNED" or task_id not in handlers else "ACTIVE"
-        )
+        if baseline == "PLANNED":
+            status = "ACTIVE" if role_id in specialists else "PLANNED"
+        else:
+            status = "PARTIAL" if task_id in handlers else "PLANNED"
         registry.append({
             "role_id": role_id,
             "name": name,
@@ -57,6 +62,6 @@ def get_worker_registry(registered_handlers: Iterable[str] = ()) -> list[dict[st
             "required_quality_gates": list(COMMON_QUALITY_GATES),
             "status": status,
             "note": "Shared department capability; dedicated specialist handler and evidence are not yet separated."
-            if status == "PARTIAL" else "Dedicated implementation not yet verified.",
+            if status == "PARTIAL" else ("Dedicated specialist handler registered; runtime evidence is produced per invocation." if status == "ACTIVE" else "Dedicated implementation not yet registered."),
         })
     return registry
