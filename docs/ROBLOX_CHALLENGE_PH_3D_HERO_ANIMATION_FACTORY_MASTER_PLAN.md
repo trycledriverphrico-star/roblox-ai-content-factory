@@ -1722,3 +1722,7 @@ The next planned episode is **7 Doors, 1 Safe Path!**, an original, family-frien
 - Production target: 40 seconds, 720×1280, 30 FPS, English neural narration, synchronized captions, original music/SFX and an episode-specific thumbnail draft.
 - Full unit suite, Episode 4 regression tests, Godot render, audio/MP4 decode and QA report are required. CI success alone does not certify human motion quality, mix balance, caption readability, originality or watermark absence.
 - Release remains DRAFT_ONLY / NOT_PUBLISHED; creator playback review and separate approval are mandatory.
+
+
+### Episode 4 hero-readability correction — January 2, 2027
+Review of the actual Episode 4 contact sheet found the hero silhouette and dark clothing underexposed against the navy course. The seven_doors lighting profile now raises ambient/key/fill illumination, adds portrait-distance fill reach, increases scene brightness and slightly reduces contrast without changing the established navy/purple/cyan palette or other episode themes. Regression assertions guard the Episode 4-only values. This is a targeted source correction: rerender and inspect new frames plus full-speed playback before claiming visual acceptance. Keep DRAFT_ONLY / NOT_PUBLISHED; human originality, motion, audio, caption and watermark review remain release gates.
