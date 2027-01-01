@@ -254,3 +254,14 @@ def test_godot_hero_factory_defines_every_builder_called_during_ready():
     source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
     assert "func _build_lighting_and_camera() -> void:" in source
     assert "\t_build_lighting_and_camera()" in source
+
+
+
+def test_sky_island_hero_uses_locomotion_hops_and_compact_rcph_shirt_mark():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "var hop_phase := fposmod(progress * 3.0, 1.0)" in source
+    assert "sin(hop_phase * PI) * 0.46 * hop_envelope" in source
+    assert 'play_motion("run", stride_phase)' in source
+    assert "var action_window := progress >= 0.84 or riding_lift" in source
+    assert 'channel_logo.text = "RCPH"' in source
+    assert 'channel_logo.text = "ROBLOX\\nCHALLENGE PH"' not in source
