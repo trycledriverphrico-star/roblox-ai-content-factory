@@ -534,3 +534,7 @@ The Research Analyst reads `data/roblox_2027_trend_watchlist.json`, a dated base
 
 ### 10.9 Stable render-runner dependency strategy
 The Episode 3 draft-render workflow is pinned to Ubuntu 24.04 and installs only the required FFmpeg, Xvfb, DejaVu fonts and Mesa packages with noninteractive apt, bounded network retries and an 18-minute dependency-step ceiling. A subsequent preflight verifies the actual tools and packages before production. The first Ubuntu 24.04 preflight confirmed FFmpeg is not preinstalled on that image, so the workflow must install it rather than assume it exists. This removes the 10-minute cap that caused the Ubuntu 26.04 attempt to time out, while retaining fail-fast media validation. The render remains draft-only, and a successful runner setup is not proof of a finished or human-approved episode.
+
+
+### Episode 3 visual refinement — January 1, 2027
+The opening route-map prop is moved farther to the hero's side and the opening camera focus follows it, preserving a clean view of the RCPH chest identity. The run cycle adds alternating elbow flex and subtle shoulder follow-through to reduce the rigid straight-arm appearance. These are source-level refinements; a fresh render and frame-by-frame visual review are still required before claiming visual acceptance. Release remains DRAFT_ONLY / NOT_PUBLISHED.

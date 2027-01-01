@@ -1685,3 +1685,7 @@ The Research Analyst now loads `data/roblox_2027_trend_watchlist.json`, a dated 
 
 ## 12. Stable CI render environment
 The dedicated Episode 3 render job targets Ubuntu 24.04 and installs only FFmpeg, Xvfb, DejaVu fonts and Mesa with noninteractive apt, bounded network retries and an 18-minute dependency-step ceiling, followed by a tool/package preflight. The prior Ubuntu 26.04 attempt repeatedly downloaded a 66.4 MB FFmpeg dependency set and hit its 10-minute step timeout. A first Ubuntu 24.04 preflight then established that FFmpeg is not preinstalled there, so installation is required; the workflow must not claim otherwise. This is an environment reliability change only: originality, motion quality, RCPH visibility and final MP4 remain unverified until a fresh artifact is generated and inspected.
+
+
+### Episode 3 visual refinement — January 1, 2027
+The opening route-map prop is moved farther to the hero's side and the opening camera focus follows it, preserving a clean view of the RCPH chest identity. The run cycle adds alternating elbow flex and subtle shoulder follow-through to reduce the rigid straight-arm appearance. These are source-level refinements; a fresh render and frame-by-frame visual review are still required before claiming visual acceptance. Release remains DRAFT_ONLY / NOT_PUBLISHED.

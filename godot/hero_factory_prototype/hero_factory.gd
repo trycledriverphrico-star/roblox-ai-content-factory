@@ -557,6 +557,12 @@ func _pose_run(phase: float) -> void:
 	var swing := sin(phase * TAU) * 0.82
 	torso.position.y = 1.25 + absf(sin(phase * TAU)) * 0.075
 	_set_locomotion_pose(-swing, 0.18, swing, -swing)
+	# Natural arm follow-through: elbows flex on alternating strides instead of
+	# holding a rigid straight-arm pose throughout the route.
+	left_elbow.rotation.x = -0.12 - maxf(swing, 0.0) * 0.42
+	right_elbow.rotation.x = -0.12 - maxf(-swing, 0.0) * 0.42
+	left_shoulder.rotation.y = sin(phase * TAU + 0.35) * 0.045
+	right_shoulder.rotation.y = -sin(phase * TAU + 0.35) * 0.045
 	left_knee.rotation.x = maxf(-swing, 0.0) * 0.9
 	right_knee.rotation.x = maxf(swing, 0.0) * 0.9
 
@@ -674,7 +680,7 @@ func _update_camera(delta: float) -> void:
 		match scene_number:
 			1:
 				# Establishing three-quarter shot: map, explorer and distant beacon.
-				var map_focus := route[0] + Vector3(1.0, 1.35, -0.5)
+				var map_focus := route[0] + Vector3(2.1, 1.20, -0.5)
 				var beacon_focus := route[6] + Vector3(0.5, 3.0, 0.0)
 				sky_focus = hero_focus.lerp(map_focus, 0.38).lerp(beacon_focus, 0.06)
 				offset = Vector3(4.75, 3.6, -7.4)
@@ -1069,7 +1075,8 @@ func _build_sky_rescue_props(route_points: Array[Vector3], finish: Vector3, ston
 
 	# Opening map prop: place a readable, glowing route map beside the explorer
 	# so the hook shows an actual inspection action, not an empty establishing shot.
-	var map_position := route_points[0] + Vector3(1.25, 1.28, -0.72)
+	# Keep the route map clearly beside the hero, not in the chest-logo/camera sightline.
+	var map_position := route_points[0] + Vector3(2.35, 1.12, -0.72)
 	var map_frame := _box(self, "WindMapFrame", Vector3(1.72, 1.22, 0.16), map_position, navy)
 	map_frame.rotation.y = deg_to_rad(-8.0)
 	var map_screen := _box(self, "WindMapScreen", Vector3(1.48, 0.98, 0.035), map_position + Vector3(0.0, 0.0, -0.10), cyan)

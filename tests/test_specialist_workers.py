@@ -140,6 +140,8 @@ class SpecialistWorkerTests(unittest.TestCase):
         self.assertIn('channel_logo.text = "RCPH"', source)
         self.assertIn('channel_logo.position = Vector3(0.0, 0.12, -0.34)', source)
         self.assertIn("front of episode-specific vest/harness layers", source)
+        self.assertIn("Vector3(2.35, 1.12, -0.72)", source)
+        self.assertIn("Natural arm follow-through", source)
 
     def test_code_preflight_passes_locked_safe_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:

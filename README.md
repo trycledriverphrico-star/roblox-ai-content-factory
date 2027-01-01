@@ -251,3 +251,7 @@ The Research Analyst emits the official Replay publication date, source, creativ
 
 ### Stable cloud render runner
 The Episode 3 draft-render workflow uses Ubuntu 24.04 and installs only FFmpeg/Xvfb/font/Mesa dependencies with bounded apt retries and an 18-minute dependency-step ceiling, then verifies the tools before production. The first Ubuntu 24.04 preflight showed FFmpeg is not preinstalled, so the workflow installs it instead of assuming it exists. A successful preflight is not a rendered deliverable: the MP4, narration, captions, contact sheet, technical QA and human creator review must still pass. All outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 3 visual refinement — January 1, 2027
+The opening route-map prop is moved farther to the hero's side and the opening camera focus follows it, preserving a clean view of the RCPH chest identity. The run cycle adds alternating elbow flex and subtle shoulder follow-through to reduce the rigid straight-arm appearance. These are source-level refinements; a fresh render and frame-by-frame visual review are still required before claiming visual acceptance. Release remains DRAFT_ONLY / NOT_PUBLISHED.
