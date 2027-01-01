@@ -61,10 +61,12 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertIn("SevenDoorGate_", source)
         self.assertIn("SafePathFinishHeader", source)
         self.assertIn("1.55 if seven_doors else 0.88", source)
+        self.assertIn("0.98 if seven_doors else 1.08", source)
+        self.assertIn("Color(0.82, 0.87, 0.96) if seven_doors", source)
         self.assertIn("1.16 if seven_doors else 1.04", source)
         self.assertIn("1.65 if seven_doors else 1.35", source)
         self.assertIn("SevenDoorsHeroFrontSoftbox", source)
-        self.assertIn("hero_front_softbox.light_energy = 2.35", source)
+        self.assertIn("hero_front_softbox.light_energy = 2.6", source)
         self.assertIn("hero_front_softbox.omni_range = 18.0", source)
 
 
