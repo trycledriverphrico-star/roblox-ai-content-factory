@@ -652,3 +652,7 @@ Creator playback review of Run #116 identified a real timeline defect: the seven
 - The Seven Doors final scene now holds a dedicated victory gesture throughout the full reveal, rather than only switching pose near the end.
 - The final 10-second shot uses a restrained camera push-in and lateral arc to give the solved pattern and finish arch a stronger cinematic payoff.
 - Release remains DRAFT_ONLY / NOT_PUBLISHED until full playback, narration, captions, branding, and destination metadata pass human review.
+
+
+### Episode 4 CI assertion reliability — January 2, 2027
+The Episode 4 victory-animation regression assertion now matches the nested GDScript statements independent of indentation, avoiding a false-negative literal-escape check. No render or release gate is bypassed; full tests and fresh artifact inspection remain required. DRAFT_ONLY / NOT_PUBLISHED.
