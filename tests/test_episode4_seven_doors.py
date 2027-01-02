@@ -30,7 +30,7 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertIn("SevenDoorsSkylineTower_%02d", source)
         self.assertIn("SevenDoorsSkylineBeacon_%02d", source)
         self.assertIn("SevenDoorsLantern_%02d", source)
-        self.assertIn("var pillar_z := side * 8.2", source)
+        self.assertIn("var pillar_z: float = side * 8.2", source)
         self.assertIn("var arch_z := 12.0", source)
 
     def test_episode4_has_distinct_seven_door_world_and_safe_pattern(self):

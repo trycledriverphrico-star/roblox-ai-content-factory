@@ -1969,3 +1969,8 @@ The QA department writes the sampled rendered-frame comparison to `qa/visual_ide
 - Contact-sheet review found a mostly empty navy void around the gate route. Added layered environment art: seven pairs of rune-lit hall pillars, four large rear arches, a nine-tower skyline, and fourteen subtle floating lanterns. Landmarks are kept outside the route corridor and near-camera action foreground.
 - Regression tests guard the presence and placement of these assets. A fresh render/contact sheet, performance check, and full human playback review are still required before acceptance. The visual-quality target remains aspirational until reviewed; no semantic originality or international-ready claim is made.
 - PR stays OPEN / DRAFT / UNMERGED; all outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Godot environment-pass parser fix
+- The first render attempt after adding the gate-hall environment failed because Godot 4.8 could not infer pillar_z from a Variant loop value. Changed it to an explicit float declaration and aligned the regression assertion. The unit suite passed but the engine render correctly blocked acceptance; rerun full CI/render before treating this as fixed.
+- No release state changes; all assets remain DRAFT_ONLY / NOT_PUBLISHED.

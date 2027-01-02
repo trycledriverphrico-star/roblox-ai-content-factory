@@ -1480,7 +1480,7 @@ func _build_seven_doors_course() -> void:
 		var station_x := float(station) * 3.3
 		var pillar_height := 3.4 + float(station % 3) * 0.65
 		for side in [-1.0, 1.0]:
-			var pillar_z := side * 8.2
+			var pillar_z: float = side * 8.2
 			var pillar_mat: Material = pillar_materials[station % pillar_materials.size()]
 			_box(self, "SevenDoorsHallPillar_%02d_%s" % [station, str(side)],
 				Vector3(0.62, pillar_height, 0.62),

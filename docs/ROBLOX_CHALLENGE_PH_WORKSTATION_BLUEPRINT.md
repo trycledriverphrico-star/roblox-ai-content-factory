@@ -903,3 +903,7 @@ The QA department writes the sampled rendered-frame comparison to `qa/visual_ide
 - Reviewed the actual latest contact sheet: camera framing and the RCPH hero were improved, but the Seven Doors route still sat in a mostly empty navy void. Added a layered gate-hall environment: seven paired rune pillars, four monumental rear arches, a nine-tower distant skyline, and fourteen restrained route lanterns. All additions are positioned outside the playable jump corridor and close camera foreground.
 - Added source regression checks for environmental landmarks and safe offsets. This is a scene-art implementation, not proof of visual acceptance; CI must rerender and the resulting contact sheet/full playback must be reviewed for clutter, readability, lighting, and performance.
 - Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Environment pass Godot type-inference correction — 2027-01-02
+- CI caught a Godot 4.8 parser issue in the new side-pillar loop: the loop variable is Variant-typed, so inferred pillar_z had no static type. Declared it explicitly as float and updated the regression assertion. Unit tests had passed; the actual render gate correctly caught the engine-level failure. A fresh Godot render is required before accepting the environment pass.
