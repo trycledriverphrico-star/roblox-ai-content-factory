@@ -697,3 +697,17 @@ Run #141 passed technical checks, but visual inspection of the rendered contact 
 Run 154 completed the render and all automated technical checks: 40-second 720x1280 H.264/AAC output, 30 FPS, seven caption cues aligned to measured neural narration segments, decodable audio, and fail-closed DRAFT_ONLY / NOT_PUBLISHED release packaging. Artifact review found a remaining audible-continuity defect: the narration ends at approximately 34 seconds and the music bed, although 40 seconds long, was too quiet in the final six-second victory outro (measured final-five-second output mean approximately -34 dBFS). The contact sheet also confirms scene variation, but it does not establish semantic originality or full motion quality.
 
 Correction committed after Run 154: use a 0.75 music source level with FFmpeg sidechain compression keyed from a split narration signal (threshold 0.025, ratio 8, attack 20 ms, release 600 ms), preserving narration clarity while allowing the original music bed to lift during narration gaps and the victory outro. The regression test now asserts the sidechain graph and split key. This correction requires a fresh render and a new final-five-second loudness check plus full human listening before approval. Do not reuse Run 154 as the final audio-approved deliverable. Human checks remain required for voice quality, music/SFX balance, visual originality, motion, captions, thumbnail, and branding. Release remains DRAFT_ONLY / NOT_PUBLISHED; no merge or publishing is authorized.
+
+
+## 2027-01-02 — Episode 4 Run 158 final QA decision
+
+Run 158 passed automated technical checks, but review of the rendered contact sheet, script, captions, voice manifest, thumbnail, and media metadata identified release blockers:
+
+- The final narration segment was only 4.008 seconds long and ended at 34.258s, leaving about 5.7 seconds of the 40-second ending without spoken narration.
+- The victory gesture blend began fading at 7s into the final scene and reached zero at 9s, creating an overly long held pose before the end.
+- The generated thumbnail uses a flat vector illustration while the episode render uses a procedural 3D block-style hero and 3D course; the visual identity mismatch must be corrected before release.
+- Automated pixel-difference checks do not establish semantic originality. The procedural hero/world provenance is documented, but a human review of the final full playback remains mandatory.
+
+Corrective action in this revision: extend the final spoken line to “Solved! Safe path found! Did you spot the pattern?” and sustain the victory gesture through 9.8s of the final scene before a short deliberate hold. Re-run the full render, audio decode/level checks, caption readability/timing review, and visual review. The thumbnail mismatch remains a separate release blocker until the thumbnail is derived from or closely matches the actual 3D render.
+
+Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or publishing is authorized by this QA correction.
