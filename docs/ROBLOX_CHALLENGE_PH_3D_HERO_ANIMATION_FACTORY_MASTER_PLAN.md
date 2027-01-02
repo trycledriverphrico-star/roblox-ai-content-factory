@@ -1777,3 +1777,9 @@ A human-level artifact inspection after the first successful Episode 4 render fo
 - Root cause: the articulated leg and shoe geometry extends approximately 0.36 scene units below the hero rig origin, while the route placed that origin directly at platform-top height.
 - Added an Episode 4-only 0.40-unit foot-clearance offset at initialization and during route movement; other episode themes are unchanged.
 - Added regression assertions for the scoped offset and its application. A fresh Godot render and sampled-frame/full-speed review must confirm grounded contact; this source fix is not visual sign-off. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 finish-platform boundary correction — January 2, 2027
+- Frame review and route-source inspection exposed a second concrete defect: the victory beat moved the hero 4.6 m beyond the final platform, so the character visibly ran past the block instead of finishing on it.
+- Replaced the overshoot destination with a 0.55 m finish landing offset, inside the final platform footprint; added a regression assertion to prevent the old off-platform offset returning.
+- Combined with the scoped shoe-clearance correction, this targets both vertical platform intersection and horizontal end-of-course overshoot. Fresh render/frame review is still required to verify all landings and full-speed motion. DRAFT_ONLY / NOT_PUBLISHED.
