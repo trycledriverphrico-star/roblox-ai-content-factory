@@ -256,10 +256,16 @@ func _update_hero(delta: float) -> void:
 			# Keep a restrained, natural celebration alive through the final hold; do not freeze into a static pose.
 			var wave_blend := lerpf(1.0, 0.38, smoothstep(7.5, 9.0, celebration_time))
 			var wave_phase := celebration_time * TAU * 0.62
-			left_shoulder.rotation.x += sin(wave_phase) * 0.44 * wave_blend
-			right_shoulder.rotation.x += sin(wave_phase + PI) * 0.44 * wave_blend
-			left_elbow.rotation.x -= maxf(sin(wave_phase), 0.0) * 0.22 * wave_blend
-			right_elbow.rotation.x -= maxf(sin(wave_phase + PI), 0.0) * 0.22 * wave_blend
+			left_shoulder.rotation.x += sin(wave_phase) * 0.24 * wave_blend
+			right_shoulder.rotation.x += sin(wave_phase + PI) * 0.24 * wave_blend
+			# The rig's arm pivots hang along local -Y, so Z rotation creates a
+			# visible raised-arm wave in the camera-facing silhouette. X alone
+			# mostly swings the block arms through depth and reads as near-static.
+			left_shoulder.rotation.z += sin(wave_phase) * 0.46 * wave_blend
+			right_shoulder.rotation.z -= sin(wave_phase + PI) * 0.46 * wave_blend
+			left_elbow.rotation.x -= maxf(sin(wave_phase), 0.0) * 0.18 * wave_blend
+			right_elbow.rotation.x -= maxf(sin(wave_phase + PI), 0.0) * 0.18 * wave_blend
+			torso.rotation.z += sin(wave_phase * 0.5 + 0.7) * 0.045 * wave_blend
 			torso.position.y += absf(sin(wave_phase * 0.5)) * 0.10 * wave_blend
 			head.rotation.y += sin(wave_phase * 0.5 + 0.4) * 0.10 * wave_blend
 	elif not riding_lift and hop_phase < 0.34:
