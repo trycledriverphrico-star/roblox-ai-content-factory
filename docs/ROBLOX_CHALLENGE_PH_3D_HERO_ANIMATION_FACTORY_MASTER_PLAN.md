@@ -1916,3 +1916,7 @@ Every episode must create a new, distinct hero character. The same episode hero 
 - Both specialists are wired into runtime prerequisites and release-package evidence requirements. Missing or failed evidence blocks the pipeline/release package.
 - These are metadata and sampled-pixel gates, not proof of semantic originality. Full prior-episode visual comparison and human review of hero, story, world, choreography, camera and full playback remain mandatory.
 - Outputs remain DRAFT_ONLY / NOT_PUBLISHED. No upload, scheduling, merge or publication is authorized.
+
+## 2027-01-02 — Video reuse evidence path correction
+
+The QA department writes the sampled rendered-frame comparison to `qa/visual_identity_comparison.json`. The video reuse auditor must consume that exact QA artifact path; it must not look under `specialist_reports/`. This correction preserves the fail-closed behavior: missing or failed comparison evidence still blocks release, and a pixel-distinct result still requires semantic human review. All outputs remain `DRAFT_ONLY` / `NOT_PUBLISHED` until creator approval.
