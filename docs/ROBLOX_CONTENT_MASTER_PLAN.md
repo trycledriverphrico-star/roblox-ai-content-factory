@@ -114,3 +114,9 @@ Run 158 passed automated technical checks, but review of the rendered contact sh
 Corrective action in this revision: extend the final spoken line to “Solved! Safe path found! Did you spot the pattern?” and sustain the victory gesture through 9.8s of the final scene before a short deliberate hold. Re-run the full render, audio decode/level checks, caption readability/timing review, and visual review. The thumbnail mismatch remains a separate release blocker until the thumbnail is derived from or closely matches the actual 3D render.
 
 Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or publishing is authorized by this QA correction.
+
+
+### 2027-01-02 — Thumbnail text-fit regression correction
+- Run #168 produced a real-frame 16:9 thumbnail, but inspection found its long headline exceeded the text panel and was clipped.
+- Updated the thumbnail composer to wrap long headlines and reduce font size within a fixed safe width; added a long-headline regression test.
+- The current manually corrected thumbnail is a draft artifact only. The source fix requires its own CI run and a newly generated thumbnail before it can be called pipeline-verified. DRAFT_ONLY / NOT_PUBLISHED.
