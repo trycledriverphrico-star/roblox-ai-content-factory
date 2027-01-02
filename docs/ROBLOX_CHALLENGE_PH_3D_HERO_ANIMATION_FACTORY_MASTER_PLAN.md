@@ -1798,3 +1798,7 @@ Creator playback review of Run #116 identified a real timeline defect: the seven
 
 ### Episode 4 victory regression assertion correction — January 2, 2027
 Run #124 stopped before rendering because the test searched for a literal escaped newline sequence instead of matching the nested GDScript indentation. The assertion now checks the actual adjacent `beat_index == 6` / `cue_state = "victory"` statements independent of indentation. This corrects the test only; the complete suite and fresh render must pass before visual review. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 victory choreography refinement — January 2, 2027
+The Run #127 contact-sheet review showed the final victory pose remained visually too similar across the last seconds. The Episode 4 victory animation now alternates the hero's raised-arm wave, adds a restrained rhythmic bounce and side-to-side weight shift, and synchronizes facial expression pulses. Regression assertions cover the distinct left/right wave phases and secondary body motion. This is a source-level correction; the next fresh render must confirm the movement reads naturally at full speed and remains within frame. Keep DRAFT_ONLY / NOT_PUBLISHED until the complete video, audio, captions, branding, originality and creator-review gates pass.
