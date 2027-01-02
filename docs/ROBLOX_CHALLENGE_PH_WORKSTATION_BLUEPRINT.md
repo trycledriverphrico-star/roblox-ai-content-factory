@@ -772,3 +772,5 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Increased the alternating shoulder wave to 0.44 radians, elbow follow-through to 0.22, torso bounce to 0.10, head follow-through to 0.10, and retained a 0.38 minimum motion blend through the final hold. The goal is readable, fluid celebration without excessive motion.
 - Updated regression assertions. Run #186 was already rendering the preceding revision; a fresh full render on this correction is required. Do not treat Run #186 as verification of this newer change.
 - Keep creator review and semantic originality review mandatory; release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or publication authorized.
+
+- Symmetry pass: left and right elbow follow-through are both asserted at 0.22 radians to avoid an unintended side-to-side mismatch.
