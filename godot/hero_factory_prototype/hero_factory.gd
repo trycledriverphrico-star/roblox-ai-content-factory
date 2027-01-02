@@ -186,8 +186,10 @@ func _update_hero(delta: float) -> void:
 	elif beat_index == 4:
 		# Leave the beacon landing and enter the garden instead of stopping
 		# beside the reveal props.
-		var garden_destination := route[6] + Vector3(4.6, 0.0, 0.0)
-		hero.position = start.lerp(garden_destination, travel_progress)
+		# The victory pose must remain on the final 2.75 m platform.
+		# The former +4.6 m offset carried the hero beyond the platform edge.
+		var finish_landing_zone := route[6] + Vector3(0.55, 0.0, 0.0)
+		hero.position = start.lerp(finish_landing_zone, travel_progress)
 		hero.rotation.y = 0.0
 	# Three readable platforming cycles with anticipation, airtime and a soft
 	# landing. The pose changes follow the same cycle so feet and torso do not
