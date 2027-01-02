@@ -667,3 +667,7 @@ The Run #127 contact-sheet review showed the final victory pose remained visuall
 - Gate panels now move laterally during the misdirection beat, and the safe-path inlays pulse as the route is solved. These are episode-specific world actions, not merely text claims.
 - Regression tests require the new camera offsets and environmental choreography. Full-speed render, framing, motion, and phone-size readability remain release gates; a passing source test is not a substitute for inspecting the rendered result.
 - Continue to keep the episode DRAFT_ONLY / NOT_PUBLISHED. No PR merge, upload, schedule, or publication is authorized by this visual upgrade.
+
+
+### Episode 4 final-performance correction — 2027-01-02
+The final six-second beat is now authored as one continuous finish performance: a landing settle, alternating celebratory arm waves, and a deliberate open-arm final hold. The hero no longer repeats the generic three-hop locomotion arc while the victory narration is playing. The ending receives the scene's normalized 0–1 progress rather than a short looping phase. Regression assertions cover the staged timing and the victory-specific hop suppression. This is a source-level improvement only; rerender and inspect the full-speed final six seconds for natural timing, framing and audio/caption sync. Keep DRAFT_ONLY / NOT_PUBLISHED.
