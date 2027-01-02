@@ -114,6 +114,8 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertIn("const SEVEN_DOORS_HERO_FOOT_CLEARANCE := 0.40", source)
         self.assertIn("hero.position = hero_origin + Vector3(0.0, _seven_doors_foot_clearance(), 0.0)", source)
         self.assertIn("hero.position.y += _seven_doors_foot_clearance()", source)
+        self.assertIn("var finish_landing_zone := route[6] + Vector3(0.55, 0.0, 0.0)", source)
+        self.assertNotIn("route[6] + Vector3(4.6, 0.0, 0.0)", source)
         self.assertIn('return SEVEN_DOORS_HERO_FOOT_CLEARANCE if str(world_profile.get("theme", "")) == "seven_doors" else 0.0', source)
         self.assertIn('var is_seven_doors := str(world_profile.get("theme", "")) == "seven_doors"', source)
         self.assertIn('hud_key_progress.visible = false', source)
