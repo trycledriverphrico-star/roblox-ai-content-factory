@@ -933,13 +933,28 @@ def run_audio(folder: Path, manifest: dict[str, Any]) -> list[str]:
         if chunk:
             music.writeframesraw(chunk)
 
-    # Original short synthesized chimes, timed to the challenge, near-miss and finish beats.
+    # Episode scripts use semantic beat IDs (hook, pattern_scan, first_crossing, etc.).
+    # Keep a distinct original chime on every story beat; stale generic labels silently
+    # produced an all-zero SFX WAV even though the file existed and had a valid header.
     scenes = script.get("scenes", [])
     cue_times = []
+    cue_frequencies = []
+    beat_frequencies = {
+        "hook": 1174.0,
+        "pattern_scan": 1046.0,
+        "first_crossing": 880.0,
+        "gate_shuffle": 784.0,
+        "decoy_checkpoint": 659.0,
+        "final_sequence": 988.0,
+        "victory_reveal": 1318.0,
+    }
     for item in scenes:
         beat = item.get("beat_id")
-        if beat in {"challenge", "near_miss", "finish", "twist"}:
+        if beat in beat_frequencies:
             cue_times.append(round(float(item["start_seconds"]) + min(2.0, max(0.5, (float(item["end_seconds"]) - float(item["start_seconds"])) * 0.35)), 3))
+            cue_frequencies.append(beat_frequencies[beat])
+    if not cue_times:
+        raise ValueError("No recognized story beats for original SFX; refusing to create a silent effects track.")
     sfx_path = audio_dir / "jump_and_reveal_sfx.wav"
     cue_length = 0.42
     with wave.open(str(sfx_path), "wb") as sfx:
@@ -950,11 +965,11 @@ def run_audio(folder: Path, manifest: dict[str, Any]) -> list[str]:
         for frame in range(frame_count):
             sec = frame / sample_rate
             value = 0.0
-            for cue in cue_times:
+            for cue, base_frequency in zip(cue_times, cue_frequencies):
                 age = sec - cue
                 if 0 <= age < cue_length:
                     envelope = math.exp(-age * 8.5)
-                    frequency = 980.0 - 520.0 * (age / cue_length)
+                    frequency = base_frequency - 0.53 * base_frequency * (age / cue_length)
                     value += 4300.0 * envelope * (
                         math.sin(2 * math.pi * frequency * age)
                         + 0.22 * math.sin(2 * math.pi * frequency * 2.0 * age)
