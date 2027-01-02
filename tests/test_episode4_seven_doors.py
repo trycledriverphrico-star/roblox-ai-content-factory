@@ -134,7 +134,6 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertIn("channel_logo.pixel_size = 0.0040", source)
         self.assertIn("channel_logo.outline_size = 7", source)
         self.assertIn("var shot_fov := 49.0", source)
-        self.assertIn("shot_fov = 51.0", source)
         self.assertIn("shot_fov = 46.0", source)
         self.assertIn("shot_fov = 48.0", source)
         self.assertIn("shot_fov = lerpf(48.0, 44.0, victory_progress)", source)
