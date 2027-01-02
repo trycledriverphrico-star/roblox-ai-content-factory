@@ -58,7 +58,28 @@ def compose_thumbnail(frame: Image.Image, output: Path, headline: str, subline: 
     # Contrast panel is deliberately separate from the real-frame area.
     draw.rounded_rectangle((520, 54, 1240, 650), radius=34, fill=(7, 16, 40), outline=(37, 220, 255), width=5)
     draw.text((570, 104), "ROBLOX CHALLENGE PH", font=_font(27), fill=(130, 238, 255), stroke_width=1, stroke_fill=(4, 10, 28))
-    draw.multiline_text((570, 205), headline, font=_font(66), fill="white", spacing=8, stroke_width=3, stroke_fill=(5, 12, 30))
+    # Fit and wrap long headlines inside the text panel; never allow clipping.
+    headline_lines = []
+    words = headline.split()
+    current = ""
+    headline_font = _font(66)
+    max_text_width = 620
+    for word in words:
+        candidate = f"{current} {word}".strip()
+        if draw.textbbox((0, 0), candidate, font=headline_font, stroke_width=3)[2] <= max_text_width:
+            current = candidate
+        else:
+            if current:
+                headline_lines.append(current)
+            current = word
+    if current:
+        headline_lines.append(current)
+    while headline_font.size > 42 and any(
+        draw.textbbox((0, 0), line, font=headline_font, stroke_width=3)[2] > max_text_width
+        for line in headline_lines
+    ):
+        headline_font = _font(headline_font.size - 2)
+    draw.multiline_text((570, 205), "\\n".join(headline_lines), font=headline_font, fill="white", spacing=8, stroke_width=3, stroke_fill=(5, 12, 30))
     draw.text((574, 485), subline, font=_font(30), fill=(67, 229, 255), stroke_width=1, stroke_fill=(4, 10, 28))
     draw.text((574, 585), "PLAY  •  JUMP  •  WIN", font=_font(22), fill=(230, 240, 255))
     background.save(output, format="PNG", optimize=True)
