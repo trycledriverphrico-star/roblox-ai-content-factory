@@ -717,3 +717,9 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - The pre-render SVG/PNG remains an editable concept only. After the final MP4 is rendered, the workflow now extracts a frame from that exact video and composes the platform 16:9 thumbnail around the real frame.
 - The generated draft records its source video and frame timestamp, and the CI gate verifies 1280×720 dimensions plus the frame-source metadata.
 - This removes the mismatch between flat concept art and the actual 3D episode render. It does not prove semantic originality, guarantee click-through performance, or replace creator review of crop, text and branding. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### 2027-01-02 — Thumbnail text-fit regression correction
+- Run #168 produced a real-frame 16:9 thumbnail, but inspection found its long headline exceeded the text panel and was clipped.
+- Updated the thumbnail composer to wrap long headlines and reduce font size within a fixed safe width; added a long-headline regression test.
+- The current manually corrected thumbnail is a draft artifact only. The source fix requires its own CI run and a newly generated thumbnail before it can be called pipeline-verified. DRAFT_ONLY / NOT_PUBLISHED.
