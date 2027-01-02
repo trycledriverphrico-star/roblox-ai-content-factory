@@ -44,3 +44,7 @@ Release state remains DRAFT_ONLY / NOT_PUBLISHED. No upload, scheduling, publica
 
 ## Seven-beat production correction — January 2, 2027
 The implementation previously compressed the approved seven-part story into five scenes. The production script is now aligned to seven distinct beats: hook, pattern scan, first crossing, gate shuffle, harmless checkpoint recovery, final sequence, and victory reveal. Each beat has a distinct activity and action direction; narration now has seven matching lines across the 40-second runtime. This is a source-level correction only. A fresh render, regression suite, motion review and full audio/caption inspection are mandatory before creator review. DRAFT_ONLY / NOT_PUBLISHED.
+
+## January 2, 2027 — narration timing correction
+
+The seven scene narration cues were shortened to concise, conversational English lines so the neural voice can fit each evenly allocated scene window without rushing. The exact approved cue text lives in `factory/departments.py`; the Episode 4 regression test checks the opening cue. Fresh CI render and audio/caption QA are required before review. Release remains `DRAFT_ONLY / NOT_PUBLISHED`.
