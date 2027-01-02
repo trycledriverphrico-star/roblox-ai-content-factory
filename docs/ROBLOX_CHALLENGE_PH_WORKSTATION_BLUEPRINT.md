@@ -646,3 +646,9 @@ A review found the creative brief described seven visual beats while the script 
 ## Episode 4 seven-scene choreography correction — 2027-01-02
 
 Creator playback review of Run #116 identified a real timeline defect: the seven-scene script was being mapped onto only five route beats. As a result, the hero reached the final station too early and repeated a near-static finish pose while the checkpoint and final-sequence narration were still playing. The Episode 4 renderer now maps all seven scenes independently across the seven route stations (opening hold, pattern scan, first crossing, gate shuffle, checkpoint recovery, final sequence, victory), preserves the final landing inside the final platform, and uses Episode 4's own turn/recovery actions instead of legacy wind-key/climb gestures. A regression test now asserts the seven-scene route map and action mapping. The fresh render must be reviewed for scene-to-scene movement, final pose, audio, captions, and release state before scheduling. DRAFT_ONLY / NOT_PUBLISHED remains mandatory; no schedule or publication is triggered by this code change.
+
+
+## 2027-01-02 — Episode 4 victory polish
+- The Seven Doors final scene now holds a dedicated victory gesture throughout the full reveal, rather than only switching pose near the end.
+- The final 10-second shot uses a restrained camera push-in and lateral arc to give the solved pattern and finish arch a stronger cinematic payoff.
+- Release remains DRAFT_ONLY / NOT_PUBLISHED until full playback, narration, captions, branding, and destination metadata pass human review.
