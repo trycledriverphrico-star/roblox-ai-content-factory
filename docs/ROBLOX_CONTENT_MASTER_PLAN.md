@@ -148,3 +148,8 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - The first CI pass caught a malformed escaped newline in the ending-motion source edit; Godot reported `wave_blend` undeclared because the declaration remained inside a comment.
 - Corrected the source to a real newline and preserved the restrained 22% ending-motion blend.
 - The full Godot parser/smoke test and new Episode 4 render must pass before this correction can be considered verified. This is a fail-closed quality gate; no release state changes.
+
+
+## January 2, 2027 — Episode 4 CI trigger routing
+- The PR validation branch targets `production/episode4-seven-doors`, but the dedicated Episode 4 workflow previously listened only to PRs targeting `automation/specialist-worker-quality-batch`; therefore the dedicated render gate did not run for this PR.
+- Expanded the dedicated workflow PR target filter to include `production/episode4-*`, so Episode 4 source revisions reach the correct render/test gate. This workflow routing change is documented and must be verified by a fresh run.
