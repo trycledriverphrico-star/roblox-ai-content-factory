@@ -153,3 +153,12 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 ## January 2, 2027 — Episode 4 CI trigger routing
 - The PR validation branch targets `production/episode4-seven-doors`, but the dedicated Episode 4 workflow previously listened only to PRs targeting `automation/specialist-worker-quality-batch`; therefore the dedicated render gate did not run for this PR.
 - Expanded the dedicated workflow PR target filter to include `production/episode4-*`, so Episode 4 source revisions reach the correct render/test gate. This workflow routing change is documented and must be verified by a fresh run.
+
+
+## January 2, 2027 — Episode 4 Run #185 fresh-render verification
+- The dedicated Episode 4 workflow was confirmed to trigger on PR #18's `production/episode4-seven-doors` base and completed successfully for head commit `d7e03242246f0de09d12bdd5faa634c8d3e379a3` (run #185; run ID `53276144438`).
+- All 17 workflow steps passed, including the full unit/regression suite, Godot 4.8 production render, source narration/music/SFX non-silence checks, full MP4 decode, 720x1280/30 FPS/40-second stream verification, thumbnail extraction from the actual render, package QA, and draft artifact upload.
+- Artifact: `EPISODE 4 SEVEN DOORS - DRAFT ONLY - NOT RELEASE`; artifact ID `18456797599`. The 40-second MP4 is 7,461,561 bytes with H.264 video and AAC audio. Caption QA reports 8 cues aligned to measured voice segments; AAC true peak is -3.7 dBFS.
+- Contact-sheet inspection confirms the RCPH hero, seven-door environment, scene variation, and readable story beats. Pixel-distance QA found no near-duplicate sampled frames against the approved Episode 1/2 reference hashes (minimum observed Hamming distance 12; threshold 6).
+- **Semantic originality is not certified by pixel hashes.** Full-speed playback, motion quality, narration/music/SFX listening, caption legibility, watermark/branding, thumbnail, and platform metadata still require creator/human review. Automated QA is technical only.
+- Keep the release gate fail-closed: `DRAFT_ONLY / NOT_PUBLISHED`, creator approval required, no upload, scheduling, merge, or public release authorized.
