@@ -22,6 +22,7 @@ from typing import Any, Callable
 
 from .preflight import validate_task_graph, preflight_manifest
 from .worker_contract import WORKSTATION_CONTRACT_VERSION
+from .production_baseline import run_production_baseline_guard
 
 
 def _write(folder: Path, name: str, payload: dict[str, Any]) -> list[str]:
@@ -386,4 +387,5 @@ SPECIALIST_HANDLERS: dict[str, Callable[[Path, dict[str, Any]], list[str]]] = {
     "code_preflight": run_code_preflight,
     "safe_patcher": run_safe_patcher,
     "audio_qa": run_audio_qa,
+    "production_baseline_guard": run_production_baseline_guard,
 }
