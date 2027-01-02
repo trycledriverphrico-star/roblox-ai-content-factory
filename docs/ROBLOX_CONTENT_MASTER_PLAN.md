@@ -142,3 +142,9 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - The alternating arm wave and subtle torso/head follow-through now reduce to a restrained 22% amplitude rather than fading completely, preserving a living final beat without distracting from the end card.
 - The regression test now asserts the sustained motion blend. A fresh complete test/render run and full-speed playback review are required before claiming the correction works visually.
 - This is a source-level correction only until the new artifact is inspected. Keep `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload, scheduling, or public release is authorized.
+
+
+## January 2, 2027 — GDScript syntax regression caught and corrected
+- The first CI pass caught a malformed escaped newline in the ending-motion source edit; Godot reported `wave_blend` undeclared because the declaration remained inside a comment.
+- Corrected the source to a real newline and preserved the restrained 22% ending-motion blend.
+- The full Godot parser/smoke test and new Episode 4 render must pass before this correction can be considered verified. This is a fail-closed quality gate; no release state changes.
