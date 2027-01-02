@@ -407,7 +407,7 @@ def run_episode_hero_identity(folder: Path, manifest: dict[str, Any]) -> list[st
 
 def run_video_reuse_auditor(folder: Path, manifest: dict[str, Any]) -> list[str]:
     """Require rendered-frame comparison while retaining semantic human review."""
-    source = folder / "specialist_reports" / "visual_identity_comparison.json"
+    source = folder / "qa" / "visual_identity_comparison.json"
     if not source.is_file():
         report = {"episode_id": manifest.get("episode_id"), "status": "BLOCKED_RENDER_COMPARISON_MISSING", "human_review_required": True, "release_state": "DRAFT_ONLY"}
     else:
