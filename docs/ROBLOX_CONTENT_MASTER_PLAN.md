@@ -205,3 +205,8 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Added seven explicit shot intentions with closer framing, scene-specific angle changes, a controlled camera arc, and a tighter victory push-in. The RCPH chest mark and hero face remain on the front-facing camera side.
 - Regression tests now guard the shot plan and FOV progression. Passing source tests do not prove the rendered shots work: rerender Episode 4 and inspect all scene transitions and full playback before acceptance. No semantic originality or international-quality claim is made from this change alone.
 - Release remains DRAFT_ONLY / NOT_PUBLISHED; creator approval remains required.
+
+
+## 2027-01-02 — Episode 4 finish landmark camera-clearance fix
+- The latest encoded contact sheet exposed a white finish-arch lintel crossing the hero in the final shots. Moved the finish arch behind the final hero position along the route axis and added regression assertions for all three arch members.
+- The correction requires a new rendered contact sheet and complete playback inspection before visual acceptance. Technical QA and pixel-distinct comparison do not prove semantic originality or subjective quality. Release remains DRAFT_ONLY / NOT_PUBLISHED.

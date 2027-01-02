@@ -1458,9 +1458,9 @@ func _build_seven_doors_course() -> void:
 	# A clearly visible checkpoint spark and a large cyan finish arch.
 	_scenic_sphere("HarmlessCheckpointSpark", route[3] + Vector3(0.0, 1.0, 1.45), Vector3(0.26, 0.26, 0.26), gold)
 	var finish: Vector3 = route[route.size() - 1]
-	_box(self, "SafePathFinishPostL", Vector3(0.22, 3.2, 0.22), finish + Vector3(-1.2, 1.45, 0.0), cyan)
-	_box(self, "SafePathFinishPostR", Vector3(0.22, 3.2, 0.22), finish + Vector3(1.2, 1.45, 0.0), cyan)
-	_box(self, "SafePathFinishHeader", Vector3(2.55, 0.22, 0.22), finish + Vector3(0.0, 3.0, 0.0), white)
+	_box(self, "SafePathFinishPostL", Vector3(0.22, 3.2, 0.22), finish + Vector3(-4.0, 1.45, 0.0), cyan)
+	_box(self, "SafePathFinishPostR", Vector3(0.22, 3.2, 0.22), finish + Vector3(-1.6, 1.45, 0.0), cyan)
+	_box(self, "SafePathFinishHeader", Vector3(2.55, 0.22, 0.22), finish + Vector3(-2.8, 3.0, 0.0), white)
 	for index in range(4):
 		var glow := _scenic_sphere("SafePathFinishGlow_%02d" % index,
 			finish + Vector3(0.0, 1.0 + float(index) * 0.48, 0.35),

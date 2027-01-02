@@ -881,3 +881,8 @@ The QA department writes the sampled rendered-frame comparison to `qa/visual_ide
 - Replaced the Episode 4 camera preset with seven purpose-led portrait shots: wide puzzle establish, close clue inspection, low jump action, opposite front-side gate misdirection, checkpoint tracking, route reveal, and a hero-dominant victory push-in.
 - Tightened field of view and camera distance, added a restrained within-shot lateral arc, and preserved the front-facing chest identity. This is an implemented source correction, not visual acceptance; a fresh render, contact-sheet review, full playback, and motion inspection remain mandatory.
 - Blueprint and Master Plans remain synchronized. All output stays DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 finish-arch occlusion correction — 2027-01-02
+- Full contact-sheet review of the new camera pass showed a remaining defect: the finish arch crossed the hero's upper body in the last shots. The finish landmark is repositioned behind the hero along the route axis so the victory framing keeps the face and RCPH mark unobstructed.
+- Regression assertions guard the revised landmark placement. A fresh render and contact-sheet review must confirm clearance; this source change is not visual acceptance. Release remains DRAFT_ONLY / NOT_PUBLISHED.
