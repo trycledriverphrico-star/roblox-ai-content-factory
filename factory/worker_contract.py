@@ -67,6 +67,26 @@ def validate_worker_result(result: Any, expected_worker_id: str | None = None) -
         errors.append("worker_result evidence must be a list of non-empty evidence references.")
     if result.get("status") == "passed" and (not outputs or not evidence):
         errors.append("passed worker_result requires at least one output and one evidence reference.")
+
+    # A successful worker result must satisfy its declared role contract, not
+    # merely provide arbitrary non-empty paths. This is a control-plane gate;
+    # it does not promote a worker to implemented/ACTIVE.
+    if isinstance(worker_id, str) and worker_id in ROLE_CONTRACTS:
+        role_contract = ROLE_CONTRACTS[worker_id]
+        required_outputs = role_contract.get("outputs", [])
+        if result.get("status") == "passed":
+            missing_outputs = [path for path in required_outputs if path not in outputs]
+            if missing_outputs:
+                errors.append(
+                    "passed worker_result is missing role-contract outputs: "
+                    + ", ".join(missing_outputs)
+                )
+            if result.get("release_state", "DRAFT_ONLY") != "DRAFT_ONLY":
+                errors.append("worker_result must remain DRAFT_ONLY.")
+            if result.get("published", False) is not False:
+                errors.append("worker_result cannot mark content as published.")
+    elif isinstance(worker_id, str) and worker_id:
+        errors.append(f"worker_result references unknown workstation role: {worker_id}")
     return errors
 
 
