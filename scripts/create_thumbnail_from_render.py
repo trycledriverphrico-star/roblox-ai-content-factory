@@ -79,7 +79,7 @@ def compose_thumbnail(frame: Image.Image, output: Path, headline: str, subline: 
         for line in headline_lines
     ):
         headline_font = _font(headline_font.size - 2)
-    draw.multiline_text((570, 205), "\\n".join(headline_lines), font=headline_font, fill="white", spacing=8, stroke_width=3, stroke_fill=(5, 12, 30))
+    draw.multiline_text((570, 205), "\n".join(headline_lines), font=headline_font, fill="white", spacing=8, stroke_width=3, stroke_fill=(5, 12, 30))
     draw.text((574, 485), subline, font=_font(30), fill=(67, 229, 255), stroke_width=1, stroke_fill=(4, 10, 28))
     draw.text((574, 585), "PLAY  •  JUMP  •  WIN", font=_font(22), fill=(230, 240, 255))
     background.save(output, format="PNG", optimize=True)
