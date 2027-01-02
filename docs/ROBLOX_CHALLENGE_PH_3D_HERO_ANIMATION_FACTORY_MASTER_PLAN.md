@@ -1814,3 +1814,8 @@ The Run #127 contact-sheet review showed the final victory pose remained visuall
 
 ### Episode 4 final-performance correction — 2027-01-02
 The final six-second beat is now authored as one continuous finish performance: a landing settle, alternating celebratory arm waves, and a deliberate open-arm final hold. The hero no longer repeats the generic three-hop locomotion arc while the victory narration is playing. The ending receives the scene's normalized 0–1 progress rather than a short looping phase. Regression assertions cover the staged timing and the victory-specific hop suppression. This is a source-level improvement only; rerender and inspect the full-speed final six seconds for natural timing, framing and audio/caption sync. Keep DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Episode 4 ending motion verification
+
+Run #141 passed technical checks, but visual inspection of the rendered contact sheet found that the final reveal held an almost unchanged hero pose for too long. The Episode 4 victory beat now layers a bounded alternating arm wave, elbow response, soft torso bounce, and head counter-motion across the first seven seconds of the ten-second reveal, then resolves into the existing open-arm finale. Regression tests assert the runtime motion layer. Re-render and inspect the final ten seconds before release; keep DRAFT_ONLY / NOT_PUBLISHED until human playback, audio balance, captions, and originality review pass.
