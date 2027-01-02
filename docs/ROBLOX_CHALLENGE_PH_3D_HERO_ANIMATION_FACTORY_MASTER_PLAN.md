@@ -6,7 +6,7 @@ This document defines the next reusable production system for original Roblox-in
 
 ## 1. Project goal
 
-Build one reusable, lightweight 3D production package so future episodes reuse the same original hero, animation library, environments, camera rules, audio pipeline, and quality checks. Each episode should mainly change its story, obstacles, scene layout, and ending.
+Build one reusable, lightweight 3D production package so future episodes reuse technical tools, animation utilities, environments as non-identity building blocks, camera rules, audio pipeline, and quality checks. **Every episode must create a visibly new hero character** with a distinct face/design/silhouette and episode-specific character sheet. Never recycle the previous episode hero or finished video. The RCPH clothing/chest mark and channel branding remain fixed.
 
 The visual direction is **Roblox-inspired**, not an attempt to copy Roblox's official avatar, branding assets, proprietary models, or game footage. Create original character geometry, clothing, colors, props, and worlds.
 
@@ -19,8 +19,8 @@ A previous locally rendered 3D-style video is a useful visual proof-of-concept, 
 ## 3. Target architecture
 
 ### A. Original Hero Core
-- One permanent, original blocky hero design with a written character sheet.
-- Consistent head, torso, limb proportions, face, clothing, palette, and accessories.
+- A newly created, original blocky hero for each episode, with a unique written character sheet and distinct visual identity.
+- Each episode hero receives distinct head/face design, proportions, silhouette, clothing details and accessories; the fixed RCPH chest mark remains readable and unchanged.
 - Reusable skeleton/rig with articulated shoulders, elbows, hips, knees, and feet.
 - Separate model, materials, rig, animation, and controller resources where practical.
 - Keep geometry and materials lightweight for Android.
@@ -74,7 +74,7 @@ Render the scene, then assemble narration, captions, original/cleared audio, and
 A video is not marked ready until:
 - The full MP4 plays from beginning to end.
 - Orientation and 9:16 framing are correct.
-- Hero identity and proportions remain consistent.
+- The channel identity and RCPH clothing mark remain consistent; the episode hero identity and visual design must be new for every episode.
 - Run, jump, fall, and landing are visible and timed correctly.
 - Feet contact platforms; no obvious floating, clipping, or unintended sliding.
 - Obstacles and finish gate remain visible and reachable.
@@ -1860,7 +1860,7 @@ This baseline is immutable during ordinary episode production and routine workst
 
 ### Locked channel and output standard
 - Channel identity: ROBLOX CHALLENGE PH; hero clothing mark: RCPH only.
-- Visual identity: approved navy / purple / cyan / white palette, Bangers-style title treatment, consistent hero model, proportions, clothing, face, materials, and established 3D animation language.
+- Visual identity: approved navy / purple / cyan / white palette, Bangers-style title treatment, a newly created episode-specific hero design each time, while preserving the fixed RCPH chest mark, channel palette, and established 3D animation language.
 - Delivery: vertical 9:16, 720x1280 minimum target, 30 FPS target, clean export with no unwanted watermark.
 - Motion: readable, fluid, intentional character animation; visible action in every story beat; no robotic looping or static victory hold.
 - Sound: intelligible English narration, balanced background music and purposeful SFX; no silent or missing audio tracks.
@@ -1868,7 +1868,7 @@ This baseline is immutable during ordinary episode production and routine workst
 - Safety/release: family-friendly, original animation; outputs remain DRAFT_ONLY / NOT_PUBLISHED until separate creator approval. No merge, upload, scheduling, or publication without that approval.
 
 ### Allowed episode-to-episode variation
-Only the episode-specific story, challenge, environment, obstacles, props, choreography, dialogue, and supporting metadata may vary. Those variations must stay inside the locked channel identity and output acceptance criteria. A new episode must not silently redesign the hero, visual style, motion language, sound mix, caption system, export format, or thumbnail standard.
+Only the episode-specific story, challenge, environment, obstacles, props, choreography, dialogue, and supporting metadata may vary. Those variations must stay inside the locked channel identity and output acceptance criteria. A new episode MUST introduce a visibly distinct new hero character; only the RCPH clothing mark and channel-wide visual/production standards remain fixed. Reusing the prior hero or finished video is prohibited.
 
 ### Update/change-control rules
 1. Routine code, dependency, worker, prompt, or workstation updates MUST preserve this baseline by default.
@@ -1889,3 +1889,10 @@ Every contracted episode manifest carries a versioned, SHA-256-verified producti
 
 ### Originality gate enforcement — implementation
 The runtime now treats a confirmed duplicate-story finding from the Research Analyst as a hard blocker: the Story task is failed and downstream Script/asset/render tasks do not start until the story is revised. Lack of verified trend sources is reported honestly but is not itself treated as proof that a fictional story is invalid. This gate complements, rather than replaces, creative human review.
+
+
+### Episode-specific hero and no-recycled-video policy — 2027-01-02
+- Every episode gets a newly designed hero character with a distinct face, head/torso design, proportions/silhouette, clothing details and accessories. The RCPH chest mark on the clothing is mandatory and unchanged; channel branding, palette, title treatment, format, audio/caption standards and motion quality remain fixed.
+- Reuse of technical infrastructure (renderer, rig tooling, animation utilities) is allowed only when the rendered hero remains visibly distinct. Do not reuse prior episode hero models as the new episode hero, and do not reuse or repackage a prior finished video as a new upload.
+- Before release, compare the new hero and final rendered video against approved episode references. Exact-file hashing can detect byte-identical reuse; near-duplicate detection requires decoded-frame/perceptual comparison and human review. Do not claim that exact hashing alone detects edited or re-encoded copies.
+- Worker registry now reserves dedicated `episode_hero_identity_designer` and `video_reuse_auditor` roles as PLANNED until their implementations, runtime integration and tests are verified. The existing Hero Builder remains PARTIAL; no claim is made that per-episode hero generation or video-similarity auditing is already operational.
