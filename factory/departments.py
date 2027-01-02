@@ -210,7 +210,7 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
             "Gates move. Watch closely!",
             "Wrong gate? Try again!",
             "Two left. Follow clues!",
-            "Solved! Safe path found!",
+            "Solved! Safe path found! Did you spot the pattern?",
         ] if seven_doors else
         [
             "A hidden volcanic workshop! What is behind that sealed gate?",
