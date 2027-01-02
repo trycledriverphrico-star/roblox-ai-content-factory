@@ -892,3 +892,8 @@ The QA department writes the sampled rendered-frame comparison to `qa/visual_ide
 - Diagnosed intermittent Episode 4 hero gate failures: the validator treated integer geometry variant 0 as missing because it used truthiness instead of checking field presence. The generator legitimately emits 0 for one of five variants.
 - Changed validation to accept any present, non-null geometry variant while still requiring a non-empty archetype; added a regression test using variant 0. This removes a nondeterministic false block without weakening missing-field checks.
 - The full end-to-end workflow must rerun after this fix. Visual originality remains subject to human comparison. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 front-facing action coverage refinement — 2027-01-02
+- Fresh render inspection showed the hero was still turning away from camera during several +X traversal beats. Updated action-shot camera positions to the hero's front-left side, matching the rig's -X facing direction while preserving the newly cleared finish arch.
+- Regression assertions now lock the front-side shot positions. A fresh render must confirm face/chest readability and avoid new foreground obstruction. This remains a source-level refinement until inspected.

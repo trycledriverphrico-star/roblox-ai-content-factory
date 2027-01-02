@@ -830,11 +830,11 @@ func _update_camera(delta: float) -> void:
 				shot_fov = 51.0
 			2:
 				# Close front three-quarter inspection; make the face and clue legible.
-				seven_doors_offset = Vector3(4.2, 2.5, -3.4)
+				seven_doors_offset = Vector3(-4.2, 2.5, -3.4)
 				shot_fov = 47.0
 			3:
 				# Low action angle for the airborne jump and landing.
-				seven_doors_offset = Vector3(3.8, 2.2, -3.2)
+				seven_doors_offset = Vector3(-3.8, 2.2, -3.2)
 				shot_fov = 46.0
 			4:
 				# Opposite front-side angle for the moving gate misdirection.
@@ -842,15 +842,15 @@ func _update_camera(delta: float) -> void:
 				shot_fov = 48.0
 			5:
 				# Medium tracking shot keeps the checkpoint and hero readable.
-				seven_doors_offset = Vector3(4.8, 2.7, -3.2)
+				seven_doors_offset = Vector3(-4.8, 2.7, -3.2)
 				shot_fov = 47.0
 			6:
 				# Slightly wider reveal as the correct route lights up.
-				seven_doors_offset = Vector3(5.2, 3.2, -3.8)
+				seven_doors_offset = Vector3(-5.2, 3.2, -3.8)
 				shot_fov = 49.0
 			7:
 				# Hero-dominant victory close-up; the push-in is applied below.
-				seven_doors_offset = Vector3(4.6, 2.6, -3.4)
+				seven_doors_offset = Vector3(-4.6, 2.6, -3.4)
 		# A restrained lateral drift makes each scene feel like a moving shot,
 		# not a static camera teleport between seven fixed coordinates.
 		var shot_arc := sin(progress * PI) * 0.18
