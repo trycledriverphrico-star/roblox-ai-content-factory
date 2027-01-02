@@ -413,7 +413,7 @@ def run_video_reuse_auditor(folder: Path, manifest: dict[str, Any]) -> list[str]
     else:
         comparison = json.loads(source.read_text(encoding="utf-8"))
         status = str(comparison.get("status", ""))
-        evidence = comparison.get("comparisons", comparison.get("frame_comparisons", []))
+        evidence = comparison.get("samples", comparison.get("comparisons", comparison.get("frame_comparisons", [])))
         passed = status == "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW" and isinstance(evidence, list) and bool(evidence)
         report = {"episode_id": manifest.get("episode_id"), "status": "PIXEL_COMPARISON_PASSED_REQUIRES_SEMANTIC_REVIEW" if passed else "BLOCKED_VIDEO_REUSE_REVIEW", "pixel_comparison_status": status, "comparison_evidence_count": len(evidence) if isinstance(evidence, list) else 0, "human_review_required": True, "limitation": "Sampled pixel hashes do not establish semantic originality of hero, story, world, choreography or camera. Full playback and prior-episode comparison remain mandatory.", "release_state": "DRAFT_ONLY"}
     return _write(folder, "video_reuse_audit.json", report)
