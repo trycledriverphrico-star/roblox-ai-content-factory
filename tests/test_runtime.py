@@ -96,6 +96,43 @@ class RuntimeTests(unittest.TestCase):
             self.assertFalse(result["artifact_gate"]["verified"])
             self.assertTrue((folder / "qa/artifact_gate_report.json").is_file())
 
+    def test_duplicate_story_originality_audit_blocks_downstream_workers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self._workspace(Path(tmp))
+            manifest_path = folder / "episode.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            first, second = manifest["tasks"]
+            first["id"] = first["worker_id"] = "story"
+            second["id"] = second["worker_id"] = "script"
+            second["depends_on"] = ["story"]
+            first["action_card"]["worker_task_id"] = "story"
+            second["action_card"]["worker_task_id"] = "script"
+            manifest["content_direction"]["worker_action_cards"] = {
+                "story": first["action_card"], "script": second["action_card"]}
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            def story(workspace, _manifest):
+                (workspace / "story.txt").write_text("duplicate premise", encoding="utf-8")
+                return ["story.txt"]
+            def script(workspace, _manifest):
+                (workspace / "script.txt").write_text("should never run", encoding="utf-8")
+                return ["script.txt"]
+            def duplicate_research(workspace, _manifest):
+                report = workspace / "specialist_reports/research_audit.json"
+                report.parent.mkdir(parents=True, exist_ok=True)
+                report.write_text(json.dumps({"research_status":"ORIGINALITY_REVIEW_BLOCKED",
+                    "originality_audit":{"status":"POTENTIAL_DUPLICATE_REQUIRES_REVISION"}}), encoding="utf-8")
+                return ["specialist_reports/research_audit.json"]
+            with patch.dict(HANDLERS, {"story": story, "script": script}, clear=True), \
+                 patch.dict("factory.runtime.SPECIALIST_HANDLERS", {"research_analyst": duplicate_research}):
+                result = run_available_tasks(folder)
+            saved = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(result["failed"], ["story"])
+            self.assertEqual(saved["tasks"][0]["status"], "failed")
+            self.assertEqual(saved["tasks"][1]["status"], "pending")
+            self.assertFalse((folder / "script.txt").exists())
+            self.assertTrue(any(item.get("worker_id") == "research_analyst" and item.get("status") == "FAILED"
+                for item in saved.get("specialist_runs", [])))
+
     def test_failure_stops_pipeline_and_marks_workspace_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self._workspace(Path(tmp))
