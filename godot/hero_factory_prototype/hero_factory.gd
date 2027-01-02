@@ -254,14 +254,14 @@ func _update_hero(delta: float) -> void:
 			# open-arm finale; this is additive to the normalized victory pose.
 			var celebration_time := maxf(0.0, elapsed - scene_start)
 			# Keep a restrained, natural celebration alive through the final hold; do not freeze into a static pose.
-			var wave_blend := lerpf(1.0, 0.22, smoothstep(7.5, 9.0, celebration_time))
+			var wave_blend := lerpf(1.0, 0.38, smoothstep(7.5, 9.0, celebration_time))
 			var wave_phase := celebration_time * TAU * 0.62
-			left_shoulder.rotation.x += sin(wave_phase) * 0.30 * wave_blend
-			right_shoulder.rotation.x += sin(wave_phase + PI) * 0.30 * wave_blend
-			left_elbow.rotation.x -= maxf(sin(wave_phase), 0.0) * 0.16 * wave_blend
+			left_shoulder.rotation.x += sin(wave_phase) * 0.44 * wave_blend
+			right_shoulder.rotation.x += sin(wave_phase + PI) * 0.44 * wave_blend
+			left_elbow.rotation.x -= maxf(sin(wave_phase), 0.0) * 0.22 * wave_blend
 			right_elbow.rotation.x -= maxf(sin(wave_phase + PI), 0.0) * 0.16 * wave_blend
-			torso.position.y += absf(sin(wave_phase * 0.5)) * 0.065 * wave_blend
-			head.rotation.y += sin(wave_phase * 0.5 + 0.4) * 0.07 * wave_blend
+			torso.position.y += absf(sin(wave_phase * 0.5)) * 0.10 * wave_blend
+			head.rotation.y += sin(wave_phase * 0.5 + 0.4) * 0.10 * wave_blend
 	elif not riding_lift and hop_phase < 0.34:
 		play_motion("jump", hop_phase / 0.34)
 	elif not riding_lift and hop_phase < 0.68:
