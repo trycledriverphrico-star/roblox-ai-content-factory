@@ -14,6 +14,7 @@ from .preflight import preflight_manifest
 from .worker_contract import WORKSTATION_CONTRACT_VERSION
 from .artifact_gate import evaluate_artifact_gate
 from .specialist_workers import SPECIALIST_HANDLERS
+from .production_baseline import run_production_baseline_guard
 
 
 def _append_log(folder: Path, message: str) -> None:
@@ -109,7 +110,20 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     failures: list[str] = []
 
     # Validate the dependency graph and immutable release guard before workers run.
-    preflight_manifest(_read_json(folder / "episode.json"))
+    initial_manifest = _read_json(folder / "episode.json")
+    preflight_manifest(initial_manifest)
+    if initial_manifest.get("workstation_contract", {}).get("enforced") is True:
+        guard_outputs = run_production_baseline_guard(folder, initial_manifest)
+        guard_verified = _verify_outputs(folder, guard_outputs)
+        initial_manifest.setdefault("specialist_runs", []).append({
+            "worker_id": "production_baseline_guard", "status": "OUTPUTS_VERIFIED",
+            "outputs": guard_verified, "release_state": "DRAFT_ONLY", "trigger": "mandatory_preflight"
+        })
+        initial_manifest["production_baseline_guard"] = {
+            "status": "PASSED", "baseline_version": initial_manifest["production_baseline"]["version"],
+            "report": guard_outputs[0]
+        }
+        _write_json(folder / "episode.json", initial_manifest)
 
     for _ in range(max_tasks):
         manifest_path = folder / "episode.json"
