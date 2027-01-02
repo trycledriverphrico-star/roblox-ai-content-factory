@@ -673,17 +673,32 @@ func _pose_stumble(phase: float) -> void:
 	_set_pose(-0.35 * recover, 0.42 * recover, 0.28 * recover, -0.18 * recover)
 
 func _pose_victory(phase: float) -> void:
-	var wave := sin(phase * 2.4) * 0.12
-	torso.position.y = 1.25 + sin(phase * 2.0) * 0.035
-	torso.rotation.x = 0.0
-	torso.rotation.z = 0.0
-	head.rotation.y = sin(phase * 1.8) * 0.08
-	_set_pose(-1.35 + wave, 0.12, 0.0, 0.0)
-	left_elbow.rotation.x = -0.28
-	right_elbow.rotation.x = -0.28
-	# Success reaction: broaden the open grin, reveal more upper teeth, and
-	# lift the brows in a cheerful expression during the finish-line celebration.
-	var smile_pulse := 0.5 + 0.5 * sin(phase * 5.0)
+	# A readable, looping celebration: lift both arms, alternate a friendly wave,
+	# add a soft weight shift and keep the face expressive instead of freezing
+	# in one symmetric thumbs-up silhouette for the entire end card.
+	var wave_cycle := phase * TAU * 0.72
+	var left_wave := sin(wave_cycle) * 0.34
+	var right_wave := sin(wave_cycle + PI) * 0.34
+	var bounce := absf(sin(phase * TAU * 0.72))
+	var weight_shift := sin(phase * TAU * 0.36)
+	torso.position.y = 1.25 + bounce * 0.065
+	torso.rotation.x = -0.025 + bounce * 0.035
+	torso.rotation.z = weight_shift * 0.045
+	head.rotation.y = sin(phase * TAU * 0.30) * 0.12
+	head.rotation.z = -weight_shift * 0.035
+	_set_pose(-1.05, 0.18, weight_shift * 0.08, -weight_shift * 0.08)
+	left_shoulder.rotation.x = -1.20 + left_wave * 0.42
+	right_shoulder.rotation.x = -1.20 + right_wave * 0.42
+	left_shoulder.rotation.z = 0.34 + sin(wave_cycle + 0.45) * 0.12
+	right_shoulder.rotation.z = -0.34 - sin(wave_cycle + PI + 0.45) * 0.12
+	left_elbow.rotation.x = -0.48 - (0.5 + 0.5 * sin(wave_cycle)) * 0.42
+	right_elbow.rotation.x = -0.48 - (0.5 + 0.5 * sin(wave_cycle + PI)) * 0.42
+	left_hip.rotation.x = weight_shift * 0.08
+	right_hip.rotation.x = -weight_shift * 0.08
+	left_knee.rotation.x = maxf(-left_hip.rotation.x, 0.0) * 0.5
+	right_knee.rotation.x = maxf(-right_hip.rotation.x, 0.0) * 0.5
+	# Success reaction: pulse the smile and brows in sync with the celebration.
+	var smile_pulse := 0.5 + 0.5 * sin(phase * TAU * 1.4)
 	if success_mouth != null:
 		success_mouth.scale = Vector3(1.18 + smile_pulse * 0.24, 0.72 + smile_pulse * 0.20, 0.22)
 	if success_teeth != null:
