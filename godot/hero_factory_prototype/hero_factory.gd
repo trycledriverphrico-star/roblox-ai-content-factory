@@ -8,6 +8,9 @@ const PLATFORM_GAP := 3.35
 const JUMP_DURATION := 7.5
 const JUMP_HEIGHT := 1.55
 const CAMERA_OFFSET := Vector3(4.8, 3.5, -6.0)
+# Seven Doors' articulated shoes extend ~0.36 m below the rig origin.
+# Lift the rig so the shoe soles meet the platform top instead of clipping through it.
+const SEVEN_DOORS_HERO_FOOT_CLEARANCE := 0.40
 
 var hero: Node3D
 var rig: Node3D
@@ -67,7 +70,7 @@ func _ready() -> void:
 	_build_hud()
 	_load_episode_script()
 	hero_origin = route[0]
-	hero.position = hero_origin
+	hero.position = hero_origin + Vector3(0.0, _seven_doors_foot_clearance(), 0.0)
 	# Snap the first frame to the opening composition; do not spend the hook
 	# panning in from an empty sky while the story's hero is off-screen.
 	_update_camera(10.0)
@@ -144,6 +147,10 @@ func _process(delta: float) -> void:
 	_update_camera(delta)
 	_update_hud()
 
+func _seven_doors_foot_clearance() -> float:
+	return SEVEN_DOORS_HERO_FOOT_CLEARANCE if str(world_profile.get("theme", "")) == "seven_doors" else 0.0
+
+
 func _update_hero(delta: float) -> void:
 	var scene := _scene_at_time(elapsed)
 	if scene.is_empty():
@@ -165,6 +172,9 @@ func _update_hero(delta: float) -> void:
 	var finish: Vector3 = route[next_index]
 	var travel_progress := _ease_in_out(progress)
 	hero.position = start.lerp(finish, travel_progress)
+	# Keep the lowest shoe sole on the platform top throughout every route beat.
+	# This is episode-scoped; other worlds retain their established root height.
+	hero.position.y += _seven_doors_foot_clearance()
 	# Give each route crossing a readable, repeated hop arc instead of one
 	# slow elevator-like glide across the entire story beat.
 	var riding_lift := beat_index == 3 and animated_wind_lift != null and progress >= 0.42
