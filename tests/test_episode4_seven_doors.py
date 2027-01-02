@@ -49,7 +49,7 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertEqual(script["scenes"][0]["narration"],
                          "Seven doors. Find the path!")
         self.assertEqual(script["scenes"][-1]["end_seconds"], 40)
-        self.assertIn("All seven solved", script["scenes"][-1]["narration"])
+        self.assertEqual("Solved! Safe path found!", script["scenes"][-1]["narration"])
         self.assertTrue(all(scene["caption"] == scene["narration"] for scene in script["scenes"]))
 
     def test_episode4_thumbnail_includes_the_original_rcph_hero(self):
