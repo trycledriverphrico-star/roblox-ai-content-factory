@@ -825,32 +825,34 @@ func _update_camera(delta: float) -> void:
 		var shot_fov := 49.0
 		match scene_number:
 			1:
-				# Wide opening: establish the seven-door puzzle and the hero together.
-				seven_doors_offset = Vector3(5.8, 3.4, -4.8)
-				shot_fov = 51.0
+				# Strong establishing wide: show the complete seven-door puzzle and hero.
+				seven_doors_offset = Vector3(6.4, 3.9, -5.4)
+				shot_fov = 56.0
 			2:
-				# Close front three-quarter inspection; make the face and clue legible.
-				seven_doors_offset = Vector3(-4.2, 2.5, -3.4)
-				shot_fov = 47.0
+				# Clue insert: compress distance for a clear face/door inspection.
+				seven_doors_offset = Vector3(-3.5, 2.25, -2.9)
+				shot_fov = 42.0
 			3:
-				# Low action angle for the airborne jump and landing.
-				seven_doors_offset = Vector3(-3.8, 2.2, -3.2)
-				shot_fov = 46.0
-			4:
-				# Opposite front-side angle for the moving gate misdirection.
-				seven_doors_offset = Vector3(-3.5, 2.8, -4.0)
-				shot_fov = 48.0
-			5:
-				# Medium tracking shot keeps the checkpoint and hero readable.
-				seven_doors_offset = Vector3(-4.8, 2.7, -3.2)
+				# Low, wider action angle preserves jump height and landing context.
+				seven_doors_offset = Vector3(-4.4, 1.65, -3.5)
 				shot_fov = 47.0
+			4:
+				# Reverse-side tracking angle reveals the shifting decoy gates.
+				seven_doors_offset = Vector3(4.6, 2.7, -3.7)
+				shot_fov = 50.0
+			5:
+				# Checkpoint over-shoulder composition with a little more environment.
+				seven_doors_offset = Vector3(-5.2, 3.0, -4.2)
+				seven_doors_focus += Vector3(0.0, 0.12, -0.22)
+				shot_fov = 52.0
 			6:
-				# Slightly wider reveal as the correct route lights up.
-				seven_doors_offset = Vector3(-5.2, 3.2, -3.8)
-				shot_fov = 49.0
+				# Wide route reveal: prioritize the lit safe path over a tight portrait.
+				seven_doors_offset = Vector3(-6.2, 3.7, -4.6)
+				shot_fov = 57.0
 			7:
-				# Hero-dominant victory close-up; the push-in is applied below.
-				seven_doors_offset = Vector3(-4.6, 2.6, -3.4)
+				# Hero-dominant finale; a deliberate push-in resolves the sequence.
+				seven_doors_offset = Vector3(-3.7, 2.3, -2.9)
+				shot_fov = 46.0
 		# A restrained lateral drift makes each scene feel like a moving shot,
 		# not a static camera teleport between seven fixed coordinates.
 		var shot_arc := sin(progress * PI) * 0.18
