@@ -40,3 +40,7 @@ RCPH hero enters an original floating “Seven Door Trial”. Each door displays
 Automated technical checks must verify MP4 decode, 720x1280 portrait dimensions, audio stream, narration/caption timing, file integrity and manifest hashes. Human review is still required for full-speed natural movement, hero scale and RCPH legibility, pronunciation, music/SFX balance, caption readability, watermark absence, semantic originality and rights provenance. A successful CI run is not a substitute for these checks.
 
 Release state remains DRAFT_ONLY / NOT_PUBLISHED. No upload, scheduling, publication, merge or public release is authorized by this brief. Creator must review the exact final export and separately approve any release.
+
+
+## Seven-beat production correction — January 2, 2027
+The implementation previously compressed the approved seven-part story into five scenes. The production script is now aligned to seven distinct beats: hook, pattern scan, first crossing, gate shuffle, harmless checkpoint recovery, final sequence, and victory reveal. Each beat has a distinct activity and action direction; narration now has seven matching lines across the 40-second runtime. This is a source-level correction only. A fresh render, regression suite, motion review and full audio/caption inspection are mandatory before creator review. DRAFT_ONLY / NOT_PUBLISHED.
