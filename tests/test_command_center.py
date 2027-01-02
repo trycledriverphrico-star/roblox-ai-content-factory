@@ -93,7 +93,7 @@ class CommandCenterTests(unittest.TestCase):
                 specialist_runs = {item["worker_id"]: item for item in first_specialist_runs}
                 self.assertEqual(
                     set(specialist_runs),
-                    {"research_analyst", "executive_producer", "code_preflight", "production_baseline_guard"},
+                    {"research_analyst", "executive_producer", "code_preflight", "production_baseline_guard", "episode_hero_identity_designer"},
                 )
                 self.assertTrue(all(
                     item["status"] == "OUTPUTS_VERIFIED"
