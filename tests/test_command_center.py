@@ -15,7 +15,7 @@ class CommandCenterTests(unittest.TestCase):
         import factory.command_center as cc
         old_root = cc.ROOT
         cc.ROOT = Path(tmp) / "episodes"
-        folder = create_episode("THE IMPOSSIBLE LAVA OBBY", 35,
+        folder = create_episode("THE PRISMATIC CLOUD VAULT", 35,
                                 ["youtube", "facebook", "tiktok"], "English")
         return cc, old_root, folder
 
