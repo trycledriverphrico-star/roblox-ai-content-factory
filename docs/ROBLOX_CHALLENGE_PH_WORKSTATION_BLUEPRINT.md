@@ -788,7 +788,7 @@ This baseline is immutable during ordinary episode production and routine workst
 
 ### Locked channel and output standard
 - Channel identity: ROBLOX CHALLENGE PH; hero clothing mark: RCPH only.
-- Visual identity: approved navy / purple / cyan / white palette, Bangers-style title treatment, consistent hero model, proportions, clothing, face, materials, and established 3D animation language.
+- Visual identity: approved navy / purple / cyan / white palette, Bangers-style title treatment, a newly created, visibly distinct hero character for every episode, while keeping the RCPH chest mark on the clothing and the channel-wide palette/title/animation standards fixed.
 - Delivery: vertical 9:16, 720x1280 minimum target, 30 FPS target, clean export with no unwanted watermark.
 - Motion: readable, fluid, intentional character animation; visible action in every story beat; no robotic looping or static victory hold.
 - Sound: intelligible English narration, balanced background music and purposeful SFX; no silent or missing audio tracks.
@@ -796,7 +796,7 @@ This baseline is immutable during ordinary episode production and routine workst
 - Safety/release: family-friendly, original animation; outputs remain DRAFT_ONLY / NOT_PUBLISHED until separate creator approval. No merge, upload, scheduling, or publication without that approval.
 
 ### Allowed episode-to-episode variation
-Only the episode-specific story, challenge, environment, obstacles, props, choreography, dialogue, and supporting metadata may vary. Those variations must stay inside the locked channel identity and output acceptance criteria. A new episode must not silently redesign the hero, visual style, motion language, sound mix, caption system, export format, or thumbnail standard.
+Every episode MUST create a visibly new hero character (distinct face/design/silhouette and episode character sheet) and a new video. Never recycle a prior episode hero or finished video. The RCPH chest mark on the clothing and the channel-wide palette, title treatment, motion quality, sound mix, caption system, export format and thumbnail standard remain fixed. Reusable technical rigs/tools are allowed only if the rendered hero identity remains visibly distinct.
 
 ### Update/change-control rules
 1. Routine code, dependency, worker, prompt, or workstation updates MUST preserve this baseline by default.
@@ -817,3 +817,10 @@ Every contracted episode manifest carries a versioned, SHA-256-verified producti
 
 ### Originality gate enforcement — implementation
 The runtime now treats a confirmed duplicate-story finding from the Research Analyst as a hard blocker: the Story task is failed and downstream Script/asset/render tasks do not start until the story is revised. Lack of verified trend sources is reported honestly but is not itself treated as proof that a fictional story is invalid. This gate complements, rather than replaces, creative human review.
+
+
+### Episode-specific hero and video-reuse controls — 2027-01-02
+- Locked baseline v2 explicitly requires a new hero identity for each episode, fixed/readable RCPH clothing mark, and no reuse of prior episode videos.
+- Worker registry includes `episode_hero_identity_designer` and `video_reuse_auditor` as PLANNED, not ACTIVE. The current Hero Builder is still PARTIAL. These roles must not be represented as operational until dedicated handlers, runtime gates, evidence artifacts and tests are implemented.
+- Exact SHA-256 video matching can block byte-identical reuse; re-encoded/cropped/edited copies require decoded-frame perceptual similarity checks plus human review. Hero uniqueness likewise needs character-sheet/model/texture comparisons and visual review.
+- Release remains DRAFT_ONLY / NOT_PUBLISHED until separate creator approval.
