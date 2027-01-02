@@ -2,7 +2,9 @@ name: Episode 4 Seven Doors Safe Path Draft Render
 
 on:
   pull_request:
-    branches: ["automation/specialist-worker-quality-batch"]
+    branches:
+      - "automation/specialist-worker-quality-batch"
+      - "production/episode4-*"
   push:
     branches: ["production/episode4-*"]
   workflow_dispatch:
