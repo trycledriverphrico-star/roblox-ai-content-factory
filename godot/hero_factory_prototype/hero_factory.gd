@@ -212,7 +212,7 @@ func _update_hero(delta: float) -> void:
 	# landing. The pose changes follow the same cycle so feet and torso do not
 	# keep a running pose while the body is visibly airborne.
 	var hop_phase := fposmod(progress * 3.0, 1.0)
-	if not riding_lift:
+	if not riding_lift and beat_index != 6:
 		var takeoff := smoothstep(0.0, 0.34, hop_phase)
 		var touchdown := 1.0 - smoothstep(0.68, 1.0, hop_phase)
 		var hop_arc := sin(PI * clampf(hop_phase / 0.82, 0.0, 1.0))
@@ -244,7 +244,10 @@ func _update_hero(delta: float) -> void:
 			cue_state = "victory"
 	var action_window := progress >= 0.84 or riding_lift or (is_seven_doors and beat_index == 6)
 	if action_window:
-		play_motion(cue_state, fposmod(progress * 2.0, 1.0))
+		# The Seven Doors ending is a single timed performance: landing settle,
+		# alternating celebration, then a held final pose. Other actions loop.
+		var action_phase := progress if cue_state == "victory" else fposmod(progress * 2.0, 1.0)
+		play_motion(cue_state, action_phase)
 	elif not riding_lift and hop_phase < 0.34:
 		play_motion("jump", hop_phase / 0.34)
 	elif not riding_lift and hop_phase < 0.68:
@@ -692,32 +695,41 @@ func _pose_stumble(phase: float) -> void:
 	_set_pose(-0.35 * recover, 0.42 * recover, 0.28 * recover, -0.18 * recover)
 
 func _pose_victory(phase: float) -> void:
-	# A readable, looping celebration: lift both arms, alternate a friendly wave,
-	# add a soft weight shift and keep the face expressive instead of freezing
-	# in one symmetric thumbs-up silhouette for the entire end card.
-	var wave_cycle := phase * TAU * 0.72
+	# One authored finish performance, not a repeating idle loop: absorb the
+	# landing, celebrate with alternating waves, then resolve into a clear pose.
+	var finish_phase := clampf(phase, 0.0, 1.0)
+	var anticipation := 1.0 - smoothstep(0.0, 0.18, finish_phase)
+	var celebration := smoothstep(0.10, 0.30, finish_phase) * (1.0 - smoothstep(0.78, 0.96, finish_phase))
+	var finale := smoothstep(0.76, 0.96, finish_phase)
+	var wave_cycle := finish_phase * TAU * 1.35
 	var left_wave := sin(wave_cycle) * 0.34
 	var right_wave := sin(wave_cycle + PI) * 0.34
-	var bounce := absf(sin(phase * TAU * 0.72))
-	var weight_shift := sin(phase * TAU * 0.36)
-	torso.position.y = 1.25 + bounce * 0.065
-	torso.rotation.x = -0.025 + bounce * 0.035
-	torso.rotation.z = weight_shift * 0.045
-	head.rotation.y = sin(phase * TAU * 0.30) * 0.12
+	var bounce := sin(finish_phase * PI) * celebration
+	var weight_shift := sin(finish_phase * TAU * 0.72) * celebration
+	torso.position.y = 1.25 - anticipation * 0.055 + bounce * 0.07
+	torso.rotation.x = -0.025 - anticipation * 0.045 + bounce * 0.035
+	torso.rotation.z = weight_shift * 0.045 - finale * 0.035
+	head.rotation.y = sin(finish_phase * TAU * 0.55) * 0.12 * (1.0 - finale * 0.45)
 	head.rotation.z = -weight_shift * 0.035
 	_set_pose(-1.05, 0.18, weight_shift * 0.08, -weight_shift * 0.08)
-	left_shoulder.rotation.x = -1.20 + left_wave * 0.42
-	right_shoulder.rotation.x = -1.20 + right_wave * 0.42
-	left_shoulder.rotation.z = 0.34 + sin(wave_cycle + 0.45) * 0.12
-	right_shoulder.rotation.z = -0.34 - sin(wave_cycle + PI + 0.45) * 0.12
-	left_elbow.rotation.x = -0.48 - (0.5 + 0.5 * sin(wave_cycle)) * 0.42
-	right_elbow.rotation.x = -0.48 - (0.5 + 0.5 * sin(wave_cycle + PI)) * 0.42
+	left_shoulder.rotation.x = lerpf(-0.18, -1.20 + left_wave * 0.42, celebration) - finale * 0.28
+	right_shoulder.rotation.x = lerpf(-0.18, -1.20 + right_wave * 0.42, celebration) - finale * 0.28
+	left_shoulder.rotation.z = lerpf(0.12, 0.34 + sin(wave_cycle + 0.45) * 0.12, celebration) + finale * 0.10
+	right_shoulder.rotation.z = lerpf(-0.12, -0.34 - sin(wave_cycle + PI + 0.45) * 0.12, celebration) - finale * 0.10
+	left_elbow.rotation.x = -0.18 - celebration * (0.5 + 0.5 * sin(wave_cycle)) * 0.42
+	right_elbow.rotation.x = -0.18 - celebration * (0.5 + 0.5 * sin(wave_cycle + PI)) * 0.42
 	left_hip.rotation.x = weight_shift * 0.08
 	right_hip.rotation.x = -weight_shift * 0.08
 	left_knee.rotation.x = maxf(-left_hip.rotation.x, 0.0) * 0.5
 	right_knee.rotation.x = maxf(-right_hip.rotation.x, 0.0) * 0.5
-	# Success reaction: pulse the smile and brows in sync with the celebration.
-	var smile_pulse := 0.5 + 0.5 * sin(phase * TAU * 1.4)
+	# A final open-arm silhouette lands cleanly after the wave sequence.
+	if finish_phase >= 0.96:
+		left_shoulder.rotation.x = -1.42
+		right_shoulder.rotation.x = -1.42
+		left_elbow.rotation.x = -0.24
+		right_elbow.rotation.x = -0.24
+	# Success reaction: pulse the smile during the action, then hold a confident grin.
+	var smile_pulse := lerpf(0.45 + 0.5 * sin(finish_phase * TAU * 1.4), 1.0, finale)
 	if success_mouth != null:
 		success_mouth.scale = Vector3(1.18 + smile_pulse * 0.24, 0.72 + smile_pulse * 0.20, 0.22)
 	if success_teeth != null:
