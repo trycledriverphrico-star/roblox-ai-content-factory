@@ -177,3 +177,11 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Run #185 frame review showed the final celebration still read nearly static at phone size. Source review identified the rig-axis mismatch: arm pivots extend along local -Y, so the prior X-axis-only oscillation mostly moved the block arms through depth.
 - Episode 4 now uses a restrained alternating Z-axis shoulder wave for a camera-facing raised-arm silhouette, with reduced X-axis swing, symmetric elbow response, and a small torso counter-sway. This is a targeted animation correction, not a claim of visual acceptance.
 - Regression coverage checks both shoulder Z-axis wave directions and the revised symmetric motion. Fresh render, full-speed playback and human review remain mandatory before approval. DRAFT_ONLY / NOT_PUBLISHED; no merge or release authorized.
+
+ 
+### 2027-01-02 — Worker registry truthfulness and specialist access correction
+- Corrected worker status resolution so any role with a registered dedicated specialist handler is reported `ACTIVE`; the roadmap's initial `PLANNED` label can no longer mask an implemented handler. Roles served only by shared department handlers remain `PARTIAL`; unimplemented roles remain `PLANNED`.
+- Added a regression test covering all 29 role IDs and requiring the `ACTIVE` set to match the actual specialist handler registry exactly. This prevents inflated staffing claims and stale status labels.
+- Exposed the Episode Hero Identity Designer and Rendered Video Reuse Auditor through the same manual specialist-run CLI as the other dedicated specialists.
+- This is a registry/control-plane correction, not completion of all 29 workers. The remaining shared/partial roles still need dedicated execution contracts, independently verifiable outputs, failure recovery and integration evidence. No episode is authorized to proceed to release based on registry status alone.
+- PR remains OPEN / DRAFT / UNMERGED; all assets remain DRAFT_ONLY / NOT_PUBLISHED.
