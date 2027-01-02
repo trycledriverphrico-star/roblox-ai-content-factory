@@ -154,7 +154,9 @@ class Episode4SevenDoorsTests(unittest.TestCase):
 
     def test_episode4_final_mix_keeps_music_audible_through_the_full_outro(self):
         source = Path("factory/departments.py").read_text()
-        self.assertIn('"[2:a]volume=0.28[music];"', source)
+        self.assertIn('"[2:a]volume=0.75[music_raw];"', source)
+        self.assertIn('"[music_raw][voice_key]sidechaincompress=threshold=0.025:ratio=8:attack=20:release=600[music];"', source)
+        self.assertIn('"[1:a]asplit=2[voice][voice_key];"', source)
         self.assertIn('"[voice][music][sfx]amix=inputs=3:duration=longest:normalize=0,"', source)
 
 
