@@ -1,9 +1,11 @@
 import json
 import tempfile
 import unittest
+import wave
+import struct
 from pathlib import Path
 
-from factory.departments import _story_data, run_story, run_script, run_release, run_thumbnail
+from factory.departments import _story_data, run_story, run_script, run_release, run_thumbnail, run_audio
 
 
 class Episode4SevenDoorsTests(unittest.TestCase):
@@ -72,6 +74,22 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         later = dict(self.manifest, episode_number=5)
         with self.assertRaises(ValueError):
             _story_data(later)
+
+    def test_episode4_audio_generates_non_silent_sfx_for_all_seven_beats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            run_story(folder, self.manifest)
+            run_script(folder, self.manifest)
+            outputs = run_audio(folder, self.manifest)
+            sfx_path = folder / "audio" / "jump_and_reveal_sfx.wav"
+            with wave.open(str(sfx_path), "rb") as audio:
+                self.assertEqual(audio.getframerate(), 22050)
+                samples = struct.unpack("<" + "h" * audio.getnframes(), audio.readframes(audio.getnframes()))
+            self.assertGreater(max(abs(sample) for sample in samples), 32,
+                               "Episode 4 SFX must contain audible samples, not a silent placeholder.")
+            audio_manifest = json.loads((folder / "audio" / "audio_manifest.json").read_text())
+            self.assertEqual(len(audio_manifest["cue_times_seconds"]), 7)
+            self.assertIn("audio/jump_and_reveal_sfx.wav", outputs)
 
     def test_godot_renderer_has_separate_episode4_course_and_profile_gate(self):
         source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
