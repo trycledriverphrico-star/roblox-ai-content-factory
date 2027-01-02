@@ -874,3 +874,10 @@ The QA department writes the sampled rendered-frame comparison to `qa/visual_ide
 - CI exposed that the command-center integration fixture does not create all episode-specific hero identity artifacts. The production gate correctly blocked that incomplete hero package; the prior test incorrectly expected it to pass.
 - Updated the test to assert the expected `BLOCKED_HERO_IDENTITY` failure for that deliberately incomplete fixture while still requiring all unrelated specialist outputs to verify. This preserves the fail-closed originality control rather than weakening it to make CI green.
 - Fresh end-to-end render acceptance remains required after the unit suite passes. Human semantic review is still required for hero/world/story originality and motion quality.
+
+
+### Episode 4 portrait cinematography correction — 2027-01-02
+- Reviewed the actual encoded 40-second contact sheet: the hero and RCPH mark were visible, but the seven shots stayed too distant and visually similar for phone-first storytelling.
+- Replaced the Episode 4 camera preset with seven purpose-led portrait shots: wide puzzle establish, close clue inspection, low jump action, opposite front-side gate misdirection, checkpoint tracking, route reveal, and a hero-dominant victory push-in.
+- Tightened field of view and camera distance, added a restrained within-shot lateral arc, and preserved the front-facing chest identity. This is an implemented source correction, not visual acceptance; a fresh render, contact-sheet review, full playback, and motion inspection remain mandatory.
+- Blueprint and Master Plans remain synchronized. All output stays DRAFT_ONLY / NOT_PUBLISHED.

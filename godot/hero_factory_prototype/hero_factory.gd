@@ -818,41 +818,51 @@ func _update_camera(delta: float) -> void:
 	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
 	var seven_doors_world := str(world_profile.get("theme", "")) == "seven_doors"
 	if seven_doors_world:
-		# Front three-quarter portrait framing follows the route's +X travel axis, keeping the hero's face and RCPH chest mark visible while gates remain behind the action.
-		# Keep the camera on the hero's front three-quarter side: the face and
-		# RCPH chest mark stay readable instead of drifting into a rear view.
-		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.18, 0.0)
-		var seven_doors_offset := Vector3(7.0, 4.0, -4.9)
-		# Deliberate shot language per story beat: establish, inspect, leap,
-		# react, recover, accelerate, then celebrate. Avoid one repeated angle.
+		# Phone-first seven-shot coverage: establish the whole gate puzzle, then
+		# move into readable face/chest/action coverage without losing the route.
+		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.24, 0.0)
+		var seven_doors_offset := Vector3(5.8, 3.4, -4.8)
+		var shot_fov := 49.0
 		match scene_number:
 			1:
-				seven_doors_offset = Vector3(7.6, 4.6, -5.8)
+				# Wide opening: establish the seven-door puzzle and the hero together.
+				seven_doors_offset = Vector3(5.8, 3.4, -4.8)
+				shot_fov = 51.0
 			2:
-				seven_doors_offset = Vector3(5.8, 3.1, -4.0)
+				# Close front three-quarter inspection; make the face and clue legible.
+				seven_doors_offset = Vector3(4.2, 2.5, -3.4)
+				shot_fov = 47.0
 			3:
-				seven_doors_offset = Vector3(5.9, 2.7, -3.8)
+				# Low action angle for the airborne jump and landing.
+				seven_doors_offset = Vector3(3.8, 2.2, -3.2)
+				shot_fov = 46.0
 			4:
-				seven_doors_offset = Vector3(7.2, 3.2, -3.5)
+				# Opposite front-side angle for the moving gate misdirection.
+				seven_doors_offset = Vector3(-3.5, 2.8, -4.0)
+				shot_fov = 48.0
 			5:
-				seven_doors_offset = Vector3(5.7, 3.4, -4.2)
+				# Medium tracking shot keeps the checkpoint and hero readable.
+				seven_doors_offset = Vector3(4.8, 2.7, -3.2)
+				shot_fov = 47.0
 			6:
-				seven_doors_offset = Vector3(7.1, 4.1, -5.2)
+				# Slightly wider reveal as the correct route lights up.
+				seven_doors_offset = Vector3(5.2, 3.2, -3.8)
+				shot_fov = 49.0
 			7:
-				seven_doors_offset = Vector3(7.0, 4.0, -4.9)
-		if scene_number == 7:
-			# A gentle final push-in and lateral arc gives the solved route a distinct
-			# cinematic payoff instead of holding one static victory composition.
-			var victory_progress := clampf(progress, 0.0, 1.0)
-			seven_doors_offset = Vector3(
-				7.0 - 0.70 * victory_progress,
-				4.0 + 0.18 * sin(victory_progress * PI),
-				-4.9 + 0.35 * victory_progress
-			)
-			camera.fov = lerpf(56.0, 49.0, victory_progress)
-		else:
-			camera.fov = 56.0
-		var seven_doors_smoothing := 1.0 - exp(-4.4 * maxf(delta, 0.0))
+				# Hero-dominant victory close-up with a gentle push-in and camera arc.
+				var victory_progress := clampf(progress, 0.0, 1.0)
+				seven_doors_offset = Vector3(
+					4.6 - 0.42 * victory_progress,
+					2.6 + 0.14 * sin(victory_progress * PI),
+					-3.4 + 0.20 * victory_progress
+				)
+				shot_fov = lerpf(48.0, 44.0, victory_progress)
+			# A restrained lateral drift makes each scene feel like a moving shot,
+			# not a static camera teleport between seven fixed coordinates.
+			var shot_arc := sin(progress * PI) * 0.18
+			seven_doors_offset.x += shot_arc
+			camera.fov = shot_fov
+		var seven_doors_smoothing := 1.0 - exp(-5.2 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(seven_doors_focus + seven_doors_offset, seven_doors_smoothing)
 		camera.look_at(seven_doors_focus, Vector3.UP)
 		return
