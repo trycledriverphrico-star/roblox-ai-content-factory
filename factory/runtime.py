@@ -72,6 +72,8 @@ def _run_eligible_specialists(folder: Path, manifest: dict[str, Any]) -> list[st
             report_path = folder / outputs[0]
             report = json.loads(report_path.read_text(encoding="utf-8"))
             report_status = report.get("status") or report.get("research_status") or "RECORDED"
+            if worker_id == "research_analyst" and report.get("originality_audit", {}).get("status") == "POTENTIAL_DUPLICATE_REQUIRES_REVISION":
+                raise ValueError("Originality gate blocked: story duplicates an approved episode reference and must be revised.")
             if worker_id == "audio_qa" and report_status in {"FAILED", "BLOCKED_NO_AUDIO"}:
                 raise ValueError(f"Audio QA did not pass: {report_status}")
             runs.append({
@@ -182,6 +184,12 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             latest_manifest = _read_json(manifest_path)
             specialists_completed.extend(_run_eligible_specialists(folder, latest_manifest))
             _write_json(manifest_path, latest_manifest)
+            failed_originality = any(
+                item.get("worker_id") == "research_analyst" and item.get("status") == "FAILED"
+                for item in latest_manifest.get("specialist_runs", []) if isinstance(item, dict)
+            )
+            if failed_originality:
+                raise ValueError("Originality gate failed; downstream production is blocked until the story is revised.")
             output_paths = ",".join(item["path"] for item in verified)
             _append_log(folder, f"PASS {task_id} master_plan={card['master_plan_id']} action_card={card['worker_task_id']} outputs={output_paths}")
             completed.append(task_id)
