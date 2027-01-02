@@ -58,7 +58,7 @@ class SpecialistWorkerTests(unittest.TestCase):
     def test_video_reuse_auditor_accepts_actual_samples_schema(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self.workspace(Path(tmp))
-            report_path = folder / "specialist_reports/visual_identity_comparison.json"
+            report_path = folder / "qa/visual_identity_comparison.json"
             report_path.parent.mkdir(parents=True)
             report_path.write_text(json.dumps({
                 "status": "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
