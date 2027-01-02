@@ -131,7 +131,7 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertIn("right_shoulder.rotation.z -= sin(wave_phase + PI) * 0.46 * wave_blend", source)
         self.assertIn("left_elbow.rotation.x -= maxf(sin(wave_phase), 0.0) * 0.18 * wave_blend", source)
         self.assertIn("right_elbow.rotation.x -= maxf(sin(wave_phase + PI), 0.0) * 0.18 * wave_blend", source)
-        self.assertIn("X alone\\n\\t\\t\\t# mostly swings the block arms through depth and reads as near-static.", source)
+        self.assertIn("Z rotation creates a", source)
         self.assertIn("var action_phase := progress if cue_state == \"victory\" else fposmod(progress * 2.0, 1.0)", source)
         self.assertIn("if not riding_lift and beat_index != 6:", source)
         self.assertIn("const SEVEN_DOORS_HERO_FOOT_CLEARANCE := 0.40", source)
