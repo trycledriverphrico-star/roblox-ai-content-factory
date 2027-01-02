@@ -1908,3 +1908,11 @@ Every episode must create a new, distinct hero character. The same episode hero 
 - The pixel-level visual identity comparator samples five frames and fails closed when approved reference frames are missing or insufficient. A pixel-distinct result remains `PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW`; it does not certify a new hero, story, or world. Do not call it a complete video-reuse worker until the comparator is wired into the release gate with a maintained approved reference set and regression tests.
 - Latest CI run `53281813181` failed before the Episode 4 render because one unit test expected the old specialist roster and omitted the already mandatory `production_baseline_guard`. The stale assertion has been corrected in commit `854227654c57ffd8753976174b54ea1b1567cafa`; a fresh CI run is required to verify the correction.
 - Keep the pull request open and draft. No merge, upload, scheduling or publication is authorized. Human full-playback, listening and visual review remain mandatory.
+
+## 2027-01-02 — Integrated originality evidence gates (draft)
+
+- Added a dedicated Episode Hero Identity specialist. It requires episode-scoped hero profile, instance, world profile and asset manifest evidence; checks episode/profile binding, face/hair/outfit and design fields, RCPH branding evidence, and explicit no-prior-render-reuse flags.
+- Added a Rendered Video Reuse Auditor. It requires the sampled frame-comparison report and blocks when it is absent or does not return the expected pixel-distinct review state.
+- Both specialists are wired into runtime prerequisites and release-package evidence requirements. Missing or failed evidence blocks the pipeline/release package.
+- These are metadata and sampled-pixel gates, not proof of semantic originality. Full prior-episode visual comparison and human review of hero, story, world, choreography, camera and full playback remain mandatory.
+- Outputs remain DRAFT_ONLY / NOT_PUBLISHED. No upload, scheduling, merge or publication is authorized.
