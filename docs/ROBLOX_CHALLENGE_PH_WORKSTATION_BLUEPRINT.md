@@ -680,6 +680,6 @@ Run #141 passed technical checks, but visual inspection of the rendered contact 
 
 ## 2027-01-02 — Episode 4 audio continuity refinement
 - Run #145 completed technical QA and produced the first verified MP4 artifact after the victory-motion fix.
-- Post-render decoded-audio inspection identified a weak music bed during narration gaps and the final victory outro. The music bed is raised from 0.16 to 0.28 before loudness normalization; narration and SFX remain separate source tracks in the mix.
+- Post-render decoded-audio inspection identified a weak music bed during narration gaps and the final victory outro. The music bed is raised from 0.16 to 0.28 before loudness normalization; narration and SFX remain separate source tracks in the mix. The FFmpeg filter graph keeps comments outside the filter string to preserve valid parser syntax.
 - Added a regression assertion for the continuous-bed mix level. Re-render and re-check the complete 40-second AAC mix before considering human playback review complete.
 - This is a draft-only quality correction. Semantic originality, full playback/listening, caption readability, thumbnail and creator approval remain required; no publishing or merge is authorized.
