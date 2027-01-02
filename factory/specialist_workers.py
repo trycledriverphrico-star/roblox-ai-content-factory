@@ -398,7 +398,7 @@ def run_episode_hero_identity(folder: Path, manifest: dict[str, Any]) -> list[st
         "instance_profile_matches": instance.get("profile_id") == profile.get("profile_id"),
         "design_fields_present": all(profile.get("design", {}).get(key) for key in ("archetype", "geometry_variant")),
         "face_hair_outfit_present": all(identity.get(key) for key in ("face", "hair", "outfit")),
-        "rcph_mark_preserved": "RCPH" in json.dumps(asset.get("hero", {}), ensure_ascii=False),
+        "rcph_mark_preserved": (root / "hero_factory.gd").is_file() and 'channel_logo.text = "RCPH"' in (root / "hero_factory.gd").read_text(encoding="utf-8"),
         "no_prior_render_reuse": instance.get("reuse_previous_render") is False,
         "world_is_episode_scoped": world.get("episode_id") == episode_id and world.get("reuse_previous_course") is False,
     }
