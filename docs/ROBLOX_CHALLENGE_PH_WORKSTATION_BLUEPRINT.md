@@ -628,3 +628,10 @@ A review found the creative brief described seven visual beats while the script 
 - The generator now maps all seven Episode 4 beat IDs to distinct original chime frequencies and refuses to write an SFX track when no recognized beats are found.
 - Audio QA now treats zero-RMS WAVs as FAILED, and the render workflow enforces a measured mean level above -60 dB for every required source track.
 - A regression test verifies all seven cue timestamps and non-silent SFX samples. Technical render success still does not replace listening or creator approval.
+
+
+### 2027-01-02 — Episode 4 platform-contact correction
+- Review of the rendered frame sequence showed the hero's shoes visually intersecting/hovering relative to the platform top during route travel.
+- Root cause: the articulated leg and shoe geometry extends approximately 0.36 scene units below the hero rig origin, while the route placed that origin directly at platform-top height.
+- Added an Episode 4-only 0.40-unit foot-clearance offset at initialization and during route movement; other episode themes are unchanged.
+- Added regression assertions for the scoped offset and its application. A fresh Godot render and sampled-frame/full-speed review must confirm grounded contact; this source fix is not visual sign-off. DRAFT_ONLY / NOT_PUBLISHED.
