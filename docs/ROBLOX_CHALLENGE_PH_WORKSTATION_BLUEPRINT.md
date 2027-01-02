@@ -907,3 +907,9 @@ The QA department writes the sampled rendered-frame comparison to `qa/visual_ide
 
 ### Environment pass Godot type-inference correction — 2027-01-02
 - CI caught a Godot 4.8 parser issue in the new side-pillar loop: the loop variable is Variant-typed, so inferred pillar_z had no static type. Declared it explicitly as float and updated the regression assertion. Unit tests had passed; the actual render gate correctly caught the engine-level failure. A fresh Godot render is required before accepting the environment pass.
+
+
+## January 2, 2027 — Episode 4 continuous camera-parallax pass
+- Added a bounded, eased per-shot orbit and subtle vertical parallax to the Seven Doors camera path. The motion is deliberately small so the hero's face and RCPH chest mark remain readable while compositions feel less tripod-static.
+- Added a regression test for the orbit, vertical drift and smoothed hero tracking. This is source-level evidence only; a fresh Godot render and full-speed playback must confirm there is no camera jitter, obstruction or loss of identity framing.
+- Keep pixel-level duplicate screening and semantic originality review separate; neither camera motion nor a passed test certifies story/world originality. Release remains DRAFT_ONLY / NOT_PUBLISHED and creator approval remains mandatory.
