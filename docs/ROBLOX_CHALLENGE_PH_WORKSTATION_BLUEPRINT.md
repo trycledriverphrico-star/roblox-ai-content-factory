@@ -841,3 +841,11 @@ The runtime now treats a confirmed duplicate-story finding from the Research Ana
 - A five-frame perceptual comparator exists and fails closed without at least five approved reference frames. A clean pixel comparison is only a screening result; semantic originality and episode-specific hero identity still require human review. Do not describe the video-reuse role as fully operational until this comparator is integrated into the central release gate and tested end to end.
 - CI run `53281813181` exposed one stale unit-test expectation: it omitted the registered `production_baseline_guard`. The assertion was updated in commit `854227654c57ffd8753976174b54ea1b1567cafa`; rerun CI before claiming the suite passes.
 - Maintain one shared workstation baseline; future episodes inherit it automatically. Only episode-specific story, hero, environment and choreography may vary. All outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+## 2027-01-02 — Integrated originality evidence gates (draft)
+
+- Added a dedicated Episode Hero Identity specialist. It requires episode-scoped hero profile, instance, world profile and asset manifest evidence; checks episode/profile binding, face/hair/outfit and design fields, RCPH branding evidence, and explicit no-prior-render-reuse flags.
+- Added a Rendered Video Reuse Auditor. It requires the sampled frame-comparison report and blocks when it is absent or does not return the expected pixel-distinct review state.
+- Both specialists are wired into runtime prerequisites and release-package evidence requirements. Missing or failed evidence blocks the pipeline/release package.
+- These are metadata and sampled-pixel gates, not proof of semantic originality. Full prior-episode visual comparison and human review of hero, story, world, choreography, camera and full playback remain mandatory.
+- Outputs remain DRAFT_ONLY / NOT_PUBLISHED. No upload, scheduling, merge or publication is authorized.
