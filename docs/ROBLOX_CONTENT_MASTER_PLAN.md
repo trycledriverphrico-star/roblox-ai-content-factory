@@ -192,3 +192,9 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Added tests that require exact coverage of all 29 registry roles, reject unknown roles, and ensure a passed worker result cannot omit output/evidence.
 - Contract definition is deliberately separate from implementation status. This does not promote PARTIAL or PLANNED roles to ACTIVE; a role only becomes ACTIVE after its dedicated handler actually executes and emits verifiable evidence. Integration, fault-recovery and multi-episode creative acceptance testing remain outstanding.
 - PR #18 stays OPEN / DRAFT / UNMERGED. No upload, schedule, merge or public release is authorized.
+
+
+### 2027-01-02 — Integration regression: fail-closed hero identity fixture
+- CI exposed that the command-center integration fixture does not create all episode-specific hero identity artifacts. The production gate correctly blocked that incomplete hero package; the prior test incorrectly expected it to pass.
+- Updated the test to assert the expected `BLOCKED_HERO_IDENTITY` failure for that deliberately incomplete fixture while still requiring all unrelated specialist outputs to verify. This preserves the fail-closed originality control rather than weakening it to make CI green.
+- Fresh end-to-end render acceptance remains required after the unit suite passes. Human semantic review is still required for hero/world/story originality and motion quality.
