@@ -62,7 +62,7 @@ class ArtifactGateTests(unittest.TestCase):
                 "publish_state": "NOT_PUBLISHED", "requires_creator_approval": True,
                 "platforms": platforms}), encoding="utf-8")
             probe_video = Mock(stdout=json.dumps({"streams": [
-                {"codec_type": "video", "codec_name": "h264", "width": 720, "height": 1280},
+                {"codec_type": "video", "codec_name": "h264", "width": 720, "height": 1280, "pix_fmt": "yuv420p", "r_frame_rate": "30/1", "avg_frame_rate": "30/1"},
                 {"codec_type": "audio"}]}))
             probe_audio = Mock(stdout=json.dumps({"streams": [{"duration": "2.0"}]}))
             volume = Mock(stderr="mean_volume: -20.0 dB")
@@ -71,7 +71,7 @@ class ArtifactGateTests(unittest.TestCase):
                      probe_video, Mock(), probe_audio, volume, probe_audio, volume,
                      probe_audio, volume]):
                 result = evaluate_artifact_gate(folder, {
-                    "episode_id": episode, "workstation_contract": {"version": "1.0"}})
+                    "episode_id": episode, "workstation_contract": {"version": "1.0"}, "production_baseline": {"locked": {"render_profile": {"container": "mp4", "video_codec": "h264", "width": 720, "height": 1280, "frame_rate_num": 30, "frame_rate_den": 1, "pixel_format": "yuv420p", "audio_required": True}}}})
             self.assertTrue(result["technical_verified"])
             self.assertFalse(result["verified"])
             self.assertTrue(result["human_review_required"])
