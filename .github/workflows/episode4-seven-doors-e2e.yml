@@ -122,7 +122,7 @@ jobs:
           from pathlib import Path
 
           folders = sorted(Path("episodes").glob("E*_seven_doors_safe_path"))
-          assert folders, "Episode 3 workspace is missing"
+          assert folders, "Episode 4 workspace is missing"
           folder = folders[-1]
           video = folder / "renders/final/ROBLOX_CHALLENGE_PH_FINAL.mp4"
           required = [
@@ -152,10 +152,11 @@ jobs:
                   check=True, capture_output=True, text=True,
               )
               match = re.search(r"mean_volume:\s*(-?inf|-?[0-9.]+) dB", volume.stderr)
-              assert match and match.group(1) != "-inf", f"Silent or unmeasurable audio: {path}"
+              mean_db = float(match.group(1)) if match and match.group(1) != "-inf" else float("-inf")
+              assert mean_db > -60.0, f"Silent or near-silent audio track (mean {mean_db} dB): {path}"
               print(f"PASS audio {path.name}: {duration:.2f}s, {stream.get('codec_name')}, "
                     f"{stream.get('sample_rate')}Hz, {stream.get('channels')}ch, "
-                    f"mean={match.group(1)}dB")
+                    f"mean={mean_db:.1f}dB")
 
           for track in tracks:
               assert track.is_file() and track.stat().st_size > 1000, f"Missing/empty source track: {track}"
