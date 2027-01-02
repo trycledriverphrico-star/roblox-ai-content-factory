@@ -1826,3 +1826,10 @@ Run #141 passed technical checks, but visual inspection of the rendered contact 
 - Post-render decoded-audio inspection identified a weak music bed during narration gaps and the final victory outro. The music bed is raised from 0.16 to 0.28 before loudness normalization; narration and SFX remain separate source tracks in the mix.
 - Added a regression assertion for the continuous-bed mix level. Re-render and re-check the complete 40-second AAC mix before considering human playback review complete.
 - This is a draft-only quality correction. Semantic originality, full playback/listening, caption readability, thumbnail and creator approval remain required; no publishing or merge is authorized.
+
+
+## 2027-01-02 — Episode 4 audio-filter syntax regression correction
+- The first corrected-audio workflow attempt exposed a duplicate, incomplete `filter_graph = (` assignment left above the valid filter graph. Python compilation failed before rendering; no new video was produced by that attempt.
+- Removed the duplicate assignment and kept the explanatory comment outside the FFmpeg filter string. The intended mix remains voice 1.0, music 0.28, SFX 0.42, followed by loudness normalization and limiting.
+- Re-run the complete unit suite and full draft render on the corrected commit. Do not treat the earlier failed attempt as evidence of render quality; inspect the new artifact and verify audio continuity across the full outro.
+- Release remains DRAFT_ONLY / NOT_PUBLISHED; human playback/listening, caption readability, semantic originality, branding and creator approval remain required.
