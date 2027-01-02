@@ -37,7 +37,7 @@ class SpecialistWorkerTests(unittest.TestCase):
 
     def test_all_five_specialists_have_dedicated_handlers(self):
         self.assertEqual(set(SPECIALIST_HANDLERS), {
-            "executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa"
+            "executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa", "production_baseline_guard"
         })
 
     def test_executive_producer_writes_originality_and_quality_bar(self):
