@@ -723,3 +723,10 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Run #168 produced a real-frame 16:9 thumbnail, but inspection found its long headline exceeded the text panel and was clipped.
 - Updated the thumbnail composer to wrap long headlines and reduce font size within a fixed safe width; added a long-headline regression test.
 - The current manually corrected thumbnail is a draft artifact only. The source fix requires its own CI run and a newly generated thumbnail before it can be called pipeline-verified. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Episode 4 post-timeline foot-contact correction
+- Source audit found the post-script victory hold reset the hero root to the raw final route point, bypassing the Seven Doors shoe-sole clearance used during the active timeline. This could make the feet sink into the finish platform after the last scene ended.
+- The post-timeline victory hold now applies the same episode-scoped foot-clearance helper. Other world themes remain unchanged because their helper value is zero.
+- Added a regression assertion for the final hold and the theme-scoped clearance. A fresh full unit run and Godot draft render are required; this source correction is not yet render-verified.
+- Preserve DRAFT_ONLY / NOT_PUBLISHED; creator playback review remains required. No merge, upload, scheduling or publication is authorized.
