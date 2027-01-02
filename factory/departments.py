@@ -95,7 +95,7 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
                 {"id": "final_sequence", "purpose": "Apply the pattern across the last gates", "visual": "The final three symbols illuminate in sequence and a cyan path traces toward the finish arch.", "action": "The hero accelerates for two distinct steps, performs a clear take-off and landing, turns through the final open gate, and decelerates naturally.", "activity": "sequence_platforming", "motion_state": "run"},
                 {"id": "victory_reveal", "purpose": "Reveal the completed safe path", "visual": "All seven symbols connect into the solved pattern; the finish arch opens with restrained cyan-purple light and a clean hero silhouette.", "action": "The hero reaches the finish deck, plants both feet, looks back at the completed route, raises both arms and gives a joyful thumbs-up.", "activity": "solve_and_celebrate", "motion_state": "dance"},
             ],
-            "activity_variety": {"required_distinct_activities": 4, "jumping_is_optional_not_default": False},
+            "activity_variety": {"required_distinct_activities": 7, "jumping_is_optional_not_default": False},
         }
     if sky_fortress:
         return {
