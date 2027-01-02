@@ -824,3 +824,13 @@ The runtime now treats a confirmed duplicate-story finding from the Research Ana
 - Worker registry includes `episode_hero_identity_designer` and `video_reuse_auditor` as PLANNED, not ACTIVE. The current Hero Builder is still PARTIAL. These roles must not be represented as operational until dedicated handlers, runtime gates, evidence artifacts and tests are implemented.
 - Exact SHA-256 video matching can block byte-identical reuse; re-encoded/cropped/edited copies require decoded-frame perceptual similarity checks plus human review. Hero uniqueness likewise needs character-sheet/model/texture comparisons and visual review.
 - Release remains DRAFT_ONLY / NOT_PUBLISHED until separate creator approval.
+
+
+### Episode-by-episode identity and originality contract — 2027-01-02
+
+- Every episode MUST introduce a newly designed hero with a distinct face, silhouette, outfit details and episode identity. The hero must remain consistent across that episode's shots, but must not be reused across episodes.
+- The clothing chest mark remains exactly `RCPH`; channel palette, title treatment and quality baseline remain fixed.
+- Shared rig tooling, renderer code and generic animation mechanics may be reused only as technical infrastructure. Do not reuse prior episode hero models, finished videos, or repackage/re-encode an old video as a new upload.
+- Story metadata similarity and exact-file hashes are limited signals. They do not prove visual/semantic originality. Frame-level comparison and human review of full playback remain mandatory.
+- Dedicated `episode_hero_identity_designer` and `video_reuse_auditor` remain PLANNED until actual generation/comparison, runtime blocking gates, evidence artifacts and tests are implemented. Do not mark them ACTIVE based on registry entries alone.
+- All work remains DRAFT_ONLY / NOT_PUBLISHED; creator approval is required before any release.
