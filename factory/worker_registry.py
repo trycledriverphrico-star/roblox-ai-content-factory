@@ -53,8 +53,12 @@ def get_worker_registry(
     specialists = set(specialist_handlers)
     registry = []
     for role_id, name, task_id, baseline in WORKER_ROLES:
-        if baseline == "PLANNED":
-            status = "ACTIVE" if role_id in specialists else "PLANNED"
+        if role_id in specialists:
+            # A dedicated handler is the only route to ACTIVE. A role's initial
+            # roadmap label must never hide a handler that is actually registered.
+            status = "ACTIVE"
+        elif baseline == "PLANNED":
+            status = "PLANNED"
         else:
             status = "PARTIAL" if task_id in handlers else "PLANNED"
         registry.append({
