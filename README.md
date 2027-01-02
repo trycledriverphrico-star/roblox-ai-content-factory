@@ -313,3 +313,7 @@ Episode 4 thumbnail QA improvement: the Seven Doors raster and editable SVG thum
 
 ### Episode 4 thumbnail regression-test correction
 The first CI run after adding the RCPH-branded thumbnail check exposed a test-fixture lifetime error: the temporary workspace was deleted before the PNG existence/size assertions ran. The thumbnail generator itself completed its SVG/PNG writes; the test now validates both files while the temporary workspace is still alive. No QA gate was weakened. Rerun the complete suite and Episode 4 render before treating the thumbnail change as verified. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 portrait composition correction — January 2, 2027
+Human review of the generated 9:16 contact sheet found gate frames and panels overlapping the RCPH hero in several shots. The Seven Doors course now places gate frames farther behind the route and uses a dedicated portrait follow-camera with more breathing room and stable hero-first framing. Regression assertions guard gate depth and the Episode 4 camera branch. This is a corrective source change only: a fresh render and frame-by-frame review must confirm clear head-to-shoes visibility, readable RCPH identity and unobstructed action. DRAFT_ONLY / NOT_PUBLISHED.

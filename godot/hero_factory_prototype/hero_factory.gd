@@ -730,6 +730,16 @@ func _update_camera(delta: float) -> void:
 	var scene_start := float(scene.get("start_seconds", 0.0))
 	var scene_end := maxf(float(scene.get("end_seconds", scene_start + 1.0)), scene_start + 0.001)
 	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
+	var seven_doors_world := str(world_profile.get("theme", "")) == "seven_doors"
+	if seven_doors_world:
+		# Hero-first portrait framing; gate geometry stays deeper in the background.
+		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.05, 0.0)
+		var seven_doors_offset := Vector3(3.8, 3.25, -8.4)
+		camera.fov = 52.0
+		var seven_doors_smoothing := 1.0 - exp(-4.4 * maxf(delta, 0.0))
+		camera.global_position = camera.global_position.lerp(seven_doors_focus + seven_doors_offset, seven_doors_smoothing)
+		camera.look_at(seven_doors_focus, Vector3.UP)
+		return
 	var sky_world := str(world_profile.get("theme", "")) == "sky_fortress"
 	if sky_world:
 		# Keep the hero in frame while biasing each shot toward its active story prop.
@@ -1301,7 +1311,7 @@ func _build_seven_doors_course() -> void:
 		var point: Vector3 = route[index]
 		var door_root := Node3D.new()
 		door_root.name = "SevenDoorGate_%02d" % (index + 1)
-		door_root.position = point + Vector3(0.0, 0.0, 1.48)
+		door_root.position = point + Vector3(0.0, 0.0, 2.8)
 		add_child(door_root)
 		var frame_mat: Material = cyan if index % 2 == 0 else violet
 		_box(door_root, "DoorLeftPost", Vector3(0.18, 2.45, 0.22), Vector3(-0.92, 1.20, 0.0), frame_mat)
