@@ -22,6 +22,7 @@ from typing import Any, Callable
 
 from .preflight import validate_task_graph, preflight_manifest
 from .worker_contract import WORKSTATION_CONTRACT_VERSION
+from .production_baseline import run_production_baseline_guard
 
 
 def _write(folder: Path, name: str, payload: dict[str, Any]) -> list[str]:
@@ -380,10 +381,55 @@ def run_audio_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
     })
 
 
+def run_episode_hero_identity(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Fail closed on missing or recycled episode hero identity evidence."""
+    root = folder / "assets" / "godot_project"
+    required = {"profile": root / "episode_hero_profile.json", "instance": root / "hero_instance.json",
+                "world": root / "episode_world_profile.json", "asset_manifest": folder / "assets" / "asset_manifest.json"}
+    missing = [name for name, path in required.items() if not path.is_file()]
+    if missing:
+        return _write(folder, "episode_hero_identity.json", {"episode_id": manifest.get("episode_id"), "status": "BLOCKED_IDENTITY_EVIDENCE_MISSING", "missing": missing, "human_review_required": True, "release_state": "DRAFT_ONLY"})
+    profile, instance, world, asset = [json.loads(required[key].read_text(encoding="utf-8")) for key in ("profile", "instance", "world", "asset_manifest")]
+    episode_id = str(manifest.get("episode_id") or "")
+    identity = profile.get("identity", {})
+    checks = {
+        "episode_scoped_profile": str(profile.get("profile_id", "")).startswith("episode_hero_"),
+        "episode_instance_matches": instance.get("episode_id") == episode_id,
+        "instance_profile_matches": instance.get("profile_id") == profile.get("profile_id"),
+        "design_fields_present": (
+            bool(profile.get("design", {}).get("archetype"))
+            and "geometry_variant" in profile.get("design", {})
+            and profile.get("design", {}).get("geometry_variant") is not None
+        ),
+        "face_hair_outfit_present": all(identity.get(key) for key in ("face", "hair", "outfit")),
+        "rcph_mark_preserved": (root / "hero_factory.gd").is_file() and 'channel_logo.text = "RCPH"' in (root / "hero_factory.gd").read_text(encoding="utf-8"),
+        "no_prior_render_reuse": instance.get("reuse_previous_render") is False,
+        "world_is_episode_scoped": world.get("episode_id") == episode_id and world.get("reuse_previous_course") is False,
+    }
+    passed = all(checks.values())
+    return _write(folder, "episode_hero_identity.json", {"episode_id": episode_id, "status": "METADATA_CHECKS_PASSED_REQUIRES_VISUAL_ORIGINALITY_REVIEW" if passed else "BLOCKED_HERO_IDENTITY", "checks": checks, "profile_id": profile.get("profile_id"), "instance_id": instance.get("instance_id"), "human_review_required": True, "limitation": "Metadata cannot prove visual distinctness; compare the rendered hero against approved prior episodes and review the full video.", "release_state": "DRAFT_ONLY"})
+
+def run_video_reuse_auditor(folder: Path, manifest: dict[str, Any]) -> list[str]:
+    """Require rendered-frame comparison while retaining semantic human review."""
+    source = folder / "qa" / "visual_identity_comparison.json"
+    if not source.is_file():
+        report = {"episode_id": manifest.get("episode_id"), "status": "BLOCKED_RENDER_COMPARISON_MISSING", "human_review_required": True, "release_state": "DRAFT_ONLY"}
+    else:
+        comparison = json.loads(source.read_text(encoding="utf-8"))
+        status = str(comparison.get("status", ""))
+        evidence = comparison.get("samples", comparison.get("comparisons", comparison.get("frame_comparisons", [])))
+        passed = status == "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW" and isinstance(evidence, list) and bool(evidence)
+        report = {"episode_id": manifest.get("episode_id"), "status": "PIXEL_COMPARISON_PASSED_REQUIRES_SEMANTIC_REVIEW" if passed else "BLOCKED_VIDEO_REUSE_REVIEW", "pixel_comparison_status": status, "comparison_evidence_count": len(evidence) if isinstance(evidence, list) else 0, "human_review_required": True, "limitation": "Sampled pixel hashes do not establish semantic originality of hero, story, world, choreography or camera. Full playback and prior-episode comparison remain mandatory.", "release_state": "DRAFT_ONLY"}
+    return _write(folder, "video_reuse_audit.json", report)
+
+
 SPECIALIST_HANDLERS: dict[str, Callable[[Path, dict[str, Any]], list[str]]] = {
     "executive_producer": run_executive_producer,
     "research_analyst": run_research_analyst,
     "code_preflight": run_code_preflight,
     "safe_patcher": run_safe_patcher,
     "audio_qa": run_audio_qa,
+    "production_baseline_guard": run_production_baseline_guard,
+    "episode_hero_identity_designer": run_episode_hero_identity,
+    "video_reuse_auditor": run_video_reuse_auditor,
 }

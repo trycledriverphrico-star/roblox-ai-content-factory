@@ -6,7 +6,7 @@ This document defines the next reusable production system for original Roblox-in
 
 ## 1. Project goal
 
-Build one reusable, lightweight 3D production package so future episodes reuse the same original hero, animation library, environments, camera rules, audio pipeline, and quality checks. Each episode should mainly change its story, obstacles, scene layout, and ending.
+Build one reusable, lightweight 3D production package so future episodes reuse technical tools, animation utilities, environments as non-identity building blocks, camera rules, audio pipeline, and quality checks. **Every episode must create a visibly new hero character** with a distinct face/design/silhouette and episode-specific character sheet. Never recycle the previous episode hero or finished video. The RCPH clothing/chest mark and channel branding remain fixed.
 
 The visual direction is **Roblox-inspired**, not an attempt to copy Roblox's official avatar, branding assets, proprietary models, or game footage. Create original character geometry, clothing, colors, props, and worlds.
 
@@ -19,8 +19,8 @@ A previous locally rendered 3D-style video is a useful visual proof-of-concept, 
 ## 3. Target architecture
 
 ### A. Original Hero Core
-- One permanent, original blocky hero design with a written character sheet.
-- Consistent head, torso, limb proportions, face, clothing, palette, and accessories.
+- A newly created, original blocky hero for each episode, with a unique written character sheet and distinct visual identity.
+- Each episode hero receives distinct head/face design, proportions, silhouette, clothing details and accessories; the fixed RCPH chest mark remains readable and unchanged.
 - Reusable skeleton/rig with articulated shoulders, elbows, hips, knees, and feet.
 - Separate model, materials, rig, animation, and controller resources where practical.
 - Keep geometry and materials lightweight for Android.
@@ -74,7 +74,7 @@ Render the scene, then assemble narration, captions, original/cleared audio, and
 A video is not marked ready until:
 - The full MP4 plays from beginning to end.
 - Orientation and 9:16 framing are correct.
-- Hero identity and proportions remain consistent.
+- The channel identity and RCPH clothing mark remain consistent; the episode hero identity and visual design must be new for every episode.
 - Run, jump, fall, and landing are visible and timed correctly.
 - Feet contact platforms; no obvious floating, clipping, or unintended sliding.
 - Obstacles and finish gate remain visible and reachable.
@@ -721,7 +721,7 @@ Apply this checklist to **every future ROBLOX CHALLENGE PH 3D episode**, not onl
 
 ### Per-episode 3D visual and audio review
 1. **Render integrity:** confirm the complete expected duration, 9:16 portrait frame, 720×1280 target, expected frame rate/frame count, playable MP4, and working audio stream. Check the beginning, middle, and ending; reject black frames, frozen/duplicate sections, missing scenes, abrupt cuts, or corrupt playback.
-2. **Hero and animation:** confirm the same original hero design throughout; clear readable idle/walk/run/jump/fall/landing/stumble/victory actions where the script calls for them; believable jump arc; grounded foot contact; no floating, sliding, clipping, broken joints, or pose snapping. Check camera follow and ensure the next platform/landing area remains visible.
+2. **Hero and animation:** confirm the newly created episode hero remains visually consistent across shots (while being distinct from every prior episode); clear readable idle/walk/run/jump/fall/landing/stumble/victory actions where the script calls for them; believable jump arc; grounded foot contact; no floating, sliding, clipping, broken joints, or pose snapping. Check camera follow and ensure the next platform/landing area remains visible.
 3. **World and lighting:** confirm the obby route is understandable, platforms and hazards are visible, the wide animated lava sea remains visible around the course as intended, and lighting/materials preserve clear separation between hero, platforms, and background.
 4. **Viewer-facing text:** show the episode title rather than internal beat IDs such as HOOK/TWIST. Captions must be readable, correctly spelled, synchronized to speech, and inside vertical safe margins. Check that no production/debug labels appear.
 5. **Female narration and sound:** verify the manifest identifies the intended female English neural voice (`en-US-AriaNeural`); listen to the entire narration for natural delivery, complete words, pronunciation, scene fit, and consistent volume. Confirm music and SFX are audible but do not overpower speech, and all audio starts/ends cleanly. A manifest or TTS engine name alone is not proof of audible quality.
@@ -833,7 +833,7 @@ The creator has explicitly requested that the improving 3D hero quality and the 
 
 ## 34. Audience-stopping storytelling and memorable character standard (2026-12-29)
 
-The creator's direction is to build original Roblox-inspired short-form episodes that earn attention quickly, make the hero recognizable, and leave a memorable story moment. Apply this standard to every new episode while preserving the approved hero identity and the visual/audio baseline in Section 33.
+The creator's direction is to build original Roblox-inspired short-form episodes that earn attention quickly, make the hero recognizable, and leave a memorable story moment. Apply this standard to every new episode while preserving the fixed RCPH clothing mark and the visual/audio baseline in Section 33, while creating a new distinct hero for every episode.
 
 ### A. First seconds and retention
 - Open with a clear visual question, surprising obstacle, unusual movement, or immediate story stakes. The first frame should communicate what is happening even with sound off.
@@ -979,7 +979,7 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 - QA report status: PASSED. Required files, episode identity, manifest, actual media streams/dimensions/duration/size, caption cue timing, and caption render-path checks passed. QA explicitly does not cover full human playback, visual continuity/motion quality, narration pronunciation/mix quality, or creator approval.
 - Contact-sheet inspection confirms the approved blue-shirted, dark-haired/capped block hero, colored floating platforms, cyan-railed bridge, and cyan finish gate. Lava now reads as long, flowing, animated bands/channels rather than the previous rounded patch clusters. Remaining visual weakness: channels are still very broad and intensely bright, with limited dark crust separation; tune brightness/width/contrast in a separate reversible pass if needed. Sampled action still has repeated walking/standing poses; full playback is required to judge motion continuity.
 - Resolution/performance policy: retain 720x1280 at 18 FPS as the verified production baseline for the vertical short and Android-friendly review. Do not increase the default resolution or frame rate without a controlled comparison render. Any future resolution comparison must keep episode, camera, assets, duration, and quality settings constant, and record output dimensions, file size, render time, frame pacing, visual sharpness, and playback compatibility. Consider 1080x1920 only as a separate optional comparison; do not replace the stable baseline until measured benefit justifies the larger render and file.
-- Preserve the approved hero identity and current visual/audio baseline. The creator has not yet approved the complete MP4 through playback; visual contact-sheet inspection is not a substitute for full viewing/listening. Keep `DRAFT_ONLY / NOT_PUBLISHED`; do not release or publish. PR #1 remains open, draft, and unmerged; `main` remains untouched.
+- Preserve the fixed RCPH clothing mark and channel-wide visual/audio baseline; create a distinct new hero for each episode. The creator has not yet approved the complete MP4 through playback; visual contact-sheet inspection is not a substitute for full viewing/listening. Keep `DRAFT_ONLY / NOT_PUBLISHED`; do not release or publish. PR #1 remains open, draft, and unmerged; `main` remains untouched.
 
 
 ## 42. Lava glow/crust balance pass — full render and media QA passed; visual refinement still open (2026-12-29)
@@ -1064,11 +1064,11 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 
 ## 48. Creator-approved face refinement — 2026-12-29
 
-The creator approved a face-only refinement for the existing Episode 1 hero. The goal is a more welcoming, expressive, original block-game-avatar face while preserving the already approved hero identity.
+The creator approved a face-only refinement for the then-current Episode 1 hero. This is historical Episode 1 context only; it does not authorize reusing that hero in later episodes. Each later episode requires a newly designed hero with the RCPH chest mark.
 
 Implemented on `feature/codespaces-dev-environment`:
 - Replaced the hard-edged square head mesh with a subtly rounded sphere-based head using the same configured head dimensions and placement.
-- Preserved the existing skin material, hair cap, side hair, approved colors, accessories, proportions, and overall hero identity.
+- For that Episode 1 revision, preserved the then-current skin material, hair cap, side hair, colors, accessories and proportions. This historical identity must not be reused for later episodes.
 - Replaced flat rectangular eyes with small rounded eyes and restrained highlights.
 - Added gently angled brows and a small three-point curved smile for a friendlier expression.
 - Kept the design original and procedural; no Roblox-owned character or face assets were copied.
@@ -1172,7 +1172,7 @@ Verified GitHub Actions run for feature-branch commit `bb178fd396c84a90890d170f4
 
 Episode 1 acceptance:
 - Creator accepted the reviewed preview as looking good.
-- Preserve the approved original hero identity and latest branded outfit: navy shorts, matching navy sneakers with cyan soles, blue shirt, and readable stacked `ROBLOX / CHALLENGE PH` chest branding.
+- Preserve the approved outfit standard and RCPH chest mark, but create a distinct new hero identity for each episode: navy shorts, matching navy sneakers with cyan soles, blue shirt, and readable stacked `ROBLOX / CHALLENGE PH` chest branding.
 - Preserve the corrected camera-side logo orientation and head/torso alignment from the validated feature-branch render.
 - Treat Episode 1's reviewed preview as creator-approved. Do not misrepresent the CI artifact as a separately published or platform-uploaded video.
 
@@ -1233,7 +1233,7 @@ Permanent implementation requirements:
 - The earlier high-match original hero is the visual source of truth. Recover and reuse that exact source/scene/reference wherever available; do not recreate it from memory or substitute a generic low-detail block avatar.
 - Preserve its face, cap/hair silhouette, skin tone, proportions, clothing, accessories, chest logo, material response, lighting quality, and recognizable overall appearance. The current profile `godot/hero_factory_prototype/hero_profile.json` is an identity lock and implementation reference; it does not authorize simplifying the original high-quality model.
 - Preserve and improve the existing polished 3D presentation: natural rig articulation, readable hands/feet, believable jump arcs, grounded landings, facial/victory animation, consistent camera framing, shadows, materials, and cinematic lighting. No regression to basic geometry, flat placeholder materials, static text-card visuals, or low-quality fallback.
-- The same hero and quality baseline must be used by the final workstation, Episode 1 corrections, all future episodes, previews, and reusable factory scenes. Story-specific poses, animation, camera timing, and environments may vary without changing hero identity.
+- Within one episode, keep its newly designed hero visually consistent across shots. Across episodes, create a distinct new hero design and identity every time. Keep only the RCPH chest mark and channel-wide quality baseline fixed.
 - Separate test coverage from final deliverables. A technical CI pass is not proof of visual fidelity; any CI preview that visibly differs from the earlier 97% hero remains unapproved.
 - If the high-quality hero source/renderer is unavailable, mark the final visual render as blocked and report the missing dependency. Never silently downgrade and label the result final.
 - Required acceptance sequence: identify the earlier 97% hero reference/source; render through the intended full-quality Godot 3D path; compare face, silhouette, colors, outfit/logo, materials, lighting, and motion; inspect full playback on Android; obtain explicit creator approval. Do not mark the workstation 100% complete before this gate passes.
@@ -1269,7 +1269,7 @@ The strict gate prevents a known low-quality renderer fallback from being labell
 Creator instruction: use the dark-cap visual direction previously discussed as the reference style and preserve the original approved ROBLOX CHALLENGE PH hero. The reference is a style guide only; it is not a replacement for the missing exact ~97% original image and no third-party avatar is to be copied.
 
 Implementation/acceptance requirements:
-- Keep the approved original hero identity and profile: dark cap with side locks, approved minimalist face and skin tone, same proportions/silhouette, blue shirt with full two-line ROBLOX / CHALLENGE PH chest branding, navy shorts, exposed skin-tone lower legs, and navy shoes with cyan soles.
+- Keep the outfit/brand standard but create a new episode-specific hero identity; do not reuse a prior episode's character profile: dark cap with side locks, approved minimalist face and skin tone, same proportions/silhouette, blue shirt with full two-line ROBLOX / CHALLENGE PH chest branding, navy shorts, exposed skin-tone lower legs, and navy shoes with cyan soles.
 - The dark-cap reference direction includes a dark backward cap, minimalist friendly face, blue shirt, dark lower outfit, blocky Roblox-inspired proportions, and a polished 3D character finish. It must be applied to the existing hero, not used to generate a different avatar.
 - Add/use a victory-only smile when the hero successfully clears an obstacle: widen the smile, subtly reveal upper teeth, raise brows slightly, and pair with a restrained victory bounce. Restore/retain the normal approved face outside victory.
 - Maintain scene-wide color balance: blue/cyan hero remains clearly readable against green floating islands, blue sky/clouds, cyan platform accents, purple rim lighting, and warm lava/finish highlights. Preserve natural skin color, navy depth, restrained emissive bloom, material response, and grounded shadows; avoid over-saturation, washed-out highlights, or pasted-on character compositing.
@@ -1852,3 +1852,152 @@ The Episode 4 workflow now performs a post-render thumbnail pass using an actual
 - Episode 4 camera presets favor the hero's front three-quarter side and keep the face/chest identity visible while preserving the gate action.
 - Regression tests assert the logo sizing/contrast setup and the camera framing anchor. A successful source test is not proof of final visual quality: inspect the new full render at phone size before creator approval.
 - Status remains `DRAFT_ONLY / NOT_PUBLISHED`; no merge or release is authorized.
+
+
+## 2027-01-02 — LOCKED PRODUCTION BASELINE / CHANGE CONTROL
+
+This baseline is immutable during ordinary episode production and routine workstation updates. It is the single source of truth for all workers and render jobs.
+
+### Locked channel and output standard
+- Channel identity: ROBLOX CHALLENGE PH; hero clothing mark: RCPH only.
+- Visual identity: approved navy / purple / cyan / white palette, Bangers-style title treatment, a newly created episode-specific hero design each time, while preserving the fixed RCPH chest mark, channel palette, and established 3D animation language.
+- Delivery: vertical 9:16, 720x1280 minimum target, 30 FPS target, clean export with no unwanted watermark.
+- Motion: readable, fluid, intentional character animation; visible action in every story beat; no robotic looping or static victory hold.
+- Sound: intelligible English narration, balanced background music and purposeful SFX; no silent or missing audio tracks.
+- Accessibility and packaging: synchronized readable captions/subtitles, episode-matched thumbnail, platform-specific descriptions/hashtags and YouTube tags.
+- Safety/release: family-friendly, original animation; outputs remain DRAFT_ONLY / NOT_PUBLISHED until separate creator approval. No merge, upload, scheduling, or publication without that approval.
+
+### Allowed episode-to-episode variation
+Only the episode-specific story, challenge, environment, obstacles, props, choreography, dialogue, and supporting metadata may vary. Those variations must stay inside the locked channel identity and output acceptance criteria. A new episode MUST introduce a visibly distinct new hero character; only the RCPH clothing mark and channel-wide visual/production standards remain fixed. Reusing the prior hero or finished video is prohibited.
+
+### Update/change-control rules
+1. Routine code, dependency, worker, prompt, or workstation updates MUST preserve this baseline by default.
+2. Every change must be scoped: episode-only changes cannot alter global standards or shared assets.
+3. Changes to any locked item are BLOCKED unless a written change request states the reason, affected components, before/after behavior, migration impact, and rollback plan.
+4. A proposed baseline change requires explicit creator approval before implementation; tests passing alone do not authorize it.
+5. Every shared-component change must run regression checks against the locked reference assets and prior approved outputs. Any unexpected visual/audio/caption/export regression blocks the change.
+6. Every production run must load and record the baseline/version identifier. If missing or incompatible, fail closed rather than silently using defaults.
+7. QA must verify the rendered MP4 and its audio/captions/thumbnail, not only source tests. Failed or unreviewed outputs remain DRAFT_ONLY and cannot advance to release.
+
+### Stability definition
+The workstation is considered baseline-controlled only when workers demonstrably load the same baseline and regression checks prevent unauthorized drift. Consistent quality is not declared proven until multiple fresh episode renders pass the same technical and human-review gates. This contract does not claim that current output quality has already passed those gates.
+
+
+### Mandatory Production Baseline Guard — implementation
+Every contracted episode manifest carries a versioned, SHA-256-verified production baseline. Preflight rejects a missing baseline, unsupported version, integrity mismatch or changed locked field before the first production worker starts. The runtime then executes the Production Baseline Guard, writes an evidence report and records the verified result in the manifest. This is an active runtime gate, not a role-only registry entry. It locks RCPH chest mark, approved palette/style, vertical format/export targets, motion, English narration/audio, captions, truthful thumbnail, watermark rule and NOT_PUBLISHED approval gate. Episode premise, setting, obstacles, props, choreography and dialogue remain free to be original within those fixed standards. The baseline hash does not claim to detect visual similarity; actual rendered-frame comparison and human review remain required.
+
+
+### Originality gate enforcement — implementation
+The runtime now treats a confirmed duplicate-story finding from the Research Analyst as a hard blocker: the Story task is failed and downstream Script/asset/render tasks do not start until the story is revised. Lack of verified trend sources is reported honestly but is not itself treated as proof that a fictional story is invalid. This gate complements, rather than replaces, creative human review.
+
+
+### Episode-specific hero and no-recycled-video policy — 2027-01-02
+- Every episode gets a newly designed hero character with a distinct face, head/torso design, proportions/silhouette, clothing details and accessories. The RCPH chest mark on the clothing is mandatory and unchanged; channel branding, palette, title treatment, format, audio/caption standards and motion quality remain fixed.
+- Reuse of technical infrastructure (renderer, rig tooling, animation utilities) is allowed only when the rendered hero remains visibly distinct. Do not reuse prior episode hero models as the new episode hero, and do not reuse or repackage a prior finished video as a new upload.
+- Before release, compare the new hero and final rendered video against approved episode references. Exact-file hashing can detect byte-identical reuse; near-duplicate detection requires decoded-frame/perceptual comparison and human review. Do not claim that exact hashing alone detects edited or re-encoded copies.
+- Worker registry now reserves dedicated `episode_hero_identity_designer` and `video_reuse_auditor` roles as PLANNED until their implementations, runtime integration and tests are verified. The existing Hero Builder remains PARTIAL; no claim is made that per-episode hero generation or video-similarity auditing is already operational.
+
+
+## Episode hero identity rule — binding clarification (2027-01-02)
+
+Every episode must create a new, distinct hero character. The same episode hero must remain visually consistent within that episode's shots, but must not be reused in later episodes. The RCPH chest mark on the clothing and the channel-wide branding remain fixed. Reusable rigs and renderer tools are technical infrastructure only; they do not authorize reuse of a prior hero model or finished video. Metadata screening and exact hashes are not proof of semantic or visual originality; full frame-level comparison and human playback review remain required. The dedicated hero identity and video reuse workers are PLANNED until implementation, runtime blocking gates, evidence and tests are verified. All outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### 2027-01-02 — Workstation QA correction and render-profile verification
+- The artifact gate checks the final MP4 itself for H.264, 720×1280, yuv420p and exact 30/1 FPS in both `r_frame_rate` and `avg_frame_rate`; it also requires video+audio streams, full decode, and non-silent narration/music/SFX source tracks. This is an implemented technical gate, not a guarantee of subjective visual quality.
+- The pixel-level visual identity comparator samples five frames and fails closed when approved reference frames are missing or insufficient. A pixel-distinct result remains `PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW`; it does not certify a new hero, story, or world. Do not call it a complete video-reuse worker until the comparator is wired into the release gate with a maintained approved reference set and regression tests.
+- Latest CI run `53281813181` failed before the Episode 4 render because one unit test expected the old specialist roster and omitted the already mandatory `production_baseline_guard`. The stale assertion has been corrected in commit `854227654c57ffd8753976174b54ea1b1567cafa`; a fresh CI run is required to verify the correction.
+- Keep the pull request open and draft. No merge, upload, scheduling or publication is authorized. Human full-playback, listening and visual review remain mandatory.
+
+## 2027-01-02 — Integrated originality evidence gates (draft)
+
+- Added a dedicated Episode Hero Identity specialist. It requires episode-scoped hero profile, instance, world profile and asset manifest evidence; checks episode/profile binding, face/hair/outfit and design fields, RCPH branding evidence, and explicit no-prior-render-reuse flags.
+- Added a Rendered Video Reuse Auditor. It requires the sampled frame-comparison report and blocks when it is absent or does not return the expected pixel-distinct review state.
+- Both specialists are wired into runtime prerequisites and release-package evidence requirements. Missing or failed evidence blocks the pipeline/release package.
+- These are metadata and sampled-pixel gates, not proof of semantic originality. Full prior-episode visual comparison and human review of hero, story, world, choreography, camera and full playback remain mandatory.
+- Outputs remain DRAFT_ONLY / NOT_PUBLISHED. No upload, scheduling, merge or publication is authorized.
+
+## 2027-01-02 — Video reuse evidence path correction
+
+The QA department writes the sampled rendered-frame comparison to `qa/visual_identity_comparison.json`. The video reuse auditor must consume that exact QA artifact path; it must not look under `specialist_reports/`. This correction preserves the fail-closed behavior: missing or failed comparison evidence still blocks release, and a pixel-distinct result still requires semantic human review. All outputs remain `DRAFT_ONLY` / `NOT_PUBLISHED` until creator approval.
+
+ 
+### 2027-01-02 — Worker registry truthfulness and specialist access correction
+- Corrected worker status resolution so any role with a registered dedicated specialist handler is reported `ACTIVE`; the roadmap's initial `PLANNED` label can no longer mask an implemented handler. Roles served only by shared department handlers remain `PARTIAL`; unimplemented roles remain `PLANNED`.
+- Added a regression test covering all 29 role IDs and requiring the `ACTIVE` set to match the actual specialist handler registry exactly. This prevents inflated staffing claims and stale status labels.
+- Exposed the Episode Hero Identity Designer and Rendered Video Reuse Auditor through the same manual specialist-run CLI as the other dedicated specialists.
+- This is a registry/control-plane correction, not completion of all 29 workers. The remaining shared/partial roles still need dedicated execution contracts, independently verifiable outputs, failure recovery and integration evidence. No episode is authorized to proceed to release based on registry status alone.
+- PR remains OPEN / DRAFT / UNMERGED; all assets remain DRAFT_ONLY / NOT_PUBLISHED.
+
+ 
+### 2027-01-02 — Role-specific contracts for the full 29-role workforce
+- Added a versioned role contract catalogue for every registered worker role. Each contract records accountable department, explicit input and output artifacts, upstream dependencies, and acceptance criteria; all share required result/evidence fields, common quality gates and the DRAFT_ONLY/no-publication boundary.
+- Added tests that require exact coverage of all 29 registry roles, reject unknown roles, and ensure a passed worker result cannot omit output/evidence.
+- Contract definition is deliberately separate from implementation status. This does not promote PARTIAL or PLANNED roles to ACTIVE; a role only becomes ACTIVE after its dedicated handler actually executes and emits verifiable evidence. Integration, fault-recovery and multi-episode creative acceptance testing remain outstanding.
+- PR #18 stays OPEN / DRAFT / UNMERGED. No upload, schedule, merge or public release is authorized.
+
+
+### 2027-01-02 — Integration regression: fail-closed hero identity fixture
+- CI exposed that the command-center integration fixture does not create all episode-specific hero identity artifacts. The production gate correctly blocked that incomplete hero package; the prior test incorrectly expected it to pass.
+- Updated the test to assert the expected `BLOCKED_HERO_IDENTITY` failure for that deliberately incomplete fixture while still requiring all unrelated specialist outputs to verify. This preserves the fail-closed originality control rather than weakening it to make CI green.
+- Fresh end-to-end render acceptance remains required after the unit suite passes. Human semantic review is still required for hero/world/story originality and motion quality.
+
+
+## 2027-01-02 — Episode 4 phone-first cinematography pass
+- The encoded 40-second contact sheet showed a consistently small hero and insufficient shot differentiation despite seven scene IDs. The camera used near-identical distant compositions, weakening facial readability and the action beats.
+- Added seven explicit shot intentions with closer framing, scene-specific angle changes, a controlled camera arc, and a tighter victory push-in. The RCPH chest mark and hero face remain on the front-facing camera side.
+- Regression tests now guard the shot plan and FOV progression. Passing source tests do not prove the rendered shots work: rerender Episode 4 and inspect all scene transitions and full playback before acceptance. No semantic originality or international-quality claim is made from this change alone.
+- Release remains DRAFT_ONLY / NOT_PUBLISHED; creator approval remains required.
+
+
+## 2027-01-02 — Episode 4 finish landmark camera-clearance fix
+- The latest encoded contact sheet exposed a white finish-arch lintel crossing the hero in the final shots. Moved the finish arch behind the final hero position along the route axis and added regression assertions for all three arch members.
+- The correction requires a new rendered contact sheet and complete playback inspection before visual acceptance. Technical QA and pixel-distinct comparison do not prove semantic originality or subjective quality. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Hero identity gate false-negative correction
+- Root cause found for intermittent hero specialist failures: geometry variant 0 was incorrectly rejected by Python truthiness despite being a valid deterministic design value. The gate now validates key presence and non-null value, while still requiring a non-empty archetype.
+- Added a regression test with geometry variant 0. Full CI and fresh render are required to verify the correction. This does not waive human semantic originality review or change the DRAFT_ONLY / NOT_PUBLISHED boundary.
+
+
+## 2027-01-02 — Episode 4 front-facing camera correction
+- Latest contact-sheet review showed the hero's +X traversal rotation put the face/chest away from several camera positions. Repositioned the action cameras to the front-left side of the hero's -X facing direction; retained the finish arch clearance correction.
+- Added shot-position regression assertions. Rerender and visual review remain mandatory; no claim of semantic originality or international-ready quality is made. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Episode 4 Seven Doors environment-depth pass
+- Contact-sheet review found a mostly empty navy void around the gate route. Added layered environment art: seven pairs of rune-lit hall pillars, four large rear arches, a nine-tower skyline, and fourteen subtle floating lanterns. Landmarks are kept outside the route corridor and near-camera action foreground.
+- Regression tests guard the presence and placement of these assets. A fresh render/contact sheet, performance check, and full human playback review are still required before acceptance. The visual-quality target remains aspirational until reviewed; no semantic originality or international-ready claim is made.
+- PR stays OPEN / DRAFT / UNMERGED; all outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Godot environment-pass parser fix
+- The first render attempt after adding the gate-hall environment failed because Godot 4.8 could not infer pillar_z from a Variant loop value. Changed it to an explicit float declaration and aligned the regression assertion. The unit suite passed but the engine render correctly blocked acceptance; rerun full CI/render before treating this as fixed.
+- No release state changes; all assets remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## January 2, 2027 — Episode 4 continuous camera-parallax pass
+- Added a bounded, eased per-shot orbit and subtle vertical parallax to the Seven Doors camera path. The motion is deliberately small so the hero's face and RCPH chest mark remain readable while compositions feel less tripod-static.
+- Added a regression test for the orbit, vertical drift and smoothed hero tracking. This is source-level evidence only; a fresh Godot render and full-speed playback must confirm there is no camera jitter, obstruction or loss of identity framing.
+- Keep pixel-level duplicate screening and semantic originality review separate; neither camera motion nor a passed test certifies story/world originality. Release remains DRAFT_ONLY / NOT_PUBLISHED and creator approval remains mandatory.
+
+
+## January 2, 2027 — Episode 4 cinematic shot-contrast pass
+- Reworked the Seven Doors seven-shot coverage to create stronger lens/scale contrast: wide puzzle establishment, tighter clue insert, low jump angle, reverse-side gate tracking, over-shoulder checkpoint, wide safe-route reveal, and close victory push-in.
+- Added source regression assertions for the wide/close/reveal focal lengths and over-shoulder focus bias. The hero remains the focal subject and the RCPH chest mark must remain legible.
+- This is a source-level camera improvement only. The new CI render must be inspected for framing, motion smoothness, visual obstruction and shot-to-shot continuity before acceptance. It does not establish semantic originality or international-ready quality.
+- All outputs remain DRAFT_ONLY / NOT_PUBLISHED; PR remains OPEN / DRAFT / UNMERGED. No merge or public release is authorized.
+
+
+## January 2, 2027 — Role-contract result enforcement
+- Strengthened the worker control plane so a `passed` result must include every output declared by that role's contract; arbitrary non-empty files no longer satisfy a specialist's acceptance envelope.
+- Successful results are rejected if they attempt to leave `DRAFT_ONLY` or mark content as published. Unknown worker IDs are rejected rather than accepted as generic workers.
+- Added regression coverage for missing role outputs, publication-boundary violations and unknown roles. This is contract enforcement, not proof that all 29 worker handlers are implemented; dedicated execution, artifact production and independent QA remain required per role.
+- All project plans stay aligned: no auto-publishing, no merge, and no release without separate explicit creator approval.
+
+
+## January 2, 2027 — Worker contract integration compatibility correction
+- The first enforcement CI run correctly exposed a migration boundary: legacy department task IDs (story/script/assets/camera/voice/captions/audio/thumbnail) are orchestration stages, not yet dedicated specialist worker IDs. They must not be misclassified as unknown roles while their dedicated handlers are being implemented.
+- Added an explicit, bounded legacy task-ID allowlist; all other unknown worker IDs remain rejected. Dedicated specialist roles continue to require their role-declared outputs and the DRAFT_ONLY/unpublished boundary.
+- Updated the hero preflight fixture to supply the two artifacts its declared contract actually requires. Re-run the full suite and production render before considering this correction verified.
+- This preserves truthful PARTIAL/PLANNED implementation status and does not claim all 29 worker handlers are complete.

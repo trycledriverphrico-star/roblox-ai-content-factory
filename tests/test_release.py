@@ -26,7 +26,9 @@ class ReleasePackageTests(unittest.TestCase):
                     {"worker_id": "executive_producer", "status": "OUTPUTS_VERIFIED"},
                     {"worker_id": "code_preflight", "status": "OUTPUTS_VERIFIED"},
                     {"worker_id": "safe_patcher", "status": "OUTPUTS_VERIFIED"},
-                    {"worker_id": "audio_qa", "status": "OUTPUTS_VERIFIED"}
+                    {"worker_id": "audio_qa", "status": "OUTPUTS_VERIFIED"},
+                    {"worker_id": "episode_hero_identity_designer", "status": "OUTPUTS_VERIFIED"},
+                    {"worker_id": "video_reuse_auditor", "status": "OUTPUTS_VERIFIED"}
                 ]
             })
             self.assertEqual(outputs, [

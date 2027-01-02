@@ -17,7 +17,9 @@ WORKER_ROLES = [
     ("research_analyst", "Research and Trend Analyst", "research_analyst", "PLANNED"),
     ("creative_director", "Creative Director / Story Architect", "story", "PARTIAL"),
     ("script_continuity", "Script and Continuity Worker", "script", "PARTIAL"),
-    ("hero_builder", "Hero Designer / Hero Builder", "assets", "PARTIAL"),
+    ("hero_builder", "Episode-Specific Hero Designer / Builder", "assets", "PARTIAL"),
+    ("episode_hero_identity_designer", "Episode Hero Identity Designer", "episode_hero_identity", "PLANNED"),
+    ("video_reuse_auditor", "Rendered Video Reuse Auditor", "video_reuse_audit", "PLANNED"),
     ("world_builder", "World and Level Builder", "assets", "PARTIAL"),
     ("prop_builder", "Prop, Puzzle, and Obstacle Builder", "assets", "PARTIAL"),
     ("animation_editor", "Animation Director / Animation Editor", "assets", "PARTIAL"),
@@ -35,6 +37,7 @@ WORKER_ROLES = [
     ("render_engineer", "Godot / Render Engineer", "render", "PARTIAL"),
     ("visual_qa", "Visual QA / Continuity Auditor", "qa", "PARTIAL"),
     ("audio_qa", "Audio QA Auditor", "audio_qa", "PLANNED"),
+    ("production_baseline_guard", "Production Baseline Guard", "production_baseline_guard", "PLANNED"),
     ("caption_metadata_qa", "Caption and Metadata Auditor", "qa", "PARTIAL"),
     ("release_gatekeeper", "Release Safety Officer", "release", "PARTIAL"),
     ("analytics_analyst", "Analytics and Learning Analyst", "analytics", "PARTIAL"),
@@ -50,8 +53,12 @@ def get_worker_registry(
     specialists = set(specialist_handlers)
     registry = []
     for role_id, name, task_id, baseline in WORKER_ROLES:
-        if baseline == "PLANNED":
-            status = "ACTIVE" if role_id in specialists else "PLANNED"
+        if role_id in specialists:
+            # A dedicated handler is the only route to ACTIVE. A role's initial
+            # roadmap label must never hide a handler that is actually registered.
+            status = "ACTIVE"
+        elif baseline == "PLANNED":
+            status = "PLANNED"
         else:
             status = "PARTIAL" if task_id in handlers else "PLANNED"
         registry.append({

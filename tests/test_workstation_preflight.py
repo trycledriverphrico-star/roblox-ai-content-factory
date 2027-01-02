@@ -75,7 +75,7 @@ class WorkstationPreflightTests(unittest.TestCase):
     def test_preflight_accepts_valid_worker_result_envelope(self):
         manifest = self._locked([{"id": "hero", "worker_id": "hero_builder",
             "worker_result": {"contract_version": WORKSTATION_CONTRACT_VERSION, "worker_id": "hero_builder",
-                "status": "passed", "outputs": ["hero/profile.json"], "evidence": ["qa/hero.json"],
+                "status": "passed", "outputs": ["episode_hero_profile.json", "hero_instance.json"], "evidence": ["qa/hero.json"],
                 "master_plan_id": MASTERPLAN_ID, "action_card_task_id": "hero"}}])
         self.assertEqual(validate_task_graph(manifest), [])
         preflight_manifest(manifest)

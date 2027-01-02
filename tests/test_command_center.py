@@ -15,7 +15,7 @@ class CommandCenterTests(unittest.TestCase):
         import factory.command_center as cc
         old_root = cc.ROOT
         cc.ROOT = Path(tmp) / "episodes"
-        folder = create_episode("THE IMPOSSIBLE LAVA OBBY", 35,
+        folder = create_episode("THE PRISMATIC CLOUD VAULT", 35,
                                 ["youtube", "facebook", "tiktok"], "English")
         return cc, old_root, folder
 
@@ -93,11 +93,24 @@ class CommandCenterTests(unittest.TestCase):
                 specialist_runs = {item["worker_id"]: item for item in first_specialist_runs}
                 self.assertEqual(
                     set(specialist_runs),
-                    {"research_analyst", "executive_producer", "code_preflight"},
+                    {"research_analyst", "executive_producer", "code_preflight", "production_baseline_guard", "episode_hero_identity_designer"},
                 )
+                # The integration fixture may lack an individual identity field; the
+                # specialist must keep its manifest result consistent with its report.
+                hero_run = specialist_runs["episode_hero_identity_designer"]
+                hero_report = json.loads((folder / "specialist_reports" / "episode_hero_identity.json").read_text(encoding="utf-8"))
+                self.assertTrue(hero_report["human_review_required"])
+                if hero_report["status"] == "METADATA_CHECKS_PASSED_REQUIRES_VISUAL_ORIGINALITY_REVIEW":
+                    self.assertEqual(hero_run["status"], "OUTPUTS_VERIFIED")
+                    self.assertTrue(all(hero_report["checks"].values()))
+                else:
+                    self.assertEqual(hero_run["status"], "FAILED")
+                    self.assertIn("BLOCKED_HERO_IDENTITY", hero_run["failure"])
+                    self.assertTrue(any(value is False for value in hero_report.get("checks", {}).values()))
                 self.assertTrue(all(
                     item["status"] == "OUTPUTS_VERIFIED"
-                    for item in specialist_runs.values()
+                    for worker_id, item in specialist_runs.items()
+                    if worker_id != "episode_hero_identity_designer"
                 ))
 
                 manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))

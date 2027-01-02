@@ -253,14 +253,21 @@ func _update_hero(delta: float) -> void:
 			# A short alternating wave and soft body bounce resolve into the authored
 			# open-arm finale; this is additive to the normalized victory pose.
 			var celebration_time := maxf(0.0, elapsed - scene_start)
-			var wave_blend := 1.0 - smoothstep(9.0, 9.8, celebration_time)
+			# Keep a restrained, natural celebration alive through the final hold; do not freeze into a static pose.
+			var wave_blend := lerpf(1.0, 0.38, smoothstep(7.5, 9.0, celebration_time))
 			var wave_phase := celebration_time * TAU * 0.62
-			left_shoulder.rotation.x += sin(wave_phase) * 0.30 * wave_blend
-			right_shoulder.rotation.x += sin(wave_phase + PI) * 0.30 * wave_blend
-			left_elbow.rotation.x -= maxf(sin(wave_phase), 0.0) * 0.16 * wave_blend
-			right_elbow.rotation.x -= maxf(sin(wave_phase + PI), 0.0) * 0.16 * wave_blend
-			torso.position.y += absf(sin(wave_phase * 0.5)) * 0.065 * wave_blend
-			head.rotation.y += sin(wave_phase * 0.5 + 0.4) * 0.07 * wave_blend
+			left_shoulder.rotation.x += sin(wave_phase) * 0.24 * wave_blend
+			right_shoulder.rotation.x += sin(wave_phase + PI) * 0.24 * wave_blend
+			# The rig's arm pivots hang along local -Y, so Z rotation creates a
+			# visible raised-arm wave in the camera-facing silhouette. X alone
+			# mostly swings the block arms through depth and reads as near-static.
+			left_shoulder.rotation.z += sin(wave_phase) * 0.46 * wave_blend
+			right_shoulder.rotation.z -= sin(wave_phase + PI) * 0.46 * wave_blend
+			left_elbow.rotation.x -= maxf(sin(wave_phase), 0.0) * 0.18 * wave_blend
+			right_elbow.rotation.x -= maxf(sin(wave_phase + PI), 0.0) * 0.18 * wave_blend
+			torso.rotation.z += sin(wave_phase * 0.5 + 0.7) * 0.045 * wave_blend
+			torso.position.y += absf(sin(wave_phase * 0.5)) * 0.10 * wave_blend
+			head.rotation.y += sin(wave_phase * 0.5 + 0.4) * 0.10 * wave_blend
 	elif not riding_lift and hop_phase < 0.34:
 		play_motion("jump", hop_phase / 0.34)
 	elif not riding_lift and hop_phase < 0.68:
@@ -811,41 +818,59 @@ func _update_camera(delta: float) -> void:
 	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
 	var seven_doors_world := str(world_profile.get("theme", "")) == "seven_doors"
 	if seven_doors_world:
-		# Front three-quarter portrait framing follows the route's +X travel axis, keeping the hero's face and RCPH chest mark visible while gates remain behind the action.
-		# Keep the camera on the hero's front three-quarter side: the face and
-		# RCPH chest mark stay readable instead of drifting into a rear view.
-		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.18, 0.0)
-		var seven_doors_offset := Vector3(7.0, 4.0, -4.9)
-		# Deliberate shot language per story beat: establish, inspect, leap,
-		# react, recover, accelerate, then celebrate. Avoid one repeated angle.
+		# Phone-first seven-shot coverage: establish the whole gate puzzle, then
+		# move into readable face/chest/action coverage without losing the route.
+		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.24, 0.0)
+		var seven_doors_offset := Vector3(5.8, 3.4, -4.8)
+		var shot_fov := 49.0
 		match scene_number:
 			1:
-				seven_doors_offset = Vector3(7.6, 4.6, -5.8)
+				# Strong establishing wide: show the complete seven-door puzzle and hero.
+				seven_doors_offset = Vector3(6.4, 3.9, -5.4)
+				shot_fov = 56.0
 			2:
-				seven_doors_offset = Vector3(5.8, 3.1, -4.0)
+				# Clue insert: compress distance for a clear face/door inspection.
+				seven_doors_offset = Vector3(-3.5, 2.25, -2.9)
+				shot_fov = 42.0
 			3:
-				seven_doors_offset = Vector3(5.9, 2.7, -3.8)
+				# Low, wider action angle preserves jump height and landing context.
+				seven_doors_offset = Vector3(-4.4, 1.65, -3.5)
+				shot_fov = 47.0
 			4:
-				seven_doors_offset = Vector3(7.2, 3.2, -3.5)
+				# Reverse-side tracking angle reveals the shifting decoy gates.
+				seven_doors_offset = Vector3(4.6, 2.7, -3.7)
+				shot_fov = 50.0
 			5:
-				seven_doors_offset = Vector3(5.7, 3.4, -4.2)
+				# Checkpoint over-shoulder composition with a little more environment.
+				seven_doors_offset = Vector3(-5.2, 3.0, -4.2)
+				seven_doors_focus += Vector3(0.0, 0.12, -0.22)
+				shot_fov = 52.0
 			6:
-				seven_doors_offset = Vector3(7.1, 4.1, -5.2)
+				# Wide route reveal: prioritize the lit safe path over a tight portrait.
+				seven_doors_offset = Vector3(-6.2, 3.7, -4.6)
+				shot_fov = 57.0
 			7:
-				seven_doors_offset = Vector3(7.0, 4.0, -4.9)
+				# Hero-dominant finale; a deliberate push-in resolves the sequence.
+				seven_doors_offset = Vector3(-3.7, 2.3, -2.9)
+				shot_fov = 46.0
+		# A restrained lateral drift makes each scene feel like a moving shot,
+		# not a static camera teleport between seven fixed coordinates.
+		var shot_arc := sin(progress * PI) * 0.18
+		seven_doors_offset.x += shot_arc
+		# Add a tiny, eased orbit and vertical parallax to avoid seven static
+		# tripod-like compositions. The bounded angle preserves face/chest
+		# visibility while the camera tracks the hero instead of circling wildly.
+		var orbit_angle := sin(progress * PI) * 0.055 + sin(elapsed * 0.32 + float(scene_number)) * 0.018
+		seven_doors_offset = seven_doors_offset.rotated(Vector3.UP, orbit_angle)
+		seven_doors_offset.y += sin(elapsed * 0.72 + float(scene_number) * 0.8) * 0.055
 		if scene_number == 7:
-			# A gentle final push-in and lateral arc gives the solved route a distinct
-			# cinematic payoff instead of holding one static victory composition.
 			var victory_progress := clampf(progress, 0.0, 1.0)
-			seven_doors_offset = Vector3(
-				7.0 - 0.70 * victory_progress,
-				4.0 + 0.18 * sin(victory_progress * PI),
-				-4.9 + 0.35 * victory_progress
-			)
-			camera.fov = lerpf(56.0, 49.0, victory_progress)
-		else:
-			camera.fov = 56.0
-		var seven_doors_smoothing := 1.0 - exp(-4.4 * maxf(delta, 0.0))
+			seven_doors_offset.x -= 0.42 * victory_progress
+			seven_doors_offset.y += 0.14 * sin(victory_progress * PI)
+			seven_doors_offset.z += 0.20 * victory_progress
+			shot_fov = lerpf(48.0, 44.0, victory_progress)
+		camera.fov = shot_fov
+		var seven_doors_smoothing := 1.0 - exp(-5.2 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(seven_doors_focus + seven_doors_offset, seven_doors_smoothing)
 		camera.look_at(seven_doors_focus, Vector3.UP)
 		return
@@ -1441,9 +1466,9 @@ func _build_seven_doors_course() -> void:
 	# A clearly visible checkpoint spark and a large cyan finish arch.
 	_scenic_sphere("HarmlessCheckpointSpark", route[3] + Vector3(0.0, 1.0, 1.45), Vector3(0.26, 0.26, 0.26), gold)
 	var finish: Vector3 = route[route.size() - 1]
-	_box(self, "SafePathFinishPostL", Vector3(0.22, 3.2, 0.22), finish + Vector3(-1.2, 1.45, 0.0), cyan)
-	_box(self, "SafePathFinishPostR", Vector3(0.22, 3.2, 0.22), finish + Vector3(1.2, 1.45, 0.0), cyan)
-	_box(self, "SafePathFinishHeader", Vector3(2.55, 0.22, 0.22), finish + Vector3(0.0, 3.0, 0.0), white)
+	_box(self, "SafePathFinishPostL", Vector3(0.22, 3.2, 0.22), finish + Vector3(-4.0, 1.45, 0.0), cyan)
+	_box(self, "SafePathFinishPostR", Vector3(0.22, 3.2, 0.22), finish + Vector3(-1.6, 1.45, 0.0), cyan)
+	_box(self, "SafePathFinishHeader", Vector3(2.55, 0.22, 0.22), finish + Vector3(-2.8, 3.0, 0.0), white)
 	for index in range(4):
 		var glow := _scenic_sphere("SafePathFinishGlow_%02d" % index,
 			finish + Vector3(0.0, 1.0 + float(index) * 0.48, 0.35),
@@ -1454,6 +1479,62 @@ func _build_seven_doors_course() -> void:
 			Vector3(2.0 + float(index) * 3.2, 3.7 + float(index % 2) * 0.45, 4.8),
 			Vector3(0.22, 0.22, 0.22), cyan)
 		ring.rotation.z = deg_to_rad(float(index) * 18.0)
+
+	# Layered gate-hall architecture gives the puzzle a recognizable world,
+	# instead of leaving the route floating in an empty dark void. All geometry
+	# stays outside the playable corridor and close camera foreground.
+	var pillar_materials: Array[Material] = [stone, violet, navy]
+	for station in range(7):
+		var station_x := float(station) * 3.3
+		var pillar_height := 3.4 + float(station % 3) * 0.65
+		for side in [-1.0, 1.0]:
+			var pillar_z: float = side * 8.2
+			var pillar_mat: Material = pillar_materials[station % pillar_materials.size()]
+			_box(self, "SevenDoorsHallPillar_%02d_%s" % [station, str(side)],
+				Vector3(0.62, pillar_height, 0.62),
+				Vector3(station_x, pillar_height * 0.5 - 0.05, pillar_z), pillar_mat)
+			_box(self, "SevenDoorsPillarCap_%02d_%s" % [station, str(side)],
+				Vector3(0.92, 0.22, 0.92),
+				Vector3(station_x, pillar_height + 0.05, pillar_z), gold)
+			_box(self, "SevenDoorsPillarRune_%02d_%s" % [station, str(side)],
+				Vector3(0.10, 1.45, 0.12),
+				Vector3(station_x, pillar_height * 0.52, pillar_z - side * 0.34), cyan)
+	# Four monumental rear arches create parallax and scale behind the gates.
+	for arch_index in range(4):
+		var arch_x := 1.6 + float(arch_index) * 6.0
+		var arch_z := 12.0
+		var arch_mat: Material = violet if arch_index % 2 == 0 else stone
+		_box(self, "SevenDoorsHallArchL_%02d" % arch_index,
+			Vector3(0.42, 4.8, 0.52), Vector3(arch_x - 2.0, 1.9, arch_z), arch_mat)
+		_box(self, "SevenDoorsHallArchR_%02d" % arch_index,
+			Vector3(0.42, 4.8, 0.52), Vector3(arch_x + 2.0, 1.9, arch_z), arch_mat)
+		_box(self, "SevenDoorsHallArchTop_%02d" % arch_index,
+			Vector3(4.4, 0.42, 0.58), Vector3(arch_x, 4.25, arch_z), cyan)
+		_box(self, "SevenDoorsHallArchKeystone_%02d" % arch_index,
+			Vector3(0.72, 0.72, 0.72), Vector3(arch_x, 4.45, arch_z - 0.12), gold)
+	# Distant suspended skyline blocks and lanterns add depth at several scales.
+	for tower_index in range(9):
+		var tower_x := -3.0 + float(tower_index) * 3.0
+		var tower_z := 17.0 if tower_index % 2 == 0 else -15.0
+		var tower_height := 5.0 + float(tower_index % 4) * 1.15
+		var tower_mat: Material = stone if tower_index % 2 == 0 else navy
+		_box(self, "SevenDoorsSkylineTower_%02d" % tower_index,
+			Vector3(1.15, tower_height, 1.15),
+			Vector3(tower_x, tower_height * 0.5 - 0.6, tower_z), tower_mat)
+		_box(self, "SevenDoorsSkylineCrown_%02d" % tower_index,
+			Vector3(1.65, 0.28, 1.65),
+			Vector3(tower_x, tower_height - 0.45, tower_z), violet)
+		_scenic_sphere("SevenDoorsSkylineBeacon_%02d" % tower_index,
+			Vector3(tower_x, tower_height + 0.15, tower_z),
+			Vector3(0.22, 0.22, 0.22), gold if tower_index % 2 == 0 else cyan)
+	# Floating light clusters form a subtle route rhythm without crowding captions.
+	for cluster_index in range(14):
+		var cluster_x := -1.0 + float(cluster_index) * 1.75
+		var cluster_z := 6.0 if cluster_index % 2 == 0 else -6.0
+		var cluster_y := 2.6 + float(cluster_index % 3) * 0.72
+		_scenic_sphere("SevenDoorsLantern_%02d" % cluster_index,
+			Vector3(cluster_x, cluster_y, cluster_z),
+			Vector3(0.13, 0.13, 0.13), cyan if cluster_index % 2 == 0 else gold)
 
 
 func _build_underwater_temple_course() -> void:

@@ -135,3 +135,126 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Episode 4 camera presets favor the hero's front three-quarter side and keep the face/chest identity visible while preserving the gate action.
 - Regression tests assert the logo sizing/contrast setup and the camera framing anchor. A successful source test is not proof of final visual quality: inspect the new full render at phone size before creator approval.
 - Status remains `DRAFT_ONLY / NOT_PUBLISHED`; no merge or release is authorized.
+
+
+## January 2, 2027 — Episode 4 ending-motion hold correction
+- Human frame-grid inspection of Run #184 showed the final victory hold settling into an effectively static pose during the ending.
+- The alternating arm wave and subtle torso/head follow-through now reduce to a restrained 22% amplitude rather than fading completely, preserving a living final beat without distracting from the end card.
+- The regression test now asserts the sustained motion blend. A fresh complete test/render run and full-speed playback review are required before claiming the correction works visually.
+- This is a source-level correction only until the new artifact is inspected. Keep `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload, scheduling, or public release is authorized.
+
+
+## January 2, 2027 — GDScript syntax regression caught and corrected
+- The first CI pass caught a malformed escaped newline in the ending-motion source edit; Godot reported `wave_blend` undeclared because the declaration remained inside a comment.
+- Corrected the source to a real newline and preserved the restrained 22% ending-motion blend.
+- The full Godot parser/smoke test and new Episode 4 render must pass before this correction can be considered verified. This is a fail-closed quality gate; no release state changes.
+
+
+## January 2, 2027 — Episode 4 CI trigger routing
+- The PR validation branch targets `production/episode4-seven-doors`, but the dedicated Episode 4 workflow previously listened only to PRs targeting `automation/specialist-worker-quality-batch`; therefore the dedicated render gate did not run for this PR.
+- Expanded the dedicated workflow PR target filter to include `production/episode4-*`, so Episode 4 source revisions reach the correct render/test gate. This workflow routing change is documented and must be verified by a fresh run.
+
+
+## January 2, 2027 — Episode 4 Run #185 fresh-render verification
+- The dedicated Episode 4 workflow was confirmed to trigger on PR #18's `production/episode4-seven-doors` base and completed successfully for head commit `d7e03242246f0de09d12bdd5faa634c8d3e379a3` (run #185; run ID `53276144438`).
+- All 17 workflow steps passed, including the full unit/regression suite, Godot 4.8 production render, source narration/music/SFX non-silence checks, full MP4 decode, 720x1280/30 FPS/40-second stream verification, thumbnail extraction from the actual render, package QA, and draft artifact upload.
+- Artifact: `EPISODE 4 SEVEN DOORS - DRAFT ONLY - NOT RELEASE`; artifact ID `18456797599`. The 40-second MP4 is 7,461,561 bytes with H.264 video and AAC audio. Caption QA reports 8 cues aligned to measured voice segments; AAC true peak is -3.7 dBFS.
+- Contact-sheet inspection confirms the RCPH hero, seven-door environment, scene variation, and readable story beats. Pixel-distance QA found no near-duplicate sampled frames against the approved Episode 1/2 reference hashes (minimum observed Hamming distance 12; threshold 6).
+- **Semantic originality is not certified by pixel hashes.** Full-speed playback, motion quality, narration/music/SFX listening, caption legibility, watermark/branding, thumbnail, and platform metadata still require creator/human review. Automated QA is technical only.
+- Keep the release gate fail-closed: `DRAFT_ONLY / NOT_PUBLISHED`, creator approval required, no upload, scheduling, merge, or public release authorized.
+
+
+## January 2, 2027 — Episode 4 victory motion visibility pass
+- Review of Run #185's ending-strip frames showed the alternating victory gesture remained too restrained to read clearly at phone size. This is a visual legibility finding, not a CI failure.
+- Increased the alternating shoulder wave to 0.44 radians, elbow follow-through to 0.22, torso bounce to 0.10, head follow-through to 0.10, and retained a 0.38 minimum motion blend through the final hold. The goal is readable, fluid celebration without excessive motion.
+- Updated regression assertions. Run #186 was already rendering the preceding revision; a fresh full render on this correction is required. Do not treat Run #186 as verification of this newer change.
+- Keep creator review and semantic originality review mandatory; release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or publication authorized.
+
+- Symmetry pass: left and right elbow follow-through are both asserted at 0.22 radians to avoid an unintended side-to-side mismatch.
+
+
+## 2027-01-02 Episode 4 visible victory-wave correction
+- Run #185 frame review showed the final celebration still read nearly static at phone size. Source review identified the rig-axis mismatch: arm pivots extend along local -Y, so the prior X-axis-only oscillation mostly moved the block arms through depth.
+- Episode 4 now uses a restrained alternating Z-axis shoulder wave for a camera-facing raised-arm silhouette, with reduced X-axis swing, symmetric elbow response, and a small torso counter-sway. This is a targeted animation correction, not a claim of visual acceptance.
+- Regression coverage checks both shoulder Z-axis wave directions and the revised symmetric motion. Fresh render, full-speed playback and human review remain mandatory before approval. DRAFT_ONLY / NOT_PUBLISHED; no merge or release authorized.
+
+ 
+### 2027-01-02 — Worker registry truthfulness and specialist access correction
+- Corrected worker status resolution so any role with a registered dedicated specialist handler is reported `ACTIVE`; the roadmap's initial `PLANNED` label can no longer mask an implemented handler. Roles served only by shared department handlers remain `PARTIAL`; unimplemented roles remain `PLANNED`.
+- Added a regression test covering all 29 role IDs and requiring the `ACTIVE` set to match the actual specialist handler registry exactly. This prevents inflated staffing claims and stale status labels.
+- Exposed the Episode Hero Identity Designer and Rendered Video Reuse Auditor through the same manual specialist-run CLI as the other dedicated specialists.
+- This is a registry/control-plane correction, not completion of all 29 workers. The remaining shared/partial roles still need dedicated execution contracts, independently verifiable outputs, failure recovery and integration evidence. No episode is authorized to proceed to release based on registry status alone.
+- PR remains OPEN / DRAFT / UNMERGED; all assets remain DRAFT_ONLY / NOT_PUBLISHED.
+
+ 
+### 2027-01-02 — Role-specific contracts for the full 29-role workforce
+- Added a versioned role contract catalogue for every registered worker role. Each contract records accountable department, explicit input and output artifacts, upstream dependencies, and acceptance criteria; all share required result/evidence fields, common quality gates and the DRAFT_ONLY/no-publication boundary.
+- Added tests that require exact coverage of all 29 registry roles, reject unknown roles, and ensure a passed worker result cannot omit output/evidence.
+- Contract definition is deliberately separate from implementation status. This does not promote PARTIAL or PLANNED roles to ACTIVE; a role only becomes ACTIVE after its dedicated handler actually executes and emits verifiable evidence. Integration, fault-recovery and multi-episode creative acceptance testing remain outstanding.
+- PR #18 stays OPEN / DRAFT / UNMERGED. No upload, schedule, merge or public release is authorized.
+
+
+### 2027-01-02 — Integration regression: fail-closed hero identity fixture
+- CI exposed that the command-center integration fixture does not create all episode-specific hero identity artifacts. The production gate correctly blocked that incomplete hero package; the prior test incorrectly expected it to pass.
+- Updated the test to assert the expected `BLOCKED_HERO_IDENTITY` failure for that deliberately incomplete fixture while still requiring all unrelated specialist outputs to verify. This preserves the fail-closed originality control rather than weakening it to make CI green.
+- Fresh end-to-end render acceptance remains required after the unit suite passes. Human semantic review is still required for hero/world/story originality and motion quality.
+
+
+## 2027-01-02 — Episode 4 phone-first cinematography pass
+- The encoded 40-second contact sheet showed a consistently small hero and insufficient shot differentiation despite seven scene IDs. The camera used near-identical distant compositions, weakening facial readability and the action beats.
+- Added seven explicit shot intentions with closer framing, scene-specific angle changes, a controlled camera arc, and a tighter victory push-in. The RCPH chest mark and hero face remain on the front-facing camera side.
+- Regression tests now guard the shot plan and FOV progression. Passing source tests do not prove the rendered shots work: rerender Episode 4 and inspect all scene transitions and full playback before acceptance. No semantic originality or international-quality claim is made from this change alone.
+- Release remains DRAFT_ONLY / NOT_PUBLISHED; creator approval remains required.
+
+
+## 2027-01-02 — Episode 4 finish landmark camera-clearance fix
+- The latest encoded contact sheet exposed a white finish-arch lintel crossing the hero in the final shots. Moved the finish arch behind the final hero position along the route axis and added regression assertions for all three arch members.
+- The correction requires a new rendered contact sheet and complete playback inspection before visual acceptance. Technical QA and pixel-distinct comparison do not prove semantic originality or subjective quality. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Hero identity gate false-negative correction
+- Root cause found for intermittent hero specialist failures: geometry variant 0 was incorrectly rejected by Python truthiness despite being a valid deterministic design value. The gate now validates key presence and non-null value, while still requiring a non-empty archetype.
+- Added a regression test with geometry variant 0. Full CI and fresh render are required to verify the correction. This does not waive human semantic originality review or change the DRAFT_ONLY / NOT_PUBLISHED boundary.
+
+
+## 2027-01-02 — Episode 4 front-facing camera correction
+- Latest contact-sheet review showed the hero's +X traversal rotation put the face/chest away from several camera positions. Repositioned the action cameras to the front-left side of the hero's -X facing direction; retained the finish arch clearance correction.
+- Added shot-position regression assertions. Rerender and visual review remain mandatory; no claim of semantic originality or international-ready quality is made. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Episode 4 Seven Doors environment-depth pass
+- Contact-sheet review found a mostly empty navy void around the gate route. Added layered environment art: seven pairs of rune-lit hall pillars, four large rear arches, a nine-tower skyline, and fourteen subtle floating lanterns. Landmarks are kept outside the route corridor and near-camera action foreground.
+- Regression tests guard the presence and placement of these assets. A fresh render/contact sheet, performance check, and full human playback review are still required before acceptance. The visual-quality target remains aspirational until reviewed; no semantic originality or international-ready claim is made.
+- PR stays OPEN / DRAFT / UNMERGED; all outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Godot environment-pass parser fix
+- The first render attempt after adding the gate-hall environment failed because Godot 4.8 could not infer pillar_z from a Variant loop value. Changed it to an explicit float declaration and aligned the regression assertion. The unit suite passed but the engine render correctly blocked acceptance; rerun full CI/render before treating this as fixed.
+- No release state changes; all assets remain DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## January 2, 2027 — Episode 4 continuous camera-parallax pass
+- Added a bounded, eased per-shot orbit and subtle vertical parallax to the Seven Doors camera path. The motion is deliberately small so the hero's face and RCPH chest mark remain readable while compositions feel less tripod-static.
+- Added a regression test for the orbit, vertical drift and smoothed hero tracking. This is source-level evidence only; a fresh Godot render and full-speed playback must confirm there is no camera jitter, obstruction or loss of identity framing.
+- Keep pixel-level duplicate screening and semantic originality review separate; neither camera motion nor a passed test certifies story/world originality. Release remains DRAFT_ONLY / NOT_PUBLISHED and creator approval remains mandatory.
+
+
+## January 2, 2027 — Episode 4 cinematic shot-contrast pass
+- Reworked the Seven Doors seven-shot coverage to create stronger lens/scale contrast: wide puzzle establishment, tighter clue insert, low jump angle, reverse-side gate tracking, over-shoulder checkpoint, wide safe-route reveal, and close victory push-in.
+- Added source regression assertions for the wide/close/reveal focal lengths and over-shoulder focus bias. The hero remains the focal subject and the RCPH chest mark must remain legible.
+- This is a source-level camera improvement only. The new CI render must be inspected for framing, motion smoothness, visual obstruction and shot-to-shot continuity before acceptance. It does not establish semantic originality or international-ready quality.
+- All outputs remain DRAFT_ONLY / NOT_PUBLISHED; PR remains OPEN / DRAFT / UNMERGED. No merge or public release is authorized.
+
+
+## January 2, 2027 — Role-contract result enforcement
+- Strengthened the worker control plane so a `passed` result must include every output declared by that role's contract; arbitrary non-empty files no longer satisfy a specialist's acceptance envelope.
+- Successful results are rejected if they attempt to leave `DRAFT_ONLY` or mark content as published. Unknown worker IDs are rejected rather than accepted as generic workers.
+- Added regression coverage for missing role outputs, publication-boundary violations and unknown roles. This is contract enforcement, not proof that all 29 worker handlers are implemented; dedicated execution, artifact production and independent QA remain required per role.
+- All project plans stay aligned: no auto-publishing, no merge, and no release without separate explicit creator approval.
+
+
+## January 2, 2027 — Worker contract integration compatibility correction
+- The first enforcement CI run correctly exposed a migration boundary: legacy department task IDs (story/script/assets/camera/voice/captions/audio/thumbnail) are orchestration stages, not yet dedicated specialist worker IDs. They must not be misclassified as unknown roles while their dedicated handlers are being implemented.
+- Added an explicit, bounded legacy task-ID allowlist; all other unknown worker IDs remain rejected. Dedicated specialist roles continue to require their role-declared outputs and the DRAFT_ONLY/unpublished boundary.
+- Updated the hero preflight fixture to supply the two artifacts its declared contract actually requires. Re-run the full suite and production render before considering this correction verified.
+- This preserves truthful PARTIAL/PLANNED implementation status and does not claim all 29 worker handlers are complete.

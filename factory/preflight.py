@@ -6,6 +6,7 @@ from typing import Any
 
 from factory.worker_contract import validate_worker_result
 from factory.content_direction import validate_content_direction
+from factory.production_baseline import validate_baseline
 
 
 ALLOWED_TASK_STATES = {"pending", "running", "passed", "failed", "needs-review", "skipped"}
@@ -15,6 +16,7 @@ def validate_task_graph(manifest: dict[str, Any]) -> list[str]:
     """Validate task identity, dependencies, states, and acyclic execution order."""
     errors: list[str] = []
     errors.extend(validate_content_direction(manifest))
+    errors.extend(validate_baseline(manifest))
     tasks = manifest.get("tasks")
     if not isinstance(tasks, list) or not tasks:
         return ["Task ledger must be a non-empty list."]

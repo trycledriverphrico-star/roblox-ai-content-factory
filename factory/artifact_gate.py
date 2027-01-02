@@ -101,8 +101,29 @@ def evaluate_artifact_gate(folder: Path, manifest: dict[str, Any]) -> dict[str, 
             media_ok = bool(video_streams and audio_streams)
             if media_ok:
                 vs = video_streams[0]
-                media_ok = (vs.get("codec_name") == "h264"
-                            and (vs.get("width"), vs.get("height")) == (720, 1280))
+                profile = (manifest.get("production_baseline", {}).get("locked", {})
+                           .get("render_profile", {}))
+                def _rate(value: Any) -> tuple[int, int] | None:
+                    try:
+                        numerator, denominator = str(value).split("/", 1)
+                        denominator_i = int(denominator)
+                        return (int(numerator), denominator_i) if denominator_i else None
+                    except (ValueError, TypeError):
+                        return None
+                expected_rate = (int(profile.get("frame_rate_num", 30)),
+                                 int(profile.get("frame_rate_den", 1)))
+                media_ok = (
+                    profile.get("container") == "mp4"
+                    and profile.get("video_codec") == "h264"
+                    and profile.get("width") == 720 and profile.get("height") == 1280
+                    and profile.get("pixel_format") == "yuv420p"
+                    and vs.get("codec_name") == "h264"
+                    and (vs.get("width"), vs.get("height")) == (720, 1280)
+                    and vs.get("pix_fmt") == "yuv420p"
+                    and _rate(vs.get("r_frame_rate")) == expected_rate
+                    and _rate(vs.get("avg_frame_rate")) == expected_rate
+                    and expected_rate == (30, 1)
+                )
             # Fully decode the final mux and measure every source track for non-silence.
             if media_ok:
                 subprocess.run([ffmpeg, "-v", "error", "-i", str(video), "-f", "null", "-"],
@@ -123,7 +144,7 @@ def evaluate_artifact_gate(folder: Path, manifest: dict[str, Any]) -> dict[str, 
                     if not match or match.group(1) == "-inf":
                         media_ok = False
                         break
-            media_detail = "MP4 must be H.264 720x1280 with audio, fully decode, and all narration/music/SFX sources must be non-silent."
+            media_detail = "MP4 must be H.264 yuv420p 720x1280 at exact 30/1 FPS (r_frame_rate and avg_frame_rate), include audio, fully decode, and all narration/music/SFX sources must be non-silent."
         except (OSError, ValueError, TypeError, subprocess.CalledProcessError):
             media_ok = False
             media_detail = "Media probe, decode, or source-audio integrity check failed."

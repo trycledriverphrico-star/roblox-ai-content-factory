@@ -14,6 +14,7 @@ from .preflight import preflight_manifest
 from .worker_contract import WORKSTATION_CONTRACT_VERSION
 from .artifact_gate import evaluate_artifact_gate
 from .specialist_workers import SPECIALIST_HANDLERS
+from .production_baseline import run_production_baseline_guard
 
 
 def _append_log(folder: Path, message: str) -> None:
@@ -51,6 +52,8 @@ _SPECIALIST_PREREQUISITES = {
     "code_preflight": "script",
     "safe_patcher": "qa",
     "audio_qa": "render",
+    "episode_hero_identity_designer": "assets",
+    "video_reuse_auditor": "qa",
 }
 
 
@@ -71,8 +74,15 @@ def _run_eligible_specialists(folder: Path, manifest: dict[str, Any]) -> list[st
             report_path = folder / outputs[0]
             report = json.loads(report_path.read_text(encoding="utf-8"))
             report_status = report.get("status") or report.get("research_status") or "RECORDED"
+            if worker_id == "research_analyst" and report.get("originality_audit", {}).get("status") == "POTENTIAL_DUPLICATE_REQUIRES_REVISION":
+                raise ValueError("Originality gate blocked: story duplicates an approved episode reference and must be revised.")
             if worker_id == "audio_qa" and report_status in {"FAILED", "BLOCKED_NO_AUDIO"}:
                 raise ValueError(f"Audio QA did not pass: {report_status}")
+            if worker_id == "episode_hero_identity_designer" and report_status != "METADATA_CHECKS_PASSED_REQUIRES_VISUAL_ORIGINALITY_REVIEW":
+                failed_checks = [name for name, passed in report.get("checks", {}).items() if passed is not True]
+                raise ValueError(f"Episode hero identity gate blocked: {report_status}; failed_checks={failed_checks}")
+            if worker_id == "video_reuse_auditor" and report_status != "PIXEL_COMPARISON_PASSED_REQUIRES_SEMANTIC_REVIEW":
+                raise ValueError(f"Rendered video reuse gate blocked: {report_status}")
             runs.append({
                 "worker_id": worker_id,
                 "status": "OUTPUTS_VERIFIED",
@@ -109,7 +119,20 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
     failures: list[str] = []
 
     # Validate the dependency graph and immutable release guard before workers run.
-    preflight_manifest(_read_json(folder / "episode.json"))
+    initial_manifest = _read_json(folder / "episode.json")
+    preflight_manifest(initial_manifest)
+    if initial_manifest.get("workstation_contract", {}).get("enforced") is True:
+        guard_outputs = run_production_baseline_guard(folder, initial_manifest)
+        guard_verified = _verify_outputs(folder, guard_outputs)
+        initial_manifest.setdefault("specialist_runs", []).append({
+            "worker_id": "production_baseline_guard", "status": "OUTPUTS_VERIFIED",
+            "outputs": guard_verified, "release_state": "DRAFT_ONLY", "trigger": "mandatory_preflight"
+        })
+        initial_manifest["production_baseline_guard"] = {
+            "status": "PASSED", "baseline_version": initial_manifest["production_baseline"]["version"],
+            "report": guard_outputs[0]
+        }
+        _write_json(folder / "episode.json", initial_manifest)
 
     for _ in range(max_tasks):
         manifest_path = folder / "episode.json"
@@ -168,6 +191,12 @@ def run_available_tasks(folder: Path, max_tasks: int = 12) -> dict[str, Any]:
             latest_manifest = _read_json(manifest_path)
             specialists_completed.extend(_run_eligible_specialists(folder, latest_manifest))
             _write_json(manifest_path, latest_manifest)
+            failed_originality = any(
+                item.get("worker_id") == "research_analyst" and item.get("status") == "FAILED"
+                for item in latest_manifest.get("specialist_runs", []) if isinstance(item, dict)
+            )
+            if failed_originality:
+                raise ValueError("Originality gate failed; downstream production is blocked until the story is revised.")
             output_paths = ",".join(item["path"] for item in verified)
             _append_log(folder, f"PASS {task_id} master_plan={card['master_plan_id']} action_card={card['worker_task_id']} outputs={output_paths}")
             completed.append(task_id)

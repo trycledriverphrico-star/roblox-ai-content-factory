@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from factory.specialist_workers import (
     SPECIALIST_HANDLERS, run_audio_qa, run_code_preflight, run_executive_producer,
-    run_research_analyst, run_safe_patcher,
+    run_research_analyst, run_safe_patcher, run_episode_hero_identity, run_video_reuse_auditor,
 )
 from factory.content_direction import MASTERPLAN_ID, MASTERPLAN_PATH, INVARIANTS
 
@@ -35,10 +35,73 @@ class SpecialistWorkerTests(unittest.TestCase):
                     "status": "LOCKED", "episode_title": title, "worker_action_cards": {"story": card}},
                 "release": {"state": "NOT_PUBLISHED", "approval_required": True}}
 
-    def test_all_five_specialists_have_dedicated_handlers(self):
+    def test_all_eight_specialists_have_dedicated_handlers(self):
         self.assertEqual(set(SPECIALIST_HANDLERS), {
-            "executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa"
+            "executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa", "production_baseline_guard", "episode_hero_identity_designer", "video_reuse_auditor"
         })
+
+    def test_episode_hero_identity_fails_closed_without_episode_assets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.workspace(Path(tmp))
+            outputs = run_episode_hero_identity(folder, self.manifest())
+            report = json.loads((folder / outputs[0]).read_text())
+            self.assertEqual(report["status"], "BLOCKED_IDENTITY_EVIDENCE_MISSING")
+            self.assertTrue(report["human_review_required"])
+
+    def test_episode_hero_identity_accepts_zero_geometry_variant(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.workspace(Path(tmp))
+            root = folder / "assets/godot_project"
+            root.mkdir(parents=True)
+            episode_id = self.manifest()["episode_id"]
+            (root / "episode_hero_profile.json").write_text(json.dumps({
+                "profile_id": f"episode_hero_{episode_id}",
+                "identity": {"face": "expressive", "hair": "curly", "outfit": "jacket"},
+                "design": {"archetype": "cloud_runner", "geometry_variant": 0},
+            }), encoding="utf-8")
+            (root / "hero_instance.json").write_text(json.dumps({
+                "episode_id": episode_id, "profile_id": f"episode_hero_{episode_id}",
+                "reuse_previous_render": False,
+            }), encoding="utf-8")
+            (root / "episode_world_profile.json").write_text(json.dumps({
+                "episode_id": episode_id, "reuse_previous_course": False,
+            }), encoding="utf-8")
+            (root / "hero_factory.gd").write_text('channel_logo.text = "RCPH"', encoding="utf-8")
+            (folder / "assets/asset_manifest.json").write_text("{}", encoding="utf-8")
+            outputs = run_episode_hero_identity(folder, self.manifest())
+            report = json.loads((folder / outputs[0]).read_text())
+            self.assertEqual(report["status"], "METADATA_CHECKS_PASSED_REQUIRES_VISUAL_ORIGINALITY_REVIEW")
+            self.assertTrue(report["checks"]["design_fields_present"])
+            self.assertEqual(report["release_state"], "DRAFT_ONLY")
+
+    def test_video_reuse_auditor_fails_closed_without_frame_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.workspace(Path(tmp))
+            outputs = run_video_reuse_auditor(folder, self.manifest())
+            report = json.loads((folder / outputs[0]).read_text())
+            self.assertEqual(report["status"], "BLOCKED_RENDER_COMPARISON_MISSING")
+            self.assertTrue(report["human_review_required"])
+    def test_video_reuse_auditor_accepts_actual_samples_schema(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.workspace(Path(tmp))
+            report_path = folder / "qa/visual_identity_comparison.json"
+            report_path.parent.mkdir(parents=True)
+            report_path.write_text(json.dumps({
+                "status": "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
+                "samples": [
+                    {"timestamp_seconds": 1.0, "nearest_reference_hamming_distance": 18},
+                    {"timestamp_seconds": 2.0, "nearest_reference_hamming_distance": 21},
+                    {"timestamp_seconds": 3.0, "nearest_reference_hamming_distance": 17},
+                    {"timestamp_seconds": 4.0, "nearest_reference_hamming_distance": 19},
+                    {"timestamp_seconds": 5.0, "nearest_reference_hamming_distance": 20},
+                ],
+            }), encoding="utf-8")
+            outputs = run_video_reuse_auditor(folder, self.manifest())
+            report = json.loads((folder / outputs[0]).read_text())
+            self.assertEqual(report["status"], "PIXEL_COMPARISON_PASSED_REQUIRES_SEMANTIC_REVIEW")
+            self.assertEqual(report["comparison_evidence_count"], 5)
+            self.assertTrue(report["human_review_required"])
+            self.assertEqual(report["release_state"], "DRAFT_ONLY")
 
     def test_executive_producer_writes_originality_and_quality_bar(self):
         with tempfile.TemporaryDirectory() as tmp:
