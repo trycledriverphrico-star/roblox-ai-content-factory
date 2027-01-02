@@ -1802,3 +1802,11 @@ Run #124 stopped before rendering because the test searched for a literal escape
 
 ### Episode 4 victory choreography refinement — January 2, 2027
 The Run #127 contact-sheet review showed the final victory pose remained visually too similar across the last seconds. The Episode 4 victory animation now alternates the hero's raised-arm wave, adds a restrained rhythmic bounce and side-to-side weight shift, and synchronizes facial expression pulses. Regression assertions cover the distinct left/right wave phases and secondary body motion. This is a source-level correction; the next fresh render must confirm the movement reads naturally at full speed and remains within frame. Keep DRAFT_ONLY / NOT_PUBLISHED until the complete video, audio, captions, branding, originality and creator-review gates pass.
+
+## 10. Episode 4 refinement log — 2027-01-02
+- Contact-sheet review identified a quality gap: the seven-door story had varied narration beats, but the camera composition looked too similar from shot to shot.
+- Added seven beat-specific camera framings for the hook, clue inspection, first crossing, moving-gate reaction, checkpoint recovery, final sequence, and victory.
+- Added lateral gate-panel choreography during the gate-shuffle beat and a progressive pulse on safe-path inlays during the solve.
+- Added regression assertions for each camera setup and both environmental animation groups.
+- Acceptance is conditional on a fresh full-speed Godot render and review of the contact sheet plus sampled full-resolution frames. Automated tests prove the authored hooks exist; they do not prove cinematic quality, semantic originality, or clean motion.
+- Release remains blocked pending human review; PR #17 remains draft/unmerged and the output remains NOT_PUBLISHED.
