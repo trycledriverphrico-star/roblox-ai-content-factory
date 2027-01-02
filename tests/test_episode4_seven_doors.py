@@ -47,7 +47,7 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertEqual(script["scenes"][-1]["end_seconds"], 40)
         self.assertEqual([scene["beat_id"] for scene in script["scenes"]], [beat["id"] for beat in _story_data(self.manifest)["scene_beats"]])
         self.assertEqual(script["scenes"][0]["narration"],
-                         "Seven doors. Find the safe path!")
+                         "Seven doors. Find the path!")
         self.assertEqual(script["scenes"][-1]["end_seconds"], 40)
         self.assertIn("All seven solved", script["scenes"][-1]["narration"])
         self.assertTrue(all(scene["caption"] == scene["narration"] for scene in script["scenes"]))
