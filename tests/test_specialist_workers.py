@@ -35,7 +35,7 @@ class SpecialistWorkerTests(unittest.TestCase):
                     "status": "LOCKED", "episode_title": title, "worker_action_cards": {"story": card}},
                 "release": {"state": "NOT_PUBLISHED", "approval_required": True}}
 
-    def test_all_five_specialists_have_dedicated_handlers(self):
+    def test_all_six_specialists_have_dedicated_handlers(self):
         self.assertEqual(set(SPECIALIST_HANDLERS), {
             "executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa", "production_baseline_guard"
         })
