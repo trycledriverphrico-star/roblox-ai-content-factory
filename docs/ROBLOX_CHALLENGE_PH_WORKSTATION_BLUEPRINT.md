@@ -621,3 +621,10 @@ Actual contact-sheet review of the latest render showed several gate uprights cr
 
 ### Episode 4 seven-beat story/script alignment — January 2, 2027
 A review found the creative brief described seven visual beats while the script generator emitted five scenes. The generator now produces seven individually timed scenes across the same 40-second runtime, with unique activity types, corresponding English narration, and explicit motion intents for inspection, jump, turn, recovery, run and victory. Regression coverage now asserts seven beats, seven distinct activities, the jump arc, checkpoint recovery, scene ordering and the final runtime boundary. This correction does not prove rendered motion quality; fresh CI render and visual/audio QA remain mandatory. All outputs remain DRAFT_ONLY / NOT_PUBLISHED.
+
+### 2027-01-02 QA hardening — silent SFX regression
+- Episode 4 review exposed a false-positive in the render gate: the generated SFX WAV existed and had a valid audio stream, but contained only zero-valued samples.
+- Root cause: the SFX generator filtered for obsolete generic beat labels, while current episode scripts use semantic IDs such as `first_crossing`, `gate_shuffle`, and `victory_reveal`.
+- The generator now maps all seven Episode 4 beat IDs to distinct original chime frequencies and refuses to write an SFX track when no recognized beats are found.
+- Audio QA now treats zero-RMS WAVs as FAILED, and the render workflow enforces a measured mean level above -60 dB for every required source track.
+- A regression test verifies all seven cue timestamps and non-silent SFX samples. Technical render success still does not replace listening or creator approval.
