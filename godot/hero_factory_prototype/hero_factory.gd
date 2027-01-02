@@ -1472,6 +1472,62 @@ func _build_seven_doors_course() -> void:
 			Vector3(0.22, 0.22, 0.22), cyan)
 		ring.rotation.z = deg_to_rad(float(index) * 18.0)
 
+	# Layered gate-hall architecture gives the puzzle a recognizable world,
+	# instead of leaving the route floating in an empty dark void. All geometry
+	# stays outside the playable corridor and close camera foreground.
+	var pillar_materials: Array[Material] = [stone, violet, navy]
+	for station in range(7):
+		var station_x := float(station) * 3.3
+		var pillar_height := 3.4 + float(station % 3) * 0.65
+		for side in [-1.0, 1.0]:
+			var pillar_z := side * 8.2
+			var pillar_mat: Material = pillar_materials[station % pillar_materials.size()]
+			_box(self, "SevenDoorsHallPillar_%02d_%s" % [station, str(side)],
+				Vector3(0.62, pillar_height, 0.62),
+				Vector3(station_x, pillar_height * 0.5 - 0.05, pillar_z), pillar_mat)
+			_box(self, "SevenDoorsPillarCap_%02d_%s" % [station, str(side)],
+				Vector3(0.92, 0.22, 0.92),
+				Vector3(station_x, pillar_height + 0.05, pillar_z), gold)
+			_box(self, "SevenDoorsPillarRune_%02d_%s" % [station, str(side)],
+				Vector3(0.10, 1.45, 0.12),
+				Vector3(station_x, pillar_height * 0.52, pillar_z - side * 0.34), cyan)
+	# Four monumental rear arches create parallax and scale behind the gates.
+	for arch_index in range(4):
+		var arch_x := 1.6 + float(arch_index) * 6.0
+		var arch_z := 12.0
+		var arch_mat: Material = violet if arch_index % 2 == 0 else stone
+		_box(self, "SevenDoorsHallArchL_%02d" % arch_index,
+			Vector3(0.42, 4.8, 0.52), Vector3(arch_x - 2.0, 1.9, arch_z), arch_mat)
+		_box(self, "SevenDoorsHallArchR_%02d" % arch_index,
+			Vector3(0.42, 4.8, 0.52), Vector3(arch_x + 2.0, 1.9, arch_z), arch_mat)
+		_box(self, "SevenDoorsHallArchTop_%02d" % arch_index,
+			Vector3(4.4, 0.42, 0.58), Vector3(arch_x, 4.25, arch_z), cyan)
+		_box(self, "SevenDoorsHallArchKeystone_%02d" % arch_index,
+			Vector3(0.72, 0.72, 0.72), Vector3(arch_x, 4.45, arch_z - 0.12), gold)
+	# Distant suspended skyline blocks and lanterns add depth at several scales.
+	for tower_index in range(9):
+		var tower_x := -3.0 + float(tower_index) * 3.0
+		var tower_z := 17.0 if tower_index % 2 == 0 else -15.0
+		var tower_height := 5.0 + float(tower_index % 4) * 1.15
+		var tower_mat: Material = stone if tower_index % 2 == 0 else navy
+		_box(self, "SevenDoorsSkylineTower_%02d" % tower_index,
+			Vector3(1.15, tower_height, 1.15),
+			Vector3(tower_x, tower_height * 0.5 - 0.6, tower_z), tower_mat)
+		_box(self, "SevenDoorsSkylineCrown_%02d" % tower_index,
+			Vector3(1.65, 0.28, 1.65),
+			Vector3(tower_x, tower_height - 0.45, tower_z), violet)
+		_scenic_sphere("SevenDoorsSkylineBeacon_%02d" % tower_index,
+			Vector3(tower_x, tower_height + 0.15, tower_z),
+			Vector3(0.22, 0.22, 0.22), gold if tower_index % 2 == 0 else cyan)
+	# Floating light clusters form a subtle route rhythm without crowding captions.
+	for cluster_index in range(14):
+		var cluster_x := -1.0 + float(cluster_index) * 1.75
+		var cluster_z := 6.0 if cluster_index % 2 == 0 else -6.0
+		var cluster_y := 2.6 + float(cluster_index % 3) * 0.72
+		_scenic_sphere("SevenDoorsLantern_%02d" % cluster_index,
+			Vector3(cluster_x, cluster_y, cluster_z),
+			Vector3(0.13, 0.13, 0.13), cyan if cluster_index % 2 == 0 else gold)
+
 
 func _build_underwater_temple_course() -> void:
 	var stone := _mat(Color(0.20, 0.43, 0.54))

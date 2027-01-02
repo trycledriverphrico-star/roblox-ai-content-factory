@@ -897,3 +897,9 @@ The QA department writes the sampled rendered-frame comparison to `qa/visual_ide
 ### Episode 4 front-facing action coverage refinement — 2027-01-02
 - Fresh render inspection showed the hero was still turning away from camera during several +X traversal beats. Updated action-shot camera positions to the hero's front-left side, matching the rig's -X facing direction while preserving the newly cleared finish arch.
 - Regression assertions now lock the front-side shot positions. A fresh render must confirm face/chest readability and avoid new foreground obstruction. This remains a source-level refinement until inspected.
+
+
+### Episode 4 environment depth pass — 2027-01-02
+- Reviewed the actual latest contact sheet: camera framing and the RCPH hero were improved, but the Seven Doors route still sat in a mostly empty navy void. Added a layered gate-hall environment: seven paired rune pillars, four monumental rear arches, a nine-tower distant skyline, and fourteen restrained route lanterns. All additions are positioned outside the playable jump corridor and close camera foreground.
+- Added source regression checks for environmental landmarks and safe offsets. This is a scene-art implementation, not proof of visual acceptance; CI must rerender and the resulting contact sheet/full playback must be reviewed for clutter, readability, lighting, and performance.
+- Release remains DRAFT_ONLY / NOT_PUBLISHED.

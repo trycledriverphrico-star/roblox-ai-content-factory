@@ -23,6 +23,16 @@ class Episode4SevenDoorsTests(unittest.TestCase):
             },
         }
 
+    def test_seven_doors_world_has_layered_hall_scenery_outside_route(self):
+        source = (Path(__file__).resolve().parents[1] / "godot/hero_factory_prototype/hero_factory.gd").read_text(encoding="utf-8")
+        self.assertIn("SevenDoorsHallPillar_%02d_%s", source)
+        self.assertIn("SevenDoorsHallArchTop_%02d", source)
+        self.assertIn("SevenDoorsSkylineTower_%02d", source)
+        self.assertIn("SevenDoorsSkylineBeacon_%02d", source)
+        self.assertIn("SevenDoorsLantern_%02d", source)
+        self.assertIn("var pillar_z := side * 8.2", source)
+        self.assertIn("var arch_z := 12.0", source)
+
     def test_episode4_has_distinct_seven_door_world_and_safe_pattern(self):
         story = _story_data(self.manifest)
         self.assertEqual(story["world_theme"], "seven_doors")

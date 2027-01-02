@@ -1963,3 +1963,9 @@ The QA department writes the sampled rendered-frame comparison to `qa/visual_ide
 ## 2027-01-02 — Episode 4 front-facing camera correction
 - Latest contact-sheet review showed the hero's +X traversal rotation put the face/chest away from several camera positions. Repositioned the action cameras to the front-left side of the hero's -X facing direction; retained the finish arch clearance correction.
 - Added shot-position regression assertions. Rerender and visual review remain mandatory; no claim of semantic originality or international-ready quality is made. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Episode 4 Seven Doors environment-depth pass
+- Contact-sheet review found a mostly empty navy void around the gate route. Added layered environment art: seven pairs of rune-lit hall pillars, four large rear arches, a nine-tower skyline, and fourteen subtle floating lanterns. Landmarks are kept outside the route corridor and near-camera action foreground.
+- Regression tests guard the presence and placement of these assets. A fresh render/contact sheet, performance check, and full human playback review are still required before acceptance. The visual-quality target remains aspirational until reviewed; no semantic originality or international-ready claim is made.
+- PR stays OPEN / DRAFT / UNMERGED; all outputs remain DRAFT_ONLY / NOT_PUBLISHED.
