@@ -656,3 +656,7 @@ Creator playback review of Run #116 identified a real timeline defect: the seven
 
 ### Episode 4 CI assertion reliability — January 2, 2027
 The Episode 4 victory-animation regression assertion now matches the nested GDScript statements independent of indentation, avoiding a false-negative literal-escape check. No render or release gate is bypassed; full tests and fresh artifact inspection remain required. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 victory choreography refinement — January 2, 2027
+The Run #127 contact-sheet review showed the final victory pose remained visually too similar across the last seconds. The Episode 4 victory animation now alternates the hero's raised-arm wave, adds a restrained rhythmic bounce and side-to-side weight shift, and synchronizes facial expression pulses. Regression assertions cover the distinct left/right wave phases and secondary body motion. This is a source-level correction; the next fresh render must confirm the movement reads naturally at full speed and remains within frame. Keep DRAFT_ONLY / NOT_PUBLISHED until the complete video, audio, captions, branding, originality and creator-review gates pass.
