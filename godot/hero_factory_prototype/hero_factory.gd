@@ -221,7 +221,9 @@ func _update_hero(delta: float) -> void:
 			cue_state = "inspect"
 		elif cue_state == "recover":
 			cue_state = "landing"
-	var action_window := progress >= 0.84 or riding_lift
+		if beat_index == 6:
+			cue_state = "victory"
+	var action_window := progress >= 0.84 or riding_lift or (is_seven_doors and beat_index == 6)
 	if action_window:
 		play_motion(cue_state, fposmod(progress * 2.0, 1.0))
 	elif not riding_lift and hop_phase < 0.34:
@@ -753,7 +755,18 @@ func _update_camera(delta: float) -> void:
 		# Front three-quarter portrait framing follows the route's +X travel axis, keeping the hero's face and RCPH chest mark visible while gates remain behind the action.
 		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.05, 0.0)
 		var seven_doors_offset := Vector3(6.2, 4.2, -7.0)
-		camera.fov = 56.0
+		if scene_number == 7:
+			# A gentle final push-in and lateral arc gives the solved route a distinct
+			# cinematic payoff instead of holding one static victory composition.
+			var victory_progress := clampf(progress, 0.0, 1.0)
+			seven_doors_offset = Vector3(
+				6.2 - 0.85 * victory_progress,
+				4.2 + 0.22 * sin(victory_progress * PI),
+				-7.0 + 0.55 * victory_progress
+			)
+			camera.fov = lerpf(56.0, 49.0, victory_progress)
+		else:
+			camera.fov = 56.0
 		var seven_doors_smoothing := 1.0 - exp(-4.4 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(seven_doors_focus + seven_doors_offset, seven_doors_smoothing)
 		camera.look_at(seven_doors_focus, Vector3.UP)
