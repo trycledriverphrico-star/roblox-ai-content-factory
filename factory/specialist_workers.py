@@ -396,7 +396,11 @@ def run_episode_hero_identity(folder: Path, manifest: dict[str, Any]) -> list[st
         "episode_scoped_profile": str(profile.get("profile_id", "")).startswith("episode_hero_"),
         "episode_instance_matches": instance.get("episode_id") == episode_id,
         "instance_profile_matches": instance.get("profile_id") == profile.get("profile_id"),
-        "design_fields_present": all(profile.get("design", {}).get(key) for key in ("archetype", "geometry_variant")),
+        "design_fields_present": (
+            bool(profile.get("design", {}).get("archetype"))
+            and "geometry_variant" in profile.get("design", {})
+            and profile.get("design", {}).get("geometry_variant") is not None
+        ),
         "face_hair_outfit_present": all(identity.get(key) for key in ("face", "hair", "outfit")),
         "rcph_mark_preserved": (root / "hero_factory.gd").is_file() and 'channel_logo.text = "RCPH"' in (root / "hero_factory.gd").read_text(encoding="utf-8"),
         "no_prior_render_reuse": instance.get("reuse_previous_render") is False,

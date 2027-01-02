@@ -48,6 +48,32 @@ class SpecialistWorkerTests(unittest.TestCase):
             self.assertEqual(report["status"], "BLOCKED_IDENTITY_EVIDENCE_MISSING")
             self.assertTrue(report["human_review_required"])
 
+    def test_episode_hero_identity_accepts_zero_geometry_variant(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.workspace(Path(tmp))
+            root = folder / "assets/godot_project"
+            root.mkdir(parents=True)
+            episode_id = self.manifest()["episode_id"]
+            (root / "episode_hero_profile.json").write_text(json.dumps({
+                "profile_id": f"episode_hero_{episode_id}",
+                "identity": {"face": "expressive", "hair": "curly", "outfit": "jacket"},
+                "design": {"archetype": "cloud_runner", "geometry_variant": 0},
+            }), encoding="utf-8")
+            (root / "hero_instance.json").write_text(json.dumps({
+                "episode_id": episode_id, "profile_id": f"episode_hero_{episode_id}",
+                "reuse_previous_render": False,
+            }), encoding="utf-8")
+            (root / "episode_world_profile.json").write_text(json.dumps({
+                "episode_id": episode_id, "reuse_previous_course": False,
+            }), encoding="utf-8")
+            (root / "hero_factory.gd").write_text('channel_logo.text = "RCPH"', encoding="utf-8")
+            (folder / "assets/asset_manifest.json").write_text("{}", encoding="utf-8")
+            outputs = run_episode_hero_identity(folder, self.manifest())
+            report = json.loads((folder / outputs[0]).read_text())
+            self.assertEqual(report["status"], "METADATA_CHECKS_PASSED_REQUIRES_VISUAL_ORIGINALITY_REVIEW")
+            self.assertTrue(report["checks"]["design_fields_present"])
+            self.assertEqual(report["release_state"], "DRAFT_ONLY")
+
     def test_video_reuse_auditor_fails_closed_without_frame_comparison(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self.workspace(Path(tmp))

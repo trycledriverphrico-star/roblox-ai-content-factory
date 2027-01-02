@@ -1953,3 +1953,8 @@ The QA department writes the sampled rendered-frame comparison to `qa/visual_ide
 ## 2027-01-02 — Episode 4 finish landmark camera-clearance fix
 - The latest encoded contact sheet exposed a white finish-arch lintel crossing the hero in the final shots. Moved the finish arch behind the final hero position along the route axis and added regression assertions for all three arch members.
 - The correction requires a new rendered contact sheet and complete playback inspection before visual acceptance. Technical QA and pixel-distinct comparison do not prove semantic originality or subjective quality. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## 2027-01-02 — Hero identity gate false-negative correction
+- Root cause found for intermittent hero specialist failures: geometry variant 0 was incorrectly rejected by Python truthiness despite being a valid deterministic design value. The gate now validates key presence and non-null value, while still requiring a non-empty archetype.
+- Added a regression test with geometry variant 0. Full CI and fresh render are required to verify the correction. This does not waive human semantic originality review or change the DRAFT_ONLY / NOT_PUBLISHED boundary.

@@ -886,3 +886,9 @@ The QA department writes the sampled rendered-frame comparison to `qa/visual_ide
 ### Episode 4 finish-arch occlusion correction — 2027-01-02
 - Full contact-sheet review of the new camera pass showed a remaining defect: the finish arch crossed the hero's upper body in the last shots. The finish landmark is repositioned behind the hero along the route axis so the victory framing keeps the face and RCPH mark unobstructed.
 - Regression assertions guard the revised landmark placement. A fresh render and contact-sheet review must confirm clearance; this source change is not visual acceptance. Release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode hero identity zero-value validation fix — 2027-01-02
+- Diagnosed intermittent Episode 4 hero gate failures: the validator treated integer geometry variant 0 as missing because it used truthiness instead of checking field presence. The generator legitimately emits 0 for one of five variants.
+- Changed validation to accept any present, non-null geometry variant while still requiring a non-empty archetype; added a regression test using variant 0. This removes a nondeterministic false block without weakening missing-field checks.
+- The full end-to-end workflow must rerun after this fix. Visual originality remains subject to human comparison. Release remains DRAFT_ONLY / NOT_PUBLISHED.
