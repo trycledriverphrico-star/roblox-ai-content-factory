@@ -809,3 +809,7 @@ Only the episode-specific story, challenge, environment, obstacles, props, chore
 
 ### Stability definition
 The workstation is considered baseline-controlled only when workers demonstrably load the same baseline and regression checks prevent unauthorized drift. Consistent quality is not declared proven until multiple fresh episode renders pass the same technical and human-review gates. This contract does not claim that current output quality has already passed those gates.
+
+
+### Mandatory Production Baseline Guard — implementation
+Every contracted episode manifest carries a versioned, SHA-256-verified production baseline. Preflight rejects a missing baseline, unsupported version, integrity mismatch or changed locked field before the first production worker starts. The runtime then executes the Production Baseline Guard, writes an evidence report and records the verified result in the manifest. This is an active runtime gate, not a role-only registry entry. It locks RCPH chest mark, approved palette/style, vertical format/export targets, motion, English narration/audio, captions, truthful thumbnail, watermark rule and NOT_PUBLISHED approval gate. Episode premise, setting, obstacles, props, choreography and dialogue remain free to be original within those fixed standards. The baseline hash does not claim to detect visual similarity; actual rendered-frame comparison and human review remain required.
