@@ -1334,7 +1334,8 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
         target.parent.mkdir(parents=True, exist_ok=True)
         filter_graph = (
             "[1:a]volume=1.0[voice];"
-            "[2:a]volume=0.16[music];"
+            "# Keep a clearly audible continuous bed through narration gaps and the full victory outro.\n"
+            "[2:a]volume=0.28[music];"
             "[3:a]volume=0.42[sfx];"
             "[voice][music][sfx]amix=inputs=3:duration=longest:normalize=0,"
             "loudnorm=I=-16:LRA=11:TP=-3.0,"
