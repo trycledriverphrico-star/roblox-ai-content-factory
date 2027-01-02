@@ -711,3 +711,9 @@ Run 158 passed automated technical checks, but review of the rendered contact sh
 Corrective action in this revision: extend the final spoken line to “Solved! Safe path found! Did you spot the pattern?” and sustain the victory gesture through 9.8s of the final scene before a short deliberate hold. Re-run the full render, audio decode/level checks, caption readability/timing review, and visual review. The thumbnail mismatch remains a separate release blocker until the thumbnail is derived from or closely matches the actual 3D render.
 
 Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or publishing is authorized by this QA correction.
+
+
+### 2027-01-02 — Render-matched thumbnail pipeline
+- The pre-render SVG/PNG remains an editable concept only. After the final MP4 is rendered, the workflow now extracts a frame from that exact video and composes the platform 16:9 thumbnail around the real frame.
+- The generated draft records its source video and frame timestamp, and the CI gate verifies 1280×720 dimensions plus the frame-source metadata.
+- This removes the mismatch between flat concept art and the actual 3D episode render. It does not prove semantic originality, guarantee click-through performance, or replace creator review of crop, text and branding. DRAFT_ONLY / NOT_PUBLISHED.
