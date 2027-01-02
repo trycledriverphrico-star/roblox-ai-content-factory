@@ -171,3 +171,9 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Keep creator review and semantic originality review mandatory; release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or publication authorized.
 
 - Symmetry pass: left and right elbow follow-through are both asserted at 0.22 radians to avoid an unintended side-to-side mismatch.
+
+
+## 2027-01-02 Episode 4 visible victory-wave correction
+- Run #185 frame review showed the final celebration still read nearly static at phone size. Source review identified the rig-axis mismatch: arm pivots extend along local -Y, so the prior X-axis-only oscillation mostly moved the block arms through depth.
+- Episode 4 now uses a restrained alternating Z-axis shoulder wave for a camera-facing raised-arm silhouette, with reduced X-axis swing, symmetric elbow response, and a small torso counter-sway. This is a targeted animation correction, not a claim of visual acceptance.
+- Regression coverage checks both shoulder Z-axis wave directions and the revised symmetric motion. Fresh render, full-speed playback and human review remain mandatory before approval. DRAFT_ONLY / NOT_PUBLISHED; no merge or release authorized.
