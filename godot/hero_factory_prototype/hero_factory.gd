@@ -855,6 +855,12 @@ func _update_camera(delta: float) -> void:
 		# not a static camera teleport between seven fixed coordinates.
 		var shot_arc := sin(progress * PI) * 0.18
 		seven_doors_offset.x += shot_arc
+		# Add a tiny, eased orbit and vertical parallax to avoid seven static
+		# tripod-like compositions. The bounded angle preserves face/chest
+		# visibility while the camera tracks the hero instead of circling wildly.
+		var orbit_angle := sin(progress * PI) * 0.055 + sin(elapsed * 0.32 + float(scene_number)) * 0.018
+		seven_doors_offset = seven_doors_offset.rotated(Vector3.UP, orbit_angle)
+		seven_doors_offset.y += sin(elapsed * 0.72 + float(scene_number) * 0.8) * 0.055
 		if scene_number == 7:
 			var victory_progress := clampf(progress, 0.0, 1.0)
 			seven_doors_offset.x -= 0.42 * victory_progress
