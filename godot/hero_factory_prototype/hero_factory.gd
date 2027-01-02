@@ -157,11 +157,12 @@ func _update_hero(delta: float) -> void:
 		_play_victory(elapsed, delta)
 		return
 	var scene_number := int(scene.get("scene", 1))
-	# The five story beats must traverse the full seven-point route. The former
-	# scene_number - 1 mapping advanced only one waypoint per beat, leaving the
-	# last key, lift, beacon and garden out of the hero's actual journey.
-	var route_starts := [0, 1, 3, 4, 6]
-	var route_ends := [1, 3, 4, 5, 6]
+	# Episode 4 has seven distinct timed scenes and seven route stations.
+	# Map each scene to its own leg so the hero does not freeze at the finish
+	# while scenes 5 and 6 are still narrating the checkpoint/final sequence.
+	var is_seven_doors := str(world_profile.get("theme", "")) == "seven_doors"
+	var route_starts := [0, 0, 1, 2, 3, 4, 6] if is_seven_doors else [0, 1, 3, 4, 6]
+	var route_ends := [0, 1, 2, 3, 4, 6, 6] if is_seven_doors else [1, 3, 4, 5, 6]
 	var beat_index := clampi(scene_number - 1, 0, route_starts.size() - 1)
 	var waypoint_index: int = route_starts[beat_index]
 	var next_index: int = route_ends[beat_index]
@@ -183,11 +184,8 @@ func _update_hero(delta: float) -> void:
 	elif beat_index == 3 and animated_wind_lift != null:
 		var approach := clampf(progress / 0.42, 0.0, 1.0)
 		hero.position = start.lerp(animated_wind_lift.global_position, _ease_in_out(approach))
-	elif beat_index == 4:
-		# Leave the beacon landing and enter the garden instead of stopping
-		# beside the reveal props.
-		# The victory pose must remain on the final 2.75 m platform.
-		# The former +4.6 m offset carried the hero beyond the platform edge.
+	elif (is_seven_doors and beat_index == 6) or (not is_seven_doors and beat_index == 4):
+		# The victory pose remains on the final platform; never overshoot its edge.
 		var finish_landing_zone := route[6] + Vector3(0.55, 0.0, 0.0)
 		hero.position = start.lerp(finish_landing_zone, travel_progress)
 		hero.rotation.y = 0.0
@@ -207,14 +205,22 @@ func _update_hero(delta: float) -> void:
 	# the story gesture near the destination, avoiding a frozen pose sliding
 	# across the whole platform route.
 	var cue_state := str(scene.get("motion_state", "inspect"))
-	if beat_index == 1:
-		cue_state = "collect"
-	elif beat_index == 2:
-		cue_state = "interact"
-	elif beat_index == 3:
-		cue_state = "climb"
-	elif beat_index == 4:
-		cue_state = "dance"
+	if not is_seven_doors:
+		if beat_index == 1:
+			cue_state = "collect"
+		elif beat_index == 2:
+			cue_state = "interact"
+		elif beat_index == 3:
+			cue_state = "climb"
+		elif beat_index == 4:
+			cue_state = "dance"
+	else:
+		# Episode 4 uses its own story actions; don't inherit the older wind-key
+		# collection/climb gestures from other worlds.
+		if cue_state == "turn":
+			cue_state = "inspect"
+		elif cue_state == "recover":
+			cue_state = "landing"
 	var action_window := progress >= 0.84 or riding_lift
 	if action_window:
 		play_motion(cue_state, fposmod(progress * 2.0, 1.0))
