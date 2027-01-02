@@ -253,7 +253,7 @@ func _update_hero(delta: float) -> void:
 			# A short alternating wave and soft body bounce resolve into the authored
 			# open-arm finale; this is additive to the normalized victory pose.
 			var celebration_time := maxf(0.0, elapsed - scene_start)
-			var wave_blend := 1.0 - smoothstep(9.0, 9.8, celebration_time)
+			# Keep a restrained, natural celebration alive through the final hold; do not freeze into a static pose.\n\t\t\tvar wave_blend := lerpf(1.0, 0.22, smoothstep(7.5, 9.0, celebration_time))
 			var wave_phase := celebration_time * TAU * 0.62
 			left_shoulder.rotation.x += sin(wave_phase) * 0.30 * wave_blend
 			right_shoulder.rotation.x += sin(wave_phase + PI) * 0.30 * wave_blend
