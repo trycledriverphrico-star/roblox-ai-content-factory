@@ -12,6 +12,11 @@ class ProductionBaselineTests(unittest.TestCase):
     def test_changed_locked_field_blocks(self):
         m=self.manifest(); m["production_baseline"]["locked"]["hero_chest_mark"]="ROBLOX CHALLENGE PH"
         self.assertTrue(any("integrity hash" in e or "changed or removed" in e for e in validate_baseline(m)))
+    def test_baseline_locks_new_hero_per_episode_and_fixed_rcph_mark(self):
+        locked = baseline_snapshot()["locked"]
+        self.assertIn("new hero character for every episode", locked["hero_identity_policy"])
+        self.assertIn("RCPH", locked["hero_clothing_identity"])
+        self.assertIn("never reuse a prior episode video", locked["video_reuse_policy"])
     def test_guard_writes_evidence_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp); outputs=run_production_baseline_guard(folder,self.manifest())
