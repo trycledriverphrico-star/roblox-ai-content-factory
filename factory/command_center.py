@@ -156,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--max-tasks", type=int, default=12)
     p_workers = sub.add_parser("workers", help="Show honest specialist worker implementation status.")
     p_specialist = sub.add_parser("specialist-run", help="Run one dedicated specialist against the latest or selected episode.")
-    p_specialist.add_argument("--worker", required=True, choices=["executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa", "production_baseline_guard"])
+    p_specialist.add_argument("--worker", required=True, choices=["executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa", "production_baseline_guard", "episode_hero_identity_designer", "video_reuse_auditor"])
     p_specialist.add_argument("--episode-dir", type=Path)
     p_validate = sub.add_parser("validate", help="Validate the latest or selected episode manifest.")
     p_validate.add_argument("--episode-dir", type=Path)
