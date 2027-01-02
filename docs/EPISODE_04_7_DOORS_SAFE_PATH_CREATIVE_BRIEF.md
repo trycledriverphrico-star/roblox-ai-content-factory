@@ -48,3 +48,7 @@ The implementation previously compressed the approved seven-part story into five
 ## January 2, 2027 — narration timing correction
 
 The seven scene narration cues were shortened to concise, conversational English lines so the neural voice can fit each evenly allocated scene window without rushing. The exact approved cue text lives in `factory/departments.py`; the Episode 4 regression test checks the opening cue. Fresh CI render and audio/caption QA are required before review. Release remains `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+### Episode 4 final-performance correction — 2027-01-02
+The final six-second beat is now authored as one continuous finish performance: a landing settle, alternating celebratory arm waves, and a deliberate open-arm final hold. The hero no longer repeats the generic three-hop locomotion arc while the victory narration is playing. The ending receives the scene's normalized 0–1 progress rather than a short looping phase. Regression assertions cover the staged timing and the victory-specific hop suppression. This is a source-level improvement only; rerender and inspect the full-speed final six seconds for natural timing, framing and audio/caption sync. Keep DRAFT_ONLY / NOT_PUBLISHED.
