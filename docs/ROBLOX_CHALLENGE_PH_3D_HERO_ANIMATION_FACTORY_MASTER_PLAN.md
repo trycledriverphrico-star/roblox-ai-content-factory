@@ -1819,3 +1819,10 @@ The final six-second beat is now authored as one continuous finish performance: 
 ## 2027-01-02 — Episode 4 ending motion verification
 
 Run #141 passed technical checks, but visual inspection of the rendered contact sheet found that the final reveal held an almost unchanged hero pose for too long. The Episode 4 victory beat now layers a bounded alternating arm wave, elbow response, soft torso bounce, and head counter-motion across the first seven seconds of the ten-second reveal, then resolves into the existing open-arm finale. Regression tests assert the runtime motion layer. Re-render and inspect the final ten seconds before release; keep DRAFT_ONLY / NOT_PUBLISHED until human playback, audio balance, captions, and originality review pass.
+
+
+## 2027-01-02 — Episode 4 audio continuity refinement
+- Run #145 completed technical QA and produced the first verified MP4 artifact after the victory-motion fix.
+- Post-render decoded-audio inspection identified a weak music bed during narration gaps and the final victory outro. The music bed is raised from 0.16 to 0.28 before loudness normalization; narration and SFX remain separate source tracks in the mix.
+- Added a regression assertion for the continuous-bed mix level. Re-render and re-check the complete 40-second AAC mix before considering human playback review complete.
+- This is a draft-only quality correction. Semantic originality, full playback/listening, caption readability, thumbnail and creator approval remain required; no publishing or merge is authorized.
