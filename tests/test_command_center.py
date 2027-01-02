@@ -95,10 +95,17 @@ class CommandCenterTests(unittest.TestCase):
                     set(specialist_runs),
                     {"research_analyst", "executive_producer", "code_preflight", "production_baseline_guard", "episode_hero_identity_designer"},
                 )
-                # The compact integration fixture lacks a complete episode hero package.
-                # The identity gate must fail closed instead of certifying it as original.
-                self.assertEqual(specialist_runs["episode_hero_identity_designer"]["status"], "FAILED")
-                self.assertIn("BLOCKED_HERO_IDENTITY", specialist_runs["episode_hero_identity_designer"]["failure"])
+                # The standard episode fixture now supplies a complete metadata package.
+                # Verify the specialist checks its evidence while still requiring human visual review.
+                hero_run = specialist_runs["episode_hero_identity_designer"]
+                self.assertEqual(hero_run["status"], "OUTPUTS_VERIFIED")
+                self.assertEqual(
+                    hero_run["report_status"],
+                    "METADATA_CHECKS_PASSED_REQUIRES_VISUAL_ORIGINALITY_REVIEW",
+                )
+                hero_report = json.loads((folder / "specialist_reports" / "episode_hero_identity.json").read_text(encoding="utf-8"))
+                self.assertTrue(all(hero_report["checks"].values()))
+                self.assertTrue(hero_report["human_review_required"])
                 self.assertTrue(all(
                     item["status"] == "OUTPUTS_VERIFIED"
                     for worker_id, item in specialist_runs.items()
