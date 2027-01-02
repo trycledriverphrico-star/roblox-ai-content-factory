@@ -1761,3 +1761,7 @@ Human review of the generated 9:16 contact sheet found gate frames and panels ov
 
 ### Episode 4 front three-quarter camera refinement — January 2, 2027
 Frame review showed the prior oblique camera sat too far behind the hero's dominant +X route direction, so the RCPH chest mark was hidden in back-facing shots. The dedicated Seven Doors portrait camera now shifts to a front three-quarter axis (8.4, 3.25, -3.8) while retaining the same focus, field of view, smoothing, and gate depth. The Episode 4 regression test pins this composition. This is a targeted camera-angle correction; a fresh CI render and visual frame inspection must still confirm identity legibility and unobstructed action. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 gate-occlusion camera correction — January 2, 2027
+Actual contact-sheet review of the latest render showed several gate uprights crossing the hero and reducing readable RCPH chest time. The Seven Doors camera now uses a higher, wider front-side three-quarter position (6.2, 4.2, -7.0) and a 56-degree field of view to reduce foreground gate overlap while retaining a useful view of the hero's face and chest. The change is scoped to Episode 4 and guarded by a regression assertion. A fresh render and sampled-frame review are mandatory; do not infer visual acceptance from the source change. DRAFT_ONLY / NOT_PUBLISHED.
