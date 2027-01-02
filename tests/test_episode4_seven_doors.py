@@ -51,7 +51,7 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertEqual(script["scenes"][0]["narration"],
                          "Seven doors. Find the path!")
         self.assertEqual(script["scenes"][-1]["end_seconds"], 40)
-        self.assertEqual("Solved! Safe path found!", script["scenes"][-1]["narration"])
+        self.assertEqual("Solved! Safe path found! Did you spot the pattern?", script["scenes"][-1]["narration"])
         self.assertTrue(all(scene["caption"] == scene["narration"] for scene in script["scenes"]))
 
     def test_episode4_thumbnail_includes_the_original_rcph_hero(self):
@@ -120,7 +120,7 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertIn("var right_wave := sin(wave_cycle + PI) * 0.34", source)
         self.assertIn("if finish_phase >= 0.96:", source)
         self.assertIn("celebration_time := maxf(0.0, elapsed - scene_start)", source)
-        self.assertIn("wave_blend := 1.0 - smoothstep(7.0, 9.0, celebration_time)", source)
+        self.assertIn("wave_blend := 1.0 - smoothstep(9.0, 9.8, celebration_time)", source)
         self.assertIn("left_shoulder.rotation.x += sin(wave_phase)", source)
         self.assertIn("right_shoulder.rotation.x += sin(wave_phase + PI)", source)
         self.assertIn("var action_phase := progress if cue_state == \"victory\" else fposmod(progress * 2.0, 1.0)", source)
