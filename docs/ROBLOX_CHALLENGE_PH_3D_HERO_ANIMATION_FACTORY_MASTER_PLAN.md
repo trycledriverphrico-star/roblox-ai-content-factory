@@ -1844,3 +1844,11 @@ Correction committed after Run 154: use a 0.75 music source level with FFmpeg si
 
 ### 2027-01-02 — Production thumbnail source-of-truth update
 The Episode 4 workflow now performs a post-render thumbnail pass using an actual frame extracted from the final H.264 MP4. The frame is preserved as the central visual subject, with a consistent 16:9 title panel and channel lockup. The workflow validates dimensions and records source timestamp/provenance. The earlier vector thumbnail is retained as a concept-stage fallback only; it is no longer treated as the final thumbnail draft for the Episode 4 CI package. This is an asset consistency improvement, not a semantic originality certificate or creator approval. Keep DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## January 2, 2027 — RCPH channel identity and camera legibility correction
+- The hero's clothing mark remains **RCPH only**; it is not replaced by the full channel name.
+- Increase the 3D chest mark's physical text size and contrast so it remains legible after portrait-video downscaling.
+- Episode 4 camera presets favor the hero's front three-quarter side and keep the face/chest identity visible while preserving the gate action.
+- Regression tests assert the logo sizing/contrast setup and the camera framing anchor. A successful source test is not proof of final visual quality: inspect the new full render at phone size before creator approval.
+- Status remains `DRAFT_ONLY / NOT_PUBLISHED`; no merge or release is authorized.
