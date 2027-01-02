@@ -52,6 +52,8 @@ _SPECIALIST_PREREQUISITES = {
     "code_preflight": "script",
     "safe_patcher": "qa",
     "audio_qa": "render",
+    "episode_hero_identity_designer": "assets",
+    "video_reuse_auditor": "qa",
 }
 
 
@@ -76,6 +78,10 @@ def _run_eligible_specialists(folder: Path, manifest: dict[str, Any]) -> list[st
                 raise ValueError("Originality gate blocked: story duplicates an approved episode reference and must be revised.")
             if worker_id == "audio_qa" and report_status in {"FAILED", "BLOCKED_NO_AUDIO"}:
                 raise ValueError(f"Audio QA did not pass: {report_status}")
+            if worker_id == "episode_hero_identity_designer" and report_status != "METADATA_CHECKS_PASSED_REQUIRES_VISUAL_ORIGINALITY_REVIEW":
+                raise ValueError(f"Episode hero identity gate blocked: {report_status}")
+            if worker_id == "video_reuse_auditor" and report_status != "PIXEL_COMPARISON_PASSED_REQUIRES_SEMANTIC_REVIEW":
+                raise ValueError(f"Rendered video reuse gate blocked: {report_status}")
             runs.append({
                 "worker_id": worker_id,
                 "status": "OUTPUTS_VERIFIED",
