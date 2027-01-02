@@ -35,7 +35,7 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertNotIn("underwater", story["premise"].lower())
         self.assertNotIn("sky island", story["premise"].lower())
 
-    def test_episode4_script_has_five_timed_beats_and_original_narration(self):
+    def test_episode4_script_has_seven_timed_beats_and_original_narration(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             run_story(folder, self.manifest)
@@ -47,7 +47,7 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertEqual(script["scenes"][-1]["end_seconds"], 40)
         self.assertEqual([scene["beat_id"] for scene in script["scenes"]], [beat["id"] for beat in _story_data(self.manifest)["scene_beats"]])
         self.assertEqual(script["scenes"][0]["narration"],
-                         "Seven doors. One safe path! Can you spot the pattern?")
+                         "Seven doors. One safe path! Can you spot the clue?")
         self.assertEqual(script["scenes"][-1]["end_seconds"], 40)
         self.assertIn("All seven solved", script["scenes"][-1]["narration"])
         self.assertTrue(all(scene["caption"] == scene["narration"] for scene in script["scenes"]))
