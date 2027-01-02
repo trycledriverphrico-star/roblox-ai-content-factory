@@ -1757,3 +1757,7 @@ The first CI run after adding the RCPH-branded thumbnail check exposed a test-fi
 
 ### Episode 4 portrait composition correction — January 2, 2027
 Human review of the generated 9:16 contact sheet found gate frames and panels overlapping the RCPH hero in several shots. The Seven Doors course now places gate frames farther behind the route and uses a dedicated portrait follow-camera with more breathing room and stable hero-first framing. Regression assertions guard gate depth and the Episode 4 camera branch. This is a corrective source change only: a fresh render and frame-by-frame review must confirm clear head-to-shoes visibility, readable RCPH identity and unobstructed action. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 front three-quarter camera refinement — January 2, 2027
+Frame review showed the prior oblique camera sat too far behind the hero's dominant +X route direction, so the RCPH chest mark was hidden in back-facing shots. The dedicated Seven Doors portrait camera now shifts to a front three-quarter axis (8.4, 3.25, -3.8) while retaining the same focus, field of view, smoothing, and gate depth. The Episode 4 regression test pins this composition. This is a targeted camera-angle correction; a fresh CI render and visual frame inspection must still confirm identity legibility and unobstructed action. DRAFT_ONLY / NOT_PUBLISHED.

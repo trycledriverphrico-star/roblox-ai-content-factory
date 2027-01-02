@@ -732,9 +732,9 @@ func _update_camera(delta: float) -> void:
 	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
 	var seven_doors_world := str(world_profile.get("theme", "")) == "seven_doors"
 	if seven_doors_world:
-		# Hero-first portrait framing; gate geometry stays deeper in the background.
+		# Front three-quarter portrait framing follows the route's +X travel axis, keeping the hero's face and RCPH chest mark visible while gates remain behind the action.
 		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.05, 0.0)
-		var seven_doors_offset := Vector3(3.8, 3.25, -8.4)
+		var seven_doors_offset := Vector3(8.4, 3.25, -3.8)
 		camera.fov = 52.0
 		var seven_doors_smoothing := 1.0 - exp(-4.4 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(seven_doors_focus + seven_doors_offset, seven_doors_smoothing)
