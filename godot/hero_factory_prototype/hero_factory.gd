@@ -755,7 +755,7 @@ func _pose_victory(phase: float) -> void:
 func _play_victory(time_value: float, delta: float = 1.0 / 60.0) -> void:
 	if route.is_empty():
 		return
-	hero.position = route[route.size() - 1]
+	hero.position = route[route.size() - 1] + Vector3(0.0, _seven_doors_foot_clearance(), 0.0)
 	# Turn the approved hero toward the established camera for a clear,
 	# memorable finish pose. This changes animation only, never the skin.
 	# Exponential smoothing keeps the turn consistent at different frame rates.
