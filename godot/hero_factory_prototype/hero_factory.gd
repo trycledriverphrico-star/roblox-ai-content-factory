@@ -248,6 +248,19 @@ func _update_hero(delta: float) -> void:
 		# alternating celebration, then a held final pose. Other actions loop.
 		var action_phase := progress if cue_state == "victory" else fposmod(progress * 2.0, 1.0)
 		play_motion(cue_state, action_phase)
+		if cue_state == "victory" and is_seven_doors:
+			# Keep the finish readable in motion across the full ten-second reveal.
+			# A short alternating wave and soft body bounce resolve into the authored
+			# open-arm finale; this is additive to the normalized victory pose.
+			var celebration_time := maxf(0.0, elapsed - scene_start)
+			var wave_blend := 1.0 - smoothstep(7.0, 9.0, celebration_time)
+			var wave_phase := celebration_time * TAU * 0.62
+			left_shoulder.rotation.x += sin(wave_phase) * 0.30 * wave_blend
+			right_shoulder.rotation.x += sin(wave_phase + PI) * 0.30 * wave_blend
+			left_elbow.rotation.x -= maxf(sin(wave_phase), 0.0) * 0.16 * wave_blend
+			right_elbow.rotation.x -= maxf(sin(wave_phase + PI), 0.0) * 0.16 * wave_blend
+			torso.position.y += absf(sin(wave_phase * 0.5)) * 0.065 * wave_blend
+			head.rotation.y += sin(wave_phase * 0.5 + 0.4) * 0.07 * wave_blend
 	elif not riding_lift and hop_phase < 0.34:
 		play_motion("jump", hop_phase / 0.34)
 	elif not riding_lift and hop_phase < 0.68:
