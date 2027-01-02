@@ -204,13 +204,13 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     seven_doors = world_theme == "seven_doors"
     narration = (
         [
-            "Seven doors. One safe path! Can you spot the clue?",
-            "Circle, star, circle. What comes next?",
-            "The first gate matches! Commit to the jump!",
-            "Wait—the gates moved. Keep your eyes on the symbols!",
-            "Wrong choice? No problem. Reset, learn, and try again!",
-            "Two gates left. Follow the pattern and stick the landing!",
-            "All seven solved! Could you find the safe path?",
+            "Seven doors. Find the safe path!",
+            "Circle, star, circle. Spot the repeat!",
+            "That is our gate. Make the jump!",
+            "The gates moved. Watch the symbols!",
+            "Wrong gate? Reset and try again!",
+            "Two gates left. Follow the pattern!",
+            "All seven solved. Safe path found!",
         ] if seven_doors else
         [
             "A hidden volcanic workshop! What is behind that sealed gate?",
