@@ -37,6 +37,48 @@ class RoleContractTests(unittest.TestCase):
         errors = validate_worker_result(result, "creative_director")
         self.assertTrue(any("requires at least one output" in error for error in errors))
 
+    def test_passed_result_must_include_role_specific_outputs(self):
+        result = {
+            "contract_version": "1.0",
+            "worker_id": "creative_director",
+            "status": "passed",
+            "outputs": ["unrelated.json"],
+            "evidence": ["sha256:abc"],
+            "master_plan_id": "RCPH_MASTER",
+            "action_card_task_id": "story",
+            "release_state": "DRAFT_ONLY",
+            "published": False,
+        }
+        errors = validate_worker_result(result, "creative_director")
+        self.assertTrue(any("missing role-contract outputs" in error for error in errors))
+
+    def test_passed_result_cannot_escape_draft_only_boundary(self):
+        result = {
+            "contract_version": "1.0",
+            "worker_id": "creative_director",
+            "status": "passed",
+            "outputs": ["story_bible.json", "creative_direction.json"],
+            "evidence": ["sha256:abc"],
+            "master_plan_id": "RCPH_MASTER",
+            "action_card_task_id": "story",
+            "release_state": "READY_TO_PUBLISH",
+            "published": True,
+        }
+        errors = validate_worker_result(result, "creative_director")
+        self.assertTrue(any("DRAFT_ONLY" in error for error in errors))
+        self.assertTrue(any("cannot mark content as published" in error for error in errors))
+
+    def test_unknown_worker_role_is_rejected(self):
+        result = {
+            "contract_version": "1.0",
+            "worker_id": "unregistered_worker",
+            "status": "failed",
+            "outputs": [],
+            "evidence": [],
+        }
+        errors = validate_worker_result(result)
+        self.assertTrue(any("unknown workstation role" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
