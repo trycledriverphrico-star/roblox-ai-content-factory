@@ -1771,3 +1771,9 @@ The seven-door creative brief and generated script were misaligned (seven planne
 
 ### 2027-01-02 — Episode 4 audio QA correction
 A human-level artifact inspection after the first successful Episode 4 render found that the SFX WAV was silent despite a valid WAV header. The root cause was a stale beat-name filter in the procedural audio generator. The generator now uses the seven semantic Episode 4 beat IDs and distinct cue frequencies, refuses to create an empty SFX track, and has a regression test for non-silent samples. The specialist WAV auditor now fails zero-RMS files, and the GitHub render gate requires a measured mean audio level above -60 dB for every source track. Full listening, visual review, and creator approval remain mandatory.
+
+### 2027-01-02 — Episode 4 platform-contact correction
+- Review of the rendered frame sequence showed the hero's shoes visually intersecting/hovering relative to the platform top during route travel.
+- Root cause: the articulated leg and shoe geometry extends approximately 0.36 scene units below the hero rig origin, while the route placed that origin directly at platform-top height.
+- Added an Episode 4-only 0.40-unit foot-clearance offset at initialization and during route movement; other episode themes are unchanged.
+- Added regression assertions for the scoped offset and its application. A fresh Godot render and sampled-frame/full-speed review must confirm grounded contact; this source fix is not visual sign-off. DRAFT_ONLY / NOT_PUBLISHED.
