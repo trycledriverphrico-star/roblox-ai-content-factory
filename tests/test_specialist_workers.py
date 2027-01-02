@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from factory.specialist_workers import (
     SPECIALIST_HANDLERS, run_audio_qa, run_code_preflight, run_executive_producer,
-    run_research_analyst, run_safe_patcher,
+    run_research_analyst, run_safe_patcher, run_episode_hero_identity, run_video_reuse_auditor,
 )
 from factory.content_direction import MASTERPLAN_ID, MASTERPLAN_PATH, INVARIANTS
 
@@ -35,11 +35,26 @@ class SpecialistWorkerTests(unittest.TestCase):
                     "status": "LOCKED", "episode_title": title, "worker_action_cards": {"story": card}},
                 "release": {"state": "NOT_PUBLISHED", "approval_required": True}}
 
-    def test_all_six_specialists_have_dedicated_handlers(self):
+    def test_all_eight_specialists_have_dedicated_handlers(self):
         self.assertEqual(set(SPECIALIST_HANDLERS), {
-            "executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa", "production_baseline_guard"
+            "executive_producer", "research_analyst", "code_preflight", "safe_patcher", "audio_qa", "production_baseline_guard", "episode_hero_identity_designer", "video_reuse_auditor"
         })
 
+    def test_episode_hero_identity_fails_closed_without_episode_assets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.workspace(Path(tmp))
+            outputs = run_episode_hero_identity(folder, self.manifest())
+            report = json.loads((folder / outputs[0]).read_text())
+            self.assertEqual(report["status"], "BLOCKED_IDENTITY_EVIDENCE_MISSING")
+            self.assertTrue(report["human_review_required"])
+
+    def test_video_reuse_auditor_fails_closed_without_frame_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.workspace(Path(tmp))
+            outputs = run_video_reuse_auditor(folder, self.manifest())
+            report = json.loads((folder / outputs[0]).read_text())
+            self.assertEqual(report["status"], "BLOCKED_RENDER_COMPARISON_MISSING")
+            self.assertTrue(report["human_review_required"])
     def test_executive_producer_writes_originality_and_quality_bar(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self.workspace(Path(tmp))
