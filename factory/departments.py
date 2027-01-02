@@ -1332,10 +1332,12 @@ def run_render(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
         target = folder / "renders" / "final" / "ROBLOX_CHALLENGE_PH_FINAL.mp4"
         target.parent.mkdir(parents=True, exist_ok=True)
-        # Keep a clearly audible continuous bed through narration gaps and the full victory outro.
+        # Duck the continuous original music under narration, then let it lift during the
+        # victory outro. This keeps the final seconds audible without masking spoken lines.
         filter_graph = (
-            "[1:a]volume=1.0[voice];"
-            "[2:a]volume=0.28[music];"
+            "[1:a]asplit=2[voice][voice_key];"
+            "[2:a]volume=0.75[music_raw];"
+            "[music_raw][voice_key]sidechaincompress=threshold=0.025:ratio=8:attack=20:release=600[music];"
             "[3:a]volume=0.42[sfx];"
             "[voice][music][sfx]amix=inputs=3:duration=longest:normalize=0,"
             "loudnorm=I=-16:LRA=11:TP=-3.0,"
