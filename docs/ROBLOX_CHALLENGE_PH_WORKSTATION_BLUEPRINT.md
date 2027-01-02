@@ -730,3 +730,11 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - The post-timeline victory hold now applies the same episode-scoped foot-clearance helper. Other world themes remain unchanged because their helper value is zero.
 - Added a regression assertion for the final hold and the theme-scoped clearance. A fresh full unit run and Godot draft render are required; this source correction is not yet render-verified.
 - Preserve DRAFT_ONLY / NOT_PUBLISHED; creator playback review remains required. No merge, upload, scheduling or publication is authorized.
+
+
+## January 2, 2027 — RCPH channel identity and camera legibility correction
+- The hero's clothing mark remains **RCPH only**; it is not replaced by the full channel name.
+- Increase the 3D chest mark's physical text size and contrast so it remains legible after portrait-video downscaling.
+- Episode 4 camera presets favor the hero's front three-quarter side and keep the face/chest identity visible while preserving the gate action.
+- Regression tests assert the logo sizing/contrast setup and the camera framing anchor. A successful source test is not proof of final visual quality: inspect the new full render at phone size before creator approval.
+- Status remains `DRAFT_ONLY / NOT_PUBLISHED`; no merge or release is authorized.
