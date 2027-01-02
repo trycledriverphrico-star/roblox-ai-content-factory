@@ -170,6 +170,25 @@ jobs:
           probe_audio(video)
           print("PASS: source narration/music/SFX and final MP4 audio are non-silent and decodable")
           PY
+      - name: Replace concept thumbnail with a frame from the final rendered MP4
+        run: |
+          folder="$(find episodes -maxdepth 1 -type d -name 'E*_seven_doors_safe_path' | sort | tail -n 1)"
+          test -n "$folder"
+          python scripts/create_thumbnail_from_render.py --episode-folder "$folder"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          folders = sorted(Path("episodes").glob("E*_seven_doors_safe_path"))
+          folder = folders[-1]
+          image = folder / "thumbnail/thumbnail_preview.png"
+          spec = json.loads((folder / "thumbnail/thumbnail_spec.json").read_text())
+          from PIL import Image
+          with Image.open(image) as frame:
+              assert frame.size == (1280, 720)
+          assert spec["thumbnail_source"] == "actual_frame_extracted_from_final_episode_mp4"
+          assert spec["draft_only"] is True and spec["creator_review_required"] is True
+          print("PASS: 16:9 thumbnail is composed from an actual final-video frame; creator review remains required")
+          PY
       - name: Verify rendered Episode 4 package and fail-closed release state
         run: |
           python - <<'PY'
