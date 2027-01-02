@@ -774,3 +774,9 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Keep creator review and semantic originality review mandatory; release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or publication authorized.
 
 - Symmetry pass: left and right elbow follow-through are both asserted at 0.22 radians to avoid an unintended side-to-side mismatch.
+
+
+### 2027-01-02 Episode 4 animation-axis QA correction
+- The articulated arm pivots extend downward along local -Y. The previous celebration relied primarily on X-axis oscillation, which swings arms through depth and can look static from the portrait camera.
+- The correction adds alternating Z-axis shoulder motion for a visible raised-arm wave, reduces depth-axis swing, and retains symmetric elbow response plus subtle torso counter-sway.
+- Acceptance remains blocked until a fresh render on the latest source is inspected at phone size and at full speed. Keep DRAFT_ONLY / NOT_PUBLISHED; do not merge or release.
