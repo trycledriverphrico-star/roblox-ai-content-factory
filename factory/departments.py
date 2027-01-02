@@ -87,11 +87,13 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
             "ending": "The seventh gate glows cyan as the hero reaches the finish arch and celebrates solving the pattern.",
             "duration_seconds": duration,
             "scene_beats": [
-                {"id": "hook", "purpose": "Reveal the seven-door puzzle", "visual": "A vertical cinematic reveal shows seven floating navy-and-violet doors, each marked with a glowing geometric symbol; the RCPH hero stands on the first platform.", "action": "The hero points toward the seven gates, notices a circle-star sequence, and steps toward the first clue.", "activity": "inspect_pattern", "motion_state": "inspect"},
-                {"id": "challenge", "purpose": "Read the symbol pattern and choose a route", "visual": "The first three gates show a clear circle, star, circle sequence with matching cyan platform inlays.", "action": "The hero compares the symbols, commits to the matching gate, and makes a clear anticipation, jump, airborne and landing sequence onto the cyan platform.", "activity": "solve_pattern", "motion_state": "jump"},
-                {"id": "near_miss", "purpose": "React to shifting doors without losing the clue", "visual": "Two violet doors slide sideways while the circle-star clue remains visible above the route; a harmless checkpoint spark pulses nearby.", "action": "The hero pivots naturally, pauses to re-check the clue, then chooses the matching symbol; an incorrect decoy gives a soft cartoon bounce-back to the checkpoint.", "activity": "react_and_choose", "motion_state": "stumble"},
-                {"id": "finish", "purpose": "Cross the final sequence of safe platforms", "visual": "The last three gates illuminate in the revealed alternating pattern as a cyan path lights up toward the finish arch.", "action": "The hero performs two coordinated platform jumps with visible take-off and landing, then turns through the final open gate.", "activity": "platforming", "motion_state": "run"},
-                {"id": "twist", "purpose": "Reveal the complete safe path and celebrate", "visual": "All seven symbols connect in a bright circle-star pattern; the finish arch opens with a restrained cyan-and-purple glow.", "action": "The hero reaches the finish, looks back at the solved sequence, and performs a joyful victory gesture.", "activity": "discover_and_celebrate", "motion_state": "dance"},
+                {"id": "hook", "purpose": "Reveal the seven-door mystery", "visual": "A fast portrait push-in reveals seven original floating gates, each with a distinct glowing symbol; the RCPH pathfinder points toward the first clue.", "action": "The hero plants both feet, leans forward with anticipation, points at the sequence, then takes a confident first step.", "activity": "discover", "motion_state": "inspect"},
+                {"id": "pattern_scan", "purpose": "Read the repeating symbol clue", "visual": "A close readable rack-focus isolates circle, star, circle above three differently shaped gate frames.", "action": "The hero turns head and shoulders between symbols, counts the sequence on fingers, and nods after recognizing the repeat.", "activity": "observe_and_reason", "motion_state": "inspect"},
+                {"id": "first_crossing", "purpose": "Commit to the first safe gate", "visual": "The matching cyan route illuminates while decoy symbols dim; the hero remains fully visible against the gate.", "action": "The hero crouches, swings arms, pushes off, travels through a clear airborne arc, lands with bent knees and recovers balance on the matching tile.", "activity": "precision_jump", "motion_state": "jump"},
+                {"id": "gate_shuffle", "purpose": "React when the puzzle changes", "visual": "Two gate panels glide laterally on visible tracks while the symbol clue stays fixed overhead.", "action": "The hero takes two quick grounded steps, pivots on a planted foot, tracks the moving gate with the head, then resets stance without sliding.", "activity": "react_and_reorient", "motion_state": "turn"},
+                {"id": "decoy_checkpoint", "purpose": "Show a harmless wrong-choice consequence", "visual": "A violet decoy flashes, then a soft cloud-and-spark checkpoint effect appears; no injury or realistic danger.", "action": "The hero makes a brief surprised recoil, bounces gently onto the checkpoint pad, absorbs the landing through knees and arms, then stands and rechecks the clue.", "activity": "recover_and_learn", "motion_state": "recover"},
+                {"id": "final_sequence", "purpose": "Apply the pattern across the last gates", "visual": "The final three symbols illuminate in sequence and a cyan path traces toward the finish arch.", "action": "The hero accelerates for two distinct steps, performs a clear take-off and landing, turns through the final open gate, and decelerates naturally.", "activity": "sequence_platforming", "motion_state": "run"},
+                {"id": "victory_reveal", "purpose": "Reveal the completed safe path", "visual": "All seven symbols connect into the solved pattern; the finish arch opens with restrained cyan-purple light and a clean hero silhouette.", "action": "The hero reaches the finish deck, plants both feet, looks back at the completed route, raises both arms and gives a joyful thumbs-up.", "activity": "solve_and_celebrate", "motion_state": "dance"},
             ],
             "activity_variety": {"required_distinct_activities": 4, "jumping_is_optional_not_default": False},
         }
@@ -202,11 +204,13 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     seven_doors = world_theme == "seven_doors"
     narration = (
         [
-            "Seven doors. One safe path! Can you spot the pattern?",
-            "Circle, star, circle. Follow the glowing symbols!",
-            "Wait, the doors moved! Check the clue and choose again!",
-            "Jump, turn, land! The final gates are lighting up!",
-            "We found the safe path! Would you solve all seven?",
+            "Seven doors. One safe path! Can you spot the clue?",
+            "Circle, star, circle. What comes next?",
+            "The first gate matches! Commit to the jump!",
+            "Wait—the gates moved. Keep your eyes on the symbols!",
+            "Wrong choice? No problem. Reset, learn, and try again!",
+            "Two gates left. Follow the pattern and stick the landing!",
+            "All seven solved! Could you find the safe path?",
         ] if seven_doors else
         [
             "A hidden volcanic workshop! What is behind that sealed gate?",
@@ -236,6 +240,12 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     scenes = []
     motion_states = {
         "hook": "inspect",
+        "pattern_scan": "inspect",
+        "first_crossing": "jump",
+        "gate_shuffle": "turn",
+        "decoy_checkpoint": "recover",
+        "final_sequence": "run",
+        "victory_reveal": "dance",
         "challenge": "collect",
         "near_miss": "interact",
         "finish": "climb",
