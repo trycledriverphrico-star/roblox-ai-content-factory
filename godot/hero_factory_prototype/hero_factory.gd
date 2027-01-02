@@ -259,7 +259,7 @@ func _update_hero(delta: float) -> void:
 			left_shoulder.rotation.x += sin(wave_phase) * 0.44 * wave_blend
 			right_shoulder.rotation.x += sin(wave_phase + PI) * 0.44 * wave_blend
 			left_elbow.rotation.x -= maxf(sin(wave_phase), 0.0) * 0.22 * wave_blend
-			right_elbow.rotation.x -= maxf(sin(wave_phase + PI), 0.0) * 0.16 * wave_blend
+			right_elbow.rotation.x -= maxf(sin(wave_phase + PI), 0.0) * 0.22 * wave_blend
 			torso.position.y += absf(sin(wave_phase * 0.5)) * 0.10 * wave_blend
 			head.rotation.y += sin(wave_phase * 0.5 + 0.4) * 0.10 * wave_blend
 	elif not riding_lift and hop_phase < 0.34:
