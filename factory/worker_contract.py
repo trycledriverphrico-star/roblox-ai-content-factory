@@ -85,13 +85,17 @@ def validate_worker_result(result: Any, expected_worker_id: str | None = None) -
                 errors.append("worker_result must remain DRAFT_ONLY.")
             if result.get("published", False) is not False:
                 errors.append("worker_result cannot mark content as published.")
-    elif isinstance(worker_id, str) and worker_id:
+    elif isinstance(worker_id, str) and worker_id and worker_id not in TASK_WORKER_ALIASES:
         errors.append(f"worker_result references unknown workstation role: {worker_id}")
     return errors
 
 
 # Explicit responsibility map for all 29 workstation roles. This is a contract
 # catalogue, not proof that every execution adapter is implemented.
+# Legacy department task IDs are orchestration stages, not specialist worker IDs.
+# They retain task-level envelopes until migrated to dedicated role handlers.
+TASK_WORKER_ALIASES = {"story", "script", "assets", "camera", "voice", "captions", "audio", "thumbnail", "render", "release", "analytics"}
+
 ROLE_CONTRACTS = {
     "executive_producer": {"owner":"Production","inputs":["episode_brief","master_plan"],"outputs":["production_plan.json"],"dependencies":[],"acceptance_criteria":["scope","dependencies","approval_boundary"]},
     "production_coordinator": {"owner":"Operations","inputs":["production_plan","worker_statuses"],"outputs":["orchestration_log.json","queue_state.json"],"dependencies":["executive_producer"],"acceptance_criteria":["dependency_order","bounded_retries","failure_escalation"]},
