@@ -1885,3 +1885,7 @@ The workstation is considered baseline-controlled only when workers demonstrably
 
 ### Mandatory Production Baseline Guard — implementation
 Every contracted episode manifest carries a versioned, SHA-256-verified production baseline. Preflight rejects a missing baseline, unsupported version, integrity mismatch or changed locked field before the first production worker starts. The runtime then executes the Production Baseline Guard, writes an evidence report and records the verified result in the manifest. This is an active runtime gate, not a role-only registry entry. It locks RCPH chest mark, approved palette/style, vertical format/export targets, motion, English narration/audio, captions, truthful thumbnail, watermark rule and NOT_PUBLISHED approval gate. Episode premise, setting, obstacles, props, choreography and dialogue remain free to be original within those fixed standards. The baseline hash does not claim to detect visual similarity; actual rendered-frame comparison and human review remain required.
+
+
+### Originality gate enforcement — implementation
+The runtime now treats a confirmed duplicate-story finding from the Research Analyst as a hard blocker: the Story task is failed and downstream Script/asset/render tasks do not start until the story is revised. Lack of verified trend sources is reported honestly but is not itself treated as proof that a fictional story is invalid. This gate complements, rather than replaces, creative human review.
