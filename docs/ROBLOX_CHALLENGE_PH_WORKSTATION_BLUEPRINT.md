@@ -567,3 +567,57 @@ A motion-code review found the walk cycle used mostly a primary limb swing and t
 - The complete creative brief is `docs/EPISODE_04_7_DOORS_SAFE_PATH_CREATIVE_BRIEF.md`.
 - Preserve RCPH-only chest identity, natural fluid motion, vertical framing, no watermark, original assets and semantic originality review.
 - This is a brief only. No Episode 4 render, upload, schedule, publish, merge or release approval is claimed. Keep DRAFT_ONLY / NOT_PUBLISHED.
+
+
+## Episode 4 renderer — 2027-01-02
+- Added a separate `seven_doors` world profile and Godot course builder; the Episode 4 production path does not silently reuse lava, underwater or Sky Fortress course geometry.
+- Added the original seven-gate circle/star pattern route, decoy diamonds, checkpoint marker and cyan finish arch, with six route transitions driven by the existing articulated hero timeline.
+- The Episode 4 story/script departments generate five timed beats and English narration for the 40-second concept; asset packaging, thumbnail generation and world-profile validation recognize the new theme.
+- Added `tests/test_episode4_seven_doors.py` and a dedicated draft-render workflow that runs the complete unit suite before production.
+- This is implementation and CI verification work, not proof of natural motion or final audience quality. Full playback and human review remain required. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 hero-readability correction — January 2, 2027
+Review of the actual Episode 4 contact sheet found the hero silhouette and dark clothing underexposed against the navy course. The seven_doors lighting profile now raises ambient/key/fill illumination, adds portrait-distance fill reach, increases scene brightness and slightly reduces contrast without changing the established navy/purple/cyan palette or other episode themes. Regression assertions guard the Episode 4-only values. This is a targeted source correction: rerender and inspect new frames plus full-speed playback before claiming visual acceptance. Keep DRAFT_ONLY / NOT_PUBLISHED; human originality, motion, audio, caption and watermark review remain release gates.
+
+
+### Episode 4 lighting regression compatibility — January 2, 2027
+The first rerun after the seven_doors readability correction correctly stopped before rendering because a pre-existing cross-episode test still expected the generic lighting expression and did not account for the new Episode 4-only branch. Updated that assertion to preserve the Sky Fortress and legacy expectations while explicitly recognizing the seven_doors brightness profile. No release gate was relaxed. Rerun the complete suite and draft render; DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 camera-side softbox pass — January 2, 2027
+The earlier ambient/key/fill increase did not fully resolve the underexposed hero seen in the contact sheet. Added a Seven Doors-only camera-side neutral-cyan softbox with dedicated regression assertions, scoped so other episode lighting remains unchanged. Fresh render and visual review are mandatory; DRAFT_ONLY / NOT_PUBLISHED.
+
+
+Episode 4 visual QA refinement (2027-01-02): Contact-sheet review identified underexposed hero shadows. The Seven Doors renderer now uses a more neutral ambient fill, slightly higher ambient energy, reduced contrast, a softer key-light balance, and a stronger camera-side softbox. These changes are Episode 4-scoped; regression checks cover the lighting constants. This is a targeted render correction, not proof of final visual quality: rerender and human review remain required. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 release-metadata correction
+The release builder now selects platform titles, descriptions, hashtags and YouTube tags from the actual story world theme. Seven Doors metadata is episode-specific and no longer inherits the older Sky Island/Wind Key copy. Regression coverage must assert that all three Seven Doors destinations contain Seven Doors wording and exclude Sky Island/Wind Key references. The package remains DRAFT_ONLY / NOT_PUBLISHED pending human playback and creator approval.
+
+
+Episode 4 HUD identity guard: the `seven_doors` theme suppresses the legacy Sky Fortress `WIND KEYS` counter; the Episode 4 regression suite asserts that this unrelated UI remains hidden. Episode 4 remains DRAFT_ONLY / NOT_PUBLISHED pending full visual and audio QA.
+
+
+Episode 4 visual QA follow-up: the hero key light is parented to the moving hero, rather than fixed at the course origin, to preserve face, hands, and RCPH chest-mark exposure across all waypoints. A regression assertion verifies the attachment. This is a targeted render correction; full visual and audio creator review remains required and release stays DRAFT_ONLY / NOT_PUBLISHED.
+
+
+Episode 4 thumbnail QA improvement: the Seven Doors raster and editable SVG thumbnail now include the original foreground RCPH pathfinder with a readable chest mark, rather than showing only the seven gates. A dedicated regression test verifies the character-branded thumbnail output. Creator review is still required; release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+### Episode 4 thumbnail regression-test correction
+The first CI run after adding the RCPH-branded thumbnail check exposed a test-fixture lifetime error: the temporary workspace was deleted before the PNG existence/size assertions ran. The thumbnail generator itself completed its SVG/PNG writes; the test now validates both files while the temporary workspace is still alive. No QA gate was weakened. Rerun the complete suite and Episode 4 render before treating the thumbnail change as verified. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 portrait composition correction — January 2, 2027
+Human review of the generated 9:16 contact sheet found gate frames and panels overlapping the RCPH hero in several shots. The Seven Doors course now places gate frames farther behind the route and uses a dedicated portrait follow-camera with more breathing room and stable hero-first framing. Regression assertions guard gate depth and the Episode 4 camera branch. This is a corrective source change only: a fresh render and frame-by-frame review must confirm clear head-to-shoes visibility, readable RCPH identity and unobstructed action. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 front three-quarter camera refinement — January 2, 2027
+Frame review showed the prior oblique camera sat too far behind the hero's dominant +X route direction, so the RCPH chest mark was hidden in back-facing shots. The dedicated Seven Doors portrait camera now shifts to a front three-quarter axis (8.4, 3.25, -3.8) while retaining the same focus, field of view, smoothing, and gate depth. The Episode 4 regression test pins this composition. This is a targeted camera-angle correction; a fresh CI render and visual frame inspection must still confirm identity legibility and unobstructed action. DRAFT_ONLY / NOT_PUBLISHED.
+
+
+### Episode 4 gate-occlusion camera correction — January 2, 2027
+Actual contact-sheet review of the latest render showed several gate uprights crossing the hero and reducing readable RCPH chest time. The Seven Doors camera now uses a higher, wider front-side three-quarter position (6.2, 4.2, -7.0) and a 56-degree field of view to reduce foreground gate overlap while retaining a useful view of the hero's face and chest. The change is scoped to Episode 4 and guarded by a regression assertion. A fresh render and sampled-frame review are mandatory; do not infer visual acceptance from the source change. DRAFT_ONLY / NOT_PUBLISHED.
+
+### Episode 4 seven-beat story/script alignment — January 2, 2027
+A review found the creative brief described seven visual beats while the script generator emitted five scenes. The generator now produces seven individually timed scenes across the same 40-second runtime, with unique activity types, corresponding English narration, and explicit motion intents for inspection, jump, turn, recovery, run and victory. Regression coverage now asserts seven beats, seven distinct activities, the jump arc, checkpoint recovery, scene ordering and the final runtime boundary. This correction does not prove rendered motion quality; fresh CI render and visual/audio QA remain mandatory. All outputs remain DRAFT_ONLY / NOT_PUBLISHED.

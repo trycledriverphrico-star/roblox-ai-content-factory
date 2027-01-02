@@ -152,18 +152,31 @@ func _capture_sequence() -> void:
 			push_error("Timed episode caption never reached the HUD: %s" % expected_caption)
 			quit(1)
 			return
-	# The caption panel must disappear in timeline gaps and return with text.
+	# The caption panel must disappear in a real timeline gap, if one exists.
+	# Never assume a fixed timestamp (for example 6s) is a gap: caption tracks
+	# may legitimately be continuous and should not fail a valid render.
 	var caption_panel := scene.get("hud_caption_panel") as ColorRect
 	if caption_panel == null:
 		push_error("Timed caption background panel is missing")
 		quit(1)
 		return
-	scene.set("elapsed", 6.0)
-	scene.call("_update_hud")
-	if caption_panel.visible or hud_caption.visible:
-		push_error("Empty caption panel/label remained visible between timed cues")
-		quit(1)
-		return
+	var gap_time := -1.0
+	for cue_index in range(raw_scenes.size() - 1):
+		var previous_cue = raw_scenes[cue_index]
+		var next_cue = raw_scenes[cue_index + 1]
+		if previous_cue is Dictionary and next_cue is Dictionary:
+			var previous_end := float(previous_cue.get("end_seconds", 0.0))
+			var next_start := float(next_cue.get("start_seconds", 0.0))
+			if next_start - previous_end > 0.05:
+				gap_time = (previous_end + next_start) * 0.5
+				break
+	if gap_time >= 0.0:
+		scene.set("elapsed", gap_time)
+		scene.call("_update_hud")
+		if caption_panel.visible or hud_caption.visible:
+			push_error("Empty caption panel/label remained visible inside a real gap between timed cues")
+			quit(1)
+			return
 	scene.set("elapsed", caption_midpoints[0])
 	scene.call("_update_hud")
 	if not caption_panel.visible or not hud_caption.visible:

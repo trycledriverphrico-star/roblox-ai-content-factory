@@ -228,24 +228,25 @@ func _update_hero(delta: float) -> void:
 func _build_lighting_and_camera() -> void:
 	var underwater := str(world_profile.get("theme", "")) == "underwater_temple"
 	var sky_fortress := str(world_profile.get("theme", "")) == "sky_fortress"
+	var seven_doors := str(world_profile.get("theme", "")) == "seven_doors"
 	var environment_node := WorldEnvironment.new()
 	var environment := Environment.new()
 	# Procedural gradient sky replaces the flat background color with a richer
 	# twilight horizon while keeping the project fully offline and asset-free.
 	var sky := Sky.new()
 	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.015, 0.075, 0.19) if underwater else (Color(0.035, 0.12, 0.34) if sky_fortress else Color(0.10, 0.48, 0.96))
-	sky_material.sky_horizon_color = Color(0.025, 0.34, 0.43) if underwater else (Color(0.72, 0.84, 1.0) if sky_fortress else Color(0.58, 0.84, 1.0))
-	sky_material.ground_bottom_color = Color(0.01, 0.09, 0.16) if underwater else (Color(0.18, 0.34, 0.62) if sky_fortress else Color(0.34, 0.66, 0.88))
-	sky_material.ground_horizon_color = Color(0.025, 0.22, 0.30) if underwater else (Color(0.58, 0.76, 0.96) if sky_fortress else Color(0.52, 0.78, 0.94))
+	sky_material.sky_top_color = Color(0.015, 0.075, 0.19) if underwater else (Color(0.035, 0.045, 0.16) if seven_doors else (Color(0.035, 0.12, 0.34) if sky_fortress else Color(0.10, 0.48, 0.96)))
+	sky_material.sky_horizon_color = Color(0.025, 0.34, 0.43) if underwater else (Color(0.22, 0.12, 0.42) if seven_doors else (Color(0.72, 0.84, 1.0) if sky_fortress else Color(0.58, 0.84, 1.0)))
+	sky_material.ground_bottom_color = Color(0.01, 0.09, 0.16) if underwater else (Color(0.07, 0.035, 0.18) if seven_doors else (Color(0.18, 0.34, 0.62) if sky_fortress else Color(0.34, 0.66, 0.88)))
+	sky_material.ground_horizon_color = Color(0.025, 0.22, 0.30) if underwater else (Color(0.24, 0.16, 0.48) if seven_doors else (Color(0.58, 0.76, 0.96) if sky_fortress else Color(0.52, 0.78, 0.94)))
 	sky_material.sun_angle_max = 18.0
 	sky_material.sun_curve = 0.18
 	sky.sky_material = sky_material
 	environment.background_mode = Environment.BG_SKY
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else Color(0.72, 0.82, 0.96))
-	environment.ambient_light_energy = 1.55 if underwater else (0.88 if sky_fortress else 0.88)
+	environment.ambient_light_color = Color(0.22, 0.66, 0.78) if underwater else (Color(0.42, 0.58, 0.86) if sky_fortress else (Color(0.82, 0.87, 0.96) if seven_doors else Color(0.72, 0.82, 0.96)))
+	environment.ambient_light_energy = 1.55 if underwater else (0.88 if sky_fortress else (1.55 if seven_doors else 0.88))
 	# Filmic tonemapping and restrained bloom give emissive lava, cyan accents,
 	# and the finish gate a more cinematic highlight without washing out skin.
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -254,15 +255,15 @@ func _build_lighting_and_camera() -> void:
 	environment.glow_bloom = 0.08
 	environment.glow_hdr_threshold = 1.15
 	environment.adjustment_enabled = true
-	environment.adjustment_brightness = 1.18 if underwater else (1.00 if sky_fortress else 1.04)
-	environment.adjustment_contrast = 1.08
+	environment.adjustment_brightness = 1.18 if underwater else (1.00 if sky_fortress else (1.16 if seven_doors else 1.04))
+	environment.adjustment_contrast = 0.98 if seven_doors else 1.08
 	environment.adjustment_saturation = 1.16
 	environment_node.environment = environment
 	add_child(environment_node)
 
 	var key_light := DirectionalLight3D.new()
 	key_light.rotation_degrees = Vector3(-48.0, -32.0, 0.0)
-	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else 1.35)
+	key_light.light_energy = 1.75 if underwater else (1.55 if sky_fortress else (1.65 if seven_doors else 1.35))
 	key_light.shadow_enabled = not underwater
 	key_light.directional_shadow_max_distance = 48.0
 	add_child(key_light)
@@ -271,9 +272,24 @@ func _build_lighting_and_camera() -> void:
 	var fill_light := OmniLight3D.new()
 	fill_light.position = Vector3(0.0, 4.2, 3.0)
 	fill_light.light_color = Color(0.04, 0.86, 0.92) if underwater else (Color(0.22, 0.68, 1.0) if sky_fortress else Color(0.12, 0.72, 1.0))
-	fill_light.light_energy = 1.9 if underwater else 1.1
-	fill_light.omni_range = 15.0 if underwater else 10.0
+	fill_light.light_energy = 1.9 if underwater else (1.85 if seven_doors else 1.1)
+	fill_light.omni_range = 15.0 if underwater else (13.0 if seven_doors else 10.0)
 	add_child(fill_light)
+
+	# Camera-side softbox: a dedicated neutral-cyan front fill keeps the RCPH
+	# chest mark, face and hands readable against the dark Seven Doors course.
+	# It is scoped to Episode 4 so established worlds retain their lighting.
+	if seven_doors:
+		var hero_front_softbox := OmniLight3D.new()
+		hero_front_softbox.name = "SevenDoorsHeroFrontSoftbox"
+		hero_front_softbox.position = Vector3(0.0, 3.15, -3.8)
+		hero_front_softbox.light_color = Color(0.72, 0.91, 1.0)
+		hero_front_softbox.light_energy = 2.6
+		hero_front_softbox.omni_range = 18.0
+		hero_front_softbox.omni_attenuation = 1.25
+		# Parent the key light to the hero so the face, hands and RCPH chest mark
+		# stay consistently exposed across every moving course waypoint.
+		hero.add_child(hero_front_softbox)
 
 	var rim_light := OmniLight3D.new()
 	rim_light.position = Vector3(1.5, 3.6, -2.8)
@@ -413,18 +429,25 @@ func _update_hud() -> void:
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 0))
 	if hud_key_progress != null:
-		var key_count := 0
-		if active_scene_number == 2:
-			var key_start := float(active_scene.get("start_seconds", 0.0))
-			var key_end := maxf(float(active_scene.get("end_seconds", key_start + 1.0)), key_start + 1.0)
-			var key_progress := clampf((elapsed - key_start) / (key_end - key_start), 0.0, 1.0)
-			for key_index in range(3):
-				if key_progress >= (float(key_index + 1) / 3.0 - 0.05):
-					key_count += 1
-		elif active_scene_number > 2:
-			key_count = 3
-		hud_key_progress.visible = active_scene_number >= 2 and active_scene_number <= 4
-		hud_key_progress.text = "WIND KEYS: %d / 3" % key_count
+		# The legacy collectible counter belongs only to the Sky Fortress story.
+		# Episode 4 is a symbol-pattern puzzle and must never show wind-key UI.
+		var is_seven_doors := str(world_profile.get("theme", "")) == "seven_doors"
+		if is_seven_doors:
+			hud_key_progress.visible = false
+			hud_key_progress.text = ""
+		else:
+			var key_count := 0
+			if active_scene_number == 2:
+				var key_start := float(active_scene.get("start_seconds", 0.0))
+				var key_end := maxf(float(active_scene.get("end_seconds", key_start + 1.0)), key_start + 1.0)
+				var key_progress := clampf((elapsed - key_start) / (key_end - key_start), 0.0, 1.0)
+				for key_index in range(3):
+					if key_progress >= (float(key_index + 1) / 3.0 - 0.05):
+						key_count += 1
+			elif active_scene_number > 2:
+				key_count = 3
+			hud_key_progress.visible = active_scene_number >= 2 and active_scene_number <= 4
+			hud_key_progress.text = "WIND KEYS: %d / 3" % key_count
 	hud_title_panel.visible = show_episode_title
 	hud_title.visible = show_episode_title
 	hud_title.text = episode_title if show_episode_title else ""
@@ -707,6 +730,16 @@ func _update_camera(delta: float) -> void:
 	var scene_start := float(scene.get("start_seconds", 0.0))
 	var scene_end := maxf(float(scene.get("end_seconds", scene_start + 1.0)), scene_start + 0.001)
 	var progress := clampf((elapsed - scene_start) / (scene_end - scene_start), 0.0, 1.0)
+	var seven_doors_world := str(world_profile.get("theme", "")) == "seven_doors"
+	if seven_doors_world:
+		# Front three-quarter portrait framing follows the route's +X travel axis, keeping the hero's face and RCPH chest mark visible while gates remain behind the action.
+		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.05, 0.0)
+		var seven_doors_offset := Vector3(6.2, 4.2, -7.0)
+		camera.fov = 56.0
+		var seven_doors_smoothing := 1.0 - exp(-4.4 * maxf(delta, 0.0))
+		camera.global_position = camera.global_position.lerp(seven_doors_focus + seven_doors_offset, seven_doors_smoothing)
+		camera.look_at(seven_doors_focus, Vector3.UP)
+		return
 	var sky_world := str(world_profile.get("theme", "")) == "sky_fortress"
 	if sky_world:
 		# Keep the hero in frame while biasing each shot toward its active story prop.
@@ -885,6 +918,9 @@ void fragment() {
 
 func _build_course() -> void:
 	var theme := str(world_profile.get("theme", "lava_obby"))
+	if theme == "seven_doors":
+		_build_seven_doors_course()
+		return
 	if theme == "sky_fortress":
 		_build_sky_fortress_course()
 		return
@@ -1231,6 +1267,83 @@ func _scenic_sphere_parent(parent: Node3D, label: String, position: Vector3, sca
 	return instance
 
 
+func _build_seven_doors_course() -> void:
+	# Episode 4 is a distinct seven-gate symbol-pattern course. It deliberately
+	# uses no lava field, underwater ruins, or floating sky-fortress set pieces.
+	var navy := _mat(Color(0.025, 0.045, 0.14))
+	var stone := _mat(Color(0.19, 0.22, 0.43))
+	var violet := _mat(Color(0.34, 0.16, 0.66))
+	var cyan := _mat(Color(0.04, 0.88, 1.0), true)
+	var white := _mat(Color(0.88, 0.97, 1.0), true)
+	var gold := _mat(Color(1.0, 0.72, 0.25), true)
+	var cloud := _mat(Color(0.42, 0.55, 0.82))
+	# Deep layered background islands make the gates read as a suspended trial.
+	for bank in range(10):
+		var x := -4.0 + float(bank) * 3.0
+		var z := -13.0 if bank % 2 == 0 else 13.0
+		_scenic_sphere("SevenDoorsBackdropCloud_%02d" % bank,
+			Vector3(x, -2.9 + float(bank % 3) * 0.3, z),
+			Vector3(2.1, 0.58, 1.45), cloud)
+	# Seven route stations; alternating offsets create readable turns and six
+	# distinct jump/landing opportunities for the hero's existing motion rig.
+	route = [
+		Vector3(0.0, 0.0, 0.0),
+		Vector3(3.3, 0.10, -1.25),
+		Vector3(6.6, 0.22, 1.25),
+		Vector3(9.9, 0.10, -1.35),
+		Vector3(13.2, 0.22, 1.35),
+		Vector3(16.5, 0.12, -1.15),
+		Vector3(19.8, 0.10, 0.0)
+	]
+	_box(self, "SevenDoorsEntryDeck", Vector3(3.8, 0.65, 3.8), Vector3(0.0, -0.32, 0.0), navy)
+	for index in range(1, route.size()):
+		var point: Vector3 = route[index]
+		var pad_mat: Material = cyan if index % 2 == 0 else violet
+		var pad := _box(self, "SafePathPlatform_%02d" % index,
+			Vector3(2.75, 0.48, 2.7), point + Vector3(0.0, -0.24, 0.0), stone)
+		pad.rotation.y = deg_to_rad(7.0 if index % 2 == 0 else -7.0)
+		_box(self, "SafePathInlay_%02d" % index, Vector3(1.65, 0.055, 0.16),
+			point + Vector3(0.0, 0.025, 0.0), pad_mat)
+	# Each station has a recognizable original door frame and a clear geometric
+	# symbol. Circle and star alternate along the intended route; decoy diamonds
+	# sit to the side as harmless visual distractors.
+	for index in range(7):
+		var point: Vector3 = route[index]
+		var door_root := Node3D.new()
+		door_root.name = "SevenDoorGate_%02d" % (index + 1)
+		door_root.position = point + Vector3(0.0, 0.0, 2.8)
+		add_child(door_root)
+		var frame_mat: Material = cyan if index % 2 == 0 else violet
+		_box(door_root, "DoorLeftPost", Vector3(0.18, 2.45, 0.22), Vector3(-0.92, 1.20, 0.0), frame_mat)
+		_box(door_root, "DoorRightPost", Vector3(0.18, 2.45, 0.22), Vector3(0.92, 1.20, 0.0), frame_mat)
+		_box(door_root, "DoorLintel", Vector3(2.0, 0.18, 0.22), Vector3(0.0, 2.34, 0.0), gold)
+		_box(door_root, "DoorPanel", Vector3(1.58, 1.95, 0.12), Vector3(0.0, 1.18, 0.12), navy)
+		if index % 2 == 0:
+			_scenic_sphere("DoorCircleSymbol_%02d" % index, door_root.position + Vector3(0.0, 1.20, -0.02), Vector3(0.62, 0.62, 0.16), white)
+		else:
+			var star := _box(door_root, "DoorStarSymbol_%02d" % index, Vector3(0.72, 0.72, 0.18), Vector3(0.0, 1.20, -0.02), white)
+			star.rotation.z = deg_to_rad(45.0)
+		# Small side diamonds are decoys, not a second course or borrowed asset.
+		var decoy := _box(door_root, "DoorDecoyDiamond_%02d" % index, Vector3(0.28, 0.28, 0.16), Vector3(1.25, 0.58, -0.02), gold)
+		decoy.rotation.z = deg_to_rad(45.0)
+	# A clearly visible checkpoint spark and a large cyan finish arch.
+	_scenic_sphere("HarmlessCheckpointSpark", route[3] + Vector3(0.0, 1.0, 1.45), Vector3(0.26, 0.26, 0.26), gold)
+	var finish: Vector3 = route[route.size() - 1]
+	_box(self, "SafePathFinishPostL", Vector3(0.22, 3.2, 0.22), finish + Vector3(-1.2, 1.45, 0.0), cyan)
+	_box(self, "SafePathFinishPostR", Vector3(0.22, 3.2, 0.22), finish + Vector3(1.2, 1.45, 0.0), cyan)
+	_box(self, "SafePathFinishHeader", Vector3(2.55, 0.22, 0.22), finish + Vector3(0.0, 3.0, 0.0), white)
+	for index in range(4):
+		var glow := _scenic_sphere("SafePathFinishGlow_%02d" % index,
+			finish + Vector3(0.0, 1.0 + float(index) * 0.48, 0.35),
+			Vector3(0.13, 0.13, 0.13), gold)
+	# Extra floating rings add depth without obscuring the hero or RCPH mark.
+	for index in range(6):
+		var ring := _scenic_sphere("SafePathFloatingAccent_%02d" % index,
+			Vector3(2.0 + float(index) * 3.2, 3.7 + float(index % 2) * 0.45, 4.8),
+			Vector3(0.22, 0.22, 0.22), cyan)
+		ring.rotation.z = deg_to_rad(float(index) * 18.0)
+
+
 func _build_underwater_temple_course() -> void:
 	var stone := _mat(Color(0.20, 0.43, 0.54))
 	var stone_light := _mat(Color(0.48, 0.76, 0.79))
@@ -1470,7 +1583,7 @@ func _load_world_profile() -> void:
 	if not str(parsed.get("profile_id", "")).begins_with("episode_world_") or bool(parsed.get("reuse_previous_course", true)):
 		push_error("Episode world identity invalid or course reuse forbidden.")
 		return
-	if str(parsed.get("theme", "")) not in ["underwater_temple", "lava_obby", "sky_fortress"]:
+	if str(parsed.get("theme", "")) not in ["underwater_temple", "lava_obby", "sky_fortress", "seven_doors"]:
 		push_error("Unsupported world theme.")
 		return
 	world_profile = parsed

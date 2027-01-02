@@ -363,7 +363,7 @@ def run_audio_qa(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 peak = max((abs(sample) for sample in values), default=0) / limit
                 rms = math.sqrt(sum(sample * sample for sample in values) / max(1, len(values))) / limit
             duration = frames / rate if rate else 0
-            status = "PASSED" if frames and rate >= 16000 and channels in (1, 2) and peak < 0.999 and rms > 0.0001 else "NEEDS_REVIEW"
+            status = ("FAILED" if not frames or rate < 16000 or channels not in (1, 2) or rms <= 0.0001 else ("PASSED" if peak < 0.999 else "NEEDS_REVIEW"))
             checks.append({"path": relative, "status": status, "sha256": digest, "duration_seconds": round(duration, 3),
                            "sample_rate_hz": rate, "channels": channels, "peak_linear": round(peak, 6),
                            "rms_linear": round(rms, 6), "clipped": peak >= 0.999,

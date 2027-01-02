@@ -54,14 +54,49 @@ def _story_data(manifest: dict[str, Any]) -> dict[str, Any]:
         or "sunken temple" in title_key
         or "tidal pearl" in title_key
     )
-    if episode_number is not None and episode_number >= 4:
-        raise ValueError("New episode blocked: a new, separately validated world/course renderer is required for Episode 4 and later.")
+    seven_doors = (
+        requested_theme == "seven_doors"
+        or "7 doors" in title_key
+        or "seven doors" in title_key
+        or "safe path" in title_key
+    )
+    if requested_theme in {"lava_obby", "underwater_temple", "sky_fortress"} and seven_doors:
+        raise ValueError("Episode title and explicit world theme do not match; refusing cross-episode course reuse.")
+    if episode_number is not None and episode_number >= 4 and not (episode_number == 4 and seven_doors):
+        raise ValueError("New episode blocked: this episode number requires its own separately validated world/course renderer.")
+    if episode_number == 4 and not seven_doors:
+        raise ValueError("Episode 4 is reserved for the separately validated Seven Doors world.")
     if episode_number == 3 and not sky_fortress:
         sky_fortress = True
     if episode_number == 3 and underwater:
         raise ValueError("Episode 3 cannot reuse the approved underwater temple world.")
-    if requested_theme and requested_theme not in {"lava_obby", "underwater_temple", "sky_fortress"}:
+    if requested_theme and requested_theme not in {"lava_obby", "underwater_temple", "sky_fortress", "seven_doors"}:
         raise ValueError(f"Unsupported world theme: {requested_theme}")
+    if seven_doors:
+        return {
+            "title": "7 DOORS, 1 SAFE PATH!",
+            "format": "3D Symbol-Pattern Guessing Obby",
+            "world_theme": "seven_doors",
+            "logline": "An original RCPH pathfinder reads a repeating symbol clue and crosses a seven-gate floating obby to reach the finish.",
+            "premise": "Seven original floating gates each display a symbol clue. The hero notices an alternating circle-star pattern, tests the safe route, reacts when two gates swap positions, and follows the pattern to the finish. Wrong choices trigger harmless cartoon bounce-back effects at a checkpoint; no realistic danger is shown.",
+            "characters": [
+                {"name": "RCPH Pathfinder", "role": "An original cheerful block-style hero with the channel's compact RCPH chest identity."},
+                {"name": "Seven Symbol Gates", "role": "Original floating doors with circle, star and diamond clues that reveal a repeating safe-path pattern."},
+                {"name": "Checkpoint Spark", "role": "A friendly cyan marker that safely returns the hero to the last platform after a wrong guess."},
+            ],
+            "ending": "The seventh gate glows cyan as the hero reaches the finish arch and celebrates solving the pattern.",
+            "duration_seconds": duration,
+            "scene_beats": [
+                {"id": "hook", "purpose": "Reveal the seven-door mystery", "visual": "A fast portrait push-in reveals seven original floating gates, each with a distinct glowing symbol; the RCPH pathfinder points toward the first clue.", "action": "The hero plants both feet, leans forward with anticipation, points at the sequence, then takes a confident first step.", "activity": "discover", "motion_state": "inspect"},
+                {"id": "pattern_scan", "purpose": "Read the repeating symbol clue", "visual": "A close readable rack-focus isolates circle, star, circle above three differently shaped gate frames.", "action": "The hero turns head and shoulders between symbols, counts the sequence on fingers, and nods after recognizing the repeat.", "activity": "observe_and_reason", "motion_state": "inspect"},
+                {"id": "first_crossing", "purpose": "Commit to the first safe gate", "visual": "The matching cyan route illuminates while decoy symbols dim; the hero remains fully visible against the gate.", "action": "The hero crouches, swings arms, pushes off, travels through a clear airborne arc, lands with bent knees and recovers balance on the matching tile.", "activity": "precision_jump", "motion_state": "jump"},
+                {"id": "gate_shuffle", "purpose": "React when the puzzle changes", "visual": "Two gate panels glide laterally on visible tracks while the symbol clue stays fixed overhead.", "action": "The hero takes two quick grounded steps, pivots on a planted foot, tracks the moving gate with the head, then resets stance without sliding.", "activity": "react_and_reorient", "motion_state": "turn"},
+                {"id": "decoy_checkpoint", "purpose": "Show a harmless wrong-choice consequence", "visual": "A violet decoy flashes, then a soft cloud-and-spark checkpoint effect appears; no injury or realistic danger.", "action": "The hero makes a brief surprised recoil, bounces gently onto the checkpoint pad, absorbs the landing through knees and arms, then stands and rechecks the clue.", "activity": "recover_and_learn", "motion_state": "recover"},
+                {"id": "final_sequence", "purpose": "Apply the pattern across the last gates", "visual": "The final three symbols illuminate in sequence and a cyan path traces toward the finish arch.", "action": "The hero accelerates for two distinct steps, performs a clear take-off and landing, turns through the final open gate, and decelerates naturally.", "activity": "sequence_platforming", "motion_state": "run"},
+                {"id": "victory_reveal", "purpose": "Reveal the completed safe path", "visual": "All seven symbols connect into the solved pattern; the finish arch opens with restrained cyan-purple light and a clean hero silhouette.", "action": "The hero reaches the finish deck, plants both feet, looks back at the completed route, raises both arms and gives a joyful thumbs-up.", "activity": "solve_and_celebrate", "motion_state": "dance"},
+            ],
+            "activity_variety": {"required_distinct_activities": 7, "jumping_is_optional_not_default": False},
+        }
     if sky_fortress:
         return {
             "title": "THE LAST WIND BEACON: SKY ISLAND RESCUE",
@@ -166,7 +201,17 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     world_theme = story.get("world_theme", "lava_obby")
     underwater = world_theme == "underwater_temple"
     sky_fortress = world_theme == "sky_fortress"
+    seven_doors = world_theme == "seven_doors"
     narration = (
+        [
+            "Seven doors. Find the path!",
+            "Circle, star, circle. Next?",
+            "Right gate. Jump now!",
+            "Gates move. Watch closely!",
+            "Wrong gate? Try again!",
+            "Two left. Follow clues!",
+            "Solved! Safe path found!",
+        ] if seven_doors else
         [
             "A hidden volcanic workshop! What is behind that sealed gate?",
             "Find the three energy crystals and bring them back!",
@@ -195,6 +240,12 @@ def run_script(folder: Path, manifest: dict[str, Any]) -> list[str]:
     scenes = []
     motion_states = {
         "hook": "inspect",
+        "pattern_scan": "inspect",
+        "first_crossing": "jump",
+        "gate_shuffle": "turn",
+        "decoy_checkpoint": "recover",
+        "final_sequence": "run",
+        "victory_reveal": "dance",
         "challenge": "collect",
         "near_miss": "interact",
         "finish": "climb",
@@ -347,11 +398,12 @@ def run_assets(folder: Path, manifest: dict[str, Any]) -> list[str]:
     # The positive smile, success aura, and channel identity remain consistent.
     import hashlib
     world_theme = str(story.get("world_theme", "lava_obby"))
-    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby", "sky_fortress": "The Last Wind Beacon: Sky Island Rescue"}
+    world_names = {"underwater_temple": "Temple of the Tidal Pearl", "lava_obby": "Lava Obby", "sky_fortress": "The Last Wind Beacon: Sky Island Rescue", "seven_doors": "Seven Doors Safe Path Trial"}
     layouts = {
         "underwater_temple": "stepped_ruins_kelp_maze_pearl_chamber",
         "lava_obby": "floating_lava_platforms",
         "sky_fortress": "floating_sky_island_wind_keys_symbol_console_animated_lift_secret_garden_cloud_sprites",
+        "seven_doors": "seven_doors_symbol_pattern_trial_seven_gate_course",
     }
     if world_theme not in layouts:
         raise ValueError(f"No validated world profile layout exists for theme: {world_theme}")
@@ -516,10 +568,39 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
     story = json.loads(story_path.read_text(encoding="utf-8"))
     title = str(story.get("title") or manifest.get("title") or "IMPOSSIBLE OBBY")
     sky_fortress = str(story.get("world_theme", "")) == "sky_fortress"
-    headline = "SAVE THE SKY ISLAND" if sky_fortress else "THE LAVA OBBY"
-    subline = "FIND 3 WIND KEYS" if sky_fortress else "THE FINISH IS A TRAP?"
+    seven_doors = str(story.get("world_theme", "")) == "seven_doors"
+    headline = "7 DOORS. 1 SAFE PATH!" if seven_doors else ("SAVE THE SKY ISLAND" if sky_fortress else "THE LAVA OBBY")
+    subline = "CAN YOU SPOT THE PATTERN?" if seven_doors else ("FIND 3 WIND KEYS" if sky_fortress else "THE FINISH IS A TRAP?")
     safe_title = html.escape(title[:48])
-    if sky_fortress:
+    if seven_doors:
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08152f"/><stop offset="1" stop-color="#32105d"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<g filter="url(#glow)" stroke="#25e4ff" stroke-width="10" fill="#211c58">
+<rect x="95" y="235" width="125" height="260" rx="18"/><rect x="250" y="205" width="125" height="290" rx="18"/><rect x="405" y="235" width="125" height="260" rx="18"/><rect x="560" y="205" width="125" height="290" rx="18"/><rect x="715" y="235" width="125" height="260" rx="18"/><rect x="870" y="205" width="125" height="290" rx="18"/><rect x="1025" y="235" width="125" height="260" rx="18"/>
+</g>
+<g fill="#ffffff" stroke="#9ff7ff" stroke-width="7"><circle cx="157" cy="355" r="28"/><path d="M312 320 l13 28 31 4 -23 22 6 31 -27 -16 -27 16 6 -31 -23 -22 31 -4Z"/><circle cx="467" cy="355" r="28"/><path d="M622 320 l13 28 31 4 -23 22 6 31 -27 -16 -27 16 6 -31 -23 -22 31 -4Z"/><circle cx="777" cy="355" r="28"/><path d="M932 320 l13 28 31 4 -23 22 6 31 -27 -16 -27 16 6 -31 -23 -22 31 -4Z"/><circle cx="1087" cy="355" r="28"/></g>
+<ellipse cx="640" cy="650" rx="104" ry="22" fill="#020817" opacity=".65"/>
+<path d="M500 642 L640 605 L780 642 L640 682Z" fill="#263c70" stroke="#25e4ff" stroke-width="6"/>
+<g transform="translate(640 555)" stroke="#071329" stroke-width="9" stroke-linejoin="round">
+  <path d="M-43 -78 L-94 -20 M43 -78 L94 -20" fill="none" stroke="#f2bd91" stroke-width="25" stroke-linecap="round"/>
+  <rect x="-48" y="-112" width="96" height="104" rx="13" fill="#176fbd"/>
+  <rect x="-39" y="-102" width="78" height="45" rx="7" fill="#25e4ff" stroke="#e9fbff" stroke-width="4"/>
+  <text x="0" y="-73" text-anchor="middle" fill="#071329" stroke="none" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="900">RCPH</text>
+  <path d="M-24 -8 L-34 70 M24 -8 L34 70" fill="none" stroke="#101b36" stroke-width="27" stroke-linecap="round"/>
+  <path d="M-50 69 h35 M15 69 h35" fill="none" stroke="#25e4ff" stroke-width="17" stroke-linecap="round"/>
+  <circle cx="0" cy="-151" r="43" fill="#e9b98f"/>
+  <path d="M-45 -161 Q-38 -207 5 -200 Q44 -197 46 -163 L27 -172 L-20 -171Z" fill="#10182c"/>
+  <circle cx="-15" cy="-151" r="6" fill="#10182c" stroke="none"/><circle cx="15" cy="-151" r="6" fill="#10182c" stroke="none"/>
+  <path d="M-11 -132 Q0 -123 11 -132" fill="none" stroke="#10182c" stroke-width="5"/>
+</g>
+<rect x="42" y="42" width="850" height="145" rx="24" fill="#08152f" opacity=".9"/>
+<text x="78" y="112" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="68" font-weight="900">{headline}</text>
+<text x="82" y="160" fill="#25e4ff" font-family="DejaVu Sans,Arial,sans-serif" font-size="34" font-weight="800">{subline}</text>
+<text x="52" y="690" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="22">ROBLOX CHALLENGE PH  •  PLAY • JUMP • WIN</text>
+</svg>
+"""
+    elif sky_fortress:
         svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
 <defs>
   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a36"/><stop offset="1" stop-color="#1766a5"/></linearGradient>
@@ -607,7 +688,34 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
     except OSError:
         font_large = font_medium = font_small = ImageFont.load_default()
 
-    if sky_fortress:
+    if seven_doors:
+        for idx, x in enumerate([100, 265, 430, 595, 760, 925, 1090]):
+            draw.rounded_rectangle((x-55, 245, x+55, 500), radius=16, fill=(35, 28, 92), outline=(40, 225, 255), width=9)
+            if idx % 2 == 0:
+                draw.ellipse((x-22, 335, x+22, 379), fill=(255,255,255), outline=(110,245,255), width=5)
+            else:
+                draw.polygon([(x,320),(x+16,350),(x+48,354),(x+24,376),(x+30,408),(x,392),(x-30,408),(x-24,376),(x-48,354),(x-16,350)], fill=(255,255,255), outline=(110,245,255))
+        # Add the actual channel hero as the foreground focal point; the prior
+        # gate-only thumbnail lacked a character and did not match the video.
+        draw.ellipse((535, 625, 745, 680), fill=(5, 12, 34))
+        draw.polygon([(500, 642), (640, 605), (780, 642), (640, 682)],
+                     fill=(38, 60, 112), outline=(37, 228, 255), width=6)
+        draw.line((590, 485, 555, 535), fill=(235, 184, 143), width=24)
+        draw.line((690, 485, 725, 535), fill=(235, 184, 143), width=24)
+        draw.rounded_rectangle((592, 445, 688, 548), radius=13,
+                               fill=(23, 111, 189), outline=(7, 19, 41), width=9)
+        draw.rounded_rectangle((601, 455, 679, 500), radius=7,
+                               fill=(37, 228, 255), outline=(235, 251, 255), width=4)
+        draw.text((640, 468), "RCPH", font=font_small, fill=(7, 19, 41), anchor="mm")
+        draw.ellipse((598, 365, 682, 449), fill=(233, 185, 143), outline=(7, 19, 41), width=8)
+        draw.pieslice((592, 350, 688, 435), 180, 360, fill=(16, 24, 44), outline=(7, 19, 41), width=6)
+        draw.ellipse((620, 402, 632, 414), fill=(16, 24, 44))
+        draw.ellipse((648, 402, 660, 414), fill=(16, 24, 44))
+        draw.line((615, 535, 606, 625), fill=(16, 27, 54), width=28)
+        draw.line((665, 535, 674, 625), fill=(16, 27, 54), width=28)
+        draw.line((596, 625, 620, 625), fill=(37, 228, 255), width=16)
+        draw.line((660, 625, 684, 625), fill=(37, 228, 255), width=16)
+    elif sky_fortress:
         cloud = (226, 247, 255)
         for cx, cy, rx, ry in [(170, 310, 120, 28), (240, 292, 72, 36),
                                (1030, 250, 145, 30), (1110, 228, 82, 38),
@@ -659,7 +767,7 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
 
     spec = {
         "episode_id": manifest.get("episode_id"),
-        "concept": ("Original sky explorer above a floating island with a glowing wind beacon and three wind keys" if sky_fortress else "Original block hero above a glowing lava sea with a mysterious finish gate"),
+        "concept": ("Original seven-door symbol-pattern guessing obby with a cyan safe path" if seven_doors else ("Original sky explorer above a floating island with a glowing wind beacon and three wind keys" if sky_fortress else "Original block hero above a glowing lava sea with a mysterious finish gate")),
         "headline": headline,
         "supporting_text": subline,
         "canvas": {"width": 1280, "height": 720, "aspect_ratio": "16:9"},
@@ -825,13 +933,28 @@ def run_audio(folder: Path, manifest: dict[str, Any]) -> list[str]:
         if chunk:
             music.writeframesraw(chunk)
 
-    # Original short synthesized chimes, timed to the challenge, near-miss and finish beats.
+    # Episode scripts use semantic beat IDs (hook, pattern_scan, first_crossing, etc.).
+    # Keep a distinct original chime on every story beat; stale generic labels silently
+    # produced an all-zero SFX WAV even though the file existed and had a valid header.
     scenes = script.get("scenes", [])
     cue_times = []
+    cue_frequencies = []
+    beat_frequencies = {
+        "hook": 1174.0,
+        "pattern_scan": 1046.0,
+        "first_crossing": 880.0,
+        "gate_shuffle": 784.0,
+        "decoy_checkpoint": 659.0,
+        "final_sequence": 988.0,
+        "victory_reveal": 1318.0,
+    }
     for item in scenes:
         beat = item.get("beat_id")
-        if beat in {"challenge", "near_miss", "finish", "twist"}:
+        if beat in beat_frequencies:
             cue_times.append(round(float(item["start_seconds"]) + min(2.0, max(0.5, (float(item["end_seconds"]) - float(item["start_seconds"])) * 0.35)), 3))
+            cue_frequencies.append(beat_frequencies[beat])
+    if not cue_times:
+        raise ValueError("No recognized story beats for original SFX; refusing to create a silent effects track.")
     sfx_path = audio_dir / "jump_and_reveal_sfx.wav"
     cue_length = 0.42
     with wave.open(str(sfx_path), "wb") as sfx:
@@ -842,11 +965,11 @@ def run_audio(folder: Path, manifest: dict[str, Any]) -> list[str]:
         for frame in range(frame_count):
             sec = frame / sample_rate
             value = 0.0
-            for cue in cue_times:
+            for cue, base_frequency in zip(cue_times, cue_frequencies):
                 age = sec - cue
                 if 0 <= age < cue_length:
                     envelope = math.exp(-age * 8.5)
-                    frequency = 980.0 - 520.0 * (age / cue_length)
+                    frequency = base_frequency - 0.53 * base_frequency * (age / cue_length)
                     value += 4300.0 * envelope * (
                         math.sin(2 * math.pi * frequency * age)
                         + 0.22 * math.sin(2 * math.pi * frequency * 2.0 * age)
@@ -1556,28 +1679,44 @@ def run_release(folder: Path, manifest: dict[str, Any]) -> list[str]:
     premise = str(story.get("premise", "")).strip()
     # Platform-specific copy is intentionally adapted to each feed rather
     # than cloning identical metadata across all destinations.
-    platform_copy = {
-        "youtube": {
-            "title": "Can You Save This Sky Island? | Wind Key Challenge",
-            "description": f"{logline} Find all three wind keys, solve the beacon puzzle, and reveal the hidden sky garden. Original family-friendly 3D animation from ROBLOX CHALLENGE PH.",
-            "hashtags": ["#Shorts", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#GamingShorts"],
-            "tags": [
-                "Roblox", "Roblox Challenge PH", "Roblox Obby", "Obby Challenge",
-                "Gaming Challenge", "Roblox Philippines", "Wind Key Challenge",
-                "Sky Island Rescue",
-            ],
-        },
-        "facebook": {
-            "title": "The Last Wind Beacon: Sky Island Rescue",
-            "description": f"{premise} Watch the explorer restore the beacon and discover the secret garden. Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
-            "hashtags": ["#FacebookReels", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#FamilyFriendly"],
-        },
-        "tiktok": {
-            "title": "3 Wind Keys. 1 Fading Beacon. Can You Save It?",
-            "description": f"{logline} Which wind key station would you visit first? Follow for the next original animated challenge.",
-            "hashtags": ["#TikTokGaming", "#Roblox", "#RobloxChallengePH", "#GamingChallenge", "#SkyIsland"],
-        },
-    }
+    if story.get("world_theme") == "seven_doors":
+        platform_copy = {
+            "youtube": {
+                "title": "7 Doors, 1 Safe Path! Can You Spot the Pattern?",
+                "description": f"{logline} Follow the circle-star clue, avoid the decoy gates, and reach the cyan finish arch. An original family-friendly animated obby challenge from ROBLOX CHALLENGE PH.",
+                "hashtags": ["#Shorts", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#PuzzleChallenge"],
+                "tags": ["Roblox", "Roblox Challenge PH", "Seven Doors", "Obby Challenge", "Pattern Puzzle", "Gaming Shorts", "Family Friendly"],
+            },
+            "facebook": {
+                "title": "Seven Doors. One Safe Path.",
+                "description": f"{premise} Can you solve the circle-star pattern before the final gate? Follow ROBLOX CHALLENGE PH for original animated challenges.",
+                "hashtags": ["#FacebookReels", "#Roblox", "#RobloxChallengePH", "#PuzzleChallenge", "#FamilyFriendly"],
+            },
+            "tiktok": {
+                "title": "Circle. Star. Circle. Which Door Is Safe?",
+                "description": f"{logline} Spot the repeating clue and choose the safe path. Which gate would you pick?",
+                "hashtags": ["#TikTokGaming", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#PuzzleTok"],
+            },
+        }
+    else:
+        platform_copy = {
+            "youtube": {
+                "title": "Can You Save This Sky Island? | Wind Key Challenge",
+                "description": f"{logline} Find all three wind keys, solve the beacon puzzle, and reveal the hidden sky garden. Original family-friendly 3D animation from ROBLOX CHALLENGE PH.",
+                "hashtags": ["#Shorts", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#GamingShorts"],
+                "tags": ["Roblox", "Roblox Challenge PH", "Roblox Obby", "Obby Challenge", "Gaming Challenge", "Roblox Philippines", "Wind Key Challenge", "Sky Island Rescue"],
+            },
+            "facebook": {
+                "title": "The Last Wind Beacon: Sky Island Rescue",
+                "description": f"{premise} Watch the explorer restore the beacon and discover the secret garden. Follow ROBLOX CHALLENGE PH for more family-friendly animated challenges.",
+                "hashtags": ["#FacebookReels", "#Roblox", "#RobloxChallengePH", "#ObbyChallenge", "#FamilyFriendly"],
+            },
+            "tiktok": {
+                "title": "3 Wind Keys. 1 Fading Beacon. Can You Save It?",
+                "description": f"{logline} Which wind key station would you visit first? Follow for the next original animated challenge.",
+                "hashtags": ["#TikTokGaming", "#Roblox", "#RobloxChallengePH", "#GamingChallenge", "#SkyIsland"],
+            },
+        }
     platforms_data = {}
     for platform in platforms:
         copy = platform_copy[platform]
