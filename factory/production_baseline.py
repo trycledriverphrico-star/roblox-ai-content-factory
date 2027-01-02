@@ -3,13 +3,16 @@ from __future__ import annotations
 import hashlib, json
 from pathlib import Path
 from typing import Any
-BASELINE_VERSION = "rcph-production-baseline-v1"
+BASELINE_VERSION = "rcph-production-baseline-v2"
 LOCKED_BASELINE: dict[str, Any] = {
     "channel": "ROBLOX CHALLENGE PH", "hero_chest_mark": "RCPH",
     "palette": ["navy", "purple", "cyan", "white"], "title_style": "Bangers-style",
     "aspect_ratio": "9:16", "minimum_resolution": "720x1280", "target_frame_rate": 30,
     "visual_style": "consistent original 3D animated obby style",
-    "hero_identity": "consistent approved hero model, proportions, clothing, face and materials",
+    "hero_identity_policy": "create a visibly distinct new hero character for every episode; never recycle a prior episode hero or video",
+    "hero_clothing_identity": "RCPH chest mark remains unchanged and readable on every episode-specific hero",
+    "reusable_technical_assets": "shared rig tools and renderer code may be reused only when the rendered hero identity remains visibly distinct",
+    "video_reuse_policy": "never reuse a prior episode video; compare final renders against approved episode references before release",
     "motion_quality": "fluid, readable, intentional motion with anticipation, contact and recovery",
     "audio": "intelligible English narration, balanced music and purposeful SFX",
     "captions": "readable synchronized subtitles/captions", "thumbnail": "episode-matched and truthful",
