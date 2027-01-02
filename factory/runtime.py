@@ -79,7 +79,8 @@ def _run_eligible_specialists(folder: Path, manifest: dict[str, Any]) -> list[st
             if worker_id == "audio_qa" and report_status in {"FAILED", "BLOCKED_NO_AUDIO"}:
                 raise ValueError(f"Audio QA did not pass: {report_status}")
             if worker_id == "episode_hero_identity_designer" and report_status != "METADATA_CHECKS_PASSED_REQUIRES_VISUAL_ORIGINALITY_REVIEW":
-                raise ValueError(f"Episode hero identity gate blocked: {report_status}")
+                failed_checks = [name for name, passed in report.get("checks", {}).items() if passed is not True]
+                raise ValueError(f"Episode hero identity gate blocked: {report_status}; failed_checks={failed_checks}")
             if worker_id == "video_reuse_auditor" and report_status != "PIXEL_COMPARISON_PASSED_REQUIRES_SEMANTIC_REVIEW":
                 raise ValueError(f"Rendered video reuse gate blocked: {report_status}")
             runs.append({
