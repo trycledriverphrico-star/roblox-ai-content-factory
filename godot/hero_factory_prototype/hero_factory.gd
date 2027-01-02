@@ -1400,9 +1400,9 @@ func _build_seven_doors_course() -> void:
 		_box(door_root, "DoorLeftPost", Vector3(0.18, 2.45, 0.22), Vector3(-0.92, 1.20, 0.0), frame_mat)
 		_box(door_root, "DoorRightPost", Vector3(0.18, 2.45, 0.22), Vector3(0.92, 1.20, 0.0), frame_mat)
 		_box(door_root, "DoorLintel", Vector3(2.0, 0.18, 0.22), Vector3(0.0, 2.34, 0.0), gold)
-	var door_panel := _box(door_root, "DoorPanel", Vector3(1.58, 1.95, 0.12), Vector3(0.0, 1.18, 0.12), navy)
-	door_panel.add_to_group("gate_shuffle_panels")
-	door_panel.set_meta("base_x", door_panel.position.x)
+		var door_panel := _box(door_root, "DoorPanel", Vector3(1.58, 1.95, 0.12), Vector3(0.0, 1.18, 0.12), navy)
+		door_panel.add_to_group("gate_shuffle_panels")
+		door_panel.set_meta("base_x", door_panel.position.x)
 		if index % 2 == 0:
 			_scenic_sphere("DoorCircleSymbol_%02d" % index, door_root.position + Vector3(0.0, 1.20, -0.02), Vector3(0.62, 0.62, 0.16), white)
 		else:
