@@ -135,3 +135,10 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Episode 4 camera presets favor the hero's front three-quarter side and keep the face/chest identity visible while preserving the gate action.
 - Regression tests assert the logo sizing/contrast setup and the camera framing anchor. A successful source test is not proof of final visual quality: inspect the new full render at phone size before creator approval.
 - Status remains `DRAFT_ONLY / NOT_PUBLISHED`; no merge or release is authorized.
+
+
+## January 2, 2027 — Episode 4 ending-motion hold correction
+- Human frame-grid inspection of Run #184 showed the final victory hold settling into an effectively static pose during the ending.
+- The alternating arm wave and subtle torso/head follow-through now reduce to a restrained 22% amplitude rather than fading completely, preserving a living final beat without distracting from the end card.
+- The regression test now asserts the sustained motion blend. A fresh complete test/render run and full-speed playback review are required before claiming the correction works visually.
+- This is a source-level correction only until the new artifact is inspected. Keep `DRAFT_ONLY / NOT_PUBLISHED`; no merge, upload, scheduling, or public release is authorized.
