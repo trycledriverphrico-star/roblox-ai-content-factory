@@ -100,6 +100,25 @@ func _process(delta: float) -> void:
 		animated_wind_lift.position = route[5].lerp(route[6], lift_travel) + Vector3(0.0, lift_offset, 0.0)
 	var active_scene := _scene_at_time(elapsed)
 	var active_scene_number := int(active_scene.get("scene", 1))
+
+	# Episode 4 environmental choreography: gate panels shift during the
+	# misdirection beat, while the solved route pulses toward the finish.
+	for panel in get_tree().get_nodes_in_group("gate_shuffle_panels"):
+		var base_x := float(panel.get_meta("base_x", 0.0))
+		var shuffle_amount := 0.0
+		if active_scene_number == 4:
+			var shuffle_start := float(active_scene.get("start_seconds", 15.0))
+			var shuffle_end := maxf(float(active_scene.get("end_seconds", 20.0)), shuffle_start + 0.001)
+			var shuffle_progress := clampf((elapsed - shuffle_start) / (shuffle_end - shuffle_start), 0.0, 1.0)
+			shuffle_amount = sin(shuffle_progress * PI * 2.0) * 0.72
+		panel.position.x = base_x + shuffle_amount
+	for inlay in get_tree().get_nodes_in_group("safe_path_inlays"):
+		var lit_progress := 0.0
+		if active_scene_number >= 6:
+			lit_progress = 1.0
+		elif active_scene_number == 5:
+			lit_progress = 0.35
+		inlay.scale.x = 1.0 + lit_progress * (0.10 + 0.08 * sin(elapsed * 5.0))
 	for ring in animated_wind_lift_rings:
 		ring.visible = active_scene_number == 4
 		ring.rotation.y += delta * 0.7
@@ -770,6 +789,23 @@ func _update_camera(delta: float) -> void:
 		# Front three-quarter portrait framing follows the route's +X travel axis, keeping the hero's face and RCPH chest mark visible while gates remain behind the action.
 		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.05, 0.0)
 		var seven_doors_offset := Vector3(6.2, 4.2, -7.0)
+		# Deliberate shot language per story beat: establish, inspect, leap,
+		# react, recover, accelerate, then celebrate. Avoid one repeated angle.
+		match scene_number:
+			1:
+				seven_doors_offset = Vector3(7.4, 4.8, -8.4)
+			2:
+				seven_doors_offset = Vector3(4.8, 3.2, -6.0)
+			3:
+				seven_doors_offset = Vector3(5.0, 2.65, -5.6)
+			4:
+				seven_doors_offset = Vector3(7.0, 3.25, -4.9)
+			5:
+				seven_doors_offset = Vector3(4.6, 3.5, -6.3)
+			6:
+				seven_doors_offset = Vector3(6.8, 4.35, -7.8)
+			7:
+				seven_doors_offset = Vector3(6.2, 4.2, -7.0)
 		if scene_number == 7:
 			# A gentle final push-in and lateral arc gives the solved route a distinct
 			# cinematic payoff instead of holding one static victory composition.
@@ -1348,8 +1384,9 @@ func _build_seven_doors_course() -> void:
 		var pad := _box(self, "SafePathPlatform_%02d" % index,
 			Vector3(2.75, 0.48, 2.7), point + Vector3(0.0, -0.24, 0.0), stone)
 		pad.rotation.y = deg_to_rad(7.0 if index % 2 == 0 else -7.0)
-		_box(self, "SafePathInlay_%02d" % index, Vector3(1.65, 0.055, 0.16),
+		var inlay := _box(self, "SafePathInlay_%02d" % index, Vector3(1.65, 0.055, 0.16),
 			point + Vector3(0.0, 0.025, 0.0), pad_mat)
+		inlay.add_to_group("safe_path_inlays")
 	# Each station has a recognizable original door frame and a clear geometric
 	# symbol. Circle and star alternate along the intended route; decoy diamonds
 	# sit to the side as harmless visual distractors.
@@ -1363,7 +1400,9 @@ func _build_seven_doors_course() -> void:
 		_box(door_root, "DoorLeftPost", Vector3(0.18, 2.45, 0.22), Vector3(-0.92, 1.20, 0.0), frame_mat)
 		_box(door_root, "DoorRightPost", Vector3(0.18, 2.45, 0.22), Vector3(0.92, 1.20, 0.0), frame_mat)
 		_box(door_root, "DoorLintel", Vector3(2.0, 0.18, 0.22), Vector3(0.0, 2.34, 0.0), gold)
-		_box(door_root, "DoorPanel", Vector3(1.58, 1.95, 0.12), Vector3(0.0, 1.18, 0.12), navy)
+	var door_panel := _box(door_root, "DoorPanel", Vector3(1.58, 1.95, 0.12), Vector3(0.0, 1.18, 0.12), navy)
+	door_panel.add_to_group("gate_shuffle_panels")
+	door_panel.set_meta("base_x", door_panel.position.x)
 		if index % 2 == 0:
 			_scenic_sphere("DoorCircleSymbol_%02d" % index, door_root.position + Vector3(0.0, 1.20, -0.02), Vector3(0.62, 0.62, 0.16), white)
 		else:
