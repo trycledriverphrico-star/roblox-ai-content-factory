@@ -1852,3 +1852,32 @@ The Episode 4 workflow now performs a post-render thumbnail pass using an actual
 - Episode 4 camera presets favor the hero's front three-quarter side and keep the face/chest identity visible while preserving the gate action.
 - Regression tests assert the logo sizing/contrast setup and the camera framing anchor. A successful source test is not proof of final visual quality: inspect the new full render at phone size before creator approval.
 - Status remains `DRAFT_ONLY / NOT_PUBLISHED`; no merge or release is authorized.
+
+
+## 2027-01-02 — LOCKED PRODUCTION BASELINE / CHANGE CONTROL
+
+This baseline is immutable during ordinary episode production and routine workstation updates. It is the single source of truth for all workers and render jobs.
+
+### Locked channel and output standard
+- Channel identity: ROBLOX CHALLENGE PH; hero clothing mark: RCPH only.
+- Visual identity: approved navy / purple / cyan / white palette, Bangers-style title treatment, consistent hero model, proportions, clothing, face, materials, and established 3D animation language.
+- Delivery: vertical 9:16, 720x1280 minimum target, 30 FPS target, clean export with no unwanted watermark.
+- Motion: readable, fluid, intentional character animation; visible action in every story beat; no robotic looping or static victory hold.
+- Sound: intelligible English narration, balanced background music and purposeful SFX; no silent or missing audio tracks.
+- Accessibility and packaging: synchronized readable captions/subtitles, episode-matched thumbnail, platform-specific descriptions/hashtags and YouTube tags.
+- Safety/release: family-friendly, original animation; outputs remain DRAFT_ONLY / NOT_PUBLISHED until separate creator approval. No merge, upload, scheduling, or publication without that approval.
+
+### Allowed episode-to-episode variation
+Only the episode-specific story, challenge, environment, obstacles, props, choreography, dialogue, and supporting metadata may vary. Those variations must stay inside the locked channel identity and output acceptance criteria. A new episode must not silently redesign the hero, visual style, motion language, sound mix, caption system, export format, or thumbnail standard.
+
+### Update/change-control rules
+1. Routine code, dependency, worker, prompt, or workstation updates MUST preserve this baseline by default.
+2. Every change must be scoped: episode-only changes cannot alter global standards or shared assets.
+3. Changes to any locked item are BLOCKED unless a written change request states the reason, affected components, before/after behavior, migration impact, and rollback plan.
+4. A proposed baseline change requires explicit creator approval before implementation; tests passing alone do not authorize it.
+5. Every shared-component change must run regression checks against the locked reference assets and prior approved outputs. Any unexpected visual/audio/caption/export regression blocks the change.
+6. Every production run must load and record the baseline/version identifier. If missing or incompatible, fail closed rather than silently using defaults.
+7. QA must verify the rendered MP4 and its audio/captions/thumbnail, not only source tests. Failed or unreviewed outputs remain DRAFT_ONLY and cannot advance to release.
+
+### Stability definition
+The workstation is considered baseline-controlled only when workers demonstrably load the same baseline and regression checks prevent unauthorized drift. Consistent quality is not declared proven until multiple fresh episode renders pass the same technical and human-review gates. This contract does not claim that current output quality has already passed those gates.
