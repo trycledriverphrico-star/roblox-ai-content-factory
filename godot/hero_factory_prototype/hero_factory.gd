@@ -812,33 +812,35 @@ func _update_camera(delta: float) -> void:
 	var seven_doors_world := str(world_profile.get("theme", "")) == "seven_doors"
 	if seven_doors_world:
 		# Front three-quarter portrait framing follows the route's +X travel axis, keeping the hero's face and RCPH chest mark visible while gates remain behind the action.
-		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.05, 0.0)
-		var seven_doors_offset := Vector3(6.2, 4.2, -7.0)
+		# Keep the camera on the hero's front three-quarter side: the face and
+		# RCPH chest mark stay readable instead of drifting into a rear view.
+		var seven_doors_focus := hero.global_position + Vector3(0.0, 1.18, 0.0)
+		var seven_doors_offset := Vector3(7.0, 4.0, -4.9)
 		# Deliberate shot language per story beat: establish, inspect, leap,
 		# react, recover, accelerate, then celebrate. Avoid one repeated angle.
 		match scene_number:
 			1:
-				seven_doors_offset = Vector3(7.4, 4.8, -8.4)
+				seven_doors_offset = Vector3(7.6, 4.6, -5.8)
 			2:
-				seven_doors_offset = Vector3(4.8, 3.2, -6.0)
+				seven_doors_offset = Vector3(5.8, 3.1, -4.0)
 			3:
-				seven_doors_offset = Vector3(5.0, 2.65, -5.6)
+				seven_doors_offset = Vector3(5.9, 2.7, -3.8)
 			4:
-				seven_doors_offset = Vector3(7.0, 3.25, -4.9)
+				seven_doors_offset = Vector3(7.2, 3.2, -3.5)
 			5:
-				seven_doors_offset = Vector3(4.6, 3.5, -6.3)
+				seven_doors_offset = Vector3(5.7, 3.4, -4.2)
 			6:
-				seven_doors_offset = Vector3(6.8, 4.35, -7.8)
+				seven_doors_offset = Vector3(7.1, 4.1, -5.2)
 			7:
-				seven_doors_offset = Vector3(6.2, 4.2, -7.0)
+				seven_doors_offset = Vector3(7.0, 4.0, -4.9)
 		if scene_number == 7:
 			# A gentle final push-in and lateral arc gives the solved route a distinct
 			# cinematic payoff instead of holding one static victory composition.
 			var victory_progress := clampf(progress, 0.0, 1.0)
 			seven_doors_offset = Vector3(
-				6.2 - 0.85 * victory_progress,
-				4.2 + 0.22 * sin(victory_progress * PI),
-				-7.0 + 0.55 * victory_progress
+				7.0 - 0.70 * victory_progress,
+				4.0 + 0.18 * sin(victory_progress * PI),
+				-4.9 + 0.35 * victory_progress
 			)
 			camera.fov = lerpf(56.0, 49.0, victory_progress)
 		else:
@@ -1801,11 +1803,13 @@ func _build_character() -> void:
 	# Clothing carries the compact RCPH mark; the full channel name stays
 	# in the opening HUD so it never crowds or wraps across the chest.
 	channel_logo.text = "RCPH"
-	channel_logo.font_size = 54
-	channel_logo.pixel_size = 0.0028
-	channel_logo.modulate = Color(0.025, 0.055, 0.15)
-	channel_logo.outline_size = 5
-	channel_logo.outline_modulate = Color(0.96, 0.99, 1.0)
+	# Increase the physical text size and contrast so the channel mark
+	# survives portrait-video scaling and remains readable on a phone.
+	channel_logo.font_size = 72
+	channel_logo.pixel_size = 0.0040
+	channel_logo.modulate = Color(0.99, 1.0, 1.0)
+	channel_logo.outline_size = 7
+	channel_logo.outline_modulate = Color(0.015, 0.035, 0.11)
 	# Keep the compact channel mark in front of episode-specific vest/harness layers too.
 	# The front-facing -Z offset prevents the RCPH mark from disappearing behind a themed outfit.
 	channel_logo.position = Vector3(0.0, 0.12, -0.365)
