@@ -33,6 +33,14 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertIn("var pillar_z: float = side * 8.2", source)
         self.assertIn("var arch_z := 12.0", source)
 
+    def test_episode4_camera_uses_bounded_continuous_parallax(self):
+        source = (Path(__file__).resolve().parents[1] / "godot/hero_factory_prototype/hero_factory.gd").read_text(encoding="utf-8")
+        self.assertIn("var orbit_angle := sin(progress * PI) * 0.055", source)
+        self.assertIn("sin(elapsed * 0.32 + float(scene_number)) * 0.018", source)
+        self.assertIn("seven_doors_offset = seven_doors_offset.rotated(Vector3.UP, orbit_angle)", source)
+        self.assertIn("seven_doors_offset.y += sin(elapsed * 0.72", source)
+        self.assertIn("camera.global_position = camera.global_position.lerp(seven_doors_focus + seven_doors_offset", source)
+
     def test_episode4_has_distinct_seven_door_world_and_safe_pattern(self):
         story = _story_data(self.manifest)
         self.assertEqual(story["world_theme"], "seven_doors")
