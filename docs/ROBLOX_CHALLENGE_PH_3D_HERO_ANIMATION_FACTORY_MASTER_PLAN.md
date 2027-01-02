@@ -1810,3 +1810,7 @@ The Run #127 contact-sheet review showed the final victory pose remained visuall
 - Added regression assertions for each camera setup and both environmental animation groups.
 - Acceptance is conditional on a fresh full-speed Godot render and review of the contact sheet plus sampled full-resolution frames. Automated tests prove the authored hooks exist; they do not prove cinematic quality, semantic originality, or clean motion.
 - Release remains blocked pending human review; PR #17 remains draft/unmerged and the output remains NOT_PUBLISHED.
+
+
+### Episode 4 final-performance correction — 2027-01-02
+The final six-second beat is now authored as one continuous finish performance: a landing settle, alternating celebratory arm waves, and a deliberate open-arm final hold. The hero no longer repeats the generic three-hop locomotion arc while the victory narration is playing. The ending receives the scene's normalized 0–1 progress rather than a short looping phase. Regression assertions cover the staged timing and the victory-specific hop suppression. This is a source-level improvement only; rerender and inspect the full-speed final six seconds for natural timing, framing and audio/caption sync. Keep DRAFT_ONLY / NOT_PUBLISHED.
