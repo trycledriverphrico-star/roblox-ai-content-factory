@@ -152,6 +152,11 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         self.assertIn('hud_key_progress.visible = false', source)
         self.assertIn('hud_key_progress.text = ""', source)
 
+    def test_episode4_final_mix_keeps_music_audible_through_the_full_outro(self):
+        source = Path("factory/departments.py").read_text()
+        self.assertIn('"[2:a]volume=0.28[music];"', source)
+        self.assertIn('"[voice][music][sfx]amix=inputs=3:duration=longest:normalize=0,"', source)
+
 
 if __name__ == "__main__":
     unittest.main()
