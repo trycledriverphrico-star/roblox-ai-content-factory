@@ -100,3 +100,17 @@ Verification run coordination: after the workflow-trigger and documentation sync
 - Removed the legacy full-brand chest patch so the clothing identity remains `RCPH`; the full channel brand remains in HUD/metadata.
 - Added a locomotion-specific pose helper with opposing arm/leg swing for walk, run and climb; resets torso/head local rotations before each state and computes sway from phase, not accumulated frame deltas.
 - Added source regression assertions for the compact identity, opposing gait, pose reset and non-accumulating sway. Fresh Godot render and human playback review remain required; all outputs stay `DRAFT_ONLY / NOT_PUBLISHED`.
+
+
+## 2027-01-02 — Episode 4 Run 158 final QA decision
+
+Run 158 passed automated technical checks, but review of the rendered contact sheet, script, captions, voice manifest, thumbnail, and media metadata identified release blockers:
+
+- The final narration segment was only 4.008 seconds long and ended at 34.258s, leaving about 5.7 seconds of the 40-second ending without spoken narration.
+- The victory gesture blend began fading at 7s into the final scene and reached zero at 9s, creating an overly long held pose before the end.
+- The generated thumbnail uses a flat vector illustration while the episode render uses a procedural 3D block-style hero and 3D course; the visual identity mismatch must be corrected before release.
+- Automated pixel-difference checks do not establish semantic originality. The procedural hero/world provenance is documented, but a human review of the final full playback remains mandatory.
+
+Corrective action in this revision: extend the final spoken line to “Solved! Safe path found! Did you spot the pattern?” and sustain the victory gesture through 9.8s of the final scene before a short deliberate hold. Re-run the full render, audio decode/level checks, caption readability/timing review, and visual review. The thumbnail mismatch remains a separate release blocker until the thumbnail is derived from or closely matches the actual 3D render.
+
+Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or publishing is authorized by this QA correction.
