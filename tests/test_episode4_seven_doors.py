@@ -25,7 +25,10 @@ class Episode4SevenDoorsTests(unittest.TestCase):
         story = _story_data(self.manifest)
         self.assertEqual(story["world_theme"], "seven_doors")
         self.assertEqual(story["duration_seconds"], 40)
-        self.assertEqual(len(story["scene_beats"]), 5)
+        self.assertEqual(len(story["scene_beats"]), 7)
+        self.assertEqual(len({beat["activity"] for beat in story["scene_beats"]}), 7)
+        self.assertIn("airborne arc", story["scene_beats"][2]["action"])
+        self.assertIn("checkpoint", story["scene_beats"][4]["id"])
         self.assertIn("seven original floating gates", story["premise"].lower())
         self.assertIn("harmless cartoon", story["premise"].lower())
         self.assertNotIn("lava", story["premise"].lower())
@@ -39,10 +42,14 @@ class Episode4SevenDoorsTests(unittest.TestCase):
             run_script(folder, self.manifest)
             script = json.loads((folder / "script" / "script.json").read_text())
         self.assertEqual(script["duration_seconds"], 40)
-        self.assertEqual(len(script["scenes"]), 5)
+        self.assertEqual(len(script["scenes"]), 7)
+        self.assertEqual(script["scenes"][0]["start_seconds"], 0)
+        self.assertEqual(script["scenes"][-1]["end_seconds"], 40)
+        self.assertEqual([scene["beat_id"] for scene in script["scenes"]], [beat["id"] for beat in _story_data(self.manifest)["scene_beats"]])
         self.assertEqual(script["scenes"][0]["narration"],
                          "Seven doors. One safe path! Can you spot the pattern?")
         self.assertEqual(script["scenes"][-1]["end_seconds"], 40)
+        self.assertIn("All seven solved", script["scenes"][-1]["narration"])
         self.assertTrue(all(scene["caption"] == scene["narration"] for scene in script["scenes"]))
 
     def test_episode4_thumbnail_includes_the_original_rcph_hero(self):
