@@ -721,7 +721,7 @@ Apply this checklist to **every future ROBLOX CHALLENGE PH 3D episode**, not onl
 
 ### Per-episode 3D visual and audio review
 1. **Render integrity:** confirm the complete expected duration, 9:16 portrait frame, 720×1280 target, expected frame rate/frame count, playable MP4, and working audio stream. Check the beginning, middle, and ending; reject black frames, frozen/duplicate sections, missing scenes, abrupt cuts, or corrupt playback.
-2. **Hero and animation:** confirm the same original hero design throughout; clear readable idle/walk/run/jump/fall/landing/stumble/victory actions where the script calls for them; believable jump arc; grounded foot contact; no floating, sliding, clipping, broken joints, or pose snapping. Check camera follow and ensure the next platform/landing area remains visible.
+2. **Hero and animation:** confirm the newly created episode hero remains visually consistent across shots (while being distinct from every prior episode); clear readable idle/walk/run/jump/fall/landing/stumble/victory actions where the script calls for them; believable jump arc; grounded foot contact; no floating, sliding, clipping, broken joints, or pose snapping. Check camera follow and ensure the next platform/landing area remains visible.
 3. **World and lighting:** confirm the obby route is understandable, platforms and hazards are visible, the wide animated lava sea remains visible around the course as intended, and lighting/materials preserve clear separation between hero, platforms, and background.
 4. **Viewer-facing text:** show the episode title rather than internal beat IDs such as HOOK/TWIST. Captions must be readable, correctly spelled, synchronized to speech, and inside vertical safe margins. Check that no production/debug labels appear.
 5. **Female narration and sound:** verify the manifest identifies the intended female English neural voice (`en-US-AriaNeural`); listen to the entire narration for natural delivery, complete words, pronunciation, scene fit, and consistent volume. Confirm music and SFX are audible but do not overpower speech, and all audio starts/ends cleanly. A manifest or TTS engine name alone is not proof of audible quality.
@@ -833,7 +833,7 @@ The creator has explicitly requested that the improving 3D hero quality and the 
 
 ## 34. Audience-stopping storytelling and memorable character standard (2026-12-29)
 
-The creator's direction is to build original Roblox-inspired short-form episodes that earn attention quickly, make the hero recognizable, and leave a memorable story moment. Apply this standard to every new episode while preserving the approved hero identity and the visual/audio baseline in Section 33.
+The creator's direction is to build original Roblox-inspired short-form episodes that earn attention quickly, make the hero recognizable, and leave a memorable story moment. Apply this standard to every new episode while preserving the fixed RCPH clothing mark and the visual/audio baseline in Section 33, while creating a new distinct hero for every episode.
 
 ### A. First seconds and retention
 - Open with a clear visual question, surprising obstacle, unusual movement, or immediate story stakes. The first frame should communicate what is happening even with sound off.
@@ -979,7 +979,7 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 - QA report status: PASSED. Required files, episode identity, manifest, actual media streams/dimensions/duration/size, caption cue timing, and caption render-path checks passed. QA explicitly does not cover full human playback, visual continuity/motion quality, narration pronunciation/mix quality, or creator approval.
 - Contact-sheet inspection confirms the approved blue-shirted, dark-haired/capped block hero, colored floating platforms, cyan-railed bridge, and cyan finish gate. Lava now reads as long, flowing, animated bands/channels rather than the previous rounded patch clusters. Remaining visual weakness: channels are still very broad and intensely bright, with limited dark crust separation; tune brightness/width/contrast in a separate reversible pass if needed. Sampled action still has repeated walking/standing poses; full playback is required to judge motion continuity.
 - Resolution/performance policy: retain 720x1280 at 18 FPS as the verified production baseline for the vertical short and Android-friendly review. Do not increase the default resolution or frame rate without a controlled comparison render. Any future resolution comparison must keep episode, camera, assets, duration, and quality settings constant, and record output dimensions, file size, render time, frame pacing, visual sharpness, and playback compatibility. Consider 1080x1920 only as a separate optional comparison; do not replace the stable baseline until measured benefit justifies the larger render and file.
-- Preserve the approved hero identity and current visual/audio baseline. The creator has not yet approved the complete MP4 through playback; visual contact-sheet inspection is not a substitute for full viewing/listening. Keep `DRAFT_ONLY / NOT_PUBLISHED`; do not release or publish. PR #1 remains open, draft, and unmerged; `main` remains untouched.
+- Preserve the fixed RCPH clothing mark and channel-wide visual/audio baseline; create a distinct new hero for each episode. The creator has not yet approved the complete MP4 through playback; visual contact-sheet inspection is not a substitute for full viewing/listening. Keep `DRAFT_ONLY / NOT_PUBLISHED`; do not release or publish. PR #1 remains open, draft, and unmerged; `main` remains untouched.
 
 
 ## 42. Lava glow/crust balance pass — full render and media QA passed; visual refinement still open (2026-12-29)
@@ -1064,11 +1064,11 @@ Total: 100 points. The aspirational threshold is 97/100 on this rubric, subject 
 
 ## 48. Creator-approved face refinement — 2026-12-29
 
-The creator approved a face-only refinement for the existing Episode 1 hero. The goal is a more welcoming, expressive, original block-game-avatar face while preserving the already approved hero identity.
+The creator approved a face-only refinement for the then-current Episode 1 hero. This is historical Episode 1 context only; it does not authorize reusing that hero in later episodes. Each later episode requires a newly designed hero with the RCPH chest mark.
 
 Implemented on `feature/codespaces-dev-environment`:
 - Replaced the hard-edged square head mesh with a subtly rounded sphere-based head using the same configured head dimensions and placement.
-- Preserved the existing skin material, hair cap, side hair, approved colors, accessories, proportions, and overall hero identity.
+- For that Episode 1 revision, preserved the then-current skin material, hair cap, side hair, colors, accessories and proportions. This historical identity must not be reused for later episodes.
 - Replaced flat rectangular eyes with small rounded eyes and restrained highlights.
 - Added gently angled brows and a small three-point curved smile for a friendlier expression.
 - Kept the design original and procedural; no Roblox-owned character or face assets were copied.
@@ -1172,7 +1172,7 @@ Verified GitHub Actions run for feature-branch commit `bb178fd396c84a90890d170f4
 
 Episode 1 acceptance:
 - Creator accepted the reviewed preview as looking good.
-- Preserve the approved original hero identity and latest branded outfit: navy shorts, matching navy sneakers with cyan soles, blue shirt, and readable stacked `ROBLOX / CHALLENGE PH` chest branding.
+- Preserve the approved outfit standard and RCPH chest mark, but create a distinct new hero identity for each episode: navy shorts, matching navy sneakers with cyan soles, blue shirt, and readable stacked `ROBLOX / CHALLENGE PH` chest branding.
 - Preserve the corrected camera-side logo orientation and head/torso alignment from the validated feature-branch render.
 - Treat Episode 1's reviewed preview as creator-approved. Do not misrepresent the CI artifact as a separately published or platform-uploaded video.
 
@@ -1233,7 +1233,7 @@ Permanent implementation requirements:
 - The earlier high-match original hero is the visual source of truth. Recover and reuse that exact source/scene/reference wherever available; do not recreate it from memory or substitute a generic low-detail block avatar.
 - Preserve its face, cap/hair silhouette, skin tone, proportions, clothing, accessories, chest logo, material response, lighting quality, and recognizable overall appearance. The current profile `godot/hero_factory_prototype/hero_profile.json` is an identity lock and implementation reference; it does not authorize simplifying the original high-quality model.
 - Preserve and improve the existing polished 3D presentation: natural rig articulation, readable hands/feet, believable jump arcs, grounded landings, facial/victory animation, consistent camera framing, shadows, materials, and cinematic lighting. No regression to basic geometry, flat placeholder materials, static text-card visuals, or low-quality fallback.
-- The same hero and quality baseline must be used by the final workstation, Episode 1 corrections, all future episodes, previews, and reusable factory scenes. Story-specific poses, animation, camera timing, and environments may vary without changing hero identity.
+- Within one episode, keep its newly designed hero visually consistent across shots. Across episodes, create a distinct new hero design and identity every time. Keep only the RCPH chest mark and channel-wide quality baseline fixed.
 - Separate test coverage from final deliverables. A technical CI pass is not proof of visual fidelity; any CI preview that visibly differs from the earlier 97% hero remains unapproved.
 - If the high-quality hero source/renderer is unavailable, mark the final visual render as blocked and report the missing dependency. Never silently downgrade and label the result final.
 - Required acceptance sequence: identify the earlier 97% hero reference/source; render through the intended full-quality Godot 3D path; compare face, silhouette, colors, outfit/logo, materials, lighting, and motion; inspect full playback on Android; obtain explicit creator approval. Do not mark the workstation 100% complete before this gate passes.
@@ -1269,7 +1269,7 @@ The strict gate prevents a known low-quality renderer fallback from being labell
 Creator instruction: use the dark-cap visual direction previously discussed as the reference style and preserve the original approved ROBLOX CHALLENGE PH hero. The reference is a style guide only; it is not a replacement for the missing exact ~97% original image and no third-party avatar is to be copied.
 
 Implementation/acceptance requirements:
-- Keep the approved original hero identity and profile: dark cap with side locks, approved minimalist face and skin tone, same proportions/silhouette, blue shirt with full two-line ROBLOX / CHALLENGE PH chest branding, navy shorts, exposed skin-tone lower legs, and navy shoes with cyan soles.
+- Keep the outfit/brand standard but create a new episode-specific hero identity; do not reuse a prior episode's character profile: dark cap with side locks, approved minimalist face and skin tone, same proportions/silhouette, blue shirt with full two-line ROBLOX / CHALLENGE PH chest branding, navy shorts, exposed skin-tone lower legs, and navy shoes with cyan soles.
 - The dark-cap reference direction includes a dark backward cap, minimalist friendly face, blue shirt, dark lower outfit, blocky Roblox-inspired proportions, and a polished 3D character finish. It must be applied to the existing hero, not used to generate a different avatar.
 - Add/use a victory-only smile when the hero successfully clears an obstacle: widen the smile, subtly reveal upper teeth, raise brows slightly, and pair with a restrained victory bounce. Restore/retain the normal approved face outside victory.
 - Maintain scene-wide color balance: blue/cyan hero remains clearly readable against green floating islands, blue sky/clouds, cyan platform accents, purple rim lighting, and warm lava/finish highlights. Preserve natural skin color, navy depth, restrained emissive bloom, material response, and grounded shadows; avoid over-saturation, washed-out highlights, or pasted-on character compositing.
