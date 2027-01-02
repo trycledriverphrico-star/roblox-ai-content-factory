@@ -660,3 +660,10 @@ The Episode 4 victory-animation regression assertion now matches the nested GDSc
 
 ### Episode 4 victory choreography refinement — January 2, 2027
 The Run #127 contact-sheet review showed the final victory pose remained visually too similar across the last seconds. The Episode 4 victory animation now alternates the hero's raised-arm wave, adds a restrained rhythmic bounce and side-to-side weight shift, and synchronizes facial expression pulses. Regression assertions cover the distinct left/right wave phases and secondary body motion. This is a source-level correction; the next fresh render must confirm the movement reads naturally at full speed and remains within frame. Keep DRAFT_ONLY / NOT_PUBLISHED until the complete video, audio, captions, branding, originality and creator-review gates pass.
+
+### 10.10 Episode 4 visual-direction upgrade — 2027-01-02
+- Review of the rendered contact sheet found repeated camera composition across several beats despite a technically valid 9:16 render.
+- The Seven Doors scene now uses beat-specific portrait camera language: wide hook, closer symbol inspection, lower jump angle, side-reactive gate shuffle, checkpoint recovery, wider final run, and a distinct victory framing.
+- Gate panels now move laterally during the misdirection beat, and the safe-path inlays pulse as the route is solved. These are episode-specific world actions, not merely text claims.
+- Regression tests require the new camera offsets and environmental choreography. Full-speed render, framing, motion, and phone-size readability remain release gates; a passing source test is not a substitute for inspecting the rendered result.
+- Continue to keep the episode DRAFT_ONLY / NOT_PUBLISHED. No PR merge, upload, schedule, or publication is authorized by this visual upgrade.
