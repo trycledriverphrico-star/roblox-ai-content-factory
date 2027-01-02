@@ -271,3 +271,9 @@ def test_sky_island_hero_uses_locomotion_hops_and_compact_rcph_shirt_mark():
     assert 'torso.rotation.z += sin(stride_phase' not in source
     assert 'head.rotation.y += sin(stride_phase' not in source
     assert 'torso.rotation = Vector3.ZERO\n\thead.rotation = Vector3.ZERO' in source
+
+
+def test_post_timeline_victory_hold_preserves_episode_specific_foot_clearance():
+    source = Path("godot/hero_factory_prototype/hero_factory.gd").read_text()
+    assert "hero.position = route[route.size() - 1] + Vector3(0.0, _seven_doors_foot_clearance(), 0.0)" in source
+    assert 'return SEVEN_DOORS_HERO_FOOT_CLEARANCE if str(world_profile.get("theme", "")) == "seven_doors" else 0.0' in source
