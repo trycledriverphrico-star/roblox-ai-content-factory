@@ -55,6 +55,28 @@ class SpecialistWorkerTests(unittest.TestCase):
             report = json.loads((folder / outputs[0]).read_text())
             self.assertEqual(report["status"], "BLOCKED_RENDER_COMPARISON_MISSING")
             self.assertTrue(report["human_review_required"])
+    def test_video_reuse_auditor_accepts_actual_samples_schema(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.workspace(Path(tmp))
+            report_path = folder / "specialist_reports/visual_identity_comparison.json"
+            report_path.parent.mkdir(parents=True)
+            report_path.write_text(json.dumps({
+                "status": "PIXEL_DISTINCT_REQUIRES_SEMANTIC_REVIEW",
+                "samples": [
+                    {"timestamp_seconds": 1.0, "nearest_reference_hamming_distance": 18},
+                    {"timestamp_seconds": 2.0, "nearest_reference_hamming_distance": 21},
+                    {"timestamp_seconds": 3.0, "nearest_reference_hamming_distance": 17},
+                    {"timestamp_seconds": 4.0, "nearest_reference_hamming_distance": 19},
+                    {"timestamp_seconds": 5.0, "nearest_reference_hamming_distance": 20},
+                ],
+            }), encoding="utf-8")
+            outputs = run_video_reuse_auditor(folder, self.manifest())
+            report = json.loads((folder / outputs[0]).read_text())
+            self.assertEqual(report["status"], "PIXEL_COMPARISON_PASSED_REQUIRES_SEMANTIC_REVIEW")
+            self.assertEqual(report["comparison_evidence_count"], 5)
+            self.assertTrue(report["human_review_required"])
+            self.assertEqual(report["release_state"], "DRAFT_ONLY")
+
     def test_executive_producer_writes_originality_and_quality_bar(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = self.workspace(Path(tmp))
