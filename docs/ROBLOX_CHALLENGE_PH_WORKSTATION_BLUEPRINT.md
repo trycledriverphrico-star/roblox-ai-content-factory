@@ -603,3 +603,6 @@ Episode 4 visual QA follow-up: the hero key light is parented to the moving hero
 
 
 Episode 4 thumbnail QA improvement: the Seven Doors raster and editable SVG thumbnail now include the original foreground RCPH pathfinder with a readable chest mark, rather than showing only the seven gates. A dedicated regression test verifies the character-branded thumbnail output. Creator review is still required; release remains DRAFT_ONLY / NOT_PUBLISHED.
+
+### Episode 4 thumbnail regression-test correction
+The first CI run after adding the RCPH-branded thumbnail check exposed a test-fixture lifetime error: the temporary workspace was deleted before the PNG existence/size assertions ran. The thumbnail generator itself completed its SVG/PNG writes; the test now validates both files while the temporary workspace is still alive. No QA gate was weakened. Rerun the complete suite and Episode 4 render before treating the thumbnail change as verified. DRAFT_ONLY / NOT_PUBLISHED.

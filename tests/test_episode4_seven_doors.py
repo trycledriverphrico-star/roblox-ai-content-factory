@@ -52,11 +52,11 @@ class Episode4SevenDoorsTests(unittest.TestCase):
             outputs = run_thumbnail(folder, self.manifest)
             svg = (folder / "thumbnail" / "thumbnail_concept.svg").read_text()
             png = folder / "thumbnail" / "thumbnail_preview.png"
-        self.assertIn("RCPH", svg)
-        self.assertIn("RCPH Pathfinder", _story_data(self.manifest)["characters"][0]["name"])
-        self.assertIn("thumbnail/thumbnail_preview.png", outputs)
-        self.assertTrue(png.is_file())
-        self.assertGreater(png.stat().st_size, 10000)
+            self.assertIn("RCPH", svg)
+            self.assertIn("RCPH Pathfinder", _story_data(self.manifest)["characters"][0]["name"])
+            self.assertIn("thumbnail/thumbnail_preview.png", outputs)
+            self.assertTrue(png.is_file())
+            self.assertGreater(png.stat().st_size, 10000)
 
     def test_episode4_refuses_unapproved_or_unknown_worlds(self):
         invalid = dict(self.manifest, world_theme="sky_fortress")
