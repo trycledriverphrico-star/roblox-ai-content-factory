@@ -834,3 +834,10 @@ The runtime now treats a confirmed duplicate-story finding from the Research Ana
 - Story metadata similarity and exact-file hashes are limited signals. They do not prove visual/semantic originality. Frame-level comparison and human review of full playback remain mandatory.
 - Dedicated `episode_hero_identity_designer` and `video_reuse_auditor` remain PLANNED until actual generation/comparison, runtime blocking gates, evidence artifacts and tests are implemented. Do not mark them ACTIVE based on registry entries alone.
 - All work remains DRAFT_ONLY / NOT_PUBLISHED; creator approval is required before any release.
+
+
+### 2027-01-02 — Workstation QA correction and render-profile verification
+- The final-media artifact gate verifies H.264 MP4, 720×1280, yuv420p and exact 30/1 FPS in both FFprobe frame-rate fields, plus audio streams, complete decode and non-silent narration/music/SFX source files.
+- A five-frame perceptual comparator exists and fails closed without at least five approved reference frames. A clean pixel comparison is only a screening result; semantic originality and episode-specific hero identity still require human review. Do not describe the video-reuse role as fully operational until this comparator is integrated into the central release gate and tested end to end.
+- CI run `53281813181` exposed one stale unit-test expectation: it omitted the registered `production_baseline_guard`. The assertion was updated in commit `854227654c57ffd8753976174b54ea1b1567cafa`; rerun CI before claiming the suite passes.
+- Maintain one shared workstation baseline; future episodes inherit it automatically. Only episode-specific story, hero, environment and choreography may vary. All outputs remain DRAFT_ONLY / NOT_PUBLISHED.
