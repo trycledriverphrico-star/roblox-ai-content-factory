@@ -7,6 +7,7 @@ from unittest.mock import patch
 from factory.departments import HANDLERS
 from factory.runtime import run_available_tasks
 from factory.content_direction import MASTERPLAN_ID, MASTERPLAN_PATH, INVARIANTS
+from factory.production_baseline import baseline_snapshot
 
 
 class RuntimeTests(unittest.TestCase):
@@ -70,6 +71,7 @@ class RuntimeTests(unittest.TestCase):
             folder = self._workspace(Path(tmp))
             manifest = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
             manifest["workstation_contract"] = {"version": "1.0", "enforced": True}
+            manifest["production_baseline"] = baseline_snapshot()
             for task in manifest["tasks"]:
                 task["worker_id"] = task["id"]
             (folder / "episode.json").write_text(json.dumps(manifest), encoding="utf-8")
@@ -85,6 +87,8 @@ class RuntimeTests(unittest.TestCase):
             with patch.dict(HANDLERS, {"first": first, "second": second}, clear=True):
                 result = run_available_tasks(folder)
             saved = json.loads((folder / "episode.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved["production_baseline_guard"]["status"], "PASSED")
+            self.assertTrue((folder / "specialist_reports/production_baseline_guard.json").is_file())
             self.assertEqual(saved["tasks"][0]["worker_result"]["status"], "passed")
             self.assertEqual(saved["tasks"][0]["worker_result"]["worker_id"], "first")
             self.assertEqual(len(saved["tasks"][0]["worker_result"]["evidence"][0]), 64)
