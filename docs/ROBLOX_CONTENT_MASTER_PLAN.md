@@ -251,3 +251,10 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Successful results are rejected if they attempt to leave `DRAFT_ONLY` or mark content as published. Unknown worker IDs are rejected rather than accepted as generic workers.
 - Added regression coverage for missing role outputs, publication-boundary violations and unknown roles. This is contract enforcement, not proof that all 29 worker handlers are implemented; dedicated execution, artifact production and independent QA remain required per role.
 - All project plans stay aligned: no auto-publishing, no merge, and no release without separate explicit creator approval.
+
+
+## January 2, 2027 — Worker contract integration compatibility correction
+- The first enforcement CI run correctly exposed a migration boundary: legacy department task IDs (story/script/assets/camera/voice/captions/audio/thumbnail) are orchestration stages, not yet dedicated specialist worker IDs. They must not be misclassified as unknown roles while their dedicated handlers are being implemented.
+- Added an explicit, bounded legacy task-ID allowlist; all other unknown worker IDs remain rejected. Dedicated specialist roles continue to require their role-declared outputs and the DRAFT_ONLY/unpublished boundary.
+- Updated the hero preflight fixture to supply the two artifacts its declared contract actually requires. Re-run the full suite and production render before considering this correction verified.
+- This preserves truthful PARTIAL/PLANNED implementation status and does not claim all 29 worker handlers are complete.
