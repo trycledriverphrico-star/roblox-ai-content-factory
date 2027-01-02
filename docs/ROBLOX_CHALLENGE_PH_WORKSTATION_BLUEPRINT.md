@@ -765,3 +765,10 @@ Release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or pub
 - Contact-sheet inspection confirms the RCPH hero, seven-door environment, scene variation, and readable story beats. Pixel-distance QA found no near-duplicate sampled frames against the approved Episode 1/2 reference hashes (minimum observed Hamming distance 12; threshold 6).
 - **Semantic originality is not certified by pixel hashes.** Full-speed playback, motion quality, narration/music/SFX listening, caption legibility, watermark/branding, thumbnail, and platform metadata still require creator/human review. Automated QA is technical only.
 - Keep the release gate fail-closed: `DRAFT_ONLY / NOT_PUBLISHED`, creator approval required, no upload, scheduling, merge, or public release authorized.
+
+
+## January 2, 2027 — Episode 4 victory motion visibility pass
+- Review of Run #185's ending-strip frames showed the alternating victory gesture remained too restrained to read clearly at phone size. This is a visual legibility finding, not a CI failure.
+- Increased the alternating shoulder wave to 0.44 radians, elbow follow-through to 0.22, torso bounce to 0.10, head follow-through to 0.10, and retained a 0.38 minimum motion blend through the final hold. The goal is readable, fluid celebration without excessive motion.
+- Updated regression assertions. Run #186 was already rendering the preceding revision; a fresh full render on this correction is required. Do not treat Run #186 as verification of this newer change.
+- Keep creator review and semantic originality review mandatory; release remains DRAFT_ONLY / NOT_PUBLISHED. No merge, upload, scheduling, or publication authorized.
