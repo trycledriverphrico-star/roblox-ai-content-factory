@@ -1920,3 +1920,11 @@ Every episode must create a new, distinct hero character. The same episode hero 
 ## 2027-01-02 — Video reuse evidence path correction
 
 The QA department writes the sampled rendered-frame comparison to `qa/visual_identity_comparison.json`. The video reuse auditor must consume that exact QA artifact path; it must not look under `specialist_reports/`. This correction preserves the fail-closed behavior: missing or failed comparison evidence still blocks release, and a pixel-distinct result still requires semantic human review. All outputs remain `DRAFT_ONLY` / `NOT_PUBLISHED` until creator approval.
+
+ 
+### 2027-01-02 — Worker registry truthfulness and specialist access correction
+- Corrected worker status resolution so any role with a registered dedicated specialist handler is reported `ACTIVE`; the roadmap's initial `PLANNED` label can no longer mask an implemented handler. Roles served only by shared department handlers remain `PARTIAL`; unimplemented roles remain `PLANNED`.
+- Added a regression test covering all 29 role IDs and requiring the `ACTIVE` set to match the actual specialist handler registry exactly. This prevents inflated staffing claims and stale status labels.
+- Exposed the Episode Hero Identity Designer and Rendered Video Reuse Auditor through the same manual specialist-run CLI as the other dedicated specialists.
+- This is a registry/control-plane correction, not completion of all 29 workers. The remaining shared/partial roles still need dedicated execution contracts, independently verifiable outputs, failure recovery and integration evidence. No episode is authorized to proceed to release based on registry status alone.
+- PR remains OPEN / DRAFT / UNMERGED; all assets remain DRAFT_ONLY / NOT_PUBLISHED.
