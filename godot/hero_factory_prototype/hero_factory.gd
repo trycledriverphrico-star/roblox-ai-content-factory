@@ -851,17 +851,17 @@ func _update_camera(delta: float) -> void:
 			7:
 				# Hero-dominant victory close-up; the push-in is applied below.
 				seven_doors_offset = Vector3(4.6, 2.6, -3.4)
-			# A restrained lateral drift makes each scene feel like a moving shot,
-			# not a static camera teleport between seven fixed coordinates.
-			var shot_arc := sin(progress * PI) * 0.18
-			seven_doors_offset.x += shot_arc
-			if scene_number == 7:
-				var victory_progress := clampf(progress, 0.0, 1.0)
-				seven_doors_offset.x -= 0.42 * victory_progress
-				seven_doors_offset.y += 0.14 * sin(victory_progress * PI)
-				seven_doors_offset.z += 0.20 * victory_progress
-				shot_fov = lerpf(48.0, 44.0, victory_progress)
-			camera.fov = shot_fov
+		# A restrained lateral drift makes each scene feel like a moving shot,
+		# not a static camera teleport between seven fixed coordinates.
+		var shot_arc := sin(progress * PI) * 0.18
+		seven_doors_offset.x += shot_arc
+		if scene_number == 7:
+			var victory_progress := clampf(progress, 0.0, 1.0)
+			seven_doors_offset.x -= 0.42 * victory_progress
+			seven_doors_offset.y += 0.14 * sin(victory_progress * PI)
+			seven_doors_offset.z += 0.20 * victory_progress
+			shot_fov = lerpf(48.0, 44.0, victory_progress)
+		camera.fov = shot_fov
 		var seven_doors_smoothing := 1.0 - exp(-5.2 * maxf(delta, 0.0))
 		camera.global_position = camera.global_position.lerp(seven_doors_focus + seven_doors_offset, seven_doors_smoothing)
 		camera.look_at(seven_doors_focus, Vector3.UP)
