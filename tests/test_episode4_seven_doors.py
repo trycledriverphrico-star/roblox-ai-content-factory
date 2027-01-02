@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from factory.departments import _story_data, run_story, run_script, run_release
+from factory.departments import _story_data, run_story, run_script, run_release, run_thumbnail
 
 
 class Episode4SevenDoorsTests(unittest.TestCase):
@@ -44,6 +44,19 @@ class Episode4SevenDoorsTests(unittest.TestCase):
                          "Seven doors. One safe path! Can you spot the pattern?")
         self.assertEqual(script["scenes"][-1]["end_seconds"], 40)
         self.assertTrue(all(scene["caption"] == scene["narration"] for scene in script["scenes"]))
+
+    def test_episode4_thumbnail_includes_the_original_rcph_hero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            run_story(folder, self.manifest)
+            outputs = run_thumbnail(folder, self.manifest)
+            svg = (folder / "thumbnail" / "thumbnail_concept.svg").read_text()
+            png = folder / "thumbnail" / "thumbnail_preview.png"
+        self.assertIn("RCPH", svg)
+        self.assertIn("RCPH Pathfinder", _story_data(self.manifest)["characters"][0]["name"])
+        self.assertIn("thumbnail/thumbnail_preview.png", outputs)
+        self.assertTrue(png.is_file())
+        self.assertGreater(png.stat().st_size, 10000)
 
     def test_episode4_refuses_unapproved_or_unknown_worlds(self):
         invalid = dict(self.manifest, world_theme="sky_fortress")

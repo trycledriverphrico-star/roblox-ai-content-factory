@@ -570,6 +570,20 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
 <rect x="95" y="235" width="125" height="260" rx="18"/><rect x="250" y="205" width="125" height="290" rx="18"/><rect x="405" y="235" width="125" height="260" rx="18"/><rect x="560" y="205" width="125" height="290" rx="18"/><rect x="715" y="235" width="125" height="260" rx="18"/><rect x="870" y="205" width="125" height="290" rx="18"/><rect x="1025" y="235" width="125" height="260" rx="18"/>
 </g>
 <g fill="#ffffff" stroke="#9ff7ff" stroke-width="7"><circle cx="157" cy="355" r="28"/><path d="M312 320 l13 28 31 4 -23 22 6 31 -27 -16 -27 16 6 -31 -23 -22 31 -4Z"/><circle cx="467" cy="355" r="28"/><path d="M622 320 l13 28 31 4 -23 22 6 31 -27 -16 -27 16 6 -31 -23 -22 31 -4Z"/><circle cx="777" cy="355" r="28"/><path d="M932 320 l13 28 31 4 -23 22 6 31 -27 -16 -27 16 6 -31 -23 -22 31 -4Z"/><circle cx="1087" cy="355" r="28"/></g>
+<ellipse cx="640" cy="650" rx="104" ry="22" fill="#020817" opacity=".65"/>
+<path d="M500 642 L640 605 L780 642 L640 682Z" fill="#263c70" stroke="#25e4ff" stroke-width="6"/>
+<g transform="translate(640 555)" stroke="#071329" stroke-width="9" stroke-linejoin="round">
+  <path d="M-43 -78 L-94 -20 M43 -78 L94 -20" fill="none" stroke="#f2bd91" stroke-width="25" stroke-linecap="round"/>
+  <rect x="-48" y="-112" width="96" height="104" rx="13" fill="#176fbd"/>
+  <rect x="-39" y="-102" width="78" height="45" rx="7" fill="#25e4ff" stroke="#e9fbff" stroke-width="4"/>
+  <text x="0" y="-73" text-anchor="middle" fill="#071329" stroke="none" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" font-weight="900">RCPH</text>
+  <path d="M-24 -8 L-34 70 M24 -8 L34 70" fill="none" stroke="#101b36" stroke-width="27" stroke-linecap="round"/>
+  <path d="M-50 69 h35 M15 69 h35" fill="none" stroke="#25e4ff" stroke-width="17" stroke-linecap="round"/>
+  <circle cx="0" cy="-151" r="43" fill="#e9b98f"/>
+  <path d="M-45 -161 Q-38 -207 5 -200 Q44 -197 46 -163 L27 -172 L-20 -171Z" fill="#10182c"/>
+  <circle cx="-15" cy="-151" r="6" fill="#10182c" stroke="none"/><circle cx="15" cy="-151" r="6" fill="#10182c" stroke="none"/>
+  <path d="M-11 -132 Q0 -123 11 -132" fill="none" stroke="#10182c" stroke-width="5"/>
+</g>
 <rect x="42" y="42" width="850" height="145" rx="24" fill="#08152f" opacity=".9"/>
 <text x="78" y="112" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="68" font-weight="900">{headline}</text>
 <text x="82" y="160" fill="#25e4ff" font-family="DejaVu Sans,Arial,sans-serif" font-size="34" font-weight="800">{subline}</text>
@@ -671,6 +685,26 @@ def run_thumbnail(folder: Path, manifest: dict[str, Any]) -> list[str]:
                 draw.ellipse((x-22, 335, x+22, 379), fill=(255,255,255), outline=(110,245,255), width=5)
             else:
                 draw.polygon([(x,320),(x+16,350),(x+48,354),(x+24,376),(x+30,408),(x,392),(x-30,408),(x-24,376),(x-48,354),(x-16,350)], fill=(255,255,255), outline=(110,245,255))
+        # Add the actual channel hero as the foreground focal point; the prior
+        # gate-only thumbnail lacked a character and did not match the video.
+        draw.ellipse((535, 625, 745, 680), fill=(5, 12, 34))
+        draw.polygon([(500, 642), (640, 605), (780, 642), (640, 682)],
+                     fill=(38, 60, 112), outline=(37, 228, 255), width=6)
+        draw.line((590, 485, 555, 535), fill=(235, 184, 143), width=24)
+        draw.line((690, 485, 725, 535), fill=(235, 184, 143), width=24)
+        draw.rounded_rectangle((592, 445, 688, 548), radius=13,
+                               fill=(23, 111, 189), outline=(7, 19, 41), width=9)
+        draw.rounded_rectangle((601, 455, 679, 500), radius=7,
+                               fill=(37, 228, 255), outline=(235, 251, 255), width=4)
+        draw.text((640, 468), "RCPH", font=font_small, fill=(7, 19, 41), anchor="mm")
+        draw.ellipse((598, 365, 682, 449), fill=(233, 185, 143), outline=(7, 19, 41), width=8)
+        draw.pieslice((592, 350, 688, 435), 180, 360, fill=(16, 24, 44), outline=(7, 19, 41), width=6)
+        draw.ellipse((620, 402, 632, 414), fill=(16, 24, 44))
+        draw.ellipse((648, 402, 660, 414), fill=(16, 24, 44))
+        draw.line((615, 535, 606, 625), fill=(16, 27, 54), width=28)
+        draw.line((665, 535, 674, 625), fill=(16, 27, 54), width=28)
+        draw.line((596, 625, 620, 625), fill=(37, 228, 255), width=16)
+        draw.line((660, 625, 684, 625), fill=(37, 228, 255), width=16)
     elif sky_fortress:
         cloud = (226, 247, 255)
         for cx, cy, rx, ry in [(170, 310, 120, 28), (240, 292, 72, 36),
